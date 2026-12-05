@@ -134,6 +134,15 @@ with sync_playwright() as p:
         pg.click('[data-rattrape]');pg.wait_for_timeout(500)
         check('« je rattrape » propose une journée en Réglages',pg.evaluate('location.hash')=='#reglages' and pg.locator('#dExc tr').count()>=1)
     else:check('« je rattrape » visible quand le rythme est bas',False)
+    # --- achats et budget pour débutant
+    go(pg,'#bord');check('achats : date limite de commande','à commander aujourd’hui' in pg.inner_text('#wBuy') or 'à commander avant le' in pg.inner_text('#wBuy'))
+    check('Ma semaine : budget probable et dépenses à venir','probables' in pg.inner_text('#wFin') and 'à dépenser d’ici 30 jours' in pg.inner_text('#wFin'))
+    pg.click('#wBuy [data-sacyc] >> nth=0');pg.wait_for_timeout(200);pg.click('#wBuy [data-sacyc] >> nth=0');pg.wait_for_timeout(300)
+    check('achat reçu : l’app propose de noter le prix payé','prix payé' in pg.inner_text('#toast') or 'Payé' in pg.inner_text('#toast'))
+    go(pg,'#achats');check('budget : imprévus 10 % et budget probable','Imprévus (10 %)' in pg.inner_text('#tFoot') and 'd’imprévus' in pg.inner_text('#kEstS'))
+    check('budget : « ces 30 prochains jours »',pg.is_visible('#kSortir'))
+    n=nw(pg);pg.fill('input[data-env="Cuisine"]','2500');pg.press('input[data-env="Cuisine"]','Tab');pg.wait_for_timeout(300)
+    check('enveloppe d’une pièce enregistrée et comptée',nw(pg)==n+1 and pg.evaluate('W[W.length-1].collection')=='projets' and '2 882' in pg.inner_text('#kEst').replace('\u202f',' ').replace('\xa0',' '),pg.inner_text('#kEst'))
     # --- réglages
     go(pg,'#reglages');check('réglages : 3 blocs',pg.is_visible('#sFrm') and pg.is_visible('#rFrm') and pg.is_visible('#dFrm'))
     pg.fill('[data-rn="0"]','Cuisine ouverte');n=nw(pg);pg.click('#rFrm .pri');pg.wait_for_timeout(200)

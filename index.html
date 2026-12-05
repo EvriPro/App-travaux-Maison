@@ -271,12 +271,13 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 <section class="wrap" id="vAchats" hidden>
   <div class="bud">
     <div class="kpi"><small>Plafond de budget (€)</small><input id="plafond" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 15000" aria-label="Plafond de budget en euros"></div>
-    <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small>Budget estimé (tous achats)</small><b id="kEst">–</b></div>
+    <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small>Budget probable</small><b id="kEst">–</b><small id="kEstS" class="ksub"></small></div>
     <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small>Déjà payé</small><b id="kPay">–</b></div>
     <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small id="kMargeL">Marge restante</small><b id="kMarge">–</b></div>
   </div>
-  <div class="h3">Par pièce <small class="h3s">clique sur une pièce pour mettre ses prix à jour</small></div>
-  <div class="scroll"><table class="rooms"><thead><tr><th>Pièce</th><th>Estimé</th><th>Payé</th><th>Reste à payer</th></tr></thead><tbody id="tRooms"></tbody><tfoot id="tFoot"></tfoot></table></div>
+  <div class="sortir" id="kSortir" hidden></div>
+  <div class="h3">Par pièce <small class="h3s">clique sur une pièce pour mettre ses prix à jour ; l’enveloppe sert tant que les prix ne sont pas connus</small></div>
+  <div class="scroll"><table class="rooms"><thead><tr><th>Pièce</th><th title="Ce que tu comptes dépenser pour la pièce, si tu ne connais pas encore les prix">Enveloppe</th><th>Estimé</th><th>Payé</th><th>Reste à payer</th></tr></thead><tbody id="tRooms"></tbody><tfoot id="tFoot"></tfoot></table></div>
   <div class="h3">Liste d'achats</div>
   <div class="atools">
     <input id="aq" type="search" placeholder="Rechercher un achat, un magasin…" aria-label="Rechercher un achat">
@@ -528,7 +529,8 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
   <form id="sFrm" class="frm regf">
     <h2><span class="num">1</span>Le chantier</h2>
     <label class="full">Nom du chantier<input id="sNom" required maxlength="60"></label>
-    <label class="full">Plafond de budget (€, facultatif)<input id="sPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
+    <label>Plafond de budget (€, facultatif)<input id="sPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
+    <label>Marge pour les imprévus (%)<input id="sMarge" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="10"></label>
     <label class="chk full"><input type="checkbox" id="sArch"> Chantier terminé (le ranger dans les archives)</label>
     <p class="hint" id="sHint"></p>
     <div class="acts"><button type="button" class="del" id="sDel">Supprimer le chantier</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le chantier</button></div>
@@ -643,6 +645,10 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 @media(max-width:600px){.ehd input{grid-column:2/-1}.ehd button[data-eup]{grid-column:3}.ecats{padding-left:0}}
 .prio{display:flex;align-items:center;gap:4px;margin-left:auto;font-size:13px;color:var(--mute);font-weight:500}.prio button{width:30px;height:30px;border:1px solid var(--line);border-radius:6px;background:var(--card)}.prio button:disabled{opacity:.3}
 .pch{display:flex;align-items:center;gap:8px}.phint{margin:-4px 0 10px}
+.chp.mt.urg{color:var(--red);font-weight:600}
+.ksub{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.sortir{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border-radius:8px;background:var(--ambbg);border:1px solid var(--line);font-size:14px;line-height:1.45}.sortir small{color:var(--mute)}
+.rooms input.env{width:96px;height:32px;text-align:right;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 6px;font-size:14px;color:var(--ink)}
 .why{display:flex;gap:6px;align-items:flex-start;color:var(--mute);font-size:14px;margin:4px 0 8px}
 </style>
 <dialog id="dlg">
@@ -915,7 +921,7 @@ function rythme(td){
    le temps libre va au suivant). plan(pid) renvoie ce planning commun (mémorisé jusqu'au prochain affichage).
    opt.prevu : calcul « si chacun tient 100 % de ses heures », pour comparer. */
 const planMemo=new Map();
-function plan(pid,opt){const k=opt&&opt.prevu?'p':'n';if(!planMemo.has(k))planMemo.set(k,planCore(opt));return planMemo.get(k)}
+function plan(pid,opt){const k=opt&&opt.prevu?'p':opt&&opt.dispo?'d':'n';if(!planMemo.has(k))planMemo.set(k,planCore(opt));return planMemo.get(k)}
 const planAll=()=>plan();
 function planCore(opt){
   const pids=actives().map(p=>p.id);if(cur&&!pids.includes(cur))pids.push(cur); /* un projet terminé qu'on regarde : en dernier */
@@ -942,8 +948,9 @@ function planCore(opt){
     /* Un achat pas encore reçu : la tâche commence à la livraison. Sans date de livraison connue,
        on suppose une livraison après le délai de l'achat (7 jours par défaut) à compter d'aujourd'hui :
        tant que rien n'est commandé, la tâche — et la date de fin — glissent chaque jour. */
-    if(a&&!a.fait&&a.sa!=='recu'){r.achat=a;const known=a.sa==='commande'&&a.liv;
-      r.liv=known?a.liv:addD(td,delai(a));r.from=r.liv>td?r.liv:td;r.suppose=!known}
+    if(a&&!a.fait&&a.sa!=='recu'){const known=a.sa==='commande'&&a.liv;
+      if(!(opt&&opt.dispo&&!known)){r.achat=a;r.liv=known?a.liv:addD(td,delai(a));r.from=r.liv>td?r.liv:td;r.suppose=!known}}
+    /* opt.dispo : on fait comme si les achats sans date de livraison étaient déjà là, pour savoir quand on en aura besoin */
   }
   if(!P.length){for(const r of res.values())if(r.st==='ok')r.st='nodispo';return{res,days,td,ry,cal,P,capTot,capP}}
   const q=todo.filter(t=>res.get(t.id).st==='ok');
@@ -983,6 +990,30 @@ function planCore(opt){
   }
   return{res,days,td,ry,cal,P,capTot,capP};
 }
+/* Date limite de commande d'un achat : le jour où la première tâche qu'il débloque pourrait commencer
+   s'il était déjà là, moins son délai de livraison. '' si rien ne l'attend ou si sa livraison est connue. */
+function cmdAvant(a){if(a.fait||a.sa==='recu'||(a.sa==='commande'&&a.liv))return'';const pl=plan(null,{dispo:true});let s='';
+  for(const t of all)if(t.attend===a.id&&!t.fait){const r=pl.res.get(t.id);if(r&&r.start&&(!s||r.start<s))s=r.start}
+  return s?addD(s,-delai(a)):''}
+const cmdTxt=a=>{const c=cmdAvant(a),td=today();if(!c)return'';return c<=td?'à commander aujourd’hui':'à commander avant le '+fmtJ(c)};
+const cmdUrg=a=>{const c=cmdAvant(a);return c&&c<=addD(today(),3)};
+/* Budget d'un chantier : les achats et artisans chiffrés, ou l'enveloppe de la pièce si elle est plus grande,
+   plus une marge pour les imprévus (10 % par défaut, réglable dans Réglages › Le chantier). */
+const margeOf=p=>p&&p.marge!==undefined&&p.marge!==''?num(p.marge):10;
+function budgetOf(pid=cur){const p=projects.find(x=>x.id===pid)||{},env=p.env||{},m=margeOf(p);
+  const T=all.filter(t=>t.projet===pid),items=T.filter(t=>isAchat(t)||t.art),noms=[...new Set([...T.map(t=>t.piece),...Object.keys(env).filter(k=>num(env[k]))])];
+  const rooms=noms.map(n=>{const it=items.filter(t=>t.piece===n),pr=it.reduce((s,t)=>s+prevu(t),0),pa=it.reduce((s,t)=>s+num(t.pp),0),e=num(env[n]);return{n,it,prevu:pr,paid:pa,est:it.reduce((s,t)=>s+num(t.pe),0),env:e,base:Math.max(e,pr)}});
+  const base=rooms.reduce((s,r)=>s+r.base,0),imp=Math.round(base*m/100),paid=items.reduce((s,t)=>s+num(t.pp),0);
+  return{items,rooms,base,imp,prob:base+imp,paid,marge:m}}
+/* Ce qui va probablement sortir du portefeuille ces prochains jours (prix estimés pas encore payés) */
+function aSortir(pid=cur,jours=30){const td=today(),lim=addD(td,jours),pl=plan(),out=[];
+  for(const t of all){if(t.projet!==pid||!(isAchat(t)||t.art)||num(t.pp)||!num(t.pe))continue;let d='';
+    if(t.art){if(t.fait)continue;const r=pl.res.get(t.id);d=r&&r.start||''}
+    else{if(t.sa==='recu'||t.fait)continue;d=t.sa==='commande'?(t.liv||td):(cmdAvant(t)||td)}
+    if(d&&d<=lim)out.push({t,d:d<td?td:d,amt:num(t.pe)})}
+  return out.sort((a,b)=>a.d.localeCompare(b.d))}
+/* À la réception d'un achat (ou à la fin du travail d'un artisan) : proposer de noter le prix payé. */
+const payX=t=>num(t.pp)?null:num(t.pe)?{label:`Payé ${eur(num(t.pe))} ?`,fn:()=>change(t,{pp:num(t.pe)},`« ${t.titre} » : ${eur(num(t.pe))} payés`)}:{label:'Noter le prix payé',fn:()=>openPrix(t.piece)};
 /* Date de fin d'un ensemble de tâches : '' si rien à faire, '>' si au-delà de 2 ans. */
 function finOf(pl,list){let e='',far=false,bl=0;
   for(const t of list){const r=pl.res.get(t.id);if(!r)continue;if(r.st==='horizon')far=true;else if(r.st==='bloque'||r.st==='sansduree'||r.st==='nodispo')bl++;else if(r.end>e)e=r.end}
@@ -1193,7 +1224,7 @@ function renderHome(pl){
       <div class="mini"><i style="width:${s.p}%"></i></div>
       <div class="pcs"><span><b>${s.p} %</b> fait</span><span>${s.done} / ${s.n} tâches</span>${s.late?`<span class="late">${s.late} en retard</span>`:''}</div>
       <div class="pcs"><span>Fin estimée <b>${esc(fin)}</b>${f.bl&&!p.archive?` <small>(hors ${f.bl} non planifiée${f.bl>1?'s':''})</small>`:''}</span></div>
-      <div class="pcs"><span>Budget prévu <b>${eur(b.proj)}</b>${pl2?` / ${eur(pl2)}`:''}</span>${pl2&&b.proj>pl2?`<span class="neg">dépassement ${eur(b.proj-pl2)}</span>`:''}</div>
+      ${(()=>{const B=budgetOf(p.id);return`<div class="pcs"><span>Budget probable <b>${eur(B.prob)}</b>${pl2?` / ${eur(pl2)}`:''}</span>${pl2&&B.prob>pl2?`<span class="neg">dépassement ${eur(B.prob-pl2)}</span>`:''}</div>`})()}
       <button class="open" data-popen="${esc(p.id)}">Ouvrir</button></article>`};
   $('pHint').hidden=act.length<2;
   $('pList').innerHTML=act.map(card).join('')||(projects.length?`<p class="empty">Aucun chantier en cours. Crée-en un avec « + Nouveau chantier ».</p>`:`<div class="welcome"><h2>Bienvenue dans HomeSoon</h2>
@@ -1291,7 +1322,7 @@ function weekHTML(pl,f,W){
   /* 2. La date de fin, qui se recale toute seule */
   const ry=pl.ry,fp=finOf(plan(cur,{prevu:true}),W.filter(t=>!t.fait)),late=ry.ok&&ry.r<.95&&fp.e&&f.e&&f.e>fp.e,fast=ry.ok&&ry.r>1.05;
   const ok=LS.get('hs_ryok_'+cur)===f.e;
-  const ach=tasks.filter(isAchat),bud=ach.reduce((a,t)=>a+prevu(t),0),paid=ach.reduce((a,t)=>a+num(t.pp),0),plaf=num((curProj()||{}).plafond);
+  const ach=tasks.filter(isAchat),B=budgetOf(cur),bud=B.prob,paid=B.paid,plaf=num((curProj()||{}).plafond),so=aSortir(cur).reduce((s,x)=>s+x.amt,0);
   $('wFin').innerHTML=`<div class="dh"><h2>Fin des travaux</h2></div>
     <p class="fin">${f.far?'dans plus de 2 ans':f.e?fmtJ(f.e):W.some(t=>!t.fait)?'à estimer':'terminé'}</p>
     ${f.e?(()=>{const rem=W.filter(t=>!t.fait&&!t.art),hR=rem.reduce((s,t)=>{const r=pl.res.get(t.id);return s+(r&&r.st!=='bloque'&&r.st!=='nodispo'?r.h:0)},0),nP=new Set(rem.map(t=>t.piece)).size;
@@ -1303,7 +1334,7 @@ function weekHTML(pl,f,W){
       :''}
     ${LS.get('hs_etp')||!tasks.some(t=>t.fait)?'':`<div class="moved"><p><b>Nouveau : les étapes du chantier.</b> Dans chaque pièce, l’app enchaîne démolition → plomberie et électricité → murs → sols → carrelage → menuiserie → peinture → finitions. Une tâche commence après les étapes d’avant, et la date de fin en tient compte.</p><div class="nxb"><button type="button" data-etpok>Compris</button></div></div>`}
 
-    <a class="budl" href="#achats"><span>Budget</span>${bud?`<b>${eur(paid)} payés</b><span class="muted">sur ${eur(bud)} prévus${plaf?` · plafond ${eur(plaf)}`:''}</span>${plaf&&bud>plaf?`<span class="over">dépassement ${eur(bud-plaf)}</span>`:''}`:'<span class="muted">pas encore de prix saisi →</span>'}</a>`;
+    <a class="budl" href="#achats"><span>Budget</span>${bud?`<b>${eur(paid)} payés</b><span class="muted">sur ${eur(bud)} probables${plaf?` · plafond ${eur(plaf)}`:''}</span>${plaf&&bud>plaf?`<span class="over">dépassement ${eur(bud-plaf)}</span>`:''}${so?`<span class="muted">· environ ${eur(so)} à dépenser d’ici 30 jours</span>`:''}`:'<span class="muted">pas encore de prix saisi →</span>'}</a>`;
   /* Où en sont les pièces : une barre par pièce, cliquable */
   {const rs=rooms().map(x=>{const w=x.list.filter(t=>t.cat!=='Achat'),dn=w.filter(t=>t.fait),rem=w.filter(t=>!t.fait);
       const tot=w.reduce((a,t)=>a+(mid(t)||2),0),d=dn.reduce((a,t)=>a+(mid(t)||2),0),f=finOf(pl,rem);return{n:x.n,w,rem,p:tot?Math.round(d/tot*100):0,e:f.e}}).filter(x=>x.w.length);
@@ -1313,11 +1344,12 @@ function weekHTML(pl,f,W){
   const items=[];
   for(const a of ach){if(a.fait||a.sa==='recu')continue;const deb=tasks.filter(t=>t.attend===a.id&&!t.fait);if(!deb.length)continue;
     items.push({a,deb,o:num(a.pieceOrdre)*1e4+num(a.ordre)})}
-  items.sort((x,y)=>(x.a.sa==='commande')-(y.a.sa==='commande')||x.o-y.o);
+  for(const x of items)x.c=cmdAvant(x.a);
+  items.sort((x,y)=>(x.a.sa==='commande')-(y.a.sa==='commande')||(x.c||'9999').localeCompare(y.c||'9999')||x.o-y.o);
   $('wBuy').hidden=!items.length;
-  $('wBuy').innerHTML=`<div class="dh"><h2>Achats à prévoir</h2><span>chaque jour sans commande décale ces tâches</span></div><ul class="buy">`+items.slice(0,6).map(({a,deb})=>`<li>
+  $('wBuy').innerHTML=`<div class="dh"><h2>Achats à prévoir</h2><span>la date limite tient compte du délai de livraison</span></div><ul class="buy">`+items.slice(0,6).map(({a,deb})=>`<li>
     <button type="button" class="sach ${a.sa||'todo'}" data-sacyc="${esc(a.id)}" ${canWrite?'':'disabled'} title="Changer le statut">${a.sa==='commande'?'Commandé':'À commander'}</button>
-    <span class="cps">${chipA(a)}${chipP(a.piece)}${a.sa==='commande'&&a.liv?`<span class="chp mt">${ic('cal')}livré le ${fmtJ(a.liv)}</span>`:`<span class="chp mt">${ic('cal')}${a.sa==='commande'?'date de livraison à noter':'à commander'} : livraison comptée vers le ${fmtJ(addD(td,delai(a)))}</span>`}<span class="lnkl lock" style="flex-basis:100%">${ic('lock')}débloque ${deb.map(chipT).join('')}</span></span></li>`).join('')+'</ul>';
+    <span class="cps">${chipA(a)}${chipP(a.piece)}${a.sa==='commande'&&a.liv?`<span class="chp mt">${ic('cal')}livré le ${fmtJ(a.liv)}</span>`:`${a.sa==='commande'?`<span class="chp mt">${ic('cal')}date de livraison à noter (comptée vers le ${fmtJ(addD(td,delai(a)))})</span>`:`<span class="chp mt${cmdUrg(a)?' urg':''}">${ic('cal')}${cmdTxt(a)||'à commander'}${cmdAvant(a)?'':` : livraison comptée vers le ${fmtJ(addD(td,delai(a)))}`}</span>`}`}<span class="lnkl lock" style="flex-basis:100%">${ic('lock')}débloque ${deb.map(chipT).join('')}</span></span></li>`).join('')+'</ul>';
 }
 
 /* ---------- Planning façon Gantt ---------- */
@@ -1432,18 +1464,22 @@ function ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,gauge,capP}){
 function renderAchats(rs){
   /* achats + travaux confiés à un artisan (leur coût fait partie du budget) */
   const items=tasks.filter(t=>isAchat(t)||t.art),td=today(),isDone=t=>t.art?!!t.fait:t.sa==='recu';
-  const est=items.reduce((s,t)=>s+num(t.pe),0),paid=items.reduce((s,t)=>s+num(t.pp),0),proj=items.reduce((s,t)=>s+prevu(t),0),aPayer=proj-paid;
+  const B=budgetOf(cur),paid=B.paid,aPayer=B.prob-paid;
   const plafond=num((curProj()||{}).plafond);
   if(document.activeElement!==$('plafond'))$('plafond').value=plafond||'';
-  $('kEst').textContent=eur(est);$('kPay').textContent=eur(paid);
-  if(plafond){const m=plafond-proj;$('kMargeL').textContent=m>=0?'Marge restante (prévu)':'Dépassement prévu';$('kMarge').textContent=eur(Math.abs(m));$('kMarge').className=m>=0?'pos':'neg'}
+  $('kEst').textContent=eur(B.prob);$('kEstS').textContent=B.imp?`dont ${eur(B.imp)} d’imprévus (${B.marge} %)`:'';$('kPay').textContent=eur(paid);
+  if(plafond){const m=plafond-B.prob;$('kMargeL').textContent=m>=0?'Marge sous le plafond':'Dépassement probable';$('kMarge').textContent=eur(Math.abs(m));$('kMarge').className=m>=0?'pos':'neg'}
   else{$('kMargeL').textContent='Reste à payer';$('kMarge').textContent=eur(aPayer);$('kMarge').className=''}
-  const noPrice=items.filter(t=>!prevu(t)).length;
-  $('tRooms').innerHTML=rs.map(x=>{const it=x.list.filter(t=>isAchat(t)||t.art);if(!it.length)return'';const e=it.reduce((s,t)=>s+num(t.pe),0),p=it.reduce((s,t)=>s+num(t.pp),0),r=it.reduce((s,t)=>s+(num(t.pp)?0:num(t.pe)),0);
-    const np=it.filter(t=>!prevu(t)).length;
-    return`<tr data-prix="${esc(x.n)}" tabindex="${canWrite?0:-1}"><td>${esc(x.n)}${np?` <small class="np">${np} sans prix</small>`:''}<span class="edt">${canWrite?'Mettre à jour ›':''}</span></td><td>${eur(e)}</td><td>${eur(p)}</td><td>${eur(r)}</td></tr>`}).join('');
-  $('tFoot').innerHTML=`<tr><td>Total${noPrice?` <button type="button" class="lk np2" data-prix="*sans">${noPrice} ligne${noPrice>1?'s':''} sans prix ›</button>`:''}</td><td>${eur(est)}</td><td>${eur(paid)}</td><td>${eur(aPayer)}</td></tr>`
-    +(items.some(t=>t.art)?(()=>{const a=items.filter(t=>t.art),e=a.reduce((s,t)=>s+num(t.pe),0),p=a.reduce((s,t)=>s+num(t.pp),0);return`<tr class="sub"><td>dont artisans</td><td>${eur(e)}</td><td>${eur(p)}</td><td>${eur(a.reduce((s,t)=>s+(num(t.pp)?0:num(t.pe)),0))}</td></tr>`})():'');
+  {const so=aSortir(cur),tot=so.reduce((s,x)=>s+x.amt,0);$('kSortir').hidden=!so.length;
+   $('kSortir').innerHTML=`${ic('cal')}<span><b>Ces 30 prochains jours : environ ${eur(tot)} à dépenser</b> — ${so.slice(0,4).map(x=>`${esc(x.t.titre)} <small>(${x.t.art?'artisan, vers le '+fmtJ(x.d):x.t.sa==='commande'?'livré vers le '+fmtJ(x.d):x.d<=td?'à commander aujourd’hui':'à commander avant le '+fmtJ(x.d)})</small>`).join(', ')}${so.length>4?` et ${so.length-4} autre${so.length>5?'s':''}`:''}</span>`}
+  const noPrice=items.filter(t=>!prevu(t)).length,rn=rs.map(x=>x.n),BR=[...B.rooms].sort((a,b)=>(rn.indexOf(a.n)+1||999)-(rn.indexOf(b.n)+1||999));
+  $('tRooms').innerHTML=BR.map(r=>{const np=r.it.filter(t=>!prevu(t)).length;
+    return`<tr data-prix="${esc(r.n)}" tabindex="${canWrite?0:-1}"><td>${esc(r.n)}${np?` <small class="np">${np} sans prix</small>`:''}<span class="edt">${canWrite?'Mettre à jour ›':''}</span></td>
+      <td>${canWrite?`<input class="env" type="number" min="0" step="100" inputmode="decimal" data-env="${esc(r.n)}" value="${r.env||''}" placeholder="—" aria-label="Enveloppe pour ${esc(r.n)}">`:r.env?eur(r.env):'—'}</td><td>${eur(r.est)}</td><td>${eur(r.paid)}</td><td>${eur(r.base-r.paid)}</td></tr>`}).join('');
+  const sum=k=>B.rooms.reduce((s,r)=>s+r[k],0);
+  $('tFoot').innerHTML=`<tr><td>Total${noPrice?` <button type="button" class="lk np2" data-prix="*sans">${noPrice} ligne${noPrice>1?'s':''} sans prix ›</button>`:''}</td><td>${sum('env')?eur(sum('env')):''}</td><td>${eur(sum('est'))}</td><td>${eur(paid)}</td><td>${eur(B.base-paid)}</td></tr>`
+    +(items.some(t=>t.art)?(()=>{const a=items.filter(t=>t.art),e=a.reduce((s,t)=>s+num(t.pe),0),p=a.reduce((s,t)=>s+num(t.pp),0);return`<tr class="sub"><td>dont artisans</td><td></td><td>${eur(e)}</td><td>${eur(p)}</td><td>${eur(a.reduce((s,t)=>s+(num(t.pp)?0:num(t.pe)),0))}</td></tr>`})():'')
+    +(B.imp?`<tr class="sub"><td>Imprévus (${B.marge} %)</td><td></td><td></td><td></td><td>${eur(B.imp)}</td></tr><tr><td>Budget probable</td><td></td><td></td><td>${eur(paid)}</td><td>${eur(aPayer)}</td></tr>`:'');
   const q=st.aq.toLowerCase();
   const vis=items.filter(t=>(st.a==='all'||(st.a==='recu')===isDone(t))&&(!q||[t.titre,t.mag,t.piece,t.note].join(' ').toLowerCase().includes(q)));
   const groups=new Map();
@@ -1453,7 +1489,7 @@ function renderAchats(rs){
     const na=l.filter(t=>!t.art).length,nr=l.length-na;
     return`<div class="shop"><h4>${esc(k)}<span>${[na?`${na} achat${na>1?'s':''}`:'',nr?`${nr} artisan${nr>1?'s':''}`:''].filter(Boolean).join(' · ')}${s?' · '+eur(s):''}</span></h4>`+l.map(t=>{
       const late=t.sa==='commande'&&t.liv&&t.liv<td;
-      const sub=[st.g==='mag'?t.piece:(t.mag||''),!t.art&&t.sa==='commande'&&t.liv?(late?'livraison en retard ('+fmtD(t.liv)+')':'livraison prévue '+fmtD(t.liv)):''].filter(Boolean);
+      const sub=[st.g==='mag'?t.piece:(t.mag||''),!t.art&&!t.sa&&!t.fait?cmdTxt(t):'',!t.art&&t.sa==='commande'&&t.liv?(late?'livraison en retard ('+fmtD(t.liv)+')':'livraison prévue '+fmtD(t.liv)):''].filter(Boolean);
       const px=num(t.pp)?`${num(t.pe)&&num(t.pe)!==num(t.pp)?`<s>${eur(num(t.pe))}</s> `:''}<b>${eur(num(t.pp))}</b><br><small>payé</small>`:num(t.pe)?`≈ ${eur(num(t.pe))}<br><small>estimé</small>`:'<small>pas de prix</small>';
       const deb=tasks.filter(x=>x.attend===t.id&&!x.fait);
       return`<div class="it row"><div>${t.art?`<span class="ach art">${ic('tool')}Artisan</span> `:''}${ttl(t)}<div class="meta">${st.g==='mag'?chipP(t.piece):''}${sub.slice(st.g==='mag'?1:0).map((x,i)=>`<span class="${late&&x.startsWith('livraison en retard')?'late':''}">${esc(x)}</span>`).join('')}</div>${deb.length&&!t.fait&&t.sa!=='recu'?`<div class="lnkl lock">${ic('lock')}débloque ${deb.map(chipT).join('')}</div>`:''}</div><div class="px">${px}</div>`+
@@ -1524,10 +1560,10 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.g){st.g=b.dataset.g;render()}
   else if(b.dataset.ck){if(!canWrite)return;const t=all.find(x=>x.id===b.dataset.ck);if(!t)return;const f=!t.fait;const nx={fait:f,faitLe:f?today():''};
     if(t.cat==='Achat'){if(f)nx.sa='recu';else if(t.sa==='recu')nx.sa=''}
-    change(t,nx,f?'« '+t.titre+' » fait':'Remis à faire',f&&isWork(t)?{label:'Noter le temps passé',fn:()=>openHr(t.id)}:null)}
+    change(t,nx,f?'« '+t.titre+' » '+(t.cat==='Achat'?'reçu':'fait'):'Remis à faire',f&&(t.cat==='Achat'||t.art)?payX(t):f&&isWork(t)?{label:'Noter le temps passé',fn:()=>openHr(t.id)}:null)}
   else if(b.dataset.sa!==undefined){if(!canWrite)return;const t=all.find(x=>x.id===b.dataset.id);if(!t||(t.sa||'')===b.dataset.sa)return;const nx={sa:b.dataset.sa};
     if(t.cat==='Achat'){nx.fait=b.dataset.sa==='recu';nx.faitLe=nx.fait?today():''}
-    change(t,nx,'« '+t.titre+' » : '+ST[b.dataset.sa].toLowerCase())}
+    change(t,nx,'« '+t.titre+' » : '+ST[b.dataset.sa].toLowerCase(),b.dataset.sa==='recu'?payX(t):null)}
   else if(b.dataset.buy!==undefined)goTo('wBuy');
   else if(b.dataset.moi!==undefined){LS.set('hs_moi_'+cur,b.dataset.moi);render()}
   else if(b.dataset.attrib!==undefined)openAttrib();
@@ -1544,7 +1580,7 @@ document.addEventListener('click',async e=>{
     change(t,t.date?{date:nd}:{debut:nd},`« ${t.titre} » repoussée au ${fmtJ(nd)} — le planning s’est recalé`)}
   else if(b.dataset.bloque!==undefined){openDlg(b.dataset.bloque);$('fMoreD').open=true;$('fAtt').focus()}
   else if(b.dataset.sacyc!==undefined){const t=all.find(x=>x.id===b.dataset.sacyc);if(!t||!canWrite)return;const nx={sa:{'':'commande',commande:'recu',recu:''}[t.sa||'']};
-    if(nx.sa==='recu'){nx.fait=true;nx.faitLe=today()}else{nx.fait=false;nx.faitLe=''}change(t,nx,'« '+t.titre+' » : '+ST[nx.sa].toLowerCase())}
+    if(nx.sa==='recu'){nx.fait=true;nx.faitLe=today()}else{nx.fait=false;nx.faitLe=''}change(t,nx,'« '+t.titre+' » : '+ST[nx.sa].toLowerCase(),nx.sa==='recu'?payX(t):null)}
   else if(b.dataset.piece!==undefined){pieceOpen=b.dataset.piece;render();scrollTo(0,0)}
   else if(b.dataset.newroom!==undefined)openRoomDlg();
   else if(b.dataset.banx!==undefined){LS.set('hs_ban_'+cur,'1');render()}
@@ -1731,12 +1767,12 @@ $('eFrm').addEventListener('submit',async e=>{e.preventDefault();
     await save('reglages','etapes_'+pid,prev?{etapes:prev}:null,!prev)});
   else{if(prev)etapesBy[pid]=prev;else delete etapesBy[pid];etpC.clear();render()}});
 function fillProj(){const p=curProj()||{},n=tasks.length,last=projects.length<=1;sDirty=false;
-  $('sNom').value=p.nom||'';$('sPlaf').value=num(p.plafond)||'';$('sArch').checked=!!p.archive;$('sDel').disabled=!!n||last;
+  $('sNom').value=p.nom||'';$('sPlaf').value=num(p.plafond)||'';$('sMarge').value=margeOf(p);$('sArch').checked=!!p.archive;$('sDel').disabled=!!n||last;
   $('sHint').textContent=n?`Pour supprimer ce chantier, il faut d’abord supprimer ses ${n} tâche${n>1?'s':''}. Sinon, coche « Chantier terminé » pour le ranger.`:last?'C’est le seul chantier : il ne peut pas être supprimé.':''}
 $('sFrm').addEventListener('input',()=>{sDirty=true});
 $('sCancel').addEventListener('click',()=>fillProj());
 $('sFrm').addEventListener('submit',async e=>{e.preventDefault();const p=curProj(),nom=$('sNom').value.trim();if(!p||!nom)return;
-  Object.assign(p,{nom,plafond:num($('sPlaf').value),archive:$('sArch').checked});sDirty=false;render();
+  Object.assign(p,{nom,plafond:num($('sPlaf').value),marge:$('sMarge').value===''?10:Math.min(100,num($('sMarge').value)),archive:$('sArch').checked});sDirty=false;render();
   if(await save('projets',p.id,clean(p)))toast('Chantier enregistré')});
 $('sDel').addEventListener('click',async()=>{const p=curProj();if(!p||projects.length<=1||all.some(t=>t.projet===p.id))return;
   if(!await confirmer('Supprimer ce chantier ?',`« ${p.nom} » sera supprimé. Il ne contient aucune tâche.`,'Oui, supprimer'))return;
@@ -1818,6 +1854,10 @@ $('prFrm').addEventListener('submit',async e=>{e.preventDefault();const chg=[];
   const list=chg.map(c=>c[0]);
   if(await writeMany(list))toast(`${list.length} achat${list.length>1?'s':''} mis à jour`,async()=>{for(const[t,,o]of chg){for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)}render();await writeMany(list)});
   else{for(const[t,,o]of chg){for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)}render()}});
+/* enveloppe d'une pièce, modifiée dans le tableau */
+$('vAchats').addEventListener('change',async e=>{const i=e.target.closest('[data-env]');if(!i)return;const p=curProj();if(!p||!canWrite)return;
+  const n=i.dataset.env,v=num(i.value),prev={...(p.env||{})};if(v===num(prev[n]))return;p.env={...prev,[n]:v};if(!v)delete p.env[n];render();
+  if(await save('projets',p.id,clean(p)))toast(v?`Enveloppe « ${n} » : ${eur(v)}`:`Enveloppe « ${n} » retirée`,async()=>{p.env=prev;render();await save('projets',p.id,clean(p))});else{p.env=prev;render()}});
 /* clic sur une ligne du tableau, le lien « sans prix » ou un chiffre */
 $('vAchats').addEventListener('click',e=>{const el=e.target.closest('[data-prix]');if(el&&!e.target.closest('input'))openPrix(el.dataset.prix)});
 $('vAchats').addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('tr[data-prix],.kpi[data-prix]');if(el&&e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPrix(el.dataset.prix)}});
