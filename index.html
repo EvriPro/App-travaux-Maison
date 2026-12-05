@@ -669,7 +669,7 @@ details.more[open]{padding-bottom:12px}
 .toast button.cl{background:none;color:var(--bg);width:40px;padding:0;font-size:16px}
 .toast button.alt{background:none;color:var(--bg);border:1px solid currentColor}
 /* Repères des concepts : même pastille partout, cliquable vers ce qu'elle désigne */
-.ic{width:14px;height:14px;flex:none;vertical-align:-2px}
+.svi{width:14px;height:14px;flex:none;vertical-align:-2px}
 .chp{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 13px/1 Inter,sans-serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;text-decoration:none}
 button.chp{cursor:pointer}button.chp:hover{border-color:var(--ink)}
 .chp small{color:var(--mute);font-size:12px}
@@ -692,7 +692,7 @@ button.chp{cursor:pointer}button.chp:hover{border-color:var(--ink)}
 .gh .gliv{display:inline-flex;color:var(--amb);margin-left:4px}
 .gl .glh{font-weight:400;font-size:13px;text-align:left;padding:0;min-height:0;height:auto}
 .rh2.etp{align-items:center;margin-top:18px}.rh2 .etn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600}
-.etph{display:block}.etph .ic{vertical-align:-2px}
+.etph{display:block}.etph .svi{vertical-align:-2px}
 .why{display:flex;gap:6px;align-items:flex-start;color:var(--mute);font-size:14px;margin:4px 0 8px}
 </style>
 <dialog id="dlg">
@@ -899,7 +899,7 @@ const colOf=n=>{const i=people().findIndex(p=>norm(p.nom)===norm(n));return i<0?
 const IC={piece:'<path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/><path d="M6.5 13V9.5h3V13"/>',achat:'<path d="M1.5 2.5h2l1.6 7.5h7l1.4-5.5H4.3"/><circle cx="6" cy="13" r="1"/><circle cx="11.5" cy="13" r="1"/>',
   cal:'<rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/>',lock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
   unlock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/>',clock:'<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>'};
-const ic=k=>`<svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const ic=k=>`<svg class="svi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 /* Pastilles : Pièce (maison), Achat (chariot, pointillés), Personne (sa couleur), Tâche. Un clic mène à ce qu'elles désignent. */
 const chipP=n=>`<button type="button" class="chp pc" data-goroom="${esc(n)}" title="Ouvrir la pièce « ${esc(n)} »">${ic('piece')}${esc(n)}</button>`;
 const achSt=a=>a.fait||a.sa==='recu'?'reçu':a.sa==='commande'?'commandé'+(a.liv?', livré le '+fmtJ(a.liv):''):'à commander';
