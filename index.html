@@ -134,7 +134,6 @@ body.out .tabs,body.out .crumbs,body.out #vReg,body.out #fbar,body.out #vBord,bo
     <select id="fRoom" aria-label="Pièce"></select>
     <select id="fCatB" aria-label="Catégorie"></select>
     <select id="fShow" aria-label="Afficher" data-only="bord"><option value="">Afficher : toutes les tâches</option><option value="late">Afficher : en retard</option><option value="block">Afficher : en attente d’un achat</option><option value="nobody">Afficher : sans personne désignée</option></select>
-    <select id="fPer" aria-label="Période" data-only="bord"><option value="7">Planning sur 7 jours</option><option value="14">Planning sur 14 jours</option><option value="30">Planning sur 30 jours</option></select>
     <button class="reset" id="fReset">✕ Enlever les filtres</button>
     <button class="add" id="addBtn">+ Tâche</button>
   </div>
@@ -345,6 +344,38 @@ button.chipT:hover{background:light-dark(#efece4,#2c2b28)}
 .chart text{fill:var(--mute);font-size:16px;font-family:Inter,sans-serif}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute)}
 .legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--ink)}
+.gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 8px}
+.gbar .seg button{height:40px;padding:0 12px;font-size:15px}
+.gnav{height:42px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 14px;font-weight:600}
+.gnav.ic{width:42px;padding:0;font-size:22px;line-height:1}
+#gLbl{font-size:17px;margin:0 6px;min-width:12ch}
+.gbar .seg:first-of-type{margin-left:auto}
+.gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.gantt{--n:7;--cw:minmax(110px,1fr);display:grid;grid-template-columns:150px repeat(var(--n),var(--cw));width:100%}
+.gantt.m{--cw:minmax(46px,1fr)}
+.gantt.w2{--cw:minmax(70px,1fr)}
+.gh{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:2px solid var(--ink);padding:6px;font-size:14px;text-align:left;border-left:1px solid var(--line)}
+.gh{display:grid;gap:3px;align-content:start}
+button.gh{border-top:0;border-right:0;cursor:pointer;color:inherit}
+button.gh:hover{background:light-dark(#f4f3ef,#1a1a19)}
+.gh b{font-weight:600;white-space:nowrap}.gh small{color:var(--mute);white-space:nowrap}
+.gh.td{background:light-dark(#f5efe4,#2e2920)}.gh.td b{color:var(--yel2)}
+.gh.sel{box-shadow:inset 0 -3px 0 var(--ink)}
+.gh .gauge{height:4px}
+.gl{position:sticky;left:0;z-index:1;background:var(--card);padding:8px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px;justify-content:center;font-size:15px;font-weight:600}
+.gl small{font-weight:400;color:var(--mute);font-size:13px}
+.gl .wh{gap:8px}
+.gc{border-left:1px solid var(--line);border-bottom:1px solid var(--line);min-height:44px}
+.gc.we{background:light-dark(#f6f5f1,#1a1a19)}.gc.past{background:light-dark(#f2f1ed,#191918)}.gc.td{background:light-dark(#fbf7ef,#24211b)}
+.gb{margin:3px 2px;border:0;border-radius:5px;padding:4px 7px;text-align:left;color:#fff;font-size:13px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;min-height:34px;z-index:1;position:relative;align-self:start}
+.gb:hover{filter:brightness(1.1)}
+.gb small{display:block;opacity:.85;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.gb.fix{box-shadow:inset 0 0 0 2px #2b2b2b}
+.gb.late{box-shadow:inset 4px 0 0 var(--red)}
+.gb.done{background:repeating-linear-gradient(135deg,#9a978f 0 6px,#a8a59d 6px 12px)!important;color:#fff;text-decoration:line-through}
+.gempty{grid-column:1/-1;padding:24px;color:var(--mute);text-align:center}
+.plleg i.d{background:#9a978f}
+@media(max-width:700px){.gantt{grid-template-columns:96px repeat(var(--n),var(--cw))}.gl{font-size:13px;padding:6px}.gbar .seg:first-of-type{margin-left:0}}
 .plhint{color:var(--mute);font-size:15px;margin:6px 0 0;max-width:70ch}
 .plleg{margin-top:2px}.plleg i{width:4px;height:16px;border-radius:1px}.plleg i.a{background:var(--yel)}.plleg i.f{background:var(--slate)}.plleg i.r{background:var(--red)}
 .legend i.p{background:repeating-linear-gradient(90deg,var(--yel) 0 5px,transparent 5px 8px)}
@@ -352,14 +383,21 @@ button.chipT:hover{background:light-dark(#efece4,#2c2b28)}
 <section id="vBord" hidden>
   <div class="wrap">
     <div id="bWarn"></div>
+    <div class="dh" id="planning"><h2>Planning</h2><span id="dPlan"></span></div>
+    <div class="gbar">
+      <button type="button" class="gnav" data-gnav="0">Aujourd’hui</button>
+      <button type="button" class="gnav ic" data-gnav="-1" aria-label="Période précédente">‹</button><button type="button" class="gnav ic" data-gnav="1" aria-label="Période suivante">›</button>
+      <b id="gLbl"></b>
+      <div class="seg" role="group" aria-label="Durée affichée"><button type="button" data-gs="7">Semaine</button><button type="button" data-gs="14">2 semaines</button><button type="button" data-gs="30">Mois</button></div>
+      <div class="seg" role="group" aria-label="Une ligne par"><button type="button" data-gg="who">Par personne</button><button type="button" data-gg="room">Par pièce</button></div>
+    </div>
+    <div class="gwrap"><div class="gantt" id="gantt"></div></div>
+    <div class="legend plleg"><span><i class="a"></i>tâche prévue (couleur de la personne)</span><span><i class="f"></i>date imposée</span><span><i class="r"></i>en retard</span><span><i class="d"></i>faite</span><span>En haut de chaque jour : heures prévues / heures possibles. Clique sur une tâche pour l’ouvrir, sur un jour pour le voir en détail.</span></div>
+    <p class="plhint">Le planning se remplit tout seul, dans l’ordre des tâches de chaque pièce, selon les heures de chacun. Pour le changer : modifie une tâche, l’ordre des pièces ou les heures de chacun dans l’onglet <a href="#reglages">⚙ Réglages</a>.</p>
     <div class="dgrid">
       <div id="dSec"><div class="dh"><h2 id="dTitle">Aujourd’hui</h2><span><button type="button" class="lk back" id="dBack" data-day="" hidden>← aujourd’hui</button> <span id="dToday"></span></span></div><div id="capT"></div><div id="lToday"></div></div>
       <div id="surv"><div class="dh"><h2>À surveiller</h2></div><div id="bAlerts"></div></div>
     </div>
-    <div class="dh" id="planning"><h2>Planning</h2><span id="dPlan"></span></div>
-    <p class="plhint">Le planning se remplit tout seul, dans l’ordre des tâches de chaque pièce, selon les heures de chacun. Pour le changer : modifie une tâche, l’ordre des pièces ou les heures de chacun dans l’onglet <a href="#reglages">⚙ Réglages</a>. Clique sur un jour pour le voir en détail.</p>
-    <div class="cols" id="cols"></div>
-    <div class="legend plleg"><span><i class="a"></i>tâche placée par l’app</span><span><i class="f"></i>date imposée</span><span><i class="r"></i>en retard</span><span>« 3 h / 4 h » = 3 h prévues sur 4 h possibles ce jour-là</span></div>
     <div class="dgrid">
       <div id="avance"><div class="dh"><h2>Avancement</h2><span>heures de travail restantes</span></div>
         <div id="chart"></div>
@@ -784,8 +822,8 @@ function renderFilters(v){
   const opt=(id,list,val,lbl)=>{$(id).innerHTML=`<option value="">${lbl}toutes</option>`+list.map(x=>`<option value="${esc(x)}" ${x===val?'selected':''}>${lbl}${esc(x)}</option>`).join('')};
   $('fPers').innerHTML=`<button type="button" data-fp="" aria-pressed="${!fb.pers}">Tout le monde</button>`+P.map(p=>`<button type="button" data-fp="${esc(p.nom)}" aria-pressed="${fb.pers===p.nom}">${badge(p.nom)}${esc(p.nom)}</button>`).join('');
   opt('fRoom',rs.map(x=>x.n),fb.room,'Pièce : ');opt('fCatB',cats,fb.cat,'Catégorie : ');$('fCatB').hidden=!cats.length;
-  const per=Number(fb.per)||7;$('fPer').value=String(per);$('fShow').value=fb.show;
-  $('fReset').hidden=!(fb.pers||fb.room||fb.cat||(v==='bord'&&(fb.show||per!==7))||(v==='taches'&&st.q));
+  const per=Number(fb.per)||7;$('fShow').value=fb.show;
+  $('fReset').hidden=!(fb.pers||fb.room||fb.cat||(v==='bord'&&fb.show)||(v==='taches'&&st.q));
 }
 let alAll=false,selD=''; /* liste d'alertes dépliée ; jour affiché en détail (vide = aujourd'hui) */
 function renderBord(pl){
@@ -825,7 +863,7 @@ function renderBord(pl){
       meta=`${whos(g)}${roomBtn(t.piece)}${r.h>g.h+.05?`<span>tâche de ${hh(r.h)}${nd>1?` étalée sur ${nd} jours`:''}</span>`:''}${g.late?`<span class="late">en retard · ${fmtD(t.date)}</span>`:g.fix?'<span>date imposée</span>':''}`}
     return`<div class="task row${dn?' done':''}"><button class="ck" data-ck="${esc(t.id)}" aria-pressed="${dn}" aria-label="${lbl} : ${esc(t.titre)}" title="${lbl}" ${canWrite?'':'disabled'}><span></span></button><div>${ttl(t)}<div class="meta">${meta}</div></div></div>`};
   /* Aujourd'hui : groupé par pièce (ordre des listes), avec ce qui a déjà été fait aujourd'hui, barré, en bas. */
-  if(selD&&(selD<=td||selD>addD(td,per)))selD='';
+  if(selD&&selD<=td)selD='';
   {const day=selD||td,it=dayItems(day),u=it.reduce((a,x)=>a+x.h,0),c=capD(day);
     $('dTitle').textContent=day===td?'Aujourd’hui':day===addD(td,1)?'Demain':fmtJ(day).replace(/^./,m=>m.toUpperCase());
     $('dBack').hidden=day===td;
@@ -838,17 +876,69 @@ function renderBord(pl){
       return`<button type="button" class="caprow" data-fp="${on?'':esc(p.nom)}" aria-pressed="${on}" title="${on?'Revoir tout le monde':'Ne voir que '+esc(p.nom)}">${badge(p.nom)}${gauge(pu,pc,colOf(p.nom))}<b>${hh(pu)} <small>/ ${hh(pc)}</small></b></button>`}).join('')}</div>`:'';
     $('lToday').innerHTML=gs.map(line).join('')+dn.map(line).join('')||(!tasks.length?`<div class="guide"><p><b>Ce projet est vide.</b> Commence par noter une première chose à faire, par exemple « Peindre le salon », environ 4 h.</p>${canWrite?'<button type="button" class="add" data-newtask>+ Ajouter une tâche</button>':''}</div>`
       :`<p class="empty" style="padding:16px 0">${!c?'Personne n’a d’heures prévues ce jour-là.':todo.length?'Rien de prévu ce jour-là.':'Tout est fait, bravo !'}</p>`)}
-  /* planning, à partir de demain (aujourd'hui est juste au-dessus) */
-  let tot=0;
-  $('cols').innerHTML=[...Array(per)].map((_,i)=>{const d=addD(td,i+1),it=dayItems(d),u=it.reduce((a,x)=>a+x.h,0),c=capD(d);tot+=u;
-    return`<div class="col${wd(d)>4?' we':''}${selD===d?' sel':''}"><button type="button" class="colh" data-day="${d}" aria-pressed="${selD===d}" title="${selD===d?'Revenir à aujourd’hui':'Voir ce jour en détail'}"><h3>${i===0?'Demain':esc(fmtJ(d))}<small>${hh(u)} / ${hh(c)}</small></h3>${gauge(u,c)}</button>`+
-      (group(it).map(g=>`<button type="button" class="chipT${g.late?' late':g.fix?' fix':''}" data-ed="${esc(g.t.id)}" title="Ouvrir la tâche"><b>${esc(g.t.titre)}</b><span>${esc(g.t.piece)}</span> ${whos(g,true)}</button>`).join('')||`<span class="rest">${c?'libre':'repos'}</span>`)+`</div>`}).join('');
-  $('dPlan').textContent='à partir de demain · '+hh(tot)+' prévues sur '+per+' jours'+(pl.cal.n>=2&&Math.abs(pl.cal.g-1)>.05?` · durées ${pl.cal.g>1?'allongées':'raccourcies'} de ${Math.round(Math.abs(pl.cal.g-1)*100)} % d’après le temps vraiment passé jusqu’ici`:'');
+  /* planning façon Gantt : une ligne par personne (ou par pièce), une colonne par jour */
+  const tot=ganttHTML({td,per,P,W,dayItems,capD,ry,res,gauge});
+  $('dPlan').textContent=hh(tot)+' prévues sur la période'+(pl.cal.n>=2&&Math.abs(pl.cal.g-1)>.05?` · durées ${pl.cal.g>1?'allongées':'raccourcies'} de ${Math.round(Math.abs(pl.cal.g-1)*100)} % d’après le temps vraiment passé jusqu’ici`:'');
   /* alertes */
   const ach=tasks.filter(t=>isAchat(t)&&(!fb.room||t.piece===fb.room));
   $('bAlerts').innerHTML=alertHTML(alertsOf(pl,todo,fb.cat||fb.pers||fb.show?[]:ach,per,true),false,alAll?999:8,canWrite);
   /* courbe */
   $('chart').innerHTML=chartSVG(pl,W,dayItems);
+}
+/* ---------- Planning façon Gantt ---------- */
+let gOff=0; /* décalage en périodes depuis la période qui contient aujourd'hui */
+const gg=()=>LS.get('hs_gg')==='room'?'room':'who';
+function gRange(td,per){
+  if(per===30){const d=D(td);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+gOff);const a=d.toISOString().slice(0,10);const e=new Date(d);e.setUTCMonth(e.getUTCMonth()+1);e.setUTCDate(0);return{a,n:e.getUTCDate()}}
+  return{a:addD(td,gOff*per),n:per}} /* semaine et 2 semaines : à partir d'aujourd'hui */
+function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge}){
+  const {a,n}=gRange(td,per),ds=[...Array(n)].map((_,i)=>addD(a,i)),g=gg();
+  const d0=D(a),d1=D(ds[n-1]);
+  $('gLbl').textContent=per===30?MOIS[d0.getUTCMonth()].replace('.','')+' '+d0.getUTCFullYear():`${d0.getUTCDate()} ${MOIS[d0.getUTCMonth()]} – ${d1.getUTCDate()} ${MOIS[d1.getUTCMonth()]} ${d1.getUTCFullYear()}`;
+  for(const b of document.querySelectorAll('[data-gs]'))b.setAttribute('aria-pressed',b.dataset.gs===String(per));
+  for(const b of document.querySelectorAll('[data-gg]'))b.setAttribute('aria-pressed',b.dataset.gg===g);
+  /* éléments par jour : prévus (aujourd'hui et après) + faits (le jour où ils ont été cochés) */
+  const items=[];let tot=0;
+  ds.forEach((d,i)=>{if(d>=td)for(const x of dayItems(d)){items.push({...x,i,done:false});tot+=x.h}});
+  for(const t of W)if(t.fait&&t.faitLe&&t.faitLe>=a&&t.faitLe<=ds[n-1]&&isWork(t)){const p=personOf(t);if(fb.pers&&(!p||p.nom!==fb.pers))continue;
+    items.push({t,who:p?p.nom:'',h:num(t.hr)||mid(t),i:ds.indexOf(t.faitLe),done:true})}
+  /* lignes */
+  const rowsK=g==='who'?[...(fb.pers?P.filter(p=>p.nom===fb.pers):P).map(p=>p.nom),...(items.some(x=>!x.who)?['']:[])]
+    :rooms().map(x=>x.n).filter(r=>items.some(x=>x.t.piece===r)||(!fb.room||r===fb.room)&&rooms().find(y=>y.n===r).list.some(t=>!t.fait));
+  const keyOf=x=>g==='who'?x.who:x.t.piece;
+  const M=per===30,cls=M?' m':per===14?' w2':'';
+  let h=`<div class="gh">${g==='who'?'Personne':'Pièce'}</div>`+ds.map((d,i)=>{const it=d>=td?dayItems(d):[],u=it.reduce((s,x)=>s+x.h,0),c=capD(d),dd=D(d);
+    const lab=M?`${JOURS[wd(d)].slice(0,2)} ${dd.getUTCDate()}`:`${JOURS[wd(d)]} ${dd.getUTCDate()}`;
+    const inner=`<b>${lab}</b>${d>=td&&!M?`<small>${hh(u)} / ${hh(c)}</small>${gauge(u,c)}`:''}`;
+    return d>td?`<button type="button" class="gh${selD===d?' sel':''}" data-day="${d}" title="${fmtJ(d)} : ${hh(u)} prévues sur ${hh(c)} possibles. Clique pour voir ce jour en détail.">${inner}</button>`
+      :`<div class="gh${d===td?' td':''}" title="${d===td?'Aujourd’hui, ':''}${fmtJ(d)}">${inner}</div>`}).join('');
+  if(!rowsK.length)return $('gantt').innerHTML=h+'<div class="gempty">Rien à afficher sur cette période.</div>',$('gantt').className='gantt'+cls,$('gantt').style.setProperty('--n',n),tot;
+  let row=2;
+  for(const k of rowsK){
+    /* barres : jours consécutifs d'une même tâche (et même état) fusionnés */
+    const mine=items.filter(x=>keyOf(x)===k),by=new Map();
+    for(const x of mine){const id=x.t.id+(x.done?'#f':'');let o=by.get(id);if(!o){o={t:x.t,done:x.done,late:!!x.late,fix:!!x.fix,days:new Map(),who:new Map()};by.set(id,o)}
+      o.days.set(x.i,(o.days.get(x.i)||0)+x.h);if(x.who)o.who.set(x.who,(o.who.get(x.who)||0)+x.h)}
+    const segs=[];
+    for(const o of by.values()){const is=[...o.days.keys()].sort((x,y)=>x-y);let s0=is[0],p=is[0];
+      const push=(s,e)=>{let hs=0;for(let i=s;i<=e;i++)hs+=o.days.get(i)||0;segs.push({...o,s,e,h:hs})};
+      for(const i of is.slice(1)){if(i!==p+1){push(s0,p);s0=i}p=i}push(s0,p)}
+    segs.sort((x,y)=>x.s-y.s||y.e-x.e);
+    const lanes=[];for(const sg of segs){let l=lanes.findIndex(e=>e<sg.s);if(l<0){l=lanes.length;lanes.push(-1)}lanes[l]=sg.e;sg.l=l}
+    const L=Math.max(1,lanes.length);
+    const lbl=g==='who'?(k?`<span class="wh">${badge(k)} ${esc(k)}</span>`:'<span>Sans personne</span>'):esc(k);
+    const hRow=mine.filter(x=>!x.done).reduce((s,x)=>s+x.h,0);
+    const pp=g==='who'&&k?P.find(p=>p.nom===k):null,capRow=pp?ds.filter(d=>d>=td).reduce((s,d)=>s+capOf(pp,d)*ry.r,0):0;
+    h+=`<div class="gl" style="grid-row:${row}/span ${L}">${lbl}<small>${hh(hRow)} prévues${capRow?` / ${hh(capRow)}`:''}</small></div>`;
+    /* fonds de cases (une par jour, sur toute la hauteur de la ligne) */
+    h+=ds.map((d,i)=>`<div class="gc${d<td?' past':d===td?' td':wd(d)>4?' we':''}" style="grid-column:${i+2};grid-row:${row}/span ${L}"></div>`).join('');
+    for(const sg of segs){const col=sg.done?'#9a978f':colOf(g==='who'?k:([...sg.who.keys()][0]||''));
+      const sub=g==='who'?sg.t.piece:[...sg.who.entries()].map(([w,x])=>`${w.slice(0,2)} ${hh(x)}`).join(' · ');
+      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}" data-ed="${esc(sg.t.id)}" style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · date imposée':''}">${esc(sg.t.titre)}<small>${hh(sg.h)}${sub?' · '+esc(sub):''}</small></button>`}
+    row+=L;
+  }
+  const el=$('gantt');el.className='gantt'+cls;el.style.setProperty('--n',n);el.innerHTML=h;
+  return tot;
 }
 function chartSVG(pl,W,dayItems){
   const td=pl.td,e=t=>{const r=pl.res.get(t.id);return r?r.h:mid(t)*pl.cal.f(t)};
@@ -974,6 +1064,9 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.goroom!==undefined){fb.room=b.dataset.goroom;saveFb();st.s='todo';document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='todo'));location.hash='#taches'}
   else if(b.dataset.day!==undefined){selD=b.dataset.day===selD?'':b.dataset.day;render();if(selD||b.id==='dBack')goTo('dSec')}
   else if(b.dataset.fp!==undefined){fb.pers=b.dataset.fp;saveFb();render()}
+  else if(b.dataset.gnav!==undefined){gOff=b.dataset.gnav==='0'?0:gOff+Number(b.dataset.gnav);render()}
+  else if(b.dataset.gs!==undefined){fb.per=b.dataset.gs;gOff=0;saveFb();render()}
+  else if(b.dataset.gg!==undefined){LS.set('hs_gg',b.dataset.gg);render()}
   else if(b.dataset.popen){setCur(b.dataset.popen);location.hash='#bord'}
   else if(b.dataset.dispo!==undefined)location.hash='#reglages';
   else if(b.dataset.pedit)openPDlg(b.dataset.pedit);
@@ -995,8 +1088,8 @@ function setGo(el,go,tip){if(go){el.dataset.go=go;el.title=tip;el.tabIndex=0;el.
 $('acct').addEventListener('click',e=>{if(e.target.closest('.menu button'))$('acct').open=false});
 document.addEventListener('click',e=>{if($('acct').open&&!$('acct').contains(e.target))$('acct').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('acct').open){$('acct').open=false;$('acct').querySelector('summary').focus()}});
-for(const[id,k]of[['fPer','per'],['fRoom','room'],['fCatB','cat'],['fShow','show']])$(id).addEventListener('change',e=>{fb[k]=e.target.value;saveFb();render()});
-$('fReset').addEventListener('click',()=>{fb={pers:'',per:'7',room:'',cat:'',show:''};saveFb();st.q='';$('q').value='';render()});
+for(const[id,k]of[['fRoom','room'],['fCatB','cat'],['fShow','show']])$(id).addEventListener('change',e=>{fb[k]=e.target.value;saveFb();render()});
+$('fReset').addEventListener('click',()=>{Object.assign(fb,{pers:'',room:'',cat:'',show:''});saveFb();st.q='';$('q').value='';render()});
 $('projSel').addEventListener('change',e=>{setCur(e.target.value);$('q').value='';st.q='';render();scrollTo(0,0)});
 $('q').addEventListener('input',e=>{st.q=e.target.value;render()});
 $('aq').addEventListener('input',e=>{st.aq=e.target.value;render()});
