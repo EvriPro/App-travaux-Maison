@@ -29,6 +29,20 @@ with sync_playwright() as p:
     check('aucune écriture au chargement des 5 vues',w==0,w)
     # --- accueil
     go(pg,'#accueil');check('accueil : cartes projets',pg.locator('[data-card]').count()>=2)
+    # --- heures partagées entre les chantiers
+    import re as _re
+    over=[]
+    for row in pg.eval_on_selector_all('#hWeek .wk','e=>e.map(x=>x.innerText)'):
+        m=_re.search(r'([\d,]+) h\s*/\s*([\d,]+) h',row.replace('\n',' '))
+        if m and float(m.group(1).replace(',','.'))>float(m.group(2).replace(',','.'))+.01:over.append(row)
+    check('chantiers : jamais plus d’heures prévues que d’heures disponibles',not over,over[:1])
+    check('accueil : capacité du samedi = heures réelles (9 h), pas doublée','/ 9 h' in pg.inner_text('#hWeek .wk >> nth=0'),pg.inner_text('#hWeek .wk >> nth=0'))
+    n=nw(pg);pg.click('[data-pdn="p1"]');pg.wait_for_timeout(300)
+    check('priorité des chantiers : ↓ échange l’ordre (2 écritures)',nw(pg)==n+2 and pg.inner_text('[data-card] >> nth=0 >> h3')=='Garage')
+    pg.click('#toastB');pg.wait_for_timeout(300);check('annuler la priorité',pg.inner_text('[data-card] >> nth=0 >> h3')=='Maison')
+    go(pg,'#bord');check('planning : le travail des autres chantiers est visible',pg.locator('#gantt .gb.oth').count()>=1)
+    check('vocabulaire : « chantier » partout','projet' not in pg.inner_text('body').lower(),[l for l in pg.inner_text('body').split('\n') if 'projet' in l.lower()][:2])
+    go(pg,'#accueil')
     pg.click('#addProj');pg.wait_for_timeout(150);check('« + Nouveau projet » ouvre la fenêtre',pg.evaluate("document.getElementById('pDlg').open"));pg.keyboard.press('Escape')
     pg.locator('[data-card]').first.click(position={'x':20,'y':20});pg.wait_for_timeout(300);check('carte projet → Ma semaine',pg.evaluate('location.hash')=='#bord')
     # --- Ma semaine
@@ -126,7 +140,7 @@ with sync_playwright() as p:
     check('renommer une pièce demande confirmation',pg.evaluate("document.getElementById('cDlg').open") and nw(pg)==n)
     pg.click('#cOk');pg.wait_for_timeout(300);check('renommage écrit après confirmation',nw(pg)==n+1)
     pg.fill('[data-ph="0-5"]','8');n=nw(pg);pg.click('#dFrm .pri');pg.wait_for_timeout(300)
-    check('heures enregistrées',nw(pg)==n+1)
+    check('heures enregistrées, communes à tous les chantiers',nw(pg)==n+1 and pg.evaluate('W[W.length-1].id')=='dispo')
     # --- étapes configurables
     go(pg,'#reglages');check('réglages : 8 étapes proposées',pg.locator('#eList .erow').count()==8)
     pg.fill('[data-en="5"]','Menuiserie');pg.fill('[data-eadd="6"]','Finition');pg.press('[data-eadd="6"]','Enter');pg.wait_for_timeout(100)

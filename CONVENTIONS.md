@@ -41,7 +41,7 @@ Exception assumée : le **planning** est regroupé par **Personne** par défaut,
 ## Vocabulaire
 
 - **Personne** (jamais « Qui », « Assigné », « Responsable »)
-- **Pièce**, **Tâche**, **Catégorie**, **Durée**, **Date imposée**, **À commencer à partir du**
+- **Chantier** (jamais « Projet » à l’écran), **Pièce**, **Tâche**, **Catégorie**, **Durée**, **Date imposée**, **À commencer à partir du**
 - **Réglages** (jamais « Paramètres », « Configuration »)
 - Bouton principal d'une page : « + Nouvelle tâche » / « + Nouvel achat » / « + Nouveau projet »
 
@@ -77,3 +77,10 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - Une tâche sans étape reconnue garde sa place dans l'ordre manuel et n'attend personne.
 - Le planning démarre une étape le lendemain de la fin prévue des étapes précédentes de la même pièce.
 - Pas de liens « à faire après » entre tâches, pas d'étapes personnalisables, pas de dépendances entre pièces.
+
+## Heures et plusieurs chantiers
+
+- Les heures appartiennent aux personnes : un seul réglage (reglages/dispo), valable pour tous les chantiers.
+- Un seul calcul de planning pour tous les chantiers en cours ; priorité = ordre dans « Mes chantiers » (↑ ↓ sur l'accueil).
+- Dans le planning d'un chantier, le travail prévu sur les autres chantiers apparaît en gris hachuré.
+- À l'écran on dit « chantier » ; dans le code et les données, le mot reste « projet » (collection projets, champ projet).
