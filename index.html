@@ -424,7 +424,7 @@ button.chipT:hover{background:var(--hov)}
 .task.row:hover,.it.row:hover{background:var(--hov)}
 #bAlerts .al button{border:0;background:none;padding:0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
 #bAlerts .al button:hover{text-decoration-color:currentColor}
-.dh.flash{animation:flash 1.2s}
+.dh.flash,tr.flash{animation:flash 1.2s}
 @keyframes flash{0%,60%{border-color:var(--yel)}}
 .top .lnk{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px}
@@ -649,10 +649,35 @@ details.more[open]{padding-bottom:12px}
 .toast button{height:40px;border:0;border-radius:6px;background:var(--yel);color:var(--onacc);font-weight:600;padding:0 14px}
 .toast button.cl{background:none;color:var(--bg);width:40px;padding:0;font-size:16px}
 .toast button.alt{background:none;color:var(--bg);border:1px solid currentColor}
+/* Repères des concepts : même pastille partout, cliquable vers ce qu'elle désigne */
+.ic{width:14px;height:14px;flex:none;vertical-align:-2px}
+.cp{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 13px/1 Inter,sans-serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;text-decoration:none}
+button.cp{cursor:pointer}button.cp:hover{border-color:var(--ink)}
+.cp small{color:var(--mute);font-size:12px}
+.cp.pc{background:var(--bg)}
+.cp.ac{border-style:dashed;border-color:var(--amb);color:var(--amb)}.cp.ac.recu{border-color:var(--ok);color:var(--ok)}
+.cp.pe{padding-left:3px}.cp.pe .who{min-width:20px;height:20px;font-size:10px;padding:0 4px}
+.cp.mt{border-color:transparent;background:none;padding:0 4px;color:var(--mute)}
+.cp.tk{border-radius:6px}
+.cps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lnkl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--mute);font-size:14px}
+.lnkl.lock{color:var(--amb)}
+.frm .fctx{grid-column:1/-1}
+.fctx{display:grid;gap:8px;padding:10px 12px;border-radius:8px;background:var(--bg);margin-top:-4px}
+.fctx .fpath{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.lr.dep .lt{position:relative;padding-left:26px}
+.lr.dep .lt::before{content:'';position:absolute;left:8px;top:-14px;height:calc(50% + 14px);width:12px;border-left:2px solid var(--amb);border-bottom:2px solid var(--amb);border-bottom-left-radius:7px;opacity:.7}
+.lr.dep.done .lt::before{border-color:var(--line)}
+.lt .ach{display:inline-flex;align-items:center;gap:4px}
+.gb .gbp{opacity:.8;font-weight:400}
+.gh .gliv{display:inline-flex;color:var(--amb);margin-left:4px}
+.gl .glh{font-weight:400;font-size:13px;text-align:left;padding:0;min-height:0;height:auto}
+.why{display:flex;gap:6px;align-items:flex-start;color:var(--mute);font-size:14px;margin:4px 0 8px}
 </style>
 <dialog id="dlg">
   <form id="frm" class="frm">
     <h2 id="dlgT">Tâche</h2>
+    <div id="fCtx" class="full fctx" hidden></div>
     <label class="full">Ce qu’il faut faire<input id="fTitre" required placeholder="ex. Peindre le plafond"></label>
     <label>Pièce<input id="fPiece" list="dlPieces" required placeholder="ex. Salon"></label>
     <label>Personne<select id="fQui"></select></label>
@@ -817,6 +842,16 @@ const personOf=t=>{const q=norm(t.qui);return q?people(t.projet).find(p=>norm(p.
 /* Une couleur par personne, dans l'ordre des disponibilités (laiton, bleu ardoise, sauge, prune). */
 const PCOL=['#2f6db5','#8a3fa0','#0f7b7b','#c25a12'];
 const colOf=n=>{const i=people().findIndex(p=>norm(p.nom)===norm(n));return i<0?'#6b6b6b':PCOL[i%PCOL.length]};
+const IC={piece:'<path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/><path d="M6.5 13V9.5h3V13"/>',achat:'<path d="M1.5 2.5h2l1.6 7.5h7l1.4-5.5H4.3"/><circle cx="6" cy="13" r="1"/><circle cx="11.5" cy="13" r="1"/>',
+  cal:'<rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/>',lock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
+  unlock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/>',clock:'<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+/* Pastilles : Pièce (maison), Achat (chariot, pointillés), Personne (sa couleur), Tâche. Un clic mène à ce qu'elles désignent. */
+const chipP=n=>`<button type="button" class="cp pc" data-goroom="${esc(n)}" title="Ouvrir la pièce « ${esc(n)} »">${ic('piece')}${esc(n)}</button>`;
+const achSt=a=>a.fait||a.sa==='recu'?'reçu':a.sa==='commande'?'commandé'+(a.liv?', livré le '+fmtJ(a.liv):''):'à commander';
+const chipA=(a,st)=>`<button type="button" class="cp ac${a.fait||a.sa==='recu'?' recu':''}" data-ed="${esc(a.id)}" title="Ouvrir l’achat">${ic('achat')}${esc(a.titre)}${st?` <small>· ${esc(achSt(a))}</small>`:''}</button>`;
+const chipW=n=>n?`<button type="button" class="cp pe" data-gopers="${esc(n)}" title="Voir les heures de ${esc(n)}">${badge(n)}${esc(n)}</button>`:'';
+const chipT=t=>`<button type="button" class="cp tk" data-ed="${esc(t.id)}" title="Ouvrir la tâche">${esc(t.titre)}</button>`;
 const badge=(n,s)=>`<span class="who${s?' s':''}" style="background:${colOf(n)}" title="${esc(n)}">${esc(String(n).slice(0,2))}</span>`;
 function capOf(p,day,pid=cur){let h=num(p.h[wd(day)]);for(const e of dsp(pid).exc||[])if(e.du&&day>=e.du&&day<=(e.au||e.du)&&(!e.qui||norm(e.qui)===norm(p.nom)))h=num(e.h);return h}
 
@@ -1001,18 +1036,21 @@ function listHTML(opt){
   if(!vis.length)return'';
   const byOrdre=(a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre);
   const SK={titre:t=>norm(t.titre),qui:t=>norm((personOf(t)||{}).nom||t.qui||'~'),dur:t=>mid(t)||1e9,date:t=>t.date||'9999'};
-  const cmp=opt.room?(a,b)=>(!!a.fait-!!b.fait)||byOrdre(a,b):lsort?(a,b)=>{const x=SK[lsort.k](a),y=SK[lsort.k](b);return(x<y?-1:x>y?1:0)*lsort.d||byOrdre(a,b)}:byOrdre;
+  /* Dans une pièce, une tâche qui attend un achat de la même pièce se range juste sous lui, reliée par un trait. */
+  const par={};if(opt.room)for(const t of vis){const a=!t.fait&&t.attend&&vis.find(x=>x.id===t.attend);if(a&&!a.fait&&a.sa!=='recu')par[t.id]=a}
+  const rk=t=>{const a=par[t.id];return a?[num(a.ordre),1,num(t.ordre)]:[num(t.ordre),0,0]};
+  const cmp=opt.room?(a,b)=>(!!a.fait-!!b.fait)||(()=>{const x=rk(a),y=rk(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0})():lsort?(a,b)=>{const x=SK[lsort.k](a),y=SK[lsort.k](b);return(x<y?-1:x>y?1:0)*lsort.d||byOrdre(a,b)}:byOrdre;
   const canDrag=canWrite&&!lsort&&(opt.room||lv.includes('piece'));
   const line=t=>{const late=!t.fait&&t.date&&t.date<td,p=personOf(t),dur=durTxt(t);
-    const a=t.attend&&all.find(x=>x.id===t.attend),wait=a&&!a.fait&&a.sa!=='recu'?`<small class="wait">En attente de l’achat « ${esc(a.titre)} » · ${ST[a.sa||''].toLowerCase()}</small>`:'';
+    const a=t.attend&&all.find(x=>x.id===t.attend),wait=a&&!a.fait&&a.sa!=='recu'?`<small class="wait lnkl lock">${ic('lock')}${par[t.id]?'attend l’achat ci-dessus':'attend '+chipA(a,1)}</small>`:'';
     const qui=p?`${badge(p.nom)} ${esc(p.nom)}`:t.qui?esc(t.qui):'<span class="ph">+ qui</span>';
     const dCell=lEdit===t.id?`<input class="ldin" data-ldin="${esc(t.id)}" value="${esc(num(t.max)?(num(t.min)===num(t.max)?num(t.min):num(t.min)+'-'+num(t.max)):'')}" placeholder="ex. 3 ou 2-4" aria-label="Durée en heures">`
       :`<button type="button" class="ld" data-ld="${esc(t.id)}" ${canWrite?'':'disabled'} title="Modifier la durée">${dur?esc(dur):'<span class="ph">+ durée</span>'}</button>`;
-    return`<div class="lr row${t.fait?' done':''}${sel.has(t.id)?' sel':''}" data-id="${esc(t.id)}">
+    return`<div class="lr row${t.fait?' done':''}${sel.has(t.id)?' sel':''}${par[t.id]?' dep':''}" data-id="${esc(t.id)}">
       ${opt.room?'<span></span>':`<label class="lsel" title="Sélectionner"><input type="checkbox" data-sel="${esc(t.id)}" ${sel.has(t.id)?'checked':''} aria-label="Sélectionner ${esc(t.titre)}"></label>`}
       <button class="ck" data-ck="${esc(t.id)}" aria-pressed="${!!t.fait}" aria-label="${t.fait?'Marquer à faire':'Marquer fait'} : ${esc(t.titre)}" ${canWrite?'':'disabled'}><span></span></button>
       ${canDrag?`<span class="hdl" data-hdl="${esc(t.id)}" title="Glisser pour changer l’ordre (le planning suit cet ordre)" aria-hidden="true">⋮⋮</span>`:'<span></span>'}
-      <div class="lt"><div class="ltt">${t.cat==='Achat'?'<span class="ach">Achat</span>':''}${ttl(t)}</div>${t.cat==='Achat'&&!t.fait?(()=>{const deb=all.filter(x=>x.attend===t.id&&!x.fait);return`<small>${t.sa==='commande'?'commandé'+(t.liv?', livraison '+esc(fmtJ(t.liv)):''):'à commander'}${deb.length?' · débloque : '+deb.map(x=>esc(x.titre)).join(', '):''}</small>`})():''}${!opt.room&&!lv.includes('piece')?`<small>${esc(t.piece)}</small>`:''}${wait}</div>
+      <div class="lt"><div class="ltt">${t.cat==='Achat'?`<span class="ach">${ic('achat')}Achat</span>`:''}${ttl(t)}</div>${t.cat==='Achat'&&!t.fait?(()=>{const deb=all.filter(x=>x.attend===t.id&&!x.fait),ail=deb.filter(x=>!opt.room||x.piece!==opt.room);return`<small class="lnkl">${t.sa==='commande'?'commandé'+(t.liv?', livré le '+esc(fmtJ(t.liv)):''):'à commander'}${deb.length?` · ${ic('lock')}débloque ${deb.length} tâche${deb.length>1?'s':''}${opt.room&&deb.length>ail.length?' ci-dessous':''}${ail.length?' '+ail.map(x=>chipT(x)+' '+chipP(x.piece)).join(' '):''}`:''}</small>`})():''}${!opt.room&&!lv.includes('piece')?`<small>${esc(t.piece)}</small>`:''}${wait}</div>
       <button type="button" class="lq" data-lq="${esc(t.id)}" ${canWrite?'':'disabled'} title="Changer qui s’en occupe">${qui}</button>
       ${dCell}
       <span class="ldt${late?' late':''}">${late?'en retard · ':''}${t.date&&!t.fait?esc(fmtD(t.date)):''}</span></div>`};
@@ -1315,7 +1353,7 @@ function weekHTML(pl,f,W){
   const chips=`<div class="wch" role="group" aria-label="Pour qui">${['',...P.map(p=>p.nom)].map(n=>`<button type="button" data-moi="${esc(n)}" aria-pressed="${me===n}">${n?badge(n)+' '+esc(n):'Tout le monde'}</button>`).join('')}</div>`;
   const n0=nexts[0],r0=n0&&pl.res.get(n0.t.id);
   $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}`+(n0?`
-    <div class="nx"><small>${esc(n0.t.piece)} · ${dl(n0.d)} · ${r0&&r0.est?'≈ 2 h (à estimer)':hh(r0?r0.h:mid(n0.t))}${me?'':' · '+esc(n0.who)}</small>
+    <div class="nx"><div class="cps">${chipP(n0.t.piece)}<span class="cp mt">${ic('cal')}${dl(n0.d)}</span><span class="cp mt">${ic('clock')}${r0&&r0.est?'≈ 2 h (à estimer)':hh(r0?r0.h:mid(n0.t))}</span>${me?'':chipW(n0.who)}</div>
       <h3>${esc(n0.t.titre)}</h3>
       <div class="nxb">${canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}" title="La tâche passe au jour suivant, le planning se recale">Pas maintenant</button><button type="button" data-bloque="${esc(n0.t.id)}">C’est bloqué</button>`:''}<button type="button" class="lk" data-ed="${esc(n0.t.id)}">Ouvrir</button></div></div>
     ${nexts.length>1?`<p class="nxs">Ensuite : ${nexts.slice(1).map(n=>`<button type="button" class="lk" data-ed="${esc(n.t.id)}">${esc(n.t.titre)}</button> <small>(${dl(n.d)})</small>`).join(' · ')}</p>`:''}`
@@ -1326,6 +1364,9 @@ function weekHTML(pl,f,W){
   const ach=tasks.filter(isAchat),bud=ach.reduce((a,t)=>a+prevu(t),0),paid=ach.reduce((a,t)=>a+num(t.pp),0),plaf=num((curProj()||{}).plafond);
   $('wFin').innerHTML=`<div class="dh"><h2>Fin des travaux</h2></div>
     <p class="fin">${f.far?'dans plus de 2 ans':f.e?fmtJ(f.e):W.some(t=>!t.fait)?'à estimer':'terminé'}</p>
+    ${f.e?(()=>{const rem=W.filter(t=>!t.fait),hR=rem.reduce((s,t)=>{const r=pl.res.get(t.id);return s+(r&&r.st!=='bloque'&&r.st!=='nodispo'?r.h:0)},0),nP=new Set(rem.map(t=>t.piece)).size;
+      let wk=0;for(let i=0;i<7;i++)wk+=pl.capTot(addD(td,i));const np=people().filter(p=>p.h.some(x=>num(x)>0)).length;
+      return wk?`<p class="why">${ic('clock')}<span>Pourquoi cette date : environ ${hh(hR)} de travail dans ${nP} pièce${nP>1?'s':''}, à raison de ${hh(wk)} par semaine${np===2?' à vous deux':np>2?' à '+np:''}${ry.ok&&Math.abs(ry.r-1)>.05?' (à votre rythme réel)':''}.</span></p>`:''})():''}
     ${late&&!ok?`<div class="moved"><p><b>Le planning a bougé.</b> Au rythme prévu, ce serait le ${fmtJ(fp.e)}. Ces deux dernières semaines, vous avez pu faire ${Math.round(ry.r*100)} % des heures prévues : la date s’est recalée toute seule. Pas de panique, c’est fait pour ça.</p>
       <div class="nxb"><button type="button" data-ryok="${esc(f.e)}">D’accord, on garde ce rythme</button>${canWrite?'<button type="button" data-rattrape>Je rattrape : ajouter des heures</button>':''}</div></div>`
       :fast?`<p class="muted">Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p>`
@@ -1340,7 +1381,7 @@ function weekHTML(pl,f,W){
   $('wBuy').hidden=!items.length;
   $('wBuy').innerHTML=`<div class="dh"><h2>Achats à prévoir</h2><span>sans eux, ces tâches attendent</span></div><ul class="buy">`+items.slice(0,6).map(({a,deb})=>`<li>
     <button type="button" class="sach ${a.sa||'todo'}" data-sacyc="${esc(a.id)}" ${canWrite?'':'disabled'} title="Changer le statut">${a.sa==='commande'?'Commandé':'À commander'}</button>
-    <span><button type="button" class="lk" data-ed="${esc(a.id)}"><b>${esc(a.titre)}</b></button> <small>· ${esc(a.piece)}${a.sa==='commande'&&a.liv?' · livraison '+fmtJ(a.liv):''}</small><br><small class="muted">débloque : ${deb.map(t=>esc(t.titre)).join(', ')}</small></span></li>`).join('')+'</ul>';
+    <span class="cps">${chipA(a)}${chipP(a.piece)}${a.sa==='commande'&&a.liv?`<span class="cp mt">${ic('cal')}livré le ${fmtJ(a.liv)}</span>`:''}<span class="lnkl lock" style="flex-basis:100%">${ic('lock')}débloque ${deb.map(chipT).join('')}</span></span></li>`).join('')+'</ul>';
 }
 
 /* ---------- Planning façon Gantt ---------- */
@@ -1408,14 +1449,14 @@ function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge}){
   const rowsM=new Map();for(const x of items)rowsM.set(keyOf(x),vals(x));
   if(one==='qui')for(const p of selPeople()||P)if(!rowsM.has(JSON.stringify([p.nom])))rowsM.set(JSON.stringify([p.nom]),[p.nom]);
   const rowsK=[...rowsM.keys()].sort((A,B)=>{const a=rowsM.get(A),b=rowsM.get(B);for(let i=0;i<lv.length;i++){const c=gSort(lv[i])(a[i],b[i]);if(c)return c}return 0});
-  const M=per===30,cls=M?' m':per===14?' w2':'';
+  const M=per===30,cls=M?' m':per===14?' w2':'',livs=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa==='commande'&&a.liv);
   let h=`<div class="gh">${lv.map(l=>GBL[l]).join(' › ')}</div>`+ds.map((d,i)=>{const it=d>=td?dayItems(d):[],u=it.reduce((s,x)=>s+x.h,0),c=capD(d),dd=D(d);
     const lab=M?`${JOURS[wd(d)].slice(0,2)} ${dd.getUTCDate()}`:`${JOURS[wd(d)]} ${dd.getUTCDate()}`;
-    const inner=`<b>${lab}</b>${d>=td&&!M?`<small>${hh(u)} / ${hh(c)}</small>${gauge(u,c)}`:''}`;
+    const lv2=livs.filter(a=>a.liv===d),inner=`<b>${lab}${lv2.length?`<span class="gliv" title="Livraison : ${esc(lv2.map(a=>a.titre).join(', '))}">${ic('achat')}</span>`:''}</b>${d>=td&&!M?`<small>${hh(u)} / ${hh(c)}</small>${gauge(u,c)}`:''}`;
     return d>=td?`<button type="button" class="gh${d===td?' td':''}${selD===d?' sel':''}" data-day="${d}" title="${fmtJ(d)} : ${hh(u)} prévues sur ${hh(c)} possibles. Clique pour voir ce jour en détail.">${inner}</button>`
       :`<div class="gh${d===td?' td':''}" title="${d===td?'Aujourd’hui, ':''}${fmtJ(d)}">${inner}</div>`}).join('');
   $('gLeg').innerHTML=P.map(p=>`<span class="sw"><span class="mb" style="background:${colOf(p.nom)}"></span>${esc(p.nom)}</span>`).join('')
-    +'<span class="sep"></span><span class="sw"><span class="mb late"></span>en retard</span><span class="sw"><span class="mb fix"></span>date imposée</span><span class="sw"><span class="mb done"></span>déjà faite</span>';
+    +'<span class="sep"></span><span class="sw"><span class="mb late"></span>en retard</span><span class="sw"><span class="mb fix"></span>date imposée</span><span class="sw"><span class="mb done"></span>déjà faite</span><span class="sw" style="color:var(--amb)">'+ic('achat')+'<span style="color:var(--ink)">livraison prévue</span></span>';
   if(!rowsK.length)return $('gantt').innerHTML=h+'<div class="gempty">Rien à afficher sur cette période.</div>',$('gantt').className='gantt'+cls,$('gantt').style.setProperty('--n',n),tot;
   let row=2;
   for(const k of rowsK){
@@ -1434,12 +1475,13 @@ function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge}){
     const dk=JSON.stringify(Object.fromEntries(lv.map((l,i)=>[l,kv[i]])));
     const hRow=mine.filter(x=>!x.done).reduce((s,x)=>s+x.h,0);
     const pp=one==='qui'&&rowWho?P.find(p=>p.nom===rowWho):null,capRow=pp?ds.filter(d=>d>=td).reduce((s,d)=>s+capOf(pp,d)*ry.r,0):0;
-    h+=`<div class="gl" style="grid-row:${row}/span ${L}">${lbl}<small>${hh(hRow)} prévues${capRow?` / ${hh(capRow)}`:''}</small></div>`;
+    const wkRow=pp?[0,1,2,3,4,5,6].reduce((s,i)=>s+capOf(pp,addD(td,i)),0):0;
+    h+=`<div class="gl" style="grid-row:${row}/span ${L}">${lbl}<small>${hh(hRow)} prévues${capRow?` / ${hh(capRow)}`:''}</small>${pp&&canWrite?`<button type="button" class="lk glh" data-gopers="${esc(pp.nom)}" title="Voir ou changer les heures de ${esc(pp.nom)}">${hh(wkRow)} par semaine</button>`:''}</div>`;
     /* fonds de cases (une par jour, sur toute la hauteur de la ligne) */
     h+=ds.map((d,i)=>`<div class="gc${d<td?' past':d===td?' td':wd(d)>4?' we':''}" data-gd="${d}" data-gk="${esc(dk)}" style="grid-column:${i+2};grid-row:${row}/span ${L}"${d>=td&&canWrite?` title="Clique pour ajouter une tâche ici"`:''}></div>`).join('');
     for(const sg of segs){const col=sg.done?'#9a978f':colOf(qi>=0?rowWho:([...sg.who.keys()][0]||''));
       const sub=[lv.includes('piece')?'':sg.t.piece,qi>=0?'':[...sg.who.entries()].map(([w,x])=>`${w.slice(0,2)} ${hh(x)}`).join(' · ')].filter(Boolean).join(' · ');
-      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sub?' · '+esc(sub):''}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · date imposée':''}${sg.done||!canWrite?'':' — glisse pour déplacer (appui long sur téléphone)'}">${esc(sg.t.titre)}</button>`}
+      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sub?' · '+esc(sub):''}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · date imposée':''}${sg.done||!canWrite?'':' — glisse pour déplacer (appui long sur téléphone)'}">${esc(sg.t.titre)}${lv.includes('piece')?'':`<span class="gbp"> · ${esc(sg.t.piece)}</span>`}</button>`}
     h+=`<div class="gsp" style="grid-row:${row+L-1};grid-column:2"></div>`;
     row+=L;
   }
@@ -1495,7 +1537,8 @@ function renderAchats(rs){
       const late=t.sa==='commande'&&t.liv&&t.liv<td;
       const sub=[st.g==='mag'?t.piece:(t.mag||''),t.sa==='commande'&&t.liv?(late?'livraison en retard ('+fmtD(t.liv)+')':'livraison prévue '+fmtD(t.liv)):''].filter(Boolean);
       const px=num(t.pp)?`${num(t.pe)&&num(t.pe)!==num(t.pp)?`<s>${eur(num(t.pe))}</s> `:''}<b>${eur(num(t.pp))}</b><br><small>payé</small>`:num(t.pe)?`≈ ${eur(num(t.pe))}<br><small>estimé</small>`:'<small>pas de prix</small>';
-      return`<div class="it row"><div>${ttl(t)}<div class="meta">${sub.map((x,i)=>`<span class="${i===1&&late?'late':''}">${esc(x)}</span>`).join('')}</div></div><div class="px">${px}</div>`+
+      const deb=tasks.filter(x=>x.attend===t.id&&!x.fait);
+      return`<div class="it row"><div>${ttl(t)}<div class="meta">${st.g==='mag'?chipP(t.piece):''}${sub.slice(st.g==='mag'?1:0).map((x,i)=>`<span class="${late&&x.startsWith('livraison en retard')?'late':''}">${esc(x)}</span>`).join('')}</div>${deb.length&&!t.fait&&t.sa!=='recu'?`<div class="lnkl lock">${ic('lock')}débloque ${deb.map(chipT).join('')}</div>`:''}</div><div class="px">${px}</div>`+
       (canWrite?`<div class="st3" role="group" aria-label="Statut de ${esc(t.titre)}">${Object.entries(ST).map(([v,l])=>`<button data-sa="${v}" data-v="${v}" data-id="${esc(t.id)}" aria-pressed="${(t.sa||'')===v}">${l}</button>`).join('')}</div>`:`<div class="meta">${ST[t.sa||'']}</div>`)+`</div>`}).join('')+`</div>`}).join('')||`<p class="empty">${items.length?'Aucun achat ne correspond.':'Aucun achat pour l’instant. Clique sur « + Nouvel achat » en haut pour noter le premier.'}</p>`;
 }
 
@@ -1555,6 +1598,8 @@ async function change(t,nx,msg,x){const prev=clean(t);Object.assign(t,nx);render
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.closest('#fCtx')&&!b.dataset.ed)$('dlg').close();
+  if(b.closest('#fCtx')&&b.dataset.ed){$('dlg').close();openDlg(b.dataset.ed);return}
   const seg=b.closest('.seg');if(seg)seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   if(b.dataset.s){st.s=b.dataset.s;render()}
   else if(b.dataset.a){st.a=b.dataset.a;render()}
@@ -1580,7 +1625,9 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.hideav!==undefined)$('avance').hidden=true;
   else if(b.dataset.newtask!==undefined)openDlg(null);
   else if(b.dataset.allal!==undefined){alAll=true;render()}
-  else if(b.dataset.goroom!==undefined){pieceOpen=b.dataset.goroom;location.hash='#taches'}
+  else if(b.dataset.goroom!==undefined){pieceOpen=b.dataset.goroom;if(location.hash==='#taches'){render();scrollTo(0,0)}else location.hash='#taches'}
+  else if(b.dataset.gopers!==undefined){const n=b.dataset.gopers;if(!canWrite)return;if(location.hash!=='#reglages')location.hash='#reglages';
+    setTimeout(()=>{goTo('dFrm');const i=[...document.querySelectorAll('[data-pn]')].find(x=>norm(x.value)===norm(n));if(i){i.focus({preventScroll:true});const tr=i.closest('tr');tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}},80)}
   else if(b.dataset.day!==undefined){selD=b.dataset.day===selD?'':b.dataset.day;render();if(selD)goTo('dSec')}
   else if(b.dataset.fp!==undefined){fb.f.qui=b.dataset.fp?[b.dataset.fp]:[];saveFb();render()}
   else if(b.dataset.gnav!==undefined){gOff=b.dataset.gnav==='0'?0:gOff+Number(b.dataset.gnav);render()}
@@ -1666,8 +1713,23 @@ function openDlg(id,pre){
   $('fAtt').innerHTML='<option value="">Rien, peut commencer</option>'+ach.map(a=>`<option value="${esc(a.id)}">${esc(a.titre)} (${esc(a.piece)}) · ${ST[a.sa||''].toLowerCase()}</option>`).join('');$('fAtt').value=t.attend&&ach.some(a=>a.id===t.attend)?t.attend:'';
   set('fMag',t.mag);set('fSt',t.sa||'');set('fPe',num(t.pe)||'');set('fPp',num(t.pp)||'');set('fLiv',t.liv);
   $('fMoreD').open=view()==='achats'||!!(t.date||t.debut||t.attend||t.note||num(t.hr)||t.mag||t.sa||num(t.pe)||num(t.pp)||t.liv||t.cat==='Achat');
+  $('fCtx').hidden=!id;if(id)$('fCtx').innerHTML=ctxHTML(t);
   $('dlg').showModal();$('fTitre').focus();
 }
+/* Où se trouve la tâche : chemin, ce qu'elle attend, quand elle est prévue, ce qu'elle débloque. */
+function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=[];
+  L.push(`<div class="fpath">${esc(pr.nom||'')} › ${chipP(t.piece)}</div>`);
+  const a=t.attend&&all.find(x=>x.id===t.attend);
+  if(a)L.push(`<div class="lnkl${a.fait||a.sa==='recu'?'':' lock'}">${ic(a.fait||a.sa==='recu'?'unlock':'lock')}${a.fait||a.sa==='recu'?'Débloquée par':'Attend'} ${chipA(a,1)}</div>`);
+  if(t.fait)L.push(`<div class="lnkl">${ic('cal')}${t.cat==='Achat'?'Reçu':'Faite'}${t.faitLe?' le '+fmtJ(t.faitLe):''}</div>`);
+  else if(t.cat==='Achat'){L.push(`<div class="lnkl">${ic('cal')}${esc(achSt(t).replace(/^./,c=>c.toUpperCase()))}</div>`)}
+  else{const r=plan(t.projet||cur).res.get(t.id);
+    if(r&&r.start){const who=[...new Set(r.parts.map(x=>x.who))];L.push(`<div class="lnkl">${ic('cal')}Prévue ${r.start===r.end?'le '+fmtJ(r.start):'du '+fmtJ(r.start)+' au '+fmtJ(r.end)}${who.map(chipW).join('')}</div>`)}
+    else if(r&&r.st==='bloque')L.push(`<div class="lnkl lock">${ic('cal')}Pas encore dans le planning : achat ${esc(r.why)}.</div>`)
+    else if(r&&r.st==='nodispo')L.push(`<div class="lnkl">${ic('cal')}Pas encore dans le planning : personne n’a d’heures dans ce projet.</div>`)}
+  const deb=all.filter(x=>x.attend===t.id&&!x.fait);
+  if(deb.length)L.push(`<div class="lnkl">${ic('unlock')}Débloque ${deb.map(chipT).join('')}</div>`);
+  return L.join('')}
 $('frm').addEventListener('submit',async e=>{
   e.preventDefault();const piece=$('fPiece').value.trim(),titre=$('fTitre').value.trim();if(!piece||!titre)return;
   let mn=num($('fMin').value),mx=num($('fMax').value);if(mx<mn)mx=mn;
