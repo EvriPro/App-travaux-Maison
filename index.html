@@ -58,13 +58,24 @@ button{cursor:pointer}
 .opanel,.osug{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px #0003}
 .opanel{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 10px;padding:10px;min-width:min(560px,92vw);left:auto}
 .opanel h4{margin:4px 6px 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
-.opanel button,.osug button{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;border:0;background:none;text-align:left;padding:0 8px;border-radius:5px;font-size:15px}
-.opanel button:hover,.osug button:hover,.osug button.on{background:light-dark(#f4f3ef,#2a2927)}
+.opanel button{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;border:0;background:none;text-align:left;padding:0 8px;border-radius:5px;font-size:15px}
+.opanel button:hover{background:light-dark(#f4f3ef,#2a2927)}
 .opanel button[aria-pressed=true]::before{content:"✓";color:var(--ok);font-weight:700;width:12px}
 .opanel button[aria-pressed=false]::before{content:"";width:12px}
 .opanel .clr{grid-column:1/-1;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
-.osug{padding:6px;max-height:60vh;overflow:auto}.osug b{font-weight:600}
-.osug button.sub{padding-left:30px;color:var(--ink);font-size:14px;min-height:32px}
+.osug{padding:6px;max-height:65vh;overflow:auto}
+.osug .sgg+.sgg{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.osug button.sgf{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:40px;border:0;background:none;border-radius:6px;padding:0 10px;text-align:left;font-size:15px;color:var(--ink)}
+.osug button.sgf:hover{background:none}
+.osug button.sgf.on{background:light-dark(#f3ede2,#2e2920);box-shadow:inset 3px 0 0 var(--yel)}
+.osug .ic{font-size:16px;text-align:center}
+.osug .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.osug .tx b{font-weight:600}
+.osug small{color:var(--mute);font-size:13px;white-space:nowrap}
+.osug button.sub{min-height:34px;font-size:14px}
+.osug button.sub .tx{padding-left:8px;border-left:2px solid var(--line);display:flex;align-items:center;gap:6px}
+.osug .sgg.none .sgf{color:var(--mute)}.osug .sgg.none b{font-weight:500}
+.osug .sgh{margin:6px 10px 2px;color:var(--mute);font-size:12px}
 .facet span em{font-style:normal;color:var(--mute);margin:0 3px}
 .opanel{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .opanel hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
@@ -939,11 +950,23 @@ function renderFilters(v){
 }
 function suggest(){const q=$('q').value.trim(),box=$('oSug');if(!q){box.hidden=true;return}
   const n=norm(q),cats=[...new Set(tasks.map(t=>t.cat).filter(c=>c&&c!=='Achat'))].sort();
+  const val={titre:t=>t.titre,qui:t=>((personOf(t)||{}).nom||'')+' '+(t.qui||''),piece:t=>t.piece,cat:t=>t.cat||''};
+  const cnt=(k,x)=>tasks.filter(t=>t.cat!=='Achat'&&inc(val[k](t),x)).length;
+  const ICO={titre:'📝',qui:'👤',piece:'🏠',cat:'🏷'};
   const sub={qui:people().map(p=>p.nom),piece:rooms().map(x=>x.n),cat:cats,titre:[]};
-  let o='',i=0;
-  for(const k in FLD){o+=`<button type="button" class="${i++?'':'on'}" data-sgf="${k}" data-ov="${esc(q)}">Rechercher <b>${FLD[k]}</b> pour : <b>${esc(q)}</b></button>`;
-    for(const x of sub[k].filter(x=>norm(x).includes(n)).slice(0,5))o+=`<button type="button" class="sub" data-sgf="${k}" data-ov="${esc(x)}">${k==='qui'?badge(x,true)+' ':''}${esc(x)}</button>`}
-  box.innerHTML=o;box.hidden=false;$('oPanel').hidden=true}
+  const nb=c=>`<small>${c} tâche${c>1?'s':''}</small>`;
+  /* champs avec des résultats d'abord ; « Tâche » reste proposée même sans résultat, en dernier */
+  const gs=Object.keys(FLD).map(k=>{const exact=sub[k].find(x=>norm(x)===n);return{k,c:cnt(k,q),exact,subs:sub[k].filter(x=>norm(x).includes(n)&&norm(x)!==n).slice(0,5)}})
+    .filter(g=>g.c||g.k==='titre').sort((a,b)=>(b.c>0)-(a.c>0)||(b.exact?1:0)-(a.exact?1:0));
+  let o='',sel=null;
+  for(const g of gs){const {k,c,exact,subs}=g;
+    if(!sel&&c)sel=!exact&&subs.length===1?'s:'+k+':'+subs[0]:'g:'+k;
+    o+=`<div class="sgg${c?'':' none'}"><button type="button" class="sgf" data-key="g:${k}" data-sgf="${k}" data-ov="${esc(exact||q)}"><span class="ic">${ICO[k]}</span><span class="tx"><b>${FLD[k]}</b> ${exact?'est':'contient'} « ${esc(exact||q)} »</span>${c?nb(c):'<small>aucune tâche</small>'}</button>`;
+    for(const x of subs)o+=`<button type="button" class="sgf sub" data-key="s:${k}:${esc(x)}" data-sgf="${k}" data-ov="${esc(x)}"><span class="ic"></span><span class="tx">${k==='qui'?badge(x,true)+' ':''}${esc(x)}</span>${nb(cnt(k,x))}</button>`;
+    o+='</div>'}
+  if(!sel)sel='g:titre';
+  box.innerHTML=o+`<p class="sgh">↑ ↓ pour choisir · Entrée pour valider · Échap pour fermer</p>`;for(const x of box.querySelectorAll('.sgf'))if(x.dataset.key===sel)x.classList.add('on');box.hidden=false;$('oPanel').hidden=true}
+$('oSug').addEventListener('mousemove',e=>{const b=e.target.closest('.sgf');if(!b||b.classList.contains('on'))return;$('oSug').querySelectorAll('.sgf').forEach(x=>x.classList.toggle('on',x===b))});
 $('q').addEventListener('input',suggest);
 $('q').addEventListener('keydown',e=>{const box=$('oSug'),bs=[...box.querySelectorAll('button')],i=bs.findIndex(b=>b.classList.contains('on'));
   if(e.key==='Enter'){e.preventDefault();const b=bs[i>=0?i:0];if(b&&!box.hidden)b.click()}
