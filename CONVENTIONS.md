@@ -84,3 +84,7 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - Un seul calcul de planning pour tous les chantiers en cours ; priorité = ordre dans « Mes chantiers » (↑ ↓ sur l'accueil).
 - Dans le planning d'un chantier, le travail prévu sur les autres chantiers apparaît en gris hachuré.
 - À l'écran on dit « chantier » ; dans le code et les données, le mot reste « projet » (collection projets, champ projet).
+
+## Fournitures
+- Les fournitures d'une tâche se notent dans la tâche (bloc « Fournitures » de la fiche). Données : `t.attends[]` (l'ancien `t.attend` reste lu, jamais migré automatiquement). Lire via `besoins(t)` / `needs(t,aid)`.
+- Dans une pièce, elles s'affichent en pastilles sur la ligne de la tâche ; les achats reliés à aucune tâche vont dans « Autres achats ».
