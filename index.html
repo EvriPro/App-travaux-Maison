@@ -677,6 +677,8 @@ button.chp{cursor:pointer}button.chp:hover{border-color:var(--ink)}
 .gb .gbp{opacity:.8;font-weight:400}
 .gh .gliv{display:inline-flex;color:var(--amb);margin-left:4px}
 .gl .glh{font-weight:400;font-size:13px;text-align:left;padding:0;min-height:0;height:auto}
+.rh2.etp{align-items:center;margin-top:18px}.rh2 .etn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600}
+.etph{display:block}.etph .ic{vertical-align:-2px}
 .why{display:flex;gap:6px;align-items:flex-start;color:var(--mute);font-size:14px;margin:4px 0 8px}
 </style>
 <dialog id="dlg">
@@ -686,13 +688,14 @@ button.chp{cursor:pointer}button.chp:hover{border-color:var(--ink)}
     <label class="full">Ce qu’il faut faire<input id="fTitre" required placeholder="ex. Peindre le plafond"></label>
     <label>Pièce<input id="fPiece" list="dlPieces" required placeholder="ex. Salon"></label>
     <label>Personne<select id="fQui"></select></label>
+    <label class="full">Catégorie<input id="fCat" list="dlCats" placeholder="ex. Carrelage" autocomplete="off"></label>
+    <p class="hint full etph" id="fEtp"></p>
     <fieldset class="full fs dur"><legend>Combien de temps ça va prendre ? (en heures)</legend>
       <label>Au moins<input id="fMin" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex. 3"></label>
       <label>Au plus<input id="fMax" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex. 5"></label>
-      <p class="hint full">Sans durée, l’app ne peut pas placer la tâche dans le planning. Si tu sais exactement, mets deux fois le même chiffre.</p>
+      <p class="hint full">Pas d’idée ? Laisse vide : l’app compte 2 h en attendant. Si tu sais exactement, mets deux fois le même chiffre.</p>
     </fieldset>
     <details class="full more" id="fMoreD"><summary>Plus de détails <small>(date imposée, achat, prix, note…)</small></summary><div class="moreg">
-    <label>Catégorie <small>(facultatif)</small><input id="fCat" list="dlCats" placeholder="ex. Peinture"></label>
     <label>Date imposée <small>(facultatif, tout le travail ce jour-là)</small><input id="fDate" type="date"></label>
     <label>À commencer à partir du <small>(facultatif)</small><input id="fDebut" type="date"></label>
     <label class="full">À faire seulement après réception de<select id="fAtt"><option value="">Rien, on peut commencer quand on veut</option></select></label>
@@ -797,6 +800,29 @@ const fmtH=(a,b)=>{a=Math.round(a);b=Math.round(b);return a===b?a+' h':a+'–'+b
 const fmtD=s=>s?fmtJ(s):'';
 const EUR=new Intl.NumberFormat('fr-BE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
 const eur=v=>EUR.format(Math.round(v));
+/* ---------- Étapes du chantier ---------- */
+/* Dans une pièce, une tâche ne commence pas avant la fin prévue des étapes précédentes. L'étape vient de la catégorie. */
+const ETAPES=['Démolition','Plomberie et électricité','Murs, isolation, plâtre','Sols','Carrelage','Menuiserie et équipements','Peinture','Finitions et nettoyage'];
+/* [catégorie proposée, étape, mots-clés (début de mot, sans accents)] */
+const CATK=[
+  ['Démolition',0,['demol','demont','arrach','casser','depose','enlever','vider','gravats']],
+  ['Plomberie',1,['plomb','tuyau','evacuation','arrivee','chauffage','radiateur','chauffe eau']],
+  ['Électricité',1,['electricite','electrique','prise','interrupteur','cabl','gaine','eclairage','spot','luminaire','vmc','ventilation']],
+  ['Isolation',2,['isol','doublage']],
+  ['Plâtrerie',2,['platr','placo','cloison','enduit','reboucher','faux plafond','murs']],
+  ['Sols',3,['ragreage','chape','parquet','lino','stratifie','vinyle','sol ','sols ','revetement de sol']],
+  ['Carrelage',4,['carrel','faience','joint','etancheite']],
+  ['Menuiserie',5,['menuis','meuble','mobilier','porte','fenetre','plinthe','plan de travail','etagere','placard','escalier']],
+  ['Sanitaires',5,['sanitaire','douche','baignoire','vasque','lavabo','wc ','robinet','mitigeur','evier']],
+  ['Équipements',5,['equipement','electromenager','credence','hotte']],
+  ['Peinture',6,['peint','peindre','peins','sous couche','poncer','poncage','lasure','vernis','tapisserie','papier peint']],
+  ['Finitions',7,['finition','nettoy','silicone','retouche','menage','decoration']]];
+const CATG=[['Menuiserie',5,['installer','monter','montage','poser']]]; /* mots trop généraux : seulement si rien d'autre */
+function catMatch(x){const s=' '+norm(x).replace(/[^a-z0-9]+/g,' ')+' ';
+  for(const L of[CATK,CATG]){let b=null;for(const[c,e,ks]of L)for(const k of ks){const i=s.indexOf(' '+k);if(i>=0&&(!b||i<b.i||(i===b.i&&k.length>b.l)))b={c,e,i,l:k.length}}if(b)return b}return null}
+const etpC=new Map();
+const etapeOf=t=>{if(!t||!t.cat||t.cat==='Achat')return -1;if(!etpC.has(t.cat)){const m=catMatch(t.cat);etpC.set(t.cat,m?m.e:-1)}return etpC.get(t.cat)};
+const guessCat=titre=>{const m=catMatch(titre);return m&&m!==null?m.c:''};
 const rooms=()=>{const m=new Map();for(const t of tasks){const r=m.get(t.piece)||{n:t.piece,o:num(t.pieceOrdre),list:[]};r.o=Math.min(r.o,num(t.pieceOrdre));r.list.push(t);m.set(t.piece,r)}return[...m.values()].sort((a,b)=>a.o-b.o||String(a.n).localeCompare(b.n))};
 const mid=t=>(num(t.min)+num(t.max))/2;
 const isAchat=t=>t.cat==='Achat'||num(t.pe)>0||num(t.pp)>0;
@@ -913,16 +939,23 @@ function plan(pid=cur,opt){
   const fixed=q.filter(t=>t.date&&t.date>=td).sort((a,b)=>a.date.localeCompare(b.date));
   const pinned=q.filter(t=>!t.date&&t.debut).sort((a,b)=>a.debut.localeCompare(b.debut));
   const rest=q.filter(t=>!t.date&&!t.debut).sort((a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre));
+  /* Étapes : dans chaque pièce, les tâches d'une étape passent après celles des étapes précédentes (les tâches sans étape gardent leur place). */
+  const L=[...late,...pinned,...rest];
+  for(const pc of new Set(L.map(t=>t.piece))){const ix=[];L.forEach((t,i)=>{if(t.piece===pc&&etapeOf(t)>=0)ix.push(i)});
+    const st=ix.map(i=>L[i]).map((t,k)=>[t,k]).sort((a,b)=>etapeOf(a[0])-etapeOf(b[0])||a[1]-b[1]).map(x=>x[0]);ix.forEach((i,k)=>L[i]=st[k])}
+  const endBy=new Map(),mark=t=>{const e=etapeOf(t),r=res.get(t.id);if(e<0||!r.end)return;const a=endBy.get(t.piece)||[];if(!a[e]||r.end>a[e])a[e]=r.end;endBy.set(t.piece,a)};
+  const after=t=>{const e=etapeOf(t),a=endBy.get(t.piece)||[];let d='',n=-1;for(let i=0;i<e;i++)if(a[i]&&a[i]>d){d=a[i];n=i}return{d:d&&addD(d,1),n}}; /* l'étape suivante démarre le lendemain */
   /* 1. Les dates fixes sont posées sur leur jour, même si la journée déborde. */
   for(const t of fixed){const r=res.get(t.id),c=capD(t.date),p=personOf(t);
-    const who=p?p.nom:Object.keys(c).sort((x,y)=>c[y]-c[x])[0];c[who]-=r.h;put(t,t.date,who,r.h,true)}
+    const who=p?p.nom:Object.keys(c).sort((x,y)=>c[y]-c[x])[0];c[who]-=r.h;put(t,t.date,who,r.h,true);mark(t)}
   /* 2. Les tâches en retard, puis toutes les autres dans l'ordre des listes, remplissent les heures libres. */
   /* Les tâches déplacées à la main (« à partir du ») passent avant les autres, à partir de leur jour. */
-  for(const t of[...late,...pinned,...rest]){const r=res.get(t.id),p=personOf(t);let left=r.h,d=[r.from||td,t.debut||td].sort().pop(),n=0;
+  for(const t of L){const r=res.get(t.id),p=personOf(t),af=after(t);let left=r.h,d0=[r.from||td,t.debut||td].sort().pop(),d=[d0,af.d||td].sort().pop(),n=0;
+    if(af.d&&af.d>d0)r.apres={e:af.n,d:af.d};
     while(left>.01&&n<730){const c=capD(d);
       for(const w of p?[p.nom]:Object.keys(c).sort((x,y)=>c[y]-c[x])){if(left<=.01)break;if(c[w]>.01){const h=Math.min(left,c[w]);c[w]-=h;left-=h;put(t,d,w,h,false)}}
       d=addD(d,1);n++}
-    if(left>.01)r.st='horizon';
+    if(left>.01)r.st='horizon';mark(t);
   }
   return{res,days,td,ry,cal,P,capTot};
 }
@@ -957,7 +990,7 @@ function render(){
   if(v==='accueil'){renderHome(pl);return}
   const rs=rooms(),all=tasks;
   const cats=[...new Set(all.map(t=>t.cat).filter(Boolean))].sort();
-  $('dlCats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+  $('dlCats').innerHTML=[...new Set([...CATK.map(x=>x[0]),...cats])].map(c=>`<option value="${esc(c)}">`).join('');
   $('dlPieces').innerHTML=rs.map(x=>`<option value="${esc(x.n)}">`).join('');
   $('dlMag').innerHTML=[...new Set(all.map(t=>t.mag).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
   if(v==='bord'){renderBord(pl);return}
@@ -980,10 +1013,10 @@ function render(){
 /* ---------- Modèles de pièces ---------- */
 /* [titre, catégorie, min h, max h, achat attendu (titre)] ; une ligne « Achat » crée un achat. */
 const TPL={
-  sdb:{n:'Salle de bain',t:[['Démolir l’existant','Démolition',4,8],['Carrelage et colle','Achat'],['Meuble vasque et robinetterie','Achat'],['Douche (receveur, paroi, mitigeur)','Achat'],['Plomberie : arrivées et évacuations','Plomberie',6,10],['Électricité : prises et éclairage','Électricité',3,5],['Ragréage du sol','Sols',3,5],['Étanchéité sous carrelage','Carrelage',2,3],['Poser le carrelage','Carrelage',8,14,'Carrelage et colle'],['Faire les joints','Carrelage',2,4],['Installer la douche','Plomberie',3,5,'Douche (receveur, paroi, mitigeur)'],['Installer le meuble vasque','Plomberie',2,4,'Meuble vasque et robinetterie'],['Peinture','Peinture',4,6]]},
-  cuis:{n:'Cuisine',t:[['Démonter l’ancienne cuisine','Démolition',3,6],['Électricité : prises et éclairage','Électricité',4,8],['Plomberie : eau et évacuation','Plomberie',2,4],['Meubles de cuisine','Achat'],['Plan de travail','Achat'],['Électroménager','Achat'],['Monter les meubles','Menuiserie',8,12,'Meubles de cuisine'],['Poser le plan de travail','Menuiserie',3,5,'Plan de travail'],['Installer l’électroménager','Électricité',2,3,'Électroménager'],['Poser la crédence','Carrelage',3,5],['Peinture','Peinture',4,6]]},
+  sdb:{n:'Salle de bain',t:[['Démolir l’existant','Démolition',4,8],['Carrelage et colle','Achat'],['Meuble vasque et robinetterie','Achat'],['Douche (receveur, paroi, mitigeur)','Achat'],['Plomberie : arrivées et évacuations','Plomberie',6,10],['Électricité : prises et éclairage','Électricité',3,5],['Ragréage du sol','Sols',3,5],['Étanchéité sous carrelage','Carrelage',2,3],['Poser le carrelage','Carrelage',8,14,'Carrelage et colle'],['Faire les joints','Carrelage',2,4],['Installer la douche','Sanitaires',3,5,'Douche (receveur, paroi, mitigeur)'],['Installer le meuble vasque','Sanitaires',2,4,'Meuble vasque et robinetterie'],['Peinture','Peinture',4,6]]},
+  cuis:{n:'Cuisine',t:[['Démonter l’ancienne cuisine','Démolition',3,6],['Électricité : prises et éclairage','Électricité',4,8],['Plomberie : eau et évacuation','Plomberie',2,4],['Meubles de cuisine','Achat'],['Plan de travail','Achat'],['Électroménager','Achat'],['Monter les meubles','Menuiserie',8,12,'Meubles de cuisine'],['Poser le plan de travail','Menuiserie',3,5,'Plan de travail'],['Installer l’électroménager','Équipements',2,3,'Électroménager'],['Poser la crédence','Équipements',3,5],['Peinture','Peinture',4,6]]},
   ch:{n:'Chambre ou salon',t:[['Préparer les murs : reboucher, poncer','Peinture',4,8],['Peinture','Achat'],['Peindre le plafond','Peinture',3,5,'Peinture'],['Peindre les murs','Peinture',6,10,'Peinture'],['Revêtement de sol','Achat'],['Poser le sol','Sols',6,10,'Revêtement de sol'],['Poser les plinthes','Menuiserie',2,4],['Électricité : prises et interrupteurs','Électricité',2,4]]},
-  wc:{n:'WC',t:[['Démonter l’ancien WC','Démolition',1,2],['WC suspendu et bâti','Achat'],['Plomberie','Plomberie',2,4],['Installer le bâti et le WC','Plomberie',3,5,'WC suspendu et bâti'],['Carrelage ou peinture','Peinture',4,6]]},
+  wc:{n:'WC',t:[['Démonter l’ancien WC','Démolition',1,2],['WC suspendu et bâti','Achat'],['Plomberie','Plomberie',2,4],['Installer le bâti et le WC','Sanitaires',3,5,'WC suspendu et bâti'],['Carrelage ou peinture','Peinture',4,6]]},
   peint:{n:'Peinture seule',t:[['Peinture','Achat'],['Protéger et préparer','Peinture',2,4],['Peindre le plafond','Peinture',3,5,'Peinture'],['Peindre les murs','Peinture',5,8,'Peinture']]}
 };
 function openRoomDlg(){if(!canWrite)return;$('rmNom').value='';
@@ -1042,8 +1075,12 @@ function listHTML(opt){
   const byOrdre=(a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre);
   const SK={titre:t=>norm(t.titre),qui:t=>norm((personOf(t)||{}).nom||t.qui||'~'),dur:t=>mid(t)||1e9,date:t=>t.date||'9999'};
   /* Dans une pièce, une tâche qui attend un achat de la même pièce se range juste sous lui, reliée par un trait. */
-  const par={};if(opt.room)for(const t of vis){const a=!t.fait&&t.attend&&vis.find(x=>x.id===t.attend);if(a&&!a.fait&&a.sa!=='recu')par[t.id]=a}
-  const rk=t=>{const a=par[t.id];return a?[num(a.ordre),1,num(t.ordre)]:[num(t.ordre),0,0]};
+  /* étape d'affichage : celle de la tâche ; pour un achat, la première étape qu'il débloque */
+  const gk=t=>{if(t.cat==='Achat'){const d=vis.filter(x=>x.attend===t.id&&!x.fait).map(etapeOf).filter(e=>e>=0);return d.length?Math.min(...d):-1}return etapeOf(t)};
+  const par={};if(opt.room)for(const t of vis){const a=!t.fait&&t.attend&&vis.find(x=>x.id===t.attend);if(a&&!a.fait&&a.sa!=='recu'&&gk(a)===gk(t))par[t.id]=a}
+  /* un achat se range juste avant la première tâche qu'il débloque, ses tâches juste sous lui */
+  const ok=t=>{if(t.cat==='Achat'){const d=vis.filter(x=>par[x.id]===t).map(x=>num(x.ordre));if(d.length)return Math.min(...d)-.5}return num(t.ordre)};
+  const rk=t=>{const a=par[t.id];return a?[ok(a),1,num(t.ordre)]:[ok(t),0,0]};
   const cmp=opt.room?(a,b)=>(!!a.fait-!!b.fait)||(()=>{const x=rk(a),y=rk(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0})():lsort?(a,b)=>{const x=SK[lsort.k](a),y=SK[lsort.k](b);return(x<y?-1:x>y?1:0)*lsort.d||byOrdre(a,b)}:byOrdre;
   const canDrag=canWrite&&!lsort&&(opt.room||lv.includes('piece'));
   const line=t=>{const late=!t.fait&&t.date&&t.date<td,p=personOf(t),dur=durTxt(t);
@@ -1071,7 +1108,13 @@ function listHTML(opt){
         :`<div class="rh2">${hd}<h3 data-fold="${esc(fk)}">${gLbl(l,k)}</h3><span>${info}</span></div>${closed?'':grp(sub,d+1,pth)}`}).join('')};
   const arrow=k=>lsort&&lsort.k===k?(lsort.d>0?' ▲':' ▼'):'';
   const all1=vis.length&&vis.every(t=>sel.has(t.id));
-  if(opt.room)return grp(vis,0,[['piece',opt.room]]);
+  if(opt.room){const pl=plan(cur),groups=new Map();
+    for(const t of vis){const k=gk(t);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)}
+    const ks=[...groups.keys()].sort((a,b)=>(a<0)-(b<0)||a-b);let n=0;
+    const qa=canWrite?`<div class="lr qa"><span></span><span></span><span></span><input class="qadd" data-qadd="${esc(JSON.stringify({piece:opt.room,qui:'',cat:''}))}" placeholder="+ Ajouter une tâche dans ${esc(opt.room)}… (l’étape est devinée d’après le titre)"></div>`:'';
+    return ks.map(k=>{const l=groups.get(k),w=l.filter(t=>t.cat!=='Achat'),rem=w.filter(t=>!t.fait);let end='';for(const t of rem){const r=pl.res.get(t.id);if(r&&r.end>end)end=r.end}
+      const info=w.length?(rem.length?`${rem.length} à faire${rem.some(t=>num(t.max))?' · '+fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0)):''}${rem.some(t=>!num(t.max))?` · ${rem.filter(t=>!num(t.max)).length} à estimer`:''}${end?' · finie vers le '+fmtJ(end):''}`:'terminée'):'';
+      return`<div class="rh2 etp">${k>=0?`<span class="etn">${++n}</span>`:''}<h3>${k>=0?esc(ETAPES[k]):'Sans étape'}</h3><span>${k<0?'gardent leur place dans l’ordre · ':''}${info}</span></div><div class="lgrp" data-grp="${esc(JSON.stringify([['piece',opt.room]]))}">${l.sort(cmp).map(line).join('')}</div>`}).join('')+qa}
   return`<div class="lr lh"><label class="lsel" title="Tout sélectionner"><input type="checkbox" data-selall ${all1?'checked':''} aria-label="Tout sélectionner"></label><span></span><span></span>
     <button type="button" data-sort="titre">Tâche${arrow('titre')}</button><button type="button" data-sort="qui">Personne${arrow('qui')}</button><button type="button" data-sort="dur">Durée${arrow('dur')}</button><button type="button" data-sort="date">Date${arrow('date')}</button></div><div class="lfold"><button type="button" class="lk" data-foldall="1">Tout replier</button> · <button type="button" class="lk" data-foldall="0">Tout déplier</button></div>`+grp(vis,0,[]);
 }
@@ -1109,8 +1152,9 @@ $('list').addEventListener('keydown',e=>{const i=e.target;
   if(i.classList.contains('ldin')){if(e.key==='Enter'){e.preventDefault();saveDur(i)}else if(e.key==='Escape'){lEdit='';render()}}
   else if(i.classList.contains('qadd')&&e.key==='Enter'){e.preventDefault();const titre=i.value.trim();if(!titre)return;let P={};try{P=JSON.parse(i.dataset.qadd)}catch(x){}
     const same=tasks.filter(x=>x.piece===P.piece),po=same.length?num(same[0].pieceOrdre):Math.max(0,...tasks.map(x=>num(x.pieceOrdre)))+1;
-    const d={projet:cur,piece:P.piece,pieceOrdre:po,titre,cat:P.cat||'',min:0,max:0,qui:P.qui||'',date:'',debut:'',note:'',hr:0,attend:'',mag:'',sa:'',pe:0,pp:0,liv:'',fait:false,faitLe:'',ordre:Math.max(0,...same.map(x=>num(x.ordre)))+1};
-    const id=newId('t');all.push({id,...d});qaFocus=i.dataset.qadd;render();write(id,d).then(ok=>{if(ok)toast(`« ${titre} » ajoutée — clique sur « + durée » pour la planifier`)})}});
+    const gc=P.cat||guessCat(titre),ge=etapeOf({cat:gc});
+    const d={projet:cur,piece:P.piece,pieceOrdre:po,titre,cat:gc,min:0,max:0,qui:P.qui||'',date:'',debut:'',note:'',hr:0,attend:'',mag:'',sa:'',pe:0,pp:0,liv:'',fait:false,faitLe:'',ordre:Math.max(0,...same.map(x=>num(x.ordre)))+1};
+    const id=newId('t');all.push({id,...d});qaFocus=i.dataset.qadd;render();write(id,d).then(ok=>{if(ok)toast(`« ${titre} » ajoutée${ge>=0?` à l’étape ${ETAPES[ge]}`:''} — clique sur « + durée » pour la planifier`)})}});
 $('list').addEventListener('focusout',e=>{if(e.target.classList.contains('ldin')&&lEdit)saveDur(e.target)});
 /* glisser la poignée ⋮⋮ pour changer l'ordre dans une pièce */
 let lDrag=null;
@@ -1376,6 +1420,7 @@ function weekHTML(pl,f,W){
       <div class="nxb"><button type="button" data-ryok="${esc(f.e)}">D’accord, on garde ce rythme</button>${canWrite?'<button type="button" data-rattrape>Je rattrape : ajouter des heures</button>':''}</div></div>`
       :fast?`<p class="muted">Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p>`
       :`<p class="muted">La date se recale toute seule selon ce que vous cochez. Rien à replanifier à la main.</p>`}
+    ${LS.get('hs_etp')?'':`<div class="moved"><p><b>Nouveau : les étapes du chantier.</b> Dans chaque pièce, l’app enchaîne démolition → plomberie et électricité → murs → sols → carrelage → menuiserie → peinture → finitions. Une tâche commence après les étapes d’avant, et la date de fin en tient compte.</p><div class="nxb"><button type="button" data-etpok>Compris</button></div></div>`}
     ${f.bl?`<p class="muted"><button type="button" class="lnk" data-surv>${f.bl} tâche${f.bl>1?'s':''} bloquée${f.bl>1?'s':''}</button> par un achat : pas comptée${f.bl>1?'s':''} dans la date.</p>`:''}
     <a class="budl" href="#achats"><span>Budget</span>${bud?`<b>${eur(paid)} payés</b><span class="muted">sur ${eur(bud)} prévus${plaf?` · plafond ${eur(plaf)}`:''}</span>${plaf&&bud>plaf?`<span class="over">dépassement ${eur(bud-plaf)}</span>`:''}`:'<span class="muted">pas encore de prix saisi →</span>'}</a>`;
   /* 3. Les achats à prévoir : ceux qui bloquent ou vont bloquer une tâche */
@@ -1617,6 +1662,7 @@ document.addEventListener('click',async e=>{
     change(t,nx,'« '+t.titre+' » : '+ST[b.dataset.sa].toLowerCase())}
   else if(b.dataset.surv!==undefined)goTo('surv');
   else if(b.dataset.moi!==undefined){LS.set('hs_moi_'+cur,b.dataset.moi);render()}
+  else if(b.dataset.etpok!==undefined){LS.set('hs_etp','1');render()}
   else if(b.dataset.ryok!==undefined){LS.set('hs_ryok_'+cur,b.dataset.ryok);render()}
   else if(b.dataset.rattrape!==undefined){location.hash='#reglages';setTimeout(()=>{const t=today(),sat=addD(t,(5-wd(t)+7)%7||7);if(dDraft){dDraft.exc.push({du:sat,au:sat,qui:'',h:6});dDirty=true;drawDispo();$('dMsg').textContent='Une journée de rattrapage a été ajoutée samedi prochain : ajuste-la puis enregistre.';$('dMsg').className='hint'}goTo('dFrm')},80)}
   else if(b.dataset.later!==undefined){const t=all.find(x=>x.id===b.dataset.later);if(!t)return;const r=plan(cur).res.get(t.id),st=(r&&r.start)||today(),nd=addD(st>today()?st:today(),1);
@@ -1719,12 +1765,22 @@ function openDlg(id,pre){
   set('fMag',t.mag);set('fSt',t.sa||'');set('fPe',num(t.pe)||'');set('fPp',num(t.pp)||'');set('fLiv',t.liv);
   $('fMoreD').open=view()==='achats'||!!(t.date||t.debut||t.attend||t.note||num(t.hr)||t.mag||t.sa||num(t.pe)||num(t.pp)||t.liv||t.cat==='Achat');
   $('fCtx').hidden=!id;if(id)$('fCtx').innerHTML=ctxHTML(t);
+  catAuto=!t.cat;etpHint(false);
   $('dlg').showModal();$('fTitre').focus();
 }
+/* Catégorie devinée pendant qu'on tape le titre, tant qu'on ne l'a pas choisie soi-même. */
+let catAuto=false;
+function etpHint(g){const c=$('fCat').value.trim(),e=c==='Achat'?-2:etapeOf({cat:c});
+  $('fEtp').innerHTML=!c?'Pas de catégorie : la tâche garde sa place dans l’ordre de la pièce.':e===-2?`${ic('achat')} C’est un achat : il ne prend pas de temps dans le planning.`
+    :e<0?'Pas d’étape reconnue pour cette catégorie : la tâche garde sa place dans l’ordre de la pièce.'
+    :`${g?'Devinée d’après le titre · ':''}Étape <b>${esc(ETAPES[e])}</b> : ${e?'après '+esc(ETAPES[e-1].toLowerCase()):'en premier'}${e<ETAPES.length-1?', avant '+esc(ETAPES[e+1].toLowerCase()):''}, dans la même pièce.`}
+$('fTitre').addEventListener('input',()=>{if(!catAuto)return;const g=guessCat($('fTitre').value);$('fCat').value=g;etpHint(!!g)});
+$('fCat').addEventListener('input',()=>{catAuto=!$('fCat').value.trim();etpHint(false)});
 /* Où se trouve la tâche : chemin, ce qu'elle attend, quand elle est prévue, ce qu'elle débloque. */
 function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=[];
   L.push(`<div class="fpath">${esc(pr.nom||'')} › ${chipP(t.piece)}</div>`);
   const a=t.attend&&all.find(x=>x.id===t.attend);
+  {const r=!t.fait&&plan(t.projet||cur).res.get(t.id);if(r&&r.apres)L.push(`<div class="lnkl">${ic('clock')}Commence le ${fmtJ(r.apres.d)}, après l’étape « ${esc(ETAPES[r.apres.e])} » de la pièce</div>`)}
   if(a)L.push(`<div class="lnkl${a.fait||a.sa==='recu'?'':' lock'}">${ic(a.fait||a.sa==='recu'?'unlock':'lock')}${a.fait||a.sa==='recu'?'Débloquée par':'Attend'} ${chipA(a,1)}</div>`);
   if(t.fait)L.push(`<div class="lnkl">${ic('cal')}${t.cat==='Achat'?'Reçu':'Faite'}${t.faitLe?' le '+fmtJ(t.faitLe):''}</div>`);
   else if(t.cat==='Achat'){L.push(`<div class="lnkl">${ic('cal')}${esc(achSt(t).replace(/^./,c=>c.toUpperCase()))}</div>`)}

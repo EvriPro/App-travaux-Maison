@@ -68,3 +68,12 @@ Liens entre concepts :
 - dans une pièce, la tâche qui attend un achat de la même pièce est rangée sous lui, reliée par un trait ;
 - la fiche d'une tâche commence par son chemin (Projet › Pièce), ce qu'elle attend, quand et par qui elle est prévue, ce qu'elle débloque ;
 - dans le planning, chaque barre porte sa pièce, chaque personne ses heures par semaine, et un chariot marque les jours de livraison.
+
+## Étapes du chantier
+
+Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → Murs, isolation, plâtre → Sols → Carrelage → Menuiserie et équipements → Peinture → Finitions et nettoyage.
+- L'étape se déduit de la catégorie (mots-clés), jamais stockée à part : aucune donnée à migrer.
+- La catégorie est devinée d'après le titre à la création (fiche et ajout rapide), modifiable.
+- Une tâche sans étape reconnue garde sa place dans l'ordre manuel et n'attend personne.
+- Le planning démarre une étape le lendemain de la fin prévue des étapes précédentes de la même pièce.
+- Pas de liens « à faire après » entre tâches, pas d'étapes personnalisables, pas de dépendances entre pièces.
