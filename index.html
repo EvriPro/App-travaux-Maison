@@ -172,7 +172,7 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
 <header class="top">
   <div class="wrap">
     <div class="hd"><div class="brand"><h1><a href="#accueil" id="home" title="Revenir à mes projets">HomeSoon</a></h1></div>
-      <nav class="tabs" id="tabs" aria-label="Pages du projet"><a href="#bord" id="tabB">Tableau de bord</a><a href="#taches" id="tabT">Tâches</a><a href="#achats" id="tabA">Achats &amp; budget</a><a href="#reglages" id="tabR">Réglages</a></nav>
+      <nav class="tabs" id="tabs" aria-label="Pages du projet"><a href="#bord" id="tabB">Ma semaine</a><a href="#taches" id="tabT">Pièces</a><a href="#achats" id="tabA">Budget</a><a href="#reglages" id="tabR">Réglages</a></nav>
       <details class="acct" id="acct"><summary title="Exporter, mot de passe, déconnexion"><span id="acctI">?</span>Mon compte</summary>
         <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bOut">Se déconnecter</button></div></details></div>
   </div>
@@ -183,7 +183,7 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
     <button class="add" id="addBtn" data-only2="bord taches">+ Nouvelle tâche</button><button class="add" id="addAch" data-only2="achats">+ Nouvel achat</button><button class="add" id="addProj" data-only2="accueil">+ Nouveau projet</button>
     <nav class="crumbs" aria-label="Où je suis"><a href="#accueil" id="crHome">Mes projets</a><span class="sep" id="crumb" aria-hidden="true">/</span><select id="projSel" aria-label="Changer de projet"></select></nav>
   </div>
-  <div class="osearch" id="osearch" data-only2="bord taches">
+  <div class="osearch" id="osearch" data-only2="none" hidden>
     <svg class="oico" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <div class="ofield"><div class="facets" id="facets"></div>
     <input id="q" type="search" autocomplete="off" placeholder="Rechercher…" aria-label="Rechercher une tâche, une personne, une pièce"></div>
@@ -243,7 +243,7 @@ main{padding-top:18px;padding-bottom:80px}
 .lr.drag{background:var(--selbg)!important;box-shadow:0 4px 14px #0002;position:relative;z-index:3}
 .lt{display:flex;flex-direction:column;min-width:0;padding:4px 0}.lt .tt{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lt small{color:var(--mute);font-size:13px}.lt .wait{color:var(--amb)}.lt .ach{margin-right:8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--amb);border:1px solid currentColor;border-radius:4px;padding:0 5px}
-.lt:has(.ach){flex-direction:row;align-items:center}
+.ltt{display:flex;align-items:center;gap:8px;min-width:0}.ltt .tt{min-width:0}
 .lq,.ld{border:0;background:none;text-align:left;font-size:15px;color:var(--ink);padding:6px 6px;margin-left:-6px;border-radius:5px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
 .lq:hover:not(:disabled),.ld:hover:not(:disabled){background:var(--line)}
 .ph{color:var(--mute);opacity:0;font-size:14px}.lr:hover .ph,.lq:focus .ph,.ld:focus .ph{opacity:1}
@@ -465,7 +465,7 @@ button.chipT:hover{background:var(--hov)}
 .gnav.ic{width:38px;padding:0;font-size:22px;line-height:1}
 #gLbl{font-size:17px;margin:0 6px;min-width:12ch}
 .gbar select{height:42px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 10px;font-size:15px;margin-left:auto}
-.gbar{flex-wrap:nowrap}.gbar .gnav{flex:none}#gLbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbar{flex-wrap:nowrap}@media(max-width:700px){.gbar{flex-wrap:wrap}.gbar select{margin-left:0}}.gbar .gnav{flex:none}#gLbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .gantt{--n:7;--cw:minmax(110px,1fr);display:grid;grid-template-columns:150px repeat(var(--n),var(--cw));width:100%}
 .gantt.m{--cw:minmax(46px,1fr)}
@@ -510,6 +510,34 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .ghelp summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:36px;display:flex;align-items:center;gap:6px}
 .ghelp summary::before{content:"?";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;font-weight:700}
 .ghelp ul{margin:4px 0 0;padding-left:22px;display:grid;gap:4px;color:var(--ink)}
+.wkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 16px}
+.wch{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.wch button{height:36px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.wch button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.nx{margin-top:10px}.nx small{color:var(--mute);font-size:14px}.nx h3{margin:4px 0 12px;font-size:24px;font-weight:600;line-height:1.25}
+.nxb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nxb button{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 16px;font-size:15px}
+.nxb .pri{background:var(--yel);color:var(--onacc);border-color:var(--yel);font-weight:600}
+.nxb .lk{border:0;height:auto;padding:0 6px;color:var(--mute);text-decoration:underline}
+.nxs{margin:14px 0 0;color:var(--mute);font-size:14px}.nxs .lk{color:var(--ink)}
+.fin{font-size:30px;font-weight:700;margin:10px 0 6px;letter-spacing:-.01em}
+.muted{color:var(--mute);font-size:14px;margin:4px 0}
+.moved{background:var(--ambbg);border:1px solid var(--amb);border-radius:8px;padding:12px 14px;margin:8px 0}.moved p{margin:0 0 10px;font-size:15px}
+.budl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.budl:hover b{text-decoration:underline}.budl .over{color:var(--red);font-weight:600;font-size:14px}
+.buy{list-style:none;margin:6px 0 0;padding:0}.buy li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.sach{flex:none;height:30px;border-radius:15px;padding:0 12px;font-size:13px;font-weight:600;border:1px solid}
+.sach.todo{color:var(--amb);background:var(--ambbg);border-color:var(--amb)}.sach.commande{color:var(--ok);background:none;border-color:var(--ok)}
+.ptop{margin:4px 0 10px}.ptop .lk{color:var(--mute);font-size:15px}
+.pint{color:var(--mute);margin:0 0 12px}
+.pgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pcard{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-height:130px;cursor:pointer;font-size:15px;color:var(--ink)}
+.pcard:hover{border-color:var(--yel)}.pcard b{font-size:19px}.pcard .mini{max-width:none;flex:none}
+.pcard .pl1{color:var(--ink)}.pcard .pl2{display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--mute);font-size:14px}
+.pcard em{font-style:normal;font-weight:600}.pcard .amb{color:var(--amb)}.pcard .red{color:var(--red)}
+.pcard.add2{border-style:dashed;justify-content:center;align-items:center;color:var(--mute);font-weight:600}.pcard.add2 small{font-weight:400}
+.tplv ul{margin:0;padding:10px 14px 10px 30px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;display:grid;gap:3px;font-size:15px;color:var(--ink)}
+.tplv small{color:var(--mute)}.tplv .ach,.lt .ach{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--amb);border:1px solid currentColor;border-radius:4px;padding:0 5px}
 .plhint{color:var(--mute);font-size:15px;margin:6px 0 0;max-width:70ch}
 .plleg{margin-top:2px}.plleg i{width:4px;height:16px;border-radius:1px}.plleg i.a{background:var(--yel)}.plleg i.f{background:var(--slate)}.plleg i.r{background:var(--red)}
 .legend i.p{background:repeating-linear-gradient(90deg,var(--yel) 0 5px,transparent 5px 8px)}
@@ -517,6 +545,11 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 <section id="vBord" hidden>
   <div class="wrap">
     <div id="bWarn"></div>
+    <div class="wkgrid">
+      <section class="bcard wk1" id="wNext" aria-label="Ta prochaine étape"></section>
+      <section class="bcard wk2" id="wFin" aria-label="Date de fin"></section>
+    </div>
+    <section class="bcard" id="wBuy" aria-label="Achats à prévoir" hidden></section>
     <div class="bcard"><div class="dh" id="planning"><h2>Planning</h2><span id="dPlan"></span></div>
     <div class="gbar">
       <button type="button" class="gnav ic" data-gnav="-1" aria-label="Période précédente">‹</button><button type="button" class="gnav" data-gnav="0">Aujourd’hui</button><button type="button" class="gnav ic" data-gnav="1" aria-label="Période suivante">›</button>
@@ -690,6 +723,16 @@ details.more[open]{padding-bottom:12px}
     <div class="acts"><button value="no" id="cNo" style="margin-left:auto">Annuler</button><button value="ok" class="pri" id="cOk">Confirmer</button></div>
   </form>
 </dialog>
+<dialog id="roomDlg">
+  <form id="roomFrm" class="frm">
+    <h2>Nouvelle pièce</h2>
+    <label class="full">Nom de la pièce<input id="rmNom" required maxlength="40" placeholder="ex. Salle de bain de l’étage"></label>
+    <label class="full">Partir d’une liste toute prête<select id="rmTpl"></select></label>
+    <div class="full tplv" id="rmPrev"></div>
+    <p class="hint full">Les durées sont des estimations moyennes : tu pourras tout modifier, supprimer ou compléter ensuite.</p>
+    <div class="acts"><button type="button" id="rmCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Créer la pièce</button></div>
+  </form>
+</dialog>
 <dialog id="pwDlg">
   <form id="pwFrm" class="frm">
     <h2>Changer mon mot de passe</h2>
@@ -739,7 +782,7 @@ function pickCur(){
   if(cur)LS.set('hs_projet',cur);
   tasks=all.filter(t=>t.projet===cur);
 }
-function setCur(id){if(id===cur)return;cur=id;fb.f={titre:[],qui:[],piece:[],cat:[]};fb.gb=[];LS.set('hs_projet',id)}
+function setCur(id){if(id===cur)return;cur=id;pieceOpen='';fb.f={titre:[],qui:[],piece:[],cat:[]};fb.gb=[];LS.set('hs_projet',id)}
 function stats(list){
   const done=list.filter(t=>t.fait),r=list.filter(t=>!t.fait),ach=list.filter(isAchat),td=today();
   const tot=list.reduce((s,t)=>s+mid(t),0),dn=done.reduce((s,t)=>s+mid(t),0);
@@ -801,8 +844,9 @@ function rythme(td,pid){
   return{r:Math.min(1.5,Math.max(.25,dn/av)),ok:true};
 }
 /* Planning d'un projet, calculé seul avec ses propres disponibilités. */
-function plan(pid=cur){
-  const td=today(),P=people(pid),cal=calib(),ry=rythme(td,pid);
+/* opt.prevu : calcul « au rythme prévu » (sans tenir compte du retard), pour comparer. */
+function plan(pid=cur,opt){
+  const td=today(),P=people(pid),cal=calib(),ry=opt&&opt.prevu?{r:1,ok:false}:rythme(td,pid);
   const byId=new Map(all.map(t=>[t.id,t]));
   const cap=new Map(),capD=d=>{if(!cap.has(d)){const o={};for(const p of P)o[p.nom]=capOf(p,d,pid)*ry.r;cap.set(d,o)}return cap.get(d)};
   const capTot=d=>P.reduce((s,p)=>s+capOf(p,d,pid),0)*ry.r;
@@ -817,7 +861,7 @@ function plan(pid=cur){
   const todo=all.filter(t=>!t.fait&&t.projet===pid&&t.cat!=='Achat');
   for(const t of todo){
     const r={parts:[],start:'',end:'',h:mid(t)*cal.f(t),st:'ok',why:'',from:'',liv:''};res.set(t.id,r);
-    if(!mid(t)){r.st='sansduree';continue}
+    if(!mid(t)){r.h=2*cal.g;r.est=true} /* durée inconnue : 2 h en attendant qu'on l'estime */
     const a=t.attend&&byId.get(t.attend);
     if(a&&!a.fait&&a.sa!=='recu'){r.achat=a;
       if(a.sa==='commande'&&a.liv){r.liv=a.liv;r.from=a.liv>td?a.liv:td}
@@ -860,7 +904,7 @@ function render(){
   for(const[id,k]of[['tabB','bord'],['tabT','taches'],['tabA','achats'],['tabR','reglages']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
   $('list').hidden=v!=='taches';$('vAchats').hidden=v!=='achats';$('vProj').hidden=v!=='accueil';$('vBord').hidden=v!=='bord';$('vReg').hidden=v!=='reglages';
   for(const el of document.querySelectorAll('[data-only2]'))el.hidden=!el.dataset.only2.split(' ').includes(v);
-  $('kpis').hidden=v==='reglages'||v==='achats';$('oPanel').hidden=true;$('oSug').hidden=true;$('oTog').setAttribute('aria-expanded','false');
+  $('kpis').hidden=v!=='accueil';$('oPanel').hidden=true;$('oSug').hidden=true;$('oTog').setAttribute('aria-expanded','false');
 
   $('plafond').disabled=!canWrite;$('tabR').hidden=!canWrite;if(!canWrite)for(const id of['addBtn','addProj','addAch'])$(id).hidden=true;
   const ps=actives(),cp=curProj();if(cp&&cp.archive)ps.push(cp);
@@ -887,12 +931,60 @@ function render(){
   const r=all.filter(t=>!t.fait);
   $('rest').textContent=fmtH(r.reduce((s,t)=>s+num(t.min),0),r.reduce((s,t)=>s+num(t.max),0));
   $('cnt').textContent=done.length+' / '+all.length;
-  renderFilters('taches');
-  $('list').innerHTML=listHTML()||`<p class="empty">${tasks.length?'Aucune tâche ne correspond à ces filtres.':'Aucune tâche dans ce projet pour l’instant. Clique sur « + Nouvelle tâche » en haut pour noter la première chose à faire, par exemple « Peindre le salon ».'}</p>`;
+  $('list').innerHTML=piecesHTML();
+  if(false)$('list').innerHTML=listHTML()||`<p class="empty">${tasks.length?'Aucune tâche ne correspond à ces filtres.':'Aucune tâche dans ce projet pour l’instant. Clique sur « + Nouvelle tâche » en haut pour noter la première chose à faire, par exemple « Peindre le salon ».'}</p>`;
   if(lEdit){const i=$('list').querySelector('.ldin');if(i){i.focus();i.select()}}
   if(qaFocus){const i=[...$('list').querySelectorAll('.qadd')].find(x=>x.dataset.qadd===qaFocus);qaFocus='';if(i)i.focus()}
   drawBulk();
 }
+/* ---------- Modèles de pièces ---------- */
+/* [titre, catégorie, min h, max h, achat attendu (titre)] ; une ligne « Achat » crée un achat. */
+const TPL={
+  sdb:{n:'Salle de bain',t:[['Démolir l’existant','Démolition',4,8],['Carrelage et colle','Achat'],['Meuble vasque et robinetterie','Achat'],['Douche (receveur, paroi, mitigeur)','Achat'],['Plomberie : arrivées et évacuations','Plomberie',6,10],['Électricité : prises et éclairage','Électricité',3,5],['Ragréage du sol','Sols',3,5],['Étanchéité sous carrelage','Carrelage',2,3],['Poser le carrelage','Carrelage',8,14,'Carrelage et colle'],['Faire les joints','Carrelage',2,4],['Installer la douche','Plomberie',3,5,'Douche (receveur, paroi, mitigeur)'],['Installer le meuble vasque','Plomberie',2,4,'Meuble vasque et robinetterie'],['Peinture','Peinture',4,6]]},
+  cuis:{n:'Cuisine',t:[['Démonter l’ancienne cuisine','Démolition',3,6],['Électricité : prises et éclairage','Électricité',4,8],['Plomberie : eau et évacuation','Plomberie',2,4],['Meubles de cuisine','Achat'],['Plan de travail','Achat'],['Électroménager','Achat'],['Monter les meubles','Menuiserie',8,12,'Meubles de cuisine'],['Poser le plan de travail','Menuiserie',3,5,'Plan de travail'],['Installer l’électroménager','Électricité',2,3,'Électroménager'],['Poser la crédence','Carrelage',3,5],['Peinture','Peinture',4,6]]},
+  ch:{n:'Chambre ou salon',t:[['Préparer les murs : reboucher, poncer','Peinture',4,8],['Peinture','Achat'],['Peindre le plafond','Peinture',3,5,'Peinture'],['Peindre les murs','Peinture',6,10,'Peinture'],['Revêtement de sol','Achat'],['Poser le sol','Sols',6,10,'Revêtement de sol'],['Poser les plinthes','Menuiserie',2,4],['Électricité : prises et interrupteurs','Électricité',2,4]]},
+  wc:{n:'WC',t:[['Démonter l’ancien WC','Démolition',1,2],['WC suspendu et bâti','Achat'],['Plomberie','Plomberie',2,4],['Installer le bâti et le WC','Plomberie',3,5,'WC suspendu et bâti'],['Carrelage ou peinture','Peinture',4,6]]},
+  peint:{n:'Peinture seule',t:[['Peinture','Achat'],['Protéger et préparer','Peinture',2,4],['Peindre le plafond','Peinture',3,5,'Peinture'],['Peindre les murs','Peinture',5,8,'Peinture']]}
+};
+function openRoomDlg(){if(!canWrite)return;$('rmNom').value='';
+  $('rmTpl').innerHTML='<option value="">Pièce vide (je liste moi-même)</option>'+Object.entries(TPL).map(([k,x])=>`<option value="${k}">${esc(x.n)} — ${x.t.filter(r=>r[1]!=='Achat').length} tâches, ${x.t.filter(r=>r[1]==='Achat').length} achats</option>`).join('');
+  drawTpl();$('roomDlg').showModal();$('rmNom').focus()}
+function drawTpl(){const x=TPL[$('rmTpl').value];$('rmPrev').innerHTML=x?'<ul>'+x.t.map(r=>`<li>${r[1]==='Achat'?'<span class="ach">Achat</span> ':''}${esc(r[0])}${r[2]?` <small>${fmtH(r[2],r[3])}</small>`:''}</li>`).join('')+'</ul>':''}
+$('rmTpl').addEventListener('change',()=>{drawTpl();const x=TPL[$('rmTpl').value];if(x&&!$('rmNom').value.trim())$('rmNom').value=x.n.replace(' ou salon','')});
+$('rmCancel').addEventListener('click',()=>$('roomDlg').close());
+$('roomFrm').addEventListener('submit',async e=>{e.preventDefault();const nom=$('rmNom').value.trim();if(!nom)return;
+  if(rooms().some(x=>norm(x.n)===norm(nom))){alertMsg('Cette pièce existe déjà.');return}
+  const x=TPL[$('rmTpl').value],po=Math.max(0,...tasks.map(t=>num(t.pieceOrdre)))+1;
+  $('roomDlg').close();
+  if(!x){pieceOpen=nom;render();openDlg(null,{piece:nom});return}
+  const ids={},list=[];x.t.forEach((r,i)=>{if(r[1]==='Achat')ids[r[0]]=newId('t')});
+  x.t.forEach((r,i)=>{const ach=r[1]==='Achat',id=ach?ids[r[0]]:newId('t');
+    list.push({id,projet:cur,piece:nom,pieceOrdre:po,titre:r[0],cat:r[1],min:ach?0:r[2],max:ach?0:r[3],qui:'',date:'',debut:'',note:'',hr:0,attend:r[4]?ids[r[4]]||'':'',mag:'',sa:'',pe:0,pp:0,liv:'',fait:false,faitLe:'',ordre:i+1})});
+  all.push(...list);pieceOpen=nom;render();
+  if(await writeMany(list))toast(`« ${nom} » créée avec ${list.length} lignes — ajuste ce qui ne te correspond pas`,async()=>{all=all.filter(t=>!list.includes(t));render();for(const t of list)await write(t.id,null,true)});
+  else{all=all.filter(t=>!list.includes(t));render()}});
+const alertMsg=m=>toast(m);
+
+/* ---------- Pièces ---------- */
+let pieceOpen='';
+function piecesHTML(){
+  if(pieceOpen&&!rooms().some(x=>x.n===pieceOpen))pieceOpen='';
+  $('addBtn').textContent=pieceOpen?'+ Nouvelle tâche':'+ Nouvelle pièce';
+  const pl=plan(cur),td=today();
+  if(pieceOpen){const x=rooms().find(r=>r.n===pieceOpen),rem=x.list.filter(t=>!t.fait),f=finOf(pl,rem.filter(t=>t.cat!=='Achat'));
+    return`<div class="ptop"><button type="button" class="lk" data-piece="">← Toutes les pièces</button></div>
+      <div class="rh"><h2>${esc(x.n)}</h2><span>${rem.length?`${rem.length} à faire · reste ${fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0))}${f.e?' · prête vers le '+fmtJ(f.e):''}`:'terminée'}</span></div>`+listHTML({room:x.n})}
+  const rs=rooms();
+  return`<p class="pint">Chaque pièce rassemble ses tâches et ses achats, dans l’ordre où les faire.</p><div class="pgrid2">`+rs.map(x=>{
+    const w=x.list.filter(t=>t.cat!=='Achat'),dn=w.filter(t=>t.fait).length,rem=w.filter(t=>!t.fait),pc=w.length?Math.round(dn/w.length*100):0;
+    const ac=x.list.filter(t=>isAchat(t)&&!t.fait&&t.sa!=='recu'&&!t.sa).length,lt=rem.filter(t=>t.date&&t.date<td).length,f=finOf(pl,rem);
+    return`<button type="button" class="pcard" data-piece="${esc(x.n)}"><b>${esc(x.n)}</b>
+      <span class="mini"><i style="width:${pc}%"></i></span>
+      <span class="pl1">${rem.length?`${rem.length} tâche${rem.length>1?'s':''} à faire · ${fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0))}`:w.length?'Terminée':'Pas encore de tâche'}</span>
+      <span class="pl2">${f.e?'prête vers le '+fmtJ(f.e):''}${ac?`<em class="amb">${ac} achat${ac>1?'s':''} à commander</em>`:''}${lt?`<em class="red">${lt} en retard</em>`:''}</span></button>`}).join('')
+    +(canWrite?`<button type="button" class="pcard add2" data-newroom>+ Ajouter une pièce<small>avec une liste de tâches toute prête</small></button>`:'')+'</div>';
+}
+
 /* ---------- Liste des tâches, façon tableau Odoo ---------- */
 let sel=new Set(),lEdit='',qaFocus='',lsort=null;
 /* Pièces repliées : réglage du projet (par défaut, partagé) + ce que chacun ouvre ou ferme dans son navigateur. */
@@ -902,25 +994,25 @@ const foldMap=()=>{try{const o=JSON.parse(LS.get('hs_fold_'+cur)||'{}');return A
 const isFolded=pth=>{const m=foldMap(),k=JSON.stringify(pth);if(k in m)return m[k];const pc=pth[pth.length-1];return pc[0]==='piece'&&repDef().has(norm(pc[1]))};
 function toggleFold(k){const m=foldMap(),pth=JSON.parse(k);m[k]=!isFolded(pth);LS.set('hs_fold_'+cur,JSON.stringify(m));render()}
 const durTxt=t=>t.txt||(num(t.max)?fmtH(num(t.min),num(t.max)):'');
-function listHTML(){
-  const td=today(),lv=gbOf('taches'),showAch=fb.flt.includes('ach');
-  const vis=all.filter(t=>t.projet===cur&&(showAch||t.cat!=='Achat')&&fOk(t)&&fltOk(t,null,td,'taches'));
+function listHTML(opt){
+  opt=opt||{};const td=today(),lv=opt.room?[]:gbOf('taches'),showAch=opt.room||fb.flt.includes('ach');
+  const vis=opt.room?all.filter(t=>t.projet===cur&&t.piece===opt.room):all.filter(t=>t.projet===cur&&(showAch||t.cat!=='Achat')&&fOk(t)&&fltOk(t,null,td,'taches'));
   sel=new Set([...sel].filter(id=>vis.some(t=>t.id===id)));
   if(!vis.length)return'';
   const byOrdre=(a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre);
   const SK={titre:t=>norm(t.titre),qui:t=>norm((personOf(t)||{}).nom||t.qui||'~'),dur:t=>mid(t)||1e9,date:t=>t.date||'9999'};
-  const cmp=lsort?(a,b)=>{const x=SK[lsort.k](a),y=SK[lsort.k](b);return(x<y?-1:x>y?1:0)*lsort.d||byOrdre(a,b)}:byOrdre;
-  const canDrag=canWrite&&!lsort&&lv.includes('piece');
+  const cmp=opt.room?(a,b)=>(!!a.fait-!!b.fait)||byOrdre(a,b):lsort?(a,b)=>{const x=SK[lsort.k](a),y=SK[lsort.k](b);return(x<y?-1:x>y?1:0)*lsort.d||byOrdre(a,b)}:byOrdre;
+  const canDrag=canWrite&&!lsort&&(opt.room||lv.includes('piece'));
   const line=t=>{const late=!t.fait&&t.date&&t.date<td,p=personOf(t),dur=durTxt(t);
     const a=t.attend&&all.find(x=>x.id===t.attend),wait=a&&!a.fait&&a.sa!=='recu'?`<small class="wait">En attente de l’achat « ${esc(a.titre)} » · ${ST[a.sa||''].toLowerCase()}</small>`:'';
     const qui=p?`${badge(p.nom)} ${esc(p.nom)}`:t.qui?esc(t.qui):'<span class="ph">+ qui</span>';
     const dCell=lEdit===t.id?`<input class="ldin" data-ldin="${esc(t.id)}" value="${esc(num(t.max)?(num(t.min)===num(t.max)?num(t.min):num(t.min)+'-'+num(t.max)):'')}" placeholder="ex. 3 ou 2-4" aria-label="Durée en heures">`
       :`<button type="button" class="ld" data-ld="${esc(t.id)}" ${canWrite?'':'disabled'} title="Modifier la durée">${dur?esc(dur):'<span class="ph">+ durée</span>'}</button>`;
     return`<div class="lr row${t.fait?' done':''}${sel.has(t.id)?' sel':''}" data-id="${esc(t.id)}">
-      <label class="lsel" title="Sélectionner"><input type="checkbox" data-sel="${esc(t.id)}" ${sel.has(t.id)?'checked':''} aria-label="Sélectionner ${esc(t.titre)}"></label>
+      ${opt.room?'<span></span>':`<label class="lsel" title="Sélectionner"><input type="checkbox" data-sel="${esc(t.id)}" ${sel.has(t.id)?'checked':''} aria-label="Sélectionner ${esc(t.titre)}"></label>`}
       <button class="ck" data-ck="${esc(t.id)}" aria-pressed="${!!t.fait}" aria-label="${t.fait?'Marquer à faire':'Marquer fait'} : ${esc(t.titre)}" ${canWrite?'':'disabled'}><span></span></button>
       ${canDrag?`<span class="hdl" data-hdl="${esc(t.id)}" title="Glisser pour changer l’ordre (le planning suit cet ordre)" aria-hidden="true">⋮⋮</span>`:'<span></span>'}
-      <div class="lt">${t.cat==='Achat'?'<span class="ach">Achat</span>':''}${ttl(t)}${!lv.includes('piece')?`<small>${esc(t.piece)}</small>`:''}${wait}</div>
+      <div class="lt"><div class="ltt">${t.cat==='Achat'?'<span class="ach">Achat</span>':''}${ttl(t)}</div>${t.cat==='Achat'&&!t.fait?(()=>{const deb=all.filter(x=>x.attend===t.id&&!x.fait);return`<small>${t.sa==='commande'?'commandé'+(t.liv?', livraison '+esc(fmtJ(t.liv)):''):'à commander'}${deb.length?' · débloque : '+deb.map(x=>esc(x.titre)).join(', '):''}</small>`})():''}${!opt.room&&!lv.includes('piece')?`<small>${esc(t.piece)}</small>`:''}${wait}</div>
       <button type="button" class="lq" data-lq="${esc(t.id)}" ${canWrite?'':'disabled'} title="Changer qui s’en occupe">${qui}</button>
       ${dCell}
       <span class="ldt${late?' late':''}">${late?'en retard · ':''}${t.date&&!t.fait?esc(fmtD(t.date)):''}</span></div>`};
@@ -936,6 +1028,7 @@ function listHTML(){
         :`<div class="rh2">${hd}<h3 data-fold="${esc(fk)}">${gLbl(l,k)}</h3><span>${info}</span></div>${closed?'':grp(sub,d+1,pth)}`}).join('')};
   const arrow=k=>lsort&&lsort.k===k?(lsort.d>0?' ▲':' ▼'):'';
   const all1=vis.length&&vis.every(t=>sel.has(t.id));
+  if(opt.room)return grp(vis,0,[['piece',opt.room]]);
   return`<div class="lr lh"><label class="lsel" title="Tout sélectionner"><input type="checkbox" data-selall ${all1?'checked':''} aria-label="Tout sélectionner"></label><span></span><span></span>
     <button type="button" data-sort="titre">Tâche${arrow('titre')}</button><button type="button" data-sort="qui">Personne${arrow('qui')}</button><button type="button" data-sort="dur">Durée${arrow('dur')}</button><button type="button" data-sort="date">Date${arrow('date')}</button></div><div class="lfold"><button type="button" class="lk" data-foldall="1">Tout replier</button> · <button type="button" class="lk" data-foldall="0">Tout déplier</button></div>`+grp(vis,0,[]);
 }
@@ -1013,9 +1106,9 @@ function alertsOf(pl,list,achats,per,each){
     else if(r.liv&&t.date&&t.date<r.liv)out.push({k:'r',l:'Conflit',t,txt:`date imposée le ${fmtD(t.date)}, mais la livraison est prévue le ${fmtD(r.liv)}`,o:1});
     if(r.st==='horizon')out.push({k:'',l:'Pas planifiée',t,txt:'pas assez d’heures prévues dans les 2 ans à venir',o:4});
     if(r.st==='nodispo')out.push({k:'',l:'Pas planifiée',t,txt:'personne n’a d’heures prévues sur ce projet',o:4});}
-  const sd=list.filter(t=>(pl.res.get(t.id)||{}).st==='sansduree');
-  if(each)for(const t of sd)out.push({k:'',l:'Durée manquante',t,txt:'indique combien de temps elle prendra pour qu’elle entre dans le planning',o:5});
-  else if(sd.length)out.push({k:'',l:'Durée manquante',t:sd[0],txt:sd.length>1?`et ${sd.length-1} autre${sd.length>2?'s':''} : ajoute une durée pour les planifier`:'ajoute une durée pour la planifier',o:5});
+  const sd=list.filter(t=>(pl.res.get(t.id)||{}).est);
+  if(each)for(const t of sd)out.push({k:'',l:'À estimer',t,txt:'comptée 2 h dans le planning en attendant',o:5});
+  else if(sd.length)out.push({k:'',l:'À estimer',t:sd[0],txt:sd.length>1?`et ${sd.length-1} autre${sd.length>2?'s':''} : ajoute une durée pour les planifier`:'ajoute une durée pour la planifier',o:5});
   for(const a of achats){if(a.fait||a.sa==='recu')continue;
     if(a.sa==='commande'&&a.liv&&a.liv<td)out.push({k:'r',l:'Livraison',t:a,txt:`en retard (prévue le ${fmtD(a.liv)})`,o:2});
     else if(a.sa==='commande'&&a.liv&&a.liv<lim)out.push({k:'y',l:'Livraison',t:a,txt:`prévue ${a.liv===td?'aujourd’hui':'le '+fmtJ(a.liv)}`,o:3});}
@@ -1067,7 +1160,7 @@ const FK='hs_filtres';
    - fb.flt : filtres prédéfinis cochés (dans un même groupe = « ou », entre groupes = « et ») ;
    - fb.gb  : regroupements, sur plusieurs niveaux (vide = regroupement par défaut de la vue). */
 let fb={per:'7',f:{titre:[],qui:[],piece:[],cat:[]},flt:['todo'],gb:[]};
-try{const o=JSON.parse(LS.get(FK)||'{}');if(o.per)fb.per=o.per;if(o.f)for(const k in fb.f)if(Array.isArray(o.f[k]))fb.f[k]=o.f[k];if(Array.isArray(o.flt))fb.flt=o.flt;if(Array.isArray(o.gb))fb.gb=o.gb}catch(e){}
+try{const o=JSON.parse(LS.get(FK)||'{}');if(o.per)fb.per=o.per;if(false)fb.flt=o.flt;if(false)fb.gb=o.gb}catch(e){}
 /* Ordre de référence partout (voir CONVENTIONS.md) : Pièce › Tâche › Personne › Catégorie */
 const FLD={piece:'Pièce',titre:'Tâche',qui:'Personne',cat:'Catégorie'};
 const FLT=[{st:1,l:[['todo','À faire'],['done','Faites']]},{st:1,show:1,l:[['ach','Afficher aussi les achats']]},{l:[['late','En retard'],['block','En attente d’un achat']]},{l:[['nobody','Sans personne désignée'],['nodur','Sans durée']]}];
@@ -1175,7 +1268,8 @@ function renderBord(pl){
   $('rest').textContent=hh(wk);$('l2').textContent='prévues ces 7 jours';
   $('cnt').textContent=ry.ok?Math.round(ry.r*100)+' %':'–';$('l3').textContent='du temps prévu vraiment travaillé (2 dernières semaines)';$('s3').hidden=!ry.ok;
   for(const[id,go,tip]of[['s1','avance','Voir la courbe d’avancement'],['s2','planning','Voir le planning']])setGo($(id),go,tip);setGo($('kprog'),'avance','Voir la courbe d’avancement');
-  $('bWarn').innerHTML=dispoBanner();
+  $('bWarn').innerHTML=dispoBanner();$('addBtn').textContent='+ Nouvelle tâche';
+  weekHTML(pl,f,W);
   /* Une même tâche répartie entre plusieurs personnes le même jour = une seule ligne. */
   const group=it=>{const m=new Map();for(const x of it){let g=m.get(x.t.id);if(!g){g={t:x.t,parts:[],h:0,late:x.late,fix:x.fix};m.set(x.t.id,g)}
     const p=g.parts.find(p=>p.who===x.who);if(p)p.h+=x.h;else g.parts.push({who:x.who,h:x.h});g.h+=x.h}return[...m.values()]};
@@ -1210,6 +1304,45 @@ function renderBord(pl){
   /* courbe */
   $('chart').innerHTML=chartSVG(pl,W,dayItems);
 }
+/* ---------- Ma semaine ---------- */
+const moi=()=>{const m=LS.get('hs_moi_'+cur)||'';return people().some(p=>p.nom===m)?m:''};
+function weekHTML(pl,f,W){
+  const td=pl.td,me=moi(),P=people();
+  /* 1. Ta prochaine étape : la première tâche prévue (pour toi, ou pour tout le monde) */
+  const nexts=[];
+  for(let i=0;i<60&&nexts.length<3;i++){const d=addD(td,i);for(const x of pl.days.get(d)||[]){if(me&&x.who!==me)continue;if(!nexts.some(n=>n.t.id===x.t.id))nexts.push({t:x.t,d,who:x.who});if(nexts.length>=3)break}}
+  const dl=d=>d===td?'aujourd’hui':d===addD(td,1)?'demain':fmtJ(d);
+  const chips=`<div class="wch" role="group" aria-label="Pour qui">${['',...P.map(p=>p.nom)].map(n=>`<button type="button" data-moi="${esc(n)}" aria-pressed="${me===n}">${n?badge(n)+' '+esc(n):'Tout le monde'}</button>`).join('')}</div>`;
+  const n0=nexts[0],r0=n0&&pl.res.get(n0.t.id);
+  $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}`+(n0?`
+    <div class="nx"><small>${esc(n0.t.piece)} · ${dl(n0.d)} · ${r0&&r0.est?'≈ 2 h (à estimer)':hh(r0?r0.h:mid(n0.t))}${me?'':' · '+esc(n0.who)}</small>
+      <h3>${esc(n0.t.titre)}</h3>
+      <div class="nxb">${canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}" title="La tâche passe au jour suivant, le planning se recale">Pas maintenant</button><button type="button" data-bloque="${esc(n0.t.id)}">C’est bloqué</button>`:''}<button type="button" class="lk" data-ed="${esc(n0.t.id)}">Ouvrir</button></div></div>
+    ${nexts.length>1?`<p class="nxs">Ensuite : ${nexts.slice(1).map(n=>`<button type="button" class="lk" data-ed="${esc(n.t.id)}">${esc(n.t.titre)}</button> <small>(${dl(n.d)})</small>`).join(' · ')}</p>`:''}`
+    :`<p class="empty" style="padding:12px 0">${W.some(t=>!t.fait)?'Rien de prévu prochainement. Vérifie les heures de chacun dans Réglages.':'Tout est fait. Bravo !'}</p>`);
+  /* 2. La date de fin, qui se recale toute seule */
+  const ry=pl.ry,fp=finOf(plan(cur,{prevu:true}),W.filter(t=>!t.fait)),late=ry.ok&&ry.r<.95&&fp.e&&f.e&&f.e>fp.e,fast=ry.ok&&ry.r>1.05;
+  const ok=LS.get('hs_ryok_'+cur)===f.e;
+  const ach=tasks.filter(isAchat),bud=ach.reduce((a,t)=>a+prevu(t),0),paid=ach.reduce((a,t)=>a+num(t.pp),0),plaf=num((curProj()||{}).plafond);
+  $('wFin').innerHTML=`<div class="dh"><h2>Fin des travaux</h2></div>
+    <p class="fin">${f.far?'dans plus de 2 ans':f.e?fmtJ(f.e):W.some(t=>!t.fait)?'à estimer':'terminé'}</p>
+    ${late&&!ok?`<div class="moved"><p><b>Le planning a bougé.</b> Au rythme prévu, ce serait le ${fmtJ(fp.e)}. Ces deux dernières semaines, vous avez pu faire ${Math.round(ry.r*100)} % des heures prévues : la date s’est recalée toute seule. Pas de panique, c’est fait pour ça.</p>
+      <div class="nxb"><button type="button" data-ryok="${esc(f.e)}">D’accord, on garde ce rythme</button>${canWrite?'<button type="button" data-rattrape>Je rattrape : ajouter des heures</button>':''}</div></div>`
+      :fast?`<p class="muted">Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p>`
+      :`<p class="muted">La date se recale toute seule selon ce que vous cochez. Rien à replanifier à la main.</p>`}
+    ${f.bl?`<p class="muted"><button type="button" class="lnk" data-surv>${f.bl} tâche${f.bl>1?'s':''} bloquée${f.bl>1?'s':''}</button> par un achat : pas comptée${f.bl>1?'s':''} dans la date.</p>`:''}
+    <a class="budl" href="#achats"><span>Budget</span>${bud?`<b>${eur(paid)} payés</b><span class="muted">sur ${eur(bud)} prévus${plaf?` · plafond ${eur(plaf)}`:''}</span>${plaf&&bud>plaf?`<span class="over">dépassement ${eur(bud-plaf)}</span>`:''}`:'<span class="muted">pas encore de prix saisi →</span>'}</a>`;
+  /* 3. Les achats à prévoir : ceux qui bloquent ou vont bloquer une tâche */
+  const items=[];
+  for(const a of ach){if(a.fait||a.sa==='recu')continue;const deb=tasks.filter(t=>t.attend===a.id&&!t.fait);if(!deb.length)continue;
+    items.push({a,deb,o:num(a.pieceOrdre)*1e4+num(a.ordre)})}
+  items.sort((x,y)=>(x.a.sa==='commande')-(y.a.sa==='commande')||x.o-y.o);
+  $('wBuy').hidden=!items.length;
+  $('wBuy').innerHTML=`<div class="dh"><h2>Achats à prévoir</h2><span>sans eux, ces tâches attendent</span></div><ul class="buy">`+items.slice(0,6).map(({a,deb})=>`<li>
+    <button type="button" class="sach ${a.sa||'todo'}" data-sacyc="${esc(a.id)}" ${canWrite?'':'disabled'} title="Changer le statut">${a.sa==='commande'?'Commandé':'À commander'}</button>
+    <span><button type="button" class="lk" data-ed="${esc(a.id)}"><b>${esc(a.titre)}</b></button> <small>· ${esc(a.piece)}${a.sa==='commande'&&a.liv?' · livraison '+fmtJ(a.liv):''}</small><br><small class="muted">débloque : ${deb.map(t=>esc(t.titre)).join(', ')}</small></span></li>`).join('')+'</ul>';
+}
+
 /* ---------- Planning façon Gantt ---------- */
 let gOff=0; /* décalage en périodes depuis la période qui contient aujourd'hui */
 /* Glisser-déposer dans le planning (souris) : la tâche commence le jour visé, et change de personne
@@ -1433,11 +1566,21 @@ document.addEventListener('click',async e=>{
     if(t.cat==='Achat'){nx.fait=b.dataset.sa==='recu';nx.faitLe=nx.fait?today():''}
     change(t,nx,'« '+t.titre+' » : '+ST[b.dataset.sa].toLowerCase())}
   else if(b.dataset.surv!==undefined)goTo('surv');
+  else if(b.dataset.moi!==undefined){LS.set('hs_moi_'+cur,b.dataset.moi);render()}
+  else if(b.dataset.ryok!==undefined){LS.set('hs_ryok_'+cur,b.dataset.ryok);render()}
+  else if(b.dataset.rattrape!==undefined){location.hash='#reglages';setTimeout(()=>{const t=today(),sat=addD(t,(5-wd(t)+7)%7||7);if(dDraft){dDraft.exc.push({du:sat,au:sat,qui:'',h:6});dDirty=true;drawDispo();$('dMsg').textContent='Une journée de rattrapage a été ajoutée samedi prochain : ajuste-la puis enregistre.';$('dMsg').className='hint'}goTo('dFrm')},80)}
+  else if(b.dataset.later!==undefined){const t=all.find(x=>x.id===b.dataset.later);if(!t)return;const r=plan(cur).res.get(t.id),st=(r&&r.start)||today(),nd=addD(st>today()?st:today(),1);
+    change(t,t.date?{date:nd}:{debut:nd},`« ${t.titre} » repoussée au ${fmtJ(nd)} — le planning s’est recalé`)}
+  else if(b.dataset.bloque!==undefined){openDlg(b.dataset.bloque);$('fMoreD').open=true;$('fAtt').focus()}
+  else if(b.dataset.sacyc!==undefined){const t=all.find(x=>x.id===b.dataset.sacyc);if(!t||!canWrite)return;const nx={sa:{'':'commande',commande:'recu',recu:''}[t.sa||'']};
+    if(nx.sa==='recu'){nx.fait=true;nx.faitLe=today()}else{nx.fait=false;nx.faitLe=''}change(t,nx,'« '+t.titre+' » : '+ST[nx.sa].toLowerCase())}
+  else if(b.dataset.piece!==undefined){pieceOpen=b.dataset.piece;render();scrollTo(0,0)}
+  else if(b.dataset.newroom!==undefined)openRoomDlg();
   else if(b.dataset.banx!==undefined){LS.set('hs_ban_'+cur,'1');render()}
   else if(b.dataset.hideav!==undefined)$('avance').hidden=true;
   else if(b.dataset.newtask!==undefined)openDlg(null);
   else if(b.dataset.allal!==undefined){alAll=true;render()}
-  else if(b.dataset.goroom!==undefined){fb.f.piece=[b.dataset.goroom];saveFb();location.hash='#taches'}
+  else if(b.dataset.goroom!==undefined){pieceOpen=b.dataset.goroom;location.hash='#taches'}
   else if(b.dataset.day!==undefined){selD=b.dataset.day===selD?'':b.dataset.day;render();if(selD)goTo('dSec')}
   else if(b.dataset.fp!==undefined){fb.f.qui=b.dataset.fp?[b.dataset.fp]:[];saveFb();render()}
   else if(b.dataset.gnav!==undefined){gOff=b.dataset.gnav==='0'?0:gOff+Number(b.dataset.gnav);render()}
@@ -1468,7 +1611,7 @@ document.addEventListener('click',e=>{if($('acct').open&&!$('acct').contains(e.t
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('acct').open){$('acct').open=false;$('acct').querySelector('summary').focus()}});
 $('projSel').addEventListener('change',e=>{setCur(e.target.value);$('q').value='';$('oPanel').hidden=true;render();scrollTo(0,0)});
 $('aq').addEventListener('input',e=>{st.aq=e.target.value;render()});
-$('addBtn').addEventListener('click',()=>openDlg(null));
+$('addBtn').addEventListener('click',()=>{if(view()==='taches'&&!pieceOpen)openRoomDlg();else openDlg(null,view()==='taches'?{piece:pieceOpen}:null)});
 $('addAch').addEventListener('click',()=>openDlg(null));
 $('toastX').addEventListener('click',()=>{$('toast').classList.remove('on');const f=xact;xact=null;if(f)f()});
 $('toastC').addEventListener('click',()=>$('toast').classList.remove('on'));
@@ -1488,7 +1631,7 @@ function openPDlg(id){
   $('pDlgT').textContent=id?'Modifier le projet':'Nouveau projet';
   $('pNom').value=p.nom||'';$('pPlaf').value=num(p.plafond)||'';$('pArchC').checked=!!p.archive;
   $('pArchL').hidden=!id;$('pDel').hidden=!id;$('pDel').disabled=!!n||last;
-  $('pHint').textContent=!id?'Ensuite, tu diras qui y travaille et combien d’heures, puis tu ajouteras les tâches.'
+  $('pHint').textContent=!id?'Ensuite, tu ajouteras tes pièces : l’app propose une liste de tâches toute prête pour chaque type de pièce.'
     :n?`Ce projet contient ${n} tâche${n>1?'s':''}. Pour le supprimer, supprime d’abord ses tâches. Sinon, coche « Projet terminé » pour le ranger.`
     :last?'C’est le seul projet : il ne peut pas être supprimé.':'';
   $('pDlg').showModal();$('pNom').focus();
@@ -1503,7 +1646,7 @@ $('pFrm').addEventListener('submit',async e=>{
   const id=old?old.id:newId('p');
   $('pDlg').close();
   if(old){Object.assign(old,d);render()}
-  else{projects.push({id,...d});setCur(id);if(location.hash!=='#reglages')location.hash='#reglages';else render()}
+  else{projects.push({id,...d});setCur(id);pieceOpen='';if(location.hash!=='#taches')location.hash='#taches';else render()}
   if(await save('projets',id,d))toast(old?'Projet enregistré':'Projet « '+nom+' » créé');
 });
 $('pDel').addEventListener('click',async()=>{

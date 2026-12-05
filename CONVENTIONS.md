@@ -1,5 +1,15 @@
 # HomeSoon — conventions d'interface
 
+## Pour qui, pour quoi
+
+Des personnes **perdues** dans leur chantier de construction ou de rénovation. L'app organise à leur place et répond à quatre questions :
+1. Qu'est-ce qu'on fait cette semaine, et qui fait quoi ? → **Ma semaine**
+2. On en est où, pièce par pièce ? → **Pièces** (tâches et achats ensemble)
+3. Combien ça coûte ? → **Budget**
+4. Quand aura-t-on fini ? → la date de fin, qui **se recale toute seule** quand on prend du retard, sans culpabiliser.
+
+Toute nouvelle idée doit répondre mieux à l'une de ces questions ; sinon, on ne la fait pas.
+
 Pour que les menus restent cohérents, tout l'interface suit la même hiérarchie et les mêmes mots.
 
 ## Hiérarchie des objets (du général au particulier)
@@ -17,7 +27,7 @@ Les **achats** sont des tâches particulières (catégorie « Achat »), rattach
 | Endroit | Ordre |
 |---|---|
 | Fil d'Ariane | Mes projets / Projet |
-| Onglets du projet | Tableau de bord · Tâches · Achats & budget · Réglages (on consulte → on fait → on achète → on configure) |
+| Onglets du projet | Ma semaine · Pièces · Budget · Réglages |
 | Réglages | 1. Le projet · 2. Les pièces · 3. Les personnes et leurs heures |
 | Fiche d'une tâche | Tâche · Pièce · Personne · Durée, puis « Plus de détails » (Catégorie, Date imposée, À commencer à partir du, Achat attendu, Temps passé, Achat & budget, Note) |
 | Liste des tâches | groupée par Pièce ; colonnes Tâche · Personne · Durée · Date |
