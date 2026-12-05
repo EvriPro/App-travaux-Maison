@@ -14,7 +14,7 @@ Pour que les menus restent cohérents, tout l'interface suit la même hiérarchi
 
 ## Hiérarchie des objets (du général au particulier)
 
-1. **Projet** — ex. « Maison »
+1. **Chantier** — ex. « Maison »
 2. **Pièce** — ex. « Cuisine »
 3. **Tâche** — ce qu'il faut faire
 4. Attributs d'une tâche, toujours dans cet ordre :
@@ -26,7 +26,7 @@ Les **achats** sont des tâches particulières (catégorie « Achat »), rattach
 
 | Endroit | Ordre |
 |---|---|
-| Fil d'Ariane | Mes projets / Projet |
+| Fil d'Ariane | Mes chantiers / Chantier |
 | Onglets du projet | Ma semaine · Pièces · Budget · Réglages |
 | Réglages | 1. Le projet · 2. Les pièces · 3. Les personnes et leurs heures |
 | Fiche d'une tâche | Tâche · Pièce · Personne · Durée, puis « Plus de détails » (Catégorie, Date imposée, À commencer à partir du, Achat attendu, Temps passé, Achat & budget, Note) |
@@ -34,14 +34,14 @@ Les **achats** sont des tâches particulières (catégorie « Achat »), rattach
 | Recherche (suggestions, étiquettes) | Pièce · Tâche · Personne · Catégorie |
 | Menu ▾ | Filtres · Regrouper par (Pièce · Personne · Catégorie) · Favoris |
 | Barre de sélection | Déplacer vers une pièce · Attribuer à une personne · Marquer faites · Supprimer |
-| Export CSV | Projet · Pièce · Tâche · Personne · Catégorie · Durées · … |
+| Export CSV | Chantier · Pièce · Tâche · Personne · Catégorie · Durées · … |
 
 Exception assumée : le **planning** est regroupé par **Personne** par défaut, parce qu'il répond à « qui fait quoi, quand ».
 
 ## Vocabulaire
 
 - **Personne** (jamais « Qui », « Assigné », « Responsable »)
-- **Chantier** (jamais « Projet » à l’écran), **Pièce**, **Tâche**, **Catégorie**, **Durée**, **Date imposée**, **À commencer à partir du**
+- **Chantier** (jamais « Projet » à l’écran), **Pièce**, **Tâche**, **Catégorie**, **Durée**, **Le jour où ça doit être fait** (jour fixé), **Pas avant le**, **N’importe qui**, **Un artisan**
 - **Réglages** (jamais « Paramètres », « Configuration »)
 - Bouton principal d'une page : « + Nouvelle tâche » / « + Nouvel achat » / « + Nouveau projet »
 
@@ -66,7 +66,7 @@ Chaque concept a une seule pastille, la même sur tous les écrans, et un clic m
 Liens entre concepts :
 - un cadenas (fermé, ouvert) marque le lien « achat → tâche qu'il débloque » ;
 - dans une pièce, la tâche qui attend un achat de la même pièce est rangée sous lui, reliée par un trait ;
-- la fiche d'une tâche commence par son chemin (Projet › Pièce), ce qu'elle attend, quand et par qui elle est prévue, ce qu'elle débloque ;
+- la fiche d'une tâche commence par son chemin (Chantier › Pièce), ce qu'elle attend, quand et par qui elle est prévue, ce qu'elle débloque ;
 - dans le planning, chaque barre porte sa pièce, chaque personne ses heures par semaine, et un chariot marque les jours de livraison.
 
 ## Étapes du chantier
