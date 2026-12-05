@@ -369,10 +369,17 @@ button.gh:hover{background:light-dark(#f4f3ef,#1a1a19)}
 .gc.we{background:light-dark(#f6f5f1,#1a1a19)}.gc.past{background:light-dark(#f2f1ed,#191918)}.gc.td{background:light-dark(#fbf7ef,#24211b)}
 .gb{margin:3px 2px;border:0;border-radius:5px;padding:4px 7px;text-align:left;color:#fff;font-size:13px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;min-height:34px;z-index:1;position:relative;align-self:start}
 .gb:hover{filter:brightness(1.1)}
+.gb[data-drag]{cursor:grab}
+body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
+.gc.drop{background:light-dark(#f1e6d2,#3a3122)!important;box-shadow:inset 0 0 0 2px var(--yel)}
+.gc[title]{cursor:copy}
+.gc[title]:hover{background:light-dark(#faf6ee,#22201b)}
+.gb.pin{box-shadow:inset 0 0 0 2px #ffffff80}
 .gb small{display:block;opacity:.85;font-size:12px;overflow:hidden;text-overflow:ellipsis}
 .gb.fix{box-shadow:inset 0 0 0 2px #2b2b2b}
 .gb.late{box-shadow:inset 4px 0 0 var(--red)}
 .gb.done{background:repeating-linear-gradient(135deg,#9a978f 0 6px,#a8a59d 6px 12px)!important;color:#fff;text-decoration:line-through}
+.gsp{height:22px;pointer-events:none}
 .gempty{grid-column:1/-1;padding:24px;color:var(--mute);text-align:center}
 .plleg i.d{background:#9a978f}
 @media(max-width:700px){.gantt{grid-template-columns:96px repeat(var(--n),var(--cw))}.gl{font-size:13px;padding:6px}.gbar .seg:first-of-type{margin-left:0}}
@@ -392,7 +399,7 @@ button.gh:hover{background:light-dark(#f4f3ef,#1a1a19)}
       <div class="seg" role="group" aria-label="Une ligne par"><button type="button" data-gg="who">Par personne</button><button type="button" data-gg="room">Par pièce</button></div>
     </div>
     <div class="gwrap"><div class="gantt" id="gantt"></div></div>
-    <div class="legend plleg"><span><i class="a"></i>tâche prévue (couleur de la personne)</span><span><i class="f"></i>date imposée</span><span><i class="r"></i>en retard</span><span><i class="d"></i>faite</span><span>En haut de chaque jour : heures prévues / heures possibles. Clique sur une tâche pour l’ouvrir, sur un jour pour le voir en détail.</span></div>
+    <div class="legend plleg"><span><i class="a"></i>tâche prévue (couleur de la personne)</span><span><i class="f"></i>date imposée</span><span><i class="r"></i>en retard</span><span><i class="d"></i>faite</span><span>📌 placée à la main</span><span>En haut de chaque jour : heures prévues / heures possibles. Glisse une tâche pour la déplacer (autre jour, autre personne). Clique sur une tâche pour l’ouvrir, sur une case vide pour ajouter une tâche, sur un jour pour le voir en détail.</span></div>
     <p class="plhint">Le planning se remplit tout seul, dans l’ordre des tâches de chaque pièce, selon les heures de chacun. Pour le changer : modifie une tâche, l’ordre des pièces ou les heures de chacun dans l’onglet <a href="#reglages">⚙ Réglages</a>.</p>
     <div class="dgrid">
       <div id="dSec"><div class="dh"><h2 id="dTitle">Aujourd’hui</h2><span><button type="button" class="lk back" id="dBack" data-day="" hidden>← aujourd’hui</button> <span id="dToday"></span></span></div><div id="capT"></div><div id="lToday"></div></div>
@@ -489,7 +496,8 @@ details.more[open]{padding-bottom:12px}
     </fieldset>
     <details class="full more" id="fMoreD"><summary>Plus de détails <small>(date imposée, achat, prix, note…)</small></summary><div class="moreg">
     <label>Catégorie <small>(facultatif)</small><input id="fCat" list="dlCats" placeholder="ex. Peinture"></label>
-    <label>Date imposée <small>(facultatif)</small><input id="fDate" type="date"></label>
+    <label>Date imposée <small>(facultatif, tout le travail ce jour-là)</small><input id="fDate" type="date"></label>
+    <label>À commencer à partir du <small>(facultatif)</small><input id="fDebut" type="date"></label>
     <label class="full">À faire seulement après réception de<select id="fAtt"><option value="">Rien, on peut commencer quand on veut</option></select></label>
     <label class="full">Temps réellement passé (h) <small>(une fois faite)</small><input id="fHr" type="number" min="0" step="0.5" inputmode="decimal"></label>
     <fieldset class="full fs"><legend>Achat &amp; budget</legend>
@@ -683,12 +691,14 @@ function plan(pid=cur){
   const q=todo.filter(t=>res.get(t.id).st==='ok');
   const late=q.filter(t=>t.date&&t.date<td).sort((a,b)=>a.date.localeCompare(b.date));
   const fixed=q.filter(t=>t.date&&t.date>=td).sort((a,b)=>a.date.localeCompare(b.date));
-  const rest=q.filter(t=>!t.date).sort((a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre));
+  const pinned=q.filter(t=>!t.date&&t.debut).sort((a,b)=>a.debut.localeCompare(b.debut));
+  const rest=q.filter(t=>!t.date&&!t.debut).sort((a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre));
   /* 1. Les dates fixes sont posées sur leur jour, même si la journée déborde. */
   for(const t of fixed){const r=res.get(t.id),c=capD(t.date),p=personOf(t);
     const who=p?p.nom:Object.keys(c).sort((x,y)=>c[y]-c[x])[0];c[who]-=r.h;put(t,t.date,who,r.h,true)}
   /* 2. Les tâches en retard, puis toutes les autres dans l'ordre des listes, remplissent les heures libres. */
-  for(const t of[...late,...rest]){const r=res.get(t.id),p=personOf(t);let left=r.h,d=r.from||td,n=0;
+  /* Les tâches déplacées à la main (« à partir du ») passent avant les autres, à partir de leur jour. */
+  for(const t of[...late,...pinned,...rest]){const r=res.get(t.id),p=personOf(t);let left=r.h,d=[r.from||td,t.debut||td].sort().pop(),n=0;
     while(left>.01&&n<730){const c=capD(d);
       for(const w of p?[p.nom]:Object.keys(c).sort((x,y)=>c[y]-c[x])){if(left<=.01)break;if(c[w]>.01){const h=Math.min(left,c[w]);c[w]-=h;left-=h;put(t,d,w,h,false)}}
       d=addD(d,1);n++}
@@ -888,6 +898,32 @@ function renderBord(pl){
 /* ---------- Planning façon Gantt ---------- */
 let gOff=0; /* décalage en périodes depuis la période qui contient aujourd'hui */
 const gg=()=>LS.get('hs_gg')==='room'?'room':'who';
+/* Glisser-déposer dans le planning (souris) : la tâche commence le jour visé, et change de personne
+   (ou de pièce) si on la pose sur une autre ligne. Écrit seulement au lâcher, avec « Annuler ». */
+let gDrag=null,gNoClick=false;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.gb[data-drag]');if(!b||e.button!==0||e.pointerType==='touch')return;
+  gDrag={b,id:b.dataset.gt,x:e.clientX,y:e.clientY,on:false,cell:null,gh:null}});
+document.addEventListener('pointermove',e=>{if(!gDrag)return;const g=gDrag;
+  if(!g.on){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<6)return;g.on=true;const r=g.b.getBoundingClientRect();
+    g.gh=g.b.cloneNode(true);Object.assign(g.gh.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:Math.min(r.width,240)+'px',margin:0,opacity:.85,pointerEvents:'none',zIndex:50,boxShadow:'0 6px 20px #0005'});
+    g.ox=e.clientX-r.left;g.oy=e.clientY-r.top;document.body.appendChild(g.gh);g.b.style.opacity=.35;document.body.classList.add('gdrag')}
+  g.gh.style.left=e.clientX-g.ox+'px';g.gh.style.top=e.clientY-g.oy+'px';
+  const c=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('gc'));
+  if(g.cell&&g.cell!==c)g.cell.classList.remove('drop');g.cell=c&&c.dataset.gd>=today()?c:null;if(g.cell)g.cell.classList.add('drop')});
+document.addEventListener('pointerup',()=>{const g=gDrag;gDrag=null;if(!g||!g.on)return;
+  g.gh.remove();g.b.style.opacity='';document.body.classList.remove('gdrag');if(g.cell)g.cell.classList.remove('drop');
+  gNoClick=true;setTimeout(()=>gNoClick=false,0);
+  const t=all.find(x=>x.id===g.id);if(!t||!g.cell)return;const d=g.cell.dataset.gd,k=g.cell.dataset.gk,nx={};
+  if(t.date)nx.date=d;else if(t.debut!==d)nx.debut=d;
+  if(gg()==='who'){if(k&&norm(k)!==norm(t.qui))nx.qui=k}else if(k&&k!==t.piece){nx.piece=k;const same=tasks.find(x=>x.piece===k);if(same)nx.pieceOrdre=num(same.pieceOrdre)}
+  if(t.date&&nx.date===t.date)delete nx.date;
+  if(!Object.keys(nx).length)return;
+  const parts=[nx.date?'le '+fmtJ(d):nx.debut?'à partir du '+fmtJ(d):'',nx.qui?'pour '+nx.qui:'',nx.piece?'dans '+nx.piece:''].filter(Boolean).join(', ');
+  change(t,nx,`« ${t.titre} » déplacée ${parts}`)});
+document.addEventListener('click',e=>{if(gNoClick&&e.target.closest('.gb')){e.stopPropagation();e.preventDefault()}},true);
+/* Clic sur une case vide (aujourd'hui ou après) : nouvelle tâche ce jour-là, pour cette personne / pièce. */
+document.addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c||!canWrite||c.dataset.gd<today())return;
+  const pre={debut:c.dataset.gd>today()?c.dataset.gd:''};if(gg()==='who'){if(c.dataset.gk)pre.qui=c.dataset.gk}else pre.piece=c.dataset.gk;openDlg(null,pre)});
 function gRange(td,per){
   if(per===30){const d=D(td);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+gOff);const a=d.toISOString().slice(0,10);const e=new Date(d);e.setUTCMonth(e.getUTCMonth()+1);e.setUTCDate(0);return{a,n:e.getUTCDate()}}
   return{a:addD(td,gOff*per),n:per}} /* semaine et 2 semaines : à partir d'aujourd'hui */
@@ -925,16 +961,17 @@ function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge}){
       for(const i of is.slice(1)){if(i!==p+1){push(s0,p);s0=i}p=i}push(s0,p)}
     segs.sort((x,y)=>x.s-y.s||y.e-x.e);
     const lanes=[];for(const sg of segs){let l=lanes.findIndex(e=>e<sg.s);if(l<0){l=lanes.length;lanes.push(-1)}lanes[l]=sg.e;sg.l=l}
-    const L=Math.max(1,lanes.length);
+    const L=lanes.length+1; /* une sous-ligne vide en bas : place pour cliquer et déposer */
     const lbl=g==='who'?(k?`<span class="wh">${badge(k)} ${esc(k)}</span>`:'<span>Sans personne</span>'):esc(k);
     const hRow=mine.filter(x=>!x.done).reduce((s,x)=>s+x.h,0);
     const pp=g==='who'&&k?P.find(p=>p.nom===k):null,capRow=pp?ds.filter(d=>d>=td).reduce((s,d)=>s+capOf(pp,d)*ry.r,0):0;
     h+=`<div class="gl" style="grid-row:${row}/span ${L}">${lbl}<small>${hh(hRow)} prévues${capRow?` / ${hh(capRow)}`:''}</small></div>`;
     /* fonds de cases (une par jour, sur toute la hauteur de la ligne) */
-    h+=ds.map((d,i)=>`<div class="gc${d<td?' past':d===td?' td':wd(d)>4?' we':''}" style="grid-column:${i+2};grid-row:${row}/span ${L}"></div>`).join('');
+    h+=ds.map((d,i)=>`<div class="gc${d<td?' past':d===td?' td':wd(d)>4?' we':''}" data-gd="${d}" data-gk="${esc(k)}" style="grid-column:${i+2};grid-row:${row}/span ${L}"${d>=td&&canWrite?` title="Clique pour ajouter une tâche ici"`:''}></div>`).join('');
     for(const sg of segs){const col=sg.done?'#9a978f':colOf(g==='who'?k:([...sg.who.keys()][0]||''));
       const sub=g==='who'?sg.t.piece:[...sg.who.entries()].map(([w,x])=>`${w.slice(0,2)} ${hh(x)}`).join(' · ');
-      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}" data-ed="${esc(sg.t.id)}" style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · date imposée':''}">${esc(sg.t.titre)}<small>${hh(sg.h)}${sub?' · '+esc(sub):''}</small></button>`}
+      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}${!sg.done&&sg.t.debut?' pin':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · date imposée':sg.t.debut?' · à partir du '+fmtJ(sg.t.debut):''}${sg.done||!canWrite?'':' — glisse pour déplacer'}">${!sg.done&&(sg.t.debut||sg.fix)?'📌 ':''}${esc(sg.t.titre)}<small>${hh(sg.h)}${sub?' · '+esc(sub):''}</small></button>`}
+    h+=`<div class="gsp" style="grid-row:${row+L-1};grid-column:2"></div>`;
     row+=L;
   }
   const el=$('gantt');el.className='gantt'+cls;el.style.setProperty('--n',n);el.innerHTML=h;
@@ -1137,17 +1174,17 @@ $('pDel').addEventListener('click',async()=>{
   if(await save('projets',p.id,null,true))toast('Projet supprimé',async()=>{projects.push(p);render();await save('projets',p.id,keep)});
 });
 
-function openDlg(id){
-  if(!canWrite)return;editId=id;const t=tasks.find(x=>x.id===id)||{piece:fb.room||'',cat:view()==='achats'?'Achat':''};
+function openDlg(id,pre){
+  if(!canWrite)return;editId=id;const t=tasks.find(x=>x.id===id)||{piece:fb.room||'',cat:view()==='achats'?'Achat':'',...(pre||{})};
   $('dlgT').textContent=id?'Modifier la tâche':(view()==='achats'?'Nouvel achat':'Nouvelle tâche');$('bDel').hidden=!id;
   const set=(k,v)=>{$(k).value=v??''};
   set('fTitre',t.titre);set('fPiece',t.piece);set('fCat',t.cat);set('fMin',id?t.min:'');set('fMax',id?t.max:'');{const q=String(t.qui||'').trim(),P=people(),known=!q||P.some(p=>norm(p.nom)===norm(q));
-    $('fQui').innerHTML='<option value="">Personne en particulier (le planning répartit)</option>'+P.map(p=>`<option value="${esc(p.nom)}" ${norm(p.nom)===norm(q)?'selected':''}>${esc(p.nom)}</option>`).join('')+(known?'':`<option value="${esc(q)}" selected>${esc(q)} (non reconnu)</option>`)}set('fDate',t.date);set('fNote',t.note);
+    $('fQui').innerHTML='<option value="">Personne en particulier (le planning répartit)</option>'+P.map(p=>`<option value="${esc(p.nom)}" ${norm(p.nom)===norm(q)?'selected':''}>${esc(p.nom)}</option>`).join('')+(known?'':`<option value="${esc(q)}" selected>${esc(q)} (non reconnu)</option>`)}set('fDate',t.date);set('fDebut',t.debut);set('fNote',t.note);
   set('fHr',num(t.hr)||'');
   const ach=tasks.filter(x=>isAchat(x)&&x.id!==id).sort((a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||String(a.titre).localeCompare(b.titre));
   $('fAtt').innerHTML='<option value="">Rien, peut commencer</option>'+ach.map(a=>`<option value="${esc(a.id)}">${esc(a.titre)} (${esc(a.piece)}) · ${ST[a.sa||''].toLowerCase()}</option>`).join('');$('fAtt').value=t.attend&&ach.some(a=>a.id===t.attend)?t.attend:'';
   set('fMag',t.mag);set('fSt',t.sa||'');set('fPe',num(t.pe)||'');set('fPp',num(t.pp)||'');set('fLiv',t.liv);
-  $('fMoreD').open=view()==='achats'||!!(t.date||t.attend||t.note||num(t.hr)||t.mag||t.sa||num(t.pe)||num(t.pp)||t.liv||t.cat==='Achat');
+  $('fMoreD').open=view()==='achats'||!!(t.date||t.debut||t.attend||t.note||num(t.hr)||t.mag||t.sa||num(t.pe)||num(t.pp)||t.liv||t.cat==='Achat');
   $('dlg').showModal();$('fTitre').focus();
 }
 $('frm').addEventListener('submit',async e=>{
@@ -1159,7 +1196,7 @@ $('frm').addEventListener('submit',async e=>{
   const cat=$('fCat').value.trim(),sa=$('fSt').value;
   let fait=old?!!old.fait:false;
   if(cat==='Achat'&&(!old||sa!==(old.sa||'')))fait=sa==='recu';
-  const d={projet:old&&old.projet||cur,piece,pieceOrdre:old&&old.piece===piece?num(old.pieceOrdre):po,titre,cat,min:mn,max:mx,qui:$('fQui').value.trim(),date:$('fDate').value,note:$('fNote').value.trim(),
+  const d={projet:old&&old.projet||cur,piece,pieceOrdre:old&&old.piece===piece?num(old.pieceOrdre):po,titre,cat,min:mn,max:mx,qui:$('fQui').value.trim(),date:$('fDate').value,debut:$('fDebut').value,note:$('fNote').value.trim(),
     hr:num($('fHr').value),attend:$('fAtt').value,mag:$('fMag').value.trim(),sa,pe:num($('fPe').value),pp:num($('fPp').value),liv:$('fLiv').value,
     fait,faitLe:fait?(old&&old.fait?old.faitLe||today():today()):'',ordre:old&&old.piece===piece?num(old.ordre):Math.max(0,...same.map(x=>num(x.ordre)))+1};
   if(old&&old.txt&&mn===num(old.min)&&mx===num(old.max))d.txt=old.txt;
@@ -1274,7 +1311,7 @@ $('dFrm').addEventListener('submit',async e=>{e.preventDefault();
 /* ---------- Export CSV (sauvegarde) ---------- */
 $('bExport').addEventListener('click',()=>{
   const tous=view()==='accueil',src=tous?all:tasks,pn=id=>(projects.find(p=>p.id===id)||{}).nom||'',po=id=>num((projects.find(p=>p.id===id)||{}).ordre);
-  const cols=[['projet','Projet'],['piece','Pièce'],['titre','Tâche'],['cat','Catégorie'],['min','Durée min (h)'],['max','Durée max (h)'],['hr','Temps réel (h)'],['fait','Fait'],['faitLe','Fait le'],['qui','Qui'],['date','Date prévue'],['mag','Magasin'],['sa','Statut achat'],['pe','Prix estimé'],['pp','Prix payé'],['liv','Livraison'],['note','Note']];
+  const cols=[['projet','Projet'],['piece','Pièce'],['titre','Tâche'],['cat','Catégorie'],['min','Durée min (h)'],['max','Durée max (h)'],['hr','Temps réel (h)'],['fait','Fait'],['faitLe','Fait le'],['qui','Qui'],['date','Date prévue'],['debut','À partir du'],['mag','Magasin'],['sa','Statut achat'],['pe','Prix estimé'],['pp','Prix payé'],['liv','Livraison'],['note','Note']];
   const cell=v=>{v=v===true?'oui':v===false?'non':String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[...src].sort((a,b)=>po(a.projet)-po(b.projet)||num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre)).map(t=>cols.map(([k])=>cell(k==='sa'?ST[t.sa||'']:k==='projet'?pn(t.projet):t[k])).join(';'));
   const csv='﻿'+[cols.map(c=>c[1]).join(';'),...rows].join('\r\n');
