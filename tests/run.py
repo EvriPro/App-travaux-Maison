@@ -93,6 +93,10 @@ with sync_playwright() as p:
     pg.click('#fCtx .chp.pc');pg.wait_for_timeout(200);check('pastille pièce ferme la fiche et ouvre la pièce',not pg.evaluate("document.getElementById('dlg').open") and pg.inner_text('.rh h2')=='Cuisine')
     pg.click('#addBtn');pg.wait_for_timeout(150);pg.fill('#fTitre','Poser le parquet')
     check('fiche : catégorie devinée + étape expliquée',pg.input_value('#fCat')=='Sols' and 'Sols' in pg.inner_text('#fEtp'))
+    sug=pg.eval_on_selector_all('#dlCats option','e=>e.map(x=>x.value)')
+    check('catégories proposées sans doublon singulier/pluriel',len({x.lower().rstrip('s') for x in sug})==len(sug),sug)
+    pg.fill('#fCat','Gyproc / finition');pg.dispatch_event('#fCat','input');check('« Gyproc / finition » → étape des murs','Murs' in pg.inner_text('#fEtp'),pg.inner_text('#fEtp'))
+    pg.fill('#fCat','Sols');pg.dispatch_event('#fCat','input')
     pg.fill('#fMin','3');pg.fill('#fMax','4');n=nw(pg);pg.click('#frm .pri');pg.wait_for_timeout(300)
     check('nouvelle tâche enregistrée dans la pièce',nw(pg)==n+1 and pg.evaluate('W[W.length-1].data.piece')=='Cuisine')
     # --- modèle de pièce

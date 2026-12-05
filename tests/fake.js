@@ -5,7 +5,7 @@ const DATA=[
  {collection:'tasks',id:'z1',data:{projet:'p2',piece:'Garage',pieceOrdre:1,titre:'Isoler le garage',cat:'Isolation',min:10,max:10,qui:'Marc',ordre:1}},
  {collection:'reglages',id:'dispo',data:{personnes:[{nom:'Evri',h:[2,2,2,2,2,3,6]},{nom:'Cassandra',h:[2,2,2,2,2,6,6]}],exc:[]}},
  T('a','Cuisine',1,'Poser les plinthes','Menuiserie',1,1,'Evri',1),
- T('b','Cuisine',1,'Poser les finitions autour du monolithe','Finitions',3,3,'Cassandra',2),
+ T('b','Cuisine',1,'Poser les finitions autour du monolithe','Finition',3,3,'Cassandra',2),
  T('c','Cuisine',1,'Installer la porte','Menuiserie',4,4,'',3,{attend:'ach1'}),
  T('d','Salon',2,'Installer les appuis de fenêtre','Menuiserie',3,3,'Cassandra',1),
  T('e','Salon',2,'Monter et installer le mobilier','Mobilier',2,2,'Evri',2),

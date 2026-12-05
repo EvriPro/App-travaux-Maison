@@ -753,7 +753,7 @@ const CATK=[
   ['Plomberie',1,['plomb','tuyau','evacuation','arrivee','chauffage','radiateur','chauffe eau']],
   ['Électricité',1,['electricite','electrique','prise','interrupteur','cabl','gaine','eclairage','spot','luminaire','vmc','ventilation']],
   ['Isolation',2,['isol','doublage']],
-  ['Plâtrerie',2,['platr','placo','cloison','enduit','reboucher','faux plafond','murs']],
+  ['Plâtrerie',2,['platr','placo','gyproc','plafonnage','plafonner','cimentage','cloison','enduit','reboucher','faux plafond','murs']],
   ['Sols',3,['ragreage','chape','parquet','lino','stratifie','vinyle','sol ','sols ','revetement de sol']],
   ['Carrelage',4,['carrel','faience','joint','etancheite']],
   ['Menuiserie',5,['menuis','meuble','mobilier','porte','fenetre','plinthe','plan de travail','etagere','placard','escalier']],
@@ -945,7 +945,9 @@ function render(){
   if(v==='accueil'){renderHome(pl);return}
   const rs=rooms(),all=tasks;
   const cats=[...new Set(all.map(t=>t.cat).filter(Boolean))].sort();
-  $('dlCats').innerHTML=[...new Set([...CATK.map(x=>x[0]),...cats])].map(c=>`<option value="${esc(c)}">`).join('');
+  /* catégories proposées : la liste standard, puis celles des tâches qui n'en sont pas une variante (casse, accents, pluriel) */
+  {const key=c=>norm(c).replace(/s$/,''),seen=new Set(),l=[];for(const c of[...CATK.map(x=>x[0]),...cats]){const k=key(c);if(!seen.has(k)){seen.add(k);l.push(c)}}
+   $('dlCats').innerHTML=l.map(c=>`<option value="${esc(c)}">`).join('')}
   $('dlPieces').innerHTML=rs.map(x=>`<option value="${esc(x.n)}">`).join('');
   $('dlMag').innerHTML=[...new Set(all.map(t=>t.mag).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
   if(v==='bord'){renderBord(pl);return}
