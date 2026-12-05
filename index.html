@@ -556,17 +556,13 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 <section class="wrap" id="vReg" hidden>
   <h2 class="h3" style="margin-top:0">Réglages du projet</h2>
   <p class="intro">Ce qu’on règle une fois au début, et qu’on revient changer quand ça bouge. Le tableau de bord et le planning s’en servent.</p>
-  <form id="dFrm" class="frm regf">
-    <h2><span class="num">1</span>Qui travaille sur ce projet, et combien d’heures ?</h2>
-    <p class="hint">Les personnes de ce projet et le temps que chacune peut y consacrer, en heures, pour une semaine normale. Chaque projet a les siennes : si quelqu’un travaille sur deux projets, répartis ses heures entre les deux.</p>
-    <div class="dtab"><table><thead><tr><th style="text-align:left">Personne</th><th>lun</th><th>mar</th><th>mer</th><th>jeu</th><th>ven</th><th>sam</th><th>dim</th><th></th></tr></thead><tbody id="dRows"></tbody></table>
-      <button type="button" class="addr" id="dAddP">+ Personne</button></div>
-    <h3>Exceptions</h3>
-    <p class="hint">Vacances, week-end sans chantier, journée de congé posée pour le chantier… Ces heures remplacent la semaine normale sur la période.</p>
-    <div class="dtab"><table><thead><tr><th style="text-align:left">Du</th><th style="text-align:left">Au</th><th style="text-align:left">Qui</th><th>h / jour</th><th></th></tr></thead><tbody id="dExc"></tbody></table>
-      <button type="button" class="addr" id="dAddE">+ Exception</button></div>
-    <p class="hint" id="dMsg"></p>
-    <div class="acts"><button type="button" id="dCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les personnes et heures</button></div>
+  <form id="sFrm" class="frm regf">
+    <h2><span class="num">1</span>Le projet</h2>
+    <label class="full">Nom du projet<input id="sNom" required maxlength="60"></label>
+    <label class="full">Plafond de budget (€, facultatif)<input id="sPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
+    <label class="chk full"><input type="checkbox" id="sArch"> Projet terminé (le ranger dans les archives)</label>
+    <p class="hint" id="sHint"></p>
+    <div class="acts"><button type="button" class="del" id="sDel">Supprimer le projet</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le projet</button></div>
   </form>
   <form id="rFrm" class="frm regf">
     <h2><span class="num">2</span>Les pièces</h2>
@@ -575,13 +571,17 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
     <p class="hint" id="rMsg"></p>
     <div class="acts"><button type="button" id="rCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les pièces</button></div>
   </form>
-  <form id="sFrm" class="frm regf">
-    <h2><span class="num">3</span>Le projet</h2>
-    <label class="full">Nom du projet<input id="sNom" required maxlength="60"></label>
-    <label class="full">Plafond de budget (€, facultatif)<input id="sPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
-    <label class="chk full"><input type="checkbox" id="sArch"> Projet terminé (le ranger dans les archives)</label>
-    <p class="hint" id="sHint"></p>
-    <div class="acts"><button type="button" class="del" id="sDel">Supprimer le projet</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le projet</button></div>
+  <form id="dFrm" class="frm regf">
+    <h2><span class="num">3</span>Les personnes et leurs heures</h2>
+    <p class="hint">Les personnes de ce projet et le temps que chacune peut y consacrer, en heures, pour une semaine normale. Chaque projet a les siennes : si quelqu’un travaille sur deux projets, répartis ses heures entre les deux.</p>
+    <div class="dtab"><table><thead><tr><th style="text-align:left">Personne</th><th>lun</th><th>mar</th><th>mer</th><th>jeu</th><th>ven</th><th>sam</th><th>dim</th><th></th></tr></thead><tbody id="dRows"></tbody></table>
+      <button type="button" class="addr" id="dAddP">+ Personne</button></div>
+    <h3>Exceptions</h3>
+    <p class="hint">Vacances, week-end sans chantier, journée de congé posée pour le chantier… Ces heures remplacent la semaine normale sur la période.</p>
+    <div class="dtab"><table><thead><tr><th style="text-align:left">Du</th><th style="text-align:left">Au</th><th style="text-align:left">Personne</th><th>h / jour</th><th></th></tr></thead><tbody id="dExc"></tbody></table>
+      <button type="button" class="addr" id="dAddE">+ Exception</button></div>
+    <p class="hint" id="dMsg"></p>
+    <div class="acts"><button type="button" id="dCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les personnes</button></div>
   </form>
 </section>
 
@@ -621,7 +621,7 @@ details.more[open]{padding-bottom:12px}
     <h2 id="dlgT">Tâche</h2>
     <label class="full">Ce qu’il faut faire<input id="fTitre" required placeholder="ex. Peindre le plafond"></label>
     <label>Pièce<input id="fPiece" list="dlPieces" required placeholder="ex. Salon"></label>
-    <label>Qui s’en occupe<select id="fQui"></select></label>
+    <label>Personne<select id="fQui"></select></label>
     <fieldset class="full fs dur"><legend>Combien de temps ça va prendre ? (en heures)</legend>
       <label>Au moins<input id="fMin" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex. 3"></label>
       <label>Au plus<input id="fMax" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex. 5"></label>
@@ -699,7 +699,7 @@ details.more[open]{padding-bottom:12px}
   </form>
 </dialog>
 <datalist id="dlPieces"></datalist><datalist id="dlCats"></datalist><datalist id="dlMag"></datalist>
-<div class="bulk" id="bulk" hidden><b id="bulkN"></b><button type="button" id="bQui">Attribuer à…</button><select id="bPiece" aria-label="Déplacer vers une pièce"></select><button type="button" id="bDone">✓ Marquer faites</button><button type="button" id="bDelS" class="del">Supprimer</button><button type="button" id="bClr" aria-label="Annuler la sélection">✕</button></div>
+<div class="bulk" id="bulk" hidden><b id="bulkN"></b><select id="bPiece" aria-label="Déplacer vers une pièce"></select><button type="button" id="bQui">Attribuer à une personne…</button><button type="button" id="bDone">✓ Marquer faites</button><button type="button" id="bDelS" class="del">Supprimer</button><button type="button" id="bClr" aria-label="Annuler la sélection">✕</button></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
 
 <script>
@@ -936,7 +936,7 @@ function listHTML(){
   const arrow=k=>lsort&&lsort.k===k?(lsort.d>0?' ▲':' ▼'):'';
   const all1=vis.length&&vis.every(t=>sel.has(t.id));
   return`<div class="lr lh"><label class="lsel" title="Tout sélectionner"><input type="checkbox" data-selall ${all1?'checked':''} aria-label="Tout sélectionner"></label><span></span><span></span>
-    <button type="button" data-sort="titre">Tâche${arrow('titre')}</button><button type="button" data-sort="qui">Qui${arrow('qui')}</button><button type="button" data-sort="dur">Durée${arrow('dur')}</button><button type="button" data-sort="date">Date${arrow('date')}</button></div><div class="lfold"><button type="button" class="lk" data-foldall="1">Tout replier</button> · <button type="button" class="lk" data-foldall="0">Tout déplier</button></div>`+grp(vis,0,[]);
+    <button type="button" data-sort="titre">Tâche${arrow('titre')}</button><button type="button" data-sort="qui">Personne${arrow('qui')}</button><button type="button" data-sort="dur">Durée${arrow('dur')}</button><button type="button" data-sort="date">Date${arrow('date')}</button></div><div class="lfold"><button type="button" class="lk" data-foldall="1">Tout replier</button> · <button type="button" class="lk" data-foldall="0">Tout déplier</button></div>`+grp(vis,0,[]);
 }
 /* menu « Qui » sous la case cliquée */
 function quiMenu(btn,ids,done){closeMenus();const m=document.createElement('div');m.className='lmenu';m.id='lMenu';
@@ -951,7 +951,7 @@ async function bulk(list,nx,msg){if(!list.length)return;const prev=list.map(t=>[
   if(await writeMany(list))toast(msg,async()=>{for(const[t,o]of prev){for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)}render();await writeMany(list)})}
 function drawBulk(){const n=sel.size,el=$('bulk');el.hidden=!n||view()!=='taches'||!canWrite;document.body.classList.toggle('selmode',!el.hidden);if(el.hidden)return;
   $('bulkN').textContent=`${n} tâche${n>1?'s':''} sélectionnée${n>1?'s':''}`;
-  $('bPiece').innerHTML='<option value="">Déplacer vers…</option>'+rooms().map(x=>`<option value="${esc(x.n)}">${esc(x.n)}</option>`).join('')}
+  $('bPiece').innerHTML='<option value="">Déplacer vers une pièce…</option>'+rooms().map(x=>`<option value="${esc(x.n)}">${esc(x.n)}</option>`).join('')}
 $('list').addEventListener('click',e=>{const b=e.target.closest('button,input');if(!b)return;
   if(b.dataset.sel!==undefined){b.checked?sel.add(b.dataset.sel):sel.delete(b.dataset.sel);b.closest('.lr').classList.toggle('sel',b.checked);$('list').querySelector('[data-selall]').checked=false;drawBulk()}
   else if(b.dataset.selall!==undefined){for(const i of $('list').querySelectorAll('[data-sel]')){i.checked=b.checked;b.checked?sel.add(i.dataset.sel):sel.delete(i.dataset.sel);i.closest('.lr').classList.toggle('sel',b.checked)}drawBulk()}
@@ -1067,9 +1067,10 @@ const FK='hs_filtres';
    - fb.gb  : regroupements, sur plusieurs niveaux (vide = regroupement par défaut de la vue). */
 let fb={per:'7',f:{titre:[],qui:[],piece:[],cat:[]},flt:['todo'],gb:[]};
 try{const o=JSON.parse(LS.get(FK)||'{}');if(o.per)fb.per=o.per;if(o.f)for(const k in fb.f)if(Array.isArray(o.f[k]))fb.f[k]=o.f[k];if(Array.isArray(o.flt))fb.flt=o.flt;if(Array.isArray(o.gb))fb.gb=o.gb}catch(e){}
-const FLD={titre:'Tâche',qui:'Qui',piece:'Pièce',cat:'Catégorie'};
+/* Ordre de référence partout (voir CONVENTIONS.md) : Pièce › Tâche › Personne › Catégorie */
+const FLD={piece:'Pièce',titre:'Tâche',qui:'Personne',cat:'Catégorie'};
 const FLT=[{st:1,l:[['todo','À faire'],['done','Faites']]},{st:1,show:1,l:[['ach','Afficher aussi les achats']]},{l:[['late','En retard'],['block','En attente d’un achat']]},{l:[['nobody','Sans personne désignée'],['nodur','Sans durée']]}];
-const GBL={qui:'Personne',piece:'Pièce',cat:'Catégorie'};
+const GBL={piece:'Pièce',qui:'Personne',cat:'Catégorie'};
 const inc=(a,b)=>norm(a).includes(norm(b));
 const selPeople=()=>fb.f.qui.length?people().filter(p=>fb.f.qui.some(v=>inc(p.nom,v))):null;
 const fOk=(t,parts)=>{const F=fb.f;
@@ -1653,7 +1654,7 @@ $('dFrm').addEventListener('submit',async e=>{e.preventDefault();
 /* ---------- Export CSV (sauvegarde) ---------- */
 $('bExport').addEventListener('click',()=>{
   const tous=view()==='accueil',src=tous?all:tasks,pn=id=>(projects.find(p=>p.id===id)||{}).nom||'',po=id=>num((projects.find(p=>p.id===id)||{}).ordre);
-  const cols=[['projet','Projet'],['piece','Pièce'],['titre','Tâche'],['cat','Catégorie'],['min','Durée min (h)'],['max','Durée max (h)'],['hr','Temps réel (h)'],['fait','Fait'],['faitLe','Fait le'],['qui','Qui'],['date','Date prévue'],['debut','À partir du'],['mag','Magasin'],['sa','Statut achat'],['pe','Prix estimé'],['pp','Prix payé'],['liv','Livraison'],['note','Note']];
+  const cols=[['projet','Projet'],['piece','Pièce'],['titre','Tâche'],['qui','Personne'],['cat','Catégorie'],['min','Durée min (h)'],['max','Durée max (h)'],['hr','Temps réel (h)'],['fait','Fait'],['faitLe','Fait le'],['date','Date prévue'],['debut','À partir du'],['mag','Magasin'],['sa','Statut achat'],['pe','Prix estimé'],['pp','Prix payé'],['liv','Livraison'],['note','Note']];
   const cell=v=>{v=v===true?'oui':v===false?'non':String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[...src].sort((a,b)=>po(a.projet)-po(b.projet)||num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre)).map(t=>cols.map(([k])=>cell(k==='sa'?ST[t.sa||'']:k==='projet'?pn(t.projet):t[k])).join(';'));
   const csv='﻿'+[cols.map(c=>c[1]).join(';'),...rows].join('\r\n');
