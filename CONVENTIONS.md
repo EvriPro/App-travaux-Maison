@@ -37,6 +37,7 @@ Exception assumée : le **planning** est regroupé par **Personne** par défaut,
 
 ## Couleurs
 
+- Interface claire et sobre (blanc, gris), police Inter seule
 - Laiton foncé : bouton principal et élément actif uniquement
 - Rouge : en retard / bloqué · Ambre : en attente, à vérifier · Vert : fait
 - Une couleur par personne (bleu, violet, sarcelle, orange), dans l'ordre des Réglages
