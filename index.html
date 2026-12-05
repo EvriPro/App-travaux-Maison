@@ -249,6 +249,8 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 #atDlg{width:min(680px,96vw)}#atL{max-height:60vh;overflow:auto}
 .gfree{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:14px;color:var(--mute)}.gfree .mb{display:inline-block;width:22px;height:12px;border-radius:3px}
 .lmenu .lmh{margin:0;padding:8px 12px 6px;font-size:14px;max-width:260px}.lmenu .lmh small{color:var(--mute)}
+.prart{margin:0;align-self:center;color:var(--mute);font-size:14px}.rooms tr.sub td{font-weight:400;color:var(--mute);font-size:14px}
+.ach.art{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);border:1px solid currentColor;border-radius:4px;padding:0 5px}
 .prsum{grid-column:1/-1;margin:0;font-size:14px;color:var(--ink)}
 @media(max-width:600px){.prr{grid-template-columns:1fr 1fr}.prr .prt,.prr label.prs{grid-column:1/-1}}
 .atools{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
@@ -574,9 +576,14 @@ details.more[open]{padding-bottom:12px}
 .moreg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:600px){.moreg{grid-template-columns:1fr}}
 @media(max-width:600px){.frm,fieldset.fs{grid-template-columns:1fr}}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 16px;display:none;gap:12px;align-items:center;z-index:20;max-width:92vw}
+.toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 6px 6px 14px;display:none;gap:10px;align-items:center;z-index:20;max-width:min(520px,94vw);font-size:14px;box-shadow:0 6px 20px #0004}
+@media(min-width:900px){.toast{left:auto;right:20px;bottom:20px;transform:none}}
+@media(max-width:600px){.toast{left:10px;right:10px;bottom:10px;transform:none;max-width:none}}
+.chp.mt{white-space:normal;height:auto;min-height:26px;line-height:1.3}
+.fctx .lnkl{display:block;line-height:1.9}.fctx .lnkl .svi{margin-right:4px}.fctx .lnkl .chp{margin:0 2px}
+@media(max-width:600px){.rh2.etp{flex-wrap:wrap}.rh2.etp>span:last-child{flex-basis:100%;padding-left:32px}.buy li{flex-wrap:wrap}}
 .toast.on{display:flex}
-.toast button{height:40px;border:0;border-radius:6px;background:var(--yel);color:var(--onacc);font-weight:600;padding:0 14px}
+.toast button{height:36px;border:0;border-radius:6px;background:var(--yel);color:var(--onacc);font-weight:600;padding:0 14px}
 .toast button.cl{background:none;color:var(--bg);width:40px;padding:0;font-size:16px}
 .toast button.alt{background:none;color:var(--bg);border:1px solid currentColor}
 /* Repères des concepts : même pastille partout, cliquable vers ce qu'elle désigne */
@@ -629,10 +636,10 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
       <label>Au plus<input id="fMax" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex. 5"></label>
       <p class="hint full">Pas d’idée ? Laisse vide : l’app compte 2 h en attendant. Si tu sais exactement, mets deux fois le même chiffre.</p>
     </fieldset>
-    <details class="full more" id="fMoreD"><summary>Plus de détails <small>(date imposée, achat, prix, note…)</small></summary><div class="moreg">
-    <label>Date imposée <small>(facultatif, tout le travail ce jour-là)</small><input id="fDate" type="date"></label>
-    <label>À commencer à partir du <small>(facultatif)</small><input id="fDebut" type="date"></label>
-    <label class="full">À faire seulement après réception de<select id="fAtt"><option value="">Rien, on peut commencer quand on veut</option></select></label>
+    <details class="full more" id="fMoreD"><summary>Plus de détails <small>(jour fixé, achat, prix, note…)</small></summary><div class="moreg">
+    <label>Le jour où ça doit être fait <small>(facultatif : toute la tâche ce jour-là)</small><input id="fDate" type="date"></label>
+    <label>Pas avant le <small>(facultatif)</small><input id="fDebut" type="date"></label>
+    <label class="full">À faire après la livraison de<select id="fAtt"><option value="">Rien, on peut commencer quand on veut</option></select></label>
     <label class="full">Temps réellement passé (h) <small>(une fois faite)</small><input id="fHr" type="number" min="0" step="0.5" inputmode="decimal"></label>
     <fieldset class="full fs"><legend>Achat &amp; budget</legend>
       <label>Magasin<input id="fMag" list="dlMag"></label>
@@ -660,7 +667,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 <dialog id="atDlg">
   <form id="atFrm" class="frm">
     <h2>Attribuer les tâches sans personne</h2>
-    <p class="hint">En attendant, l’app les répartit selon le temps libre de chacun ; sa proposition est déjà choisie. Change ce que tu veux, puis enregistre. Garde « Personne en particulier » pour laisser l’app décider.</p>
+    <p class="hint">En attendant, l’app les répartit selon le temps libre de chacun ; sa proposition est déjà choisie. Change ce que tu veux, puis enregistre. Garde « N’importe qui » pour laisser l’app décider.</p>
     <div class="prl" id="atL"></div>
     <div class="acts"><button type="button" id="atCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
@@ -668,7 +675,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 <dialog id="prDlg">
   <form id="prFrm" class="frm">
     <h2 id="prT">Mettre les prix à jour</h2>
-    <p class="hint" id="prH">Prix estimé tant que tu ne sais pas ; le prix payé le remplace dès qu’il est saisi.</p>
+    <p class="hint" id="prH">Achats et travaux d’artisans. Prix estimé tant que tu ne sais pas ; le prix payé le remplace dès qu’il est saisi.</p>
     <div class="prl" id="prL"></div>
     <p class="prsum" id="prS"></p>
     <div class="acts"><button type="button" id="prAdd" style="margin-right:auto">+ Ajouter un achat</button><button type="button" id="prCancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
@@ -1058,7 +1065,7 @@ function listHTML(room){
 }
 /* menu « Qui » sous la case cliquée */
 function quiMenu(btn,ids,done){closeMenus();const m=document.createElement('div');m.className='lmenu';m.id='lMenu';
-  m.innerHTML=people().map(p=>`<button type="button" data-mq="${esc(p.nom)}">${badge(p.nom)} ${esc(p.nom)}</button>`).join('')+`<button type="button" data-mq="__art">${ic('tool')} Un artisan</button><button type="button" data-mq="">Personne en particulier</button>`;
+  m.innerHTML=people().map(p=>`<button type="button" data-mq="${esc(p.nom)}">${badge(p.nom)} ${esc(p.nom)}</button>`).join('')+`<button type="button" data-mq="__art">${ic('tool')} Un artisan</button><button type="button" data-mq="">N’importe qui (l’app répartit)</button>`;
   document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-8)+'px';m.style.top=(r.bottom+4)+'px';
   m.addEventListener('click',e=>{const b=e.target.closest('[data-mq]');if(!b)return;closeMenus();done(b.dataset.mq)})}
 function closeMenus(){const m=$('lMenu');if(m)m.remove()}
@@ -1066,7 +1073,7 @@ addEventListener('scroll',closeMenus,{passive:true});
 document.addEventListener('click',e=>{if(!e.target.closest('#lMenu,[data-lq],[data-free]'))closeMenus()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button,input');if(!b)return;
   if(b.dataset.lq){const t=all.find(x=>x.id===b.dataset.lq);if(t)quiMenu(b,[t.id],q=>{const art=q==='__art';if(art===!!t.art&&norm(art?'':q)===norm(t.qui))return;
-    change(t,{qui:art?'':q,art},art?`« ${t.titre} » : confiée à un artisan`:q?`« ${t.titre} » : ${q}`:`« ${t.titre} » : personne en particulier`)})}
+    change(t,{qui:art?'':q,art},art?`« ${t.titre} » : confiée à un artisan`:q?`« ${t.titre} » : ${q}`:`« ${t.titre} » : n’importe qui`)})}
   else if(b.dataset.ld){lEdit=b.dataset.ld;render()}});
 /* durée modifiée sur place : « 3 », « 2-4 », « 2 à 4 » */
 function saveDur(i){const t=all.find(x=>x.id===i.dataset.ldin);lEdit='';if(!t){render();return}
@@ -1106,7 +1113,7 @@ function alertsOf(pl,list,achats,per,each){
   for(const t of list){const r=pl.res.get(t.id);if(!r)continue;
     if(t.date&&t.date<td)out.push({k:'r',l:'En retard',t,txt:`prévue le ${fmtD(t.date)}`,o:0});
     if(r.st==='bloque')out.push({k:'r',l:'Bloquée',t,txt:`attend « ${r.achat.titre} », ${r.why}`,o:1});
-    else if(r.liv&&t.date&&t.date<r.liv)out.push({k:'r',l:'Conflit',t,txt:`date imposée le ${fmtD(t.date)}, mais la livraison est prévue le ${fmtD(r.liv)}`,o:1});
+    else if(r.liv&&t.date&&t.date<r.liv)out.push({k:'r',l:'Conflit',t,txt:`prévue le ${fmtD(t.date)}, mais la livraison est prévue le ${fmtD(r.liv)}`,o:1});
     if(r.st==='horizon')out.push({k:'',l:'Pas planifiée',t,txt:'pas assez d’heures prévues dans les 2 ans à venir',o:4});
     if(r.st==='nodispo')out.push({k:'',l:'Pas planifiée',t,txt:'personne n’a d’heures prévues sur ce projet',o:4});}
   const sd=list.filter(t=>(pl.res.get(t.id)||{}).est);
@@ -1192,7 +1199,7 @@ function renderBord(pl){
   const line=g=>{const t=g.t,dn=!!t.fait,lbl=dn?'Remettre à faire':'Marquer la tâche entière comme faite';let meta;
     if(dn){const p=personOf(t),h=num(t.hr)||mid(t);meta=`${p?`<span class="wh">${badge(p.nom)} ${hh(h)}</span>`:`<span>${hh(h)}</span>`}${roomBtn(t.piece)}<span>fait ${t.faitLe===td?'aujourd’hui':'le '+fmtD(t.faitLe)}</span>`}
     else{const r=res.get(t.id),nd=new Set(r.parts.map(p=>p.d)).size;
-      meta=`${whos(g)}${roomBtn(t.piece)}${r.h>g.h+.05?`<span>tâche de ${hh(r.h)}${nd>1?` étalée sur ${nd} jours`:''}</span>`:''}${g.late?`<span class="late">en retard · ${fmtD(t.date)}</span>`:g.fix?'<span>date imposée</span>':''}`}
+      meta=`${whos(g)}${roomBtn(t.piece)}${r.h>g.h+.05?`<span>tâche de ${hh(r.h)}${nd>1?` étalée sur ${nd} jours`:''}</span>`:''}${g.late?`<span class="late">en retard · ${fmtD(t.date)}</span>`:g.fix?'<span>jour fixé</span>':''}`}
     return`<div class="task row${dn?' done':''}"><button class="ck" data-ck="${esc(t.id)}" aria-pressed="${dn}" aria-label="${lbl} : ${esc(t.titre)}" title="${lbl}" ${canWrite?'':'disabled'}><span></span></button><div>${ttl(t)}<div class="meta">${meta}</div></div></div>`};
   /* Aujourd'hui : groupé par pièce (ordre des listes), avec ce qui a déjà été fait aujourd'hui, barré, en bas. */
   if(selD&&selD<td)selD='';$('dSec').hidden=!selD;
@@ -1247,9 +1254,9 @@ function weekHTML(pl,f,W){
     <p class="fin">${f.far?'dans plus de 2 ans':f.e?fmtJ(f.e):W.some(t=>!t.fait)?'à estimer':'terminé'}</p>
     ${f.e?(()=>{const rem=W.filter(t=>!t.fait&&!t.art),hR=rem.reduce((s,t)=>{const r=pl.res.get(t.id);return s+(r&&r.st!=='bloque'&&r.st!=='nodispo'?r.h:0)},0),nP=new Set(rem.map(t=>t.piece)).size;
       let wk=0;for(let i=0;i<7;i++)for(const p of people())wk+=capOf(p,addD(td,i));const np=people().filter(p=>p.h.some(x=>num(x)>0)).length;
-      return wk?`<p class="why">${ic('clock')}<span>Pourquoi cette date : environ ${hh(hR)} de travail dans ${nP} pièce${nP>1?'s':''}, à raison de ${hh(wk)} par semaine${np===2?' à vous deux':np>2?' à '+np:''}${ry.ok&&Math.abs(ry.r-1)>.05?`, tenues en ce moment à ${Math.round(ry.r*100)} %`:''}.</span></p>`:''})():''}
-    ${late&&!ok?`<div class="moved"><p><b>Le planning a bougé.</b> Au rythme prévu, ce serait le ${fmtJ(fp.e)} ; ces dernières semaines, vous avez tenu ${Math.round(ry.r*100)} % des heures prévues : au-delà de cette semaine, la date en tient compte. Pas de panique, c’est fait pour ça.</p>
-      <div class="nxb"><button type="button" data-ryok="${esc(f.e)}">D’accord, on garde ce rythme</button>${canWrite?'<button type="button" data-rattrape>Je rattrape : ajouter des heures</button>':''}</div></div>`
+      return wk?`<p class="why">${ic('clock')}<span>Pourquoi cette date : environ ${hh(hR)} de travail dans ${nP} pièce${nP>1?'s':''}, à raison de ${hh(wk)} par semaine${np===2?' à vous deux':np>2?' à '+np:''}${ry.ok&&Math.abs(ry.r-1)>.05?` (vous en faites ${Math.round(ry.r*100)} % en ce moment)`:''}.</span></p>`:''})():''}
+    ${late&&!ok?`<div class="moved"><p><b>La date a reculé.</b> Si vous teniez toutes vos heures, ce serait le ${fmtJ(fp.e)}. Ces dernières semaines, vous en avez fait ${Math.round(ry.r*100)} % : l’app en tient compte pour la suite. Pas de panique, c’est fait pour ça.</p>
+      <div class="nxb"><button type="button" data-ryok="${esc(f.e)}">D’accord</button>${canWrite?'<button type="button" data-rattrape>Je rattrape : ajouter des heures</button>':''}</div></div>`
       :fast?`<p class="muted">Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p>`
       :''}
     ${LS.get('hs_etp')||!tasks.some(t=>t.fait)?'':`<div class="moved"><p><b>Nouveau : les étapes du chantier.</b> Dans chaque pièce, l’app enchaîne démolition → plomberie et électricité → murs → sols → carrelage → menuiserie → peinture → finitions. Une tâche commence après les étapes d’avant, et la date de fin en tient compte.</p><div class="nxb"><button type="button" data-etpok>Compris</button></div></div>`}
@@ -1296,7 +1303,7 @@ function gEnd(g){g.gh.remove();g.b.style.opacity='';document.body.classList.remo
   if(K.cat!==undefined&&K.cat!==(t.cat||''))nx.cat=K.cat;
   if(t.date&&nx.date===t.date)delete nx.date;
   if(!Object.keys(nx).length)return;
-  const parts=[nx.date?'le '+fmtJ(d):nx.debut?'à partir du '+fmtJ(d):'',nx.art?'chez un artisan':nx.qui?'pour '+nx.qui:'',nx.piece?'dans '+nx.piece:'',nx.cat!==undefined?'en '+(nx.cat||'sans catégorie'):''].filter(Boolean).join(', ');
+  const parts=[nx.date?'le '+fmtJ(d):nx.debut?'pas avant le '+fmtJ(d):'',nx.art?'chez un artisan':nx.qui?'pour '+nx.qui:'',nx.piece?'dans '+nx.piece:'',nx.cat!==undefined?'en '+(nx.cat||'sans catégorie'):''].filter(Boolean).join(', ');
   change(t,nx,`« ${t.titre} » déplacée ${parts}`)}
 /* Souris / stylet : on glisse directement. */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.gb[data-drag]');if(!b||e.button!==0||e.pointerType==='touch')return;
@@ -1345,7 +1352,7 @@ function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge,capP}){
     return d>=td?`<button type="button" class="gh${d===td?' td':''}${selD===d?' sel':''}" data-day="${d}" title="${fmtJ(d)} : ${hh(u)} prévues sur ${hh(c)} possibles. Clique pour voir ce jour en détail.">${inner}</button>`
       :`<div class="gh${d===td?' td':''}" title="${d===td?'Aujourd’hui, ':''}${fmtJ(d)}">${inner}</div>`}).join('');
   $('gLeg').innerHTML=P.map(p=>`<span class="sw"><span class="mb" style="background:${colOf(p.nom)}"></span>${esc(p.nom)}</span>`).join('')
-    +'<span class="sep"></span><span class="sw"><span class="mb late"></span>en retard</span><span class="sw"><span class="mb fix"></span>date imposée</span><span class="sw"><span class="mb done"></span>déjà faite</span>'+(P.length>1?'<span class="sw"><span class="mb free"></span>personne n’est désigné</span>':'')+'<span class="sw" style="color:var(--amb)">'+ic('achat')+'<span style="color:var(--ink)">livraison prévue</span></span>';
+    +'<span class="sep"></span><span class="sw"><span class="mb late"></span>en retard</span><span class="sw"><span class="mb fix"></span>jour fixé</span><span class="sw"><span class="mb done"></span>déjà faite</span>'+(P.length>1?'<span class="sw"><span class="mb free"></span>personne n’est désigné</span>':'')+'<span class="sw" style="color:var(--amb)">'+ic('achat')+'<span style="color:var(--ink)">livraison prévue</span></span>';
   if(!rowsK.length)return $('gantt').innerHTML=h+'<div class="gempty">Rien à afficher sur cette période.</div>',$('gantt').className='gantt'+cls,$('gantt').style.setProperty('--n',n),tot;
   let row=2;
   for(const k of rowsK){
@@ -1371,7 +1378,7 @@ function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge,capP}){
     for(const sg of segs){const col=sg.done?'#9a978f':colOf(qi>=0?rowWho:([...sg.who.keys()][0]||''));
       const sub=[lv.includes('piece')?'':sg.t.piece,qi>=0?'':[...sg.who.entries()].map(([w,x])=>`${w.slice(0,2)} ${hh(x)}`).join(' · ')].filter(Boolean).join(' · ');
       const free=P.length>1&&!sg.done&&!personOf(sg.t)&&!sg.t.art; /* seul sur le projet : rien à attribuer */
-      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}${free?' free':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${free&&canWrite?` data-free="${esc(rowWho)}"`:''}${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sub?' · '+esc(sub):''}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · date imposée':''}${free?` · personne n’est désigné, placée par l’app chez ${esc(rowWho)} — clique pour l’attribuer`:''}${sg.done||!canWrite?'':' — glisse pour déplacer (appui long sur téléphone)'}">${esc(sg.t.titre)}${lv.includes('piece')?'':`<span class="gbp"> · ${esc(sg.t.piece)}</span>`}</button>`}
+      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}${free?' free':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${free&&canWrite?` data-free="${esc(rowWho)}"`:''}${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sub?' · '+esc(sub):''}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · jour fixé':''}${free?` · personne n’est désigné, placée par l’app chez ${esc(rowWho)} — clique pour l’attribuer`:''}${sg.done||!canWrite?'':' — glisse pour déplacer (appui long sur téléphone)'}">${esc(sg.t.titre)}${lv.includes('piece')?'':`<span class="gbp"> · ${esc(sg.t.piece)}</span>`}</button>`}
     h+=`<div class="gsp" style="grid-row:${row+L-1};grid-column:2"></div>`;
     row+=L;
   }
@@ -1380,7 +1387,8 @@ function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge,capP}){
 }
 
 function renderAchats(rs){
-  const items=tasks.filter(isAchat),td=today();
+  /* achats + travaux confiés à un artisan (leur coût fait partie du budget) */
+  const items=tasks.filter(t=>isAchat(t)||t.art),td=today(),isDone=t=>t.art?!!t.fait:t.sa==='recu';
   const est=items.reduce((s,t)=>s+num(t.pe),0),paid=items.reduce((s,t)=>s+num(t.pp),0),proj=items.reduce((s,t)=>s+prevu(t),0),aPayer=proj-paid;
   const plafond=num((curProj()||{}).plafond);
   if(document.activeElement!==$('plafond'))$('plafond').value=plafond||'';
@@ -1388,23 +1396,25 @@ function renderAchats(rs){
   if(plafond){const m=plafond-proj;$('kMargeL').textContent=m>=0?'Marge restante (prévu)':'Dépassement prévu';$('kMarge').textContent=eur(Math.abs(m));$('kMarge').className=m>=0?'pos':'neg'}
   else{$('kMargeL').textContent='Reste à payer';$('kMarge').textContent=eur(aPayer);$('kMarge').className=''}
   const noPrice=items.filter(t=>!prevu(t)).length;
-  $('tRooms').innerHTML=rs.map(x=>{const it=x.list.filter(isAchat);if(!it.length)return'';const e=it.reduce((s,t)=>s+num(t.pe),0),p=it.reduce((s,t)=>s+num(t.pp),0),r=it.reduce((s,t)=>s+(num(t.pp)?0:num(t.pe)),0);
+  $('tRooms').innerHTML=rs.map(x=>{const it=x.list.filter(t=>isAchat(t)||t.art);if(!it.length)return'';const e=it.reduce((s,t)=>s+num(t.pe),0),p=it.reduce((s,t)=>s+num(t.pp),0),r=it.reduce((s,t)=>s+(num(t.pp)?0:num(t.pe)),0);
     const np=it.filter(t=>!prevu(t)).length;
     return`<tr data-prix="${esc(x.n)}" tabindex="${canWrite?0:-1}"><td>${esc(x.n)}${np?` <small class="np">${np} sans prix</small>`:''}<span class="edt">${canWrite?'Mettre à jour ›':''}</span></td><td>${eur(e)}</td><td>${eur(p)}</td><td>${eur(r)}</td></tr>`}).join('');
-  $('tFoot').innerHTML=`<tr><td>Total${noPrice?` <button type="button" class="lk np2" data-prix="*sans">${noPrice} achat${noPrice>1?'s':''} sans prix ›</button>`:''}</td><td>${eur(est)}</td><td>${eur(paid)}</td><td>${eur(aPayer)}</td></tr>`;
+  $('tFoot').innerHTML=`<tr><td>Total${noPrice?` <button type="button" class="lk np2" data-prix="*sans">${noPrice} ligne${noPrice>1?'s':''} sans prix ›</button>`:''}</td><td>${eur(est)}</td><td>${eur(paid)}</td><td>${eur(aPayer)}</td></tr>`
+    +(items.some(t=>t.art)?(()=>{const a=items.filter(t=>t.art),e=a.reduce((s,t)=>s+num(t.pe),0),p=a.reduce((s,t)=>s+num(t.pp),0);return`<tr class="sub"><td>dont artisans</td><td>${eur(e)}</td><td>${eur(p)}</td><td>${eur(a.reduce((s,t)=>s+(num(t.pp)?0:num(t.pe)),0))}</td></tr>`})():'');
   const q=st.aq.toLowerCase();
-  const vis=items.filter(t=>(st.a==='all'||(st.a==='recu')===(t.sa==='recu'))&&(!q||[t.titre,t.mag,t.piece,t.note].join(' ').toLowerCase().includes(q)));
+  const vis=items.filter(t=>(st.a==='all'||(st.a==='recu')===isDone(t))&&(!q||[t.titre,t.mag,t.piece,t.note].join(' ').toLowerCase().includes(q)));
   const groups=new Map();
   for(const t of vis){const k=st.g==='mag'?(t.mag||'Magasin à définir'):t.piece;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)}
   const ro=rs.map(x=>x.n),keys=[...groups.keys()].sort((a,b)=>st.g==='mag'?(a==='Magasin à définir')-(b==='Magasin à définir')||a.localeCompare(b):ro.indexOf(a)-ro.indexOf(b));
   $('shop').innerHTML=keys.map(k=>{const l=groups.get(k);const s=l.reduce((a,t)=>a+prevu(t),0);
-    return`<div class="shop"><h4>${esc(k)}<span>${l.length} achat${l.length>1?'s':''}${s?' · '+eur(s):''}</span></h4>`+l.map(t=>{
+    const na=l.filter(t=>!t.art).length,nr=l.length-na;
+    return`<div class="shop"><h4>${esc(k)}<span>${[na?`${na} achat${na>1?'s':''}`:'',nr?`${nr} artisan${nr>1?'s':''}`:''].filter(Boolean).join(' · ')}${s?' · '+eur(s):''}</span></h4>`+l.map(t=>{
       const late=t.sa==='commande'&&t.liv&&t.liv<td;
-      const sub=[st.g==='mag'?t.piece:(t.mag||''),t.sa==='commande'&&t.liv?(late?'livraison en retard ('+fmtD(t.liv)+')':'livraison prévue '+fmtD(t.liv)):''].filter(Boolean);
+      const sub=[st.g==='mag'?t.piece:(t.mag||''),!t.art&&t.sa==='commande'&&t.liv?(late?'livraison en retard ('+fmtD(t.liv)+')':'livraison prévue '+fmtD(t.liv)):''].filter(Boolean);
       const px=num(t.pp)?`${num(t.pe)&&num(t.pe)!==num(t.pp)?`<s>${eur(num(t.pe))}</s> `:''}<b>${eur(num(t.pp))}</b><br><small>payé</small>`:num(t.pe)?`≈ ${eur(num(t.pe))}<br><small>estimé</small>`:'<small>pas de prix</small>';
       const deb=tasks.filter(x=>x.attend===t.id&&!x.fait);
-      return`<div class="it row"><div>${ttl(t)}<div class="meta">${st.g==='mag'?chipP(t.piece):''}${sub.slice(st.g==='mag'?1:0).map((x,i)=>`<span class="${late&&x.startsWith('livraison en retard')?'late':''}">${esc(x)}</span>`).join('')}</div>${deb.length&&!t.fait&&t.sa!=='recu'?`<div class="lnkl lock">${ic('lock')}débloque ${deb.map(chipT).join('')}</div>`:''}</div><div class="px">${px}</div>`+
-      (canWrite?`<div class="st3" role="group" aria-label="Statut de ${esc(t.titre)}">${Object.entries(ST).map(([v,l])=>`<button data-sa="${v}" data-v="${v}" data-id="${esc(t.id)}" aria-pressed="${(t.sa||'')===v}">${l}</button>`).join('')}</div>`:`<div class="meta">${ST[t.sa||'']}</div>`)+`</div>`}).join('')+`</div>`}).join('')||`<p class="empty">${items.length?'Aucun achat ne correspond.':'Aucun achat pour l’instant. Clique sur « + Nouvel achat » en haut pour noter le premier.'}</p>`;
+      return`<div class="it row"><div>${t.art?`<span class="ach art">${ic('tool')}Artisan</span> `:''}${ttl(t)}<div class="meta">${st.g==='mag'?chipP(t.piece):''}${sub.slice(st.g==='mag'?1:0).map((x,i)=>`<span class="${late&&x.startsWith('livraison en retard')?'late':''}">${esc(x)}</span>`).join('')}</div>${deb.length&&!t.fait&&t.sa!=='recu'?`<div class="lnkl lock">${ic('lock')}débloque ${deb.map(chipT).join('')}</div>`:''}</div><div class="px">${px}</div>`+
+      (t.art?`<div class="meta">${t.fait?'travail fait':'travail à faire'}</div>`:canWrite?`<div class="st3" role="group" aria-label="Statut de ${esc(t.titre)}">${Object.entries(ST).map(([v,l])=>`<button data-sa="${v}" data-v="${v}" data-id="${esc(t.id)}" aria-pressed="${(t.sa||'')===v}">${l}</button>`).join('')}</div>`:`<div class="meta">${ST[t.sa||'']}</div>`)+`</div>`}).join('')+`</div>`}).join('')||`<p class="empty">${items.length?'Aucun achat ne correspond.':'Aucun achat pour l’instant. Clique sur « + Nouvel achat » en haut pour noter le premier.'}</p>`;
 }
 
 let xact=null;
@@ -1574,7 +1584,7 @@ function openDlg(id,pre){
   const set=(k,v)=>{$(k).value=v??''};
   set('fTitre',t.titre);set('fPiece',t.piece);set('fCat',t.cat);set('fMin',id?t.min:'');set('fMax',id?t.max:'');{const q=String(t.qui||'').trim(),P=people(),known=!q||P.some(p=>norm(p.nom)===norm(q));
     const art=!!t.art||q==='Artisan';
-    $('fQui').innerHTML='<option value="">Personne en particulier (le planning répartit)</option>'+P.map(p=>`<option value="${esc(p.nom)}" ${!art&&norm(p.nom)===norm(q)?'selected':''}>${esc(p.nom)}</option>`).join('')+`<option value="__art" ${art?'selected':''}>Un artisan (ne prend pas vos heures)</option>`+(known||art?'':`<option value="${esc(q)}" selected>${esc(q)} (non reconnu)</option>`)}set('fDate',t.date);set('fDebut',t.debut);set('fNote',t.note);
+    $('fQui').innerHTML='<option value="">N’importe qui (l’app répartit)</option>'+P.map(p=>`<option value="${esc(p.nom)}" ${!art&&norm(p.nom)===norm(q)?'selected':''}>${esc(p.nom)}</option>`).join('')+`<option value="__art" ${art?'selected':''}>Un artisan (ne prend pas vos heures)</option>`+(known||art?'':`<option value="${esc(q)}" selected>${esc(q)} (non reconnu)</option>`)}set('fDate',t.date);set('fDebut',t.debut);set('fNote',t.note);
   set('fHr',num(t.hr)||'');
   const ach=tasks.filter(x=>isAchat(x)&&x.id!==id).sort((a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||String(a.titre).localeCompare(b.titre));
   $('fAtt').innerHTML='<option value="">Rien, peut commencer</option>'+ach.map(a=>`<option value="${esc(a.id)}">${esc(a.titre)} (${esc(a.piece)}) · ${ST[a.sa||''].toLowerCase()}</option>`).join('');$('fAtt').value=t.attend&&ach.some(a=>a.id===t.attend)?t.attend:'';
@@ -1679,7 +1689,7 @@ const freeTasks=pl=>tasks.filter(t=>t.cat!=='Achat'&&!t.fait&&!personOf(t)&&!t.a
   return{t,r,sug:Object.keys(w).sort((a,b)=>w[b]-w[a])[0]||''}}).sort((a,b)=>(a.r.start||'9999').localeCompare(b.r.start||'9999')||num(a.t.pieceOrdre)-num(b.t.pieceOrdre)||num(a.t.ordre)-num(b.t.ordre));
 function openAttrib(){if(!canWrite)return;const fr=freeTasks(plan(cur)),P=people();
   $('atL').innerHTML=fr.map(({t,r,sug})=>`<div class="prr atr" data-atid="${esc(t.id)}"><div class="prt"><b>${esc(t.titre)}</b><small>${esc(t.piece)}${r.start?' · prévue '+(r.start===r.end?'le '+fmtJ(r.start):'du '+fmtJ(r.start)+' au '+fmtJ(r.end)):r.st==='bloque'?' · bloquée par un achat':''}${durTxt(t)?' · '+esc(durTxt(t)):''}</small></div>
-    <label class="prs">Personne<select data-k="qui"><option value="">Personne en particulier</option>${P.map(p=>`<option value="${esc(p.nom)}" ${p.nom===sug?'selected':''}>${esc(p.nom)}${p.nom===sug?' (proposé)':''}</option>`).join('')}<option value="__art">Un artisan</option></select></label></div>`).join('')||'<p class="hint">Toutes les tâches ont une personne.</p>';
+    <label class="prs">Personne<select data-k="qui"><option value="">N’importe qui</option>${P.map(p=>`<option value="${esc(p.nom)}" ${p.nom===sug?'selected':''}>${esc(p.nom)}${p.nom===sug?' (proposé)':''}</option>`).join('')}<option value="__art">Un artisan</option></select></label></div>`).join('')||'<p class="hint">Toutes les tâches ont une personne.</p>';
   $('atDlg').showModal()}
 $('atCancel').addEventListener('click',()=>$('atDlg').close());
 $('atFrm').addEventListener('submit',async e=>{e.preventDefault();const chg=[];
@@ -1693,18 +1703,18 @@ $('atFrm').addEventListener('submit',async e=>{e.preventDefault();const chg=[];
 /* ---------- Prix des achats, mis à jour en lot ---------- */
 let prScope=null;
 function openPrix(scope){if(!canWrite)return;prScope=scope;
-  const ach=tasks.filter(isAchat).filter(t=>scope==='*sans'?!prevu(t):scope?t.piece===scope:true)
+  const ach=tasks.filter(t=>isAchat(t)||t.art).filter(t=>scope==='*sans'?!prevu(t):scope?t.piece===scope:true)
     .sort((a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre));
-  $('prT').textContent=scope==='*sans'?'Achats sans prix':scope?'Prix · '+scope:'Prix de tous les achats';
+  $('prT').textContent=scope==='*sans'?'Sans prix':scope?'Prix · '+scope:'Prix de tous les achats';
   $('prAdd').hidden=!scope||scope==='*sans';$('prAdd').textContent=scope&&scope!=='*sans'?'+ Ajouter un achat dans '+scope:'';
   let last='';
   $('prL').innerHTML=ach.length?ach.map(t=>{const g=scope&&scope!=='*sans'?'':t.piece!==last?(last=t.piece,`<div class="prg">${esc(t.piece)}</div>`):'';
     const deb=tasks.filter(x=>x.attend===t.id&&!x.fait);
     return g+`<div class="prr${prevu(t)?'':' np'}" data-prid="${esc(t.id)}"><div class="prt"><b>${esc(t.titre)}</b><small>${[t.mag,deb.length?'débloque : '+deb.map(x=>x.titre).join(', '):''].filter(Boolean).map(esc).join(' · ')}</small></div>
-      <label class="prs">Statut<select data-k="sa">${Object.entries(ST).map(([v,l])=>`<option value="${v}" ${(t.sa||'')===v?'selected':''}>${l}</option>`).join('')}</select></label>
+      ${t.art?`<p class="prs prart">${ic('tool')} Artisan · ${t.fait?'travail fait':'travail à faire'}</p>`:`<label class="prs">Statut<select data-k="sa">${Object.entries(ST).map(([v,l])=>`<option value="${v}" ${(t.sa||'')===v?'selected':''}>${l}</option>`).join('')}</select></label>`}
       <label>Estimé (€)<input data-k="pe" type="number" min="0" step="1" inputmode="decimal" value="${num(t.pe)||''}" placeholder="?"></label>
       <label>Payé (€)<input data-k="pp" type="number" min="0" step="1" inputmode="decimal" value="${num(t.pp)||''}"></label></div>`}).join('')
-    :`<p class="hint">${scope==='*sans'?'Tous les achats ont un prix.':'Aucun achat dans cette pièce pour l’instant.'}</p>`;
+    :`<p class="hint">${scope==='*sans'?'Tout a un prix.':'Aucun achat dans cette pièce pour l’instant.'}</p>`;
   prSum();$('prDlg').showModal();const f=$('prL').querySelector('.np input[data-k=pe]')||$('prL').querySelector('input');if(f)f.focus()}
 function prSum(){let e=0,p=0,n=0,k=0;for(const r of $('prL').querySelectorAll('.prr')){const pe=num(r.querySelector('[data-k=pe]').value),pp=num(r.querySelector('[data-k=pp]').value);
     e+=pp||pe;p+=pp;k++;if(!pe&&!pp)n++;r.classList.toggle('np',!pe&&!pp)}
@@ -1714,7 +1724,7 @@ $('prCancel').addEventListener('click',()=>$('prDlg').close());
 $('prAdd').addEventListener('click',()=>{const pc=prScope;$('prDlg').close();openDlg(null,{piece:pc,cat:'Achat'})});
 $('prFrm').addEventListener('submit',async e=>{e.preventDefault();const chg=[];
   for(const r of $('prL').querySelectorAll('.prr')){const t=all.find(x=>x.id===r.dataset.prid);if(!t)continue;
-    const nx={pe:num(r.querySelector('[data-k=pe]').value),pp:num(r.querySelector('[data-k=pp]').value),sa:r.querySelector('[data-k=sa]').value};
+    const sel=r.querySelector('[data-k=sa]'),nx={pe:num(r.querySelector('[data-k=pe]').value),pp:num(r.querySelector('[data-k=pp]').value),sa:sel?sel.value:(t.sa||'')};
     if(t.cat==='Achat'&&nx.sa!==(t.sa||'')){nx.fait=nx.sa==='recu';nx.faitLe=nx.fait?today():''}
     if(Object.keys(nx).some(k=>k==='sa'?nx.sa!==(t.sa||''):k==='fait'?nx.fait!==!!t.fait:k==='faitLe'?false:nx[k]!==num(t[k])))chg.push([t,nx,clean(t)])}
   $('prDlg').close();if(!chg.length)return;

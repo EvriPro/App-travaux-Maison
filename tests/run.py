@@ -141,6 +141,11 @@ with sync_playwright() as p:
     check('planning : ligne Artisan',any('Artisan' in x for x in pg.eval_on_selector_all('#gantt .gl','e=>e.map(x=>x.textContent)')))
     check('la prochaine étape n’est jamais une tâche d’artisan',pg.inner_text('#wNext .nx h3').strip()!='Installer la porte')
     pg.select_option('#gPer','7')
+    pg.click('#tabA');pg.wait_for_timeout(300)
+    check('budget : la tâche d’artisan a sa ligne, sans statut d’achat',pg.locator('#shop .ach.art').count()==1 and 'travail à faire' in pg.inner_text('#shop'))
+    pg.click('[data-prix="*sans"]');pg.wait_for_timeout(200);check('fenêtre des prix : l’artisan peut être chiffré',pg.locator('#prL .prart').count()==1)
+    pg.fill('#prL .prr:has(.prart) [data-k=pe]','900');n=nw(pg);pg.click('#prFrm .pri');pg.wait_for_timeout(300)
+    check('prix de l’artisan enregistré, « dont artisans » au total',nw(pg)==n+1 and 'dont artisans' in pg.inner_text('#tFoot'))
     # --- compte vide : premier lancement
     v=new(b);v.goto(UV);v.wait_for_timeout(500)
     check('compte vide : message de bienvenue, aucun projet créé d’office',v.is_visible('.welcome') and v.evaluate('W.length')==0)
