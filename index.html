@@ -626,7 +626,7 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
   </form>
   <form id="dFrm" class="frm regf">
     <h2><span class="num">3</span>Les personnes et leurs heures</h2>
-    <p class="hint">Les personnes de ce projet et le temps que chacune peut y consacrer, en heures, pour une semaine normale. Chaque projet a les siennes : si quelqu’un travaille sur deux projets, répartis ses heures entre les deux.</p>
+    <p class="hint">Les personnes de ce projet et les heures que chacune compte <b>vraiment</b> passer sur le chantier, pour une semaine normale (pas tout son temps libre). La semaine qui vient est planifiée avec ces heures ; au-delà, l’app les ajuste selon ce que chacun fait réellement. Chaque projet a les siennes : si quelqu’un travaille sur deux projets, répartis ses heures entre les deux.</p>
     <div class="dtab"><table><thead><tr><th style="text-align:left">Personne</th><th>lun</th><th>mar</th><th>mer</th><th>jeu</th><th>ven</th><th>sam</th><th>dim</th><th></th></tr></thead><tbody id="dRows"></tbody></table>
       <button type="button" class="addr" id="dAddP">+ Personne</button></div>
     <h3>Exceptions</h3>
@@ -919,26 +919,33 @@ function calib(){
   const by=new Map([...m].map(([k,o])=>[k,o.n>=2?cl(o.r/o.e):g]));
   return{g,n,f:t=>by.has(t.cat||'')?by.get(t.cat||''):g};
 }
-/* Rythme réel : travail fait ces 14 derniers jours / heures disponibles sur la même période. */
+/* Rythme réel, par personne : travail fait / heures déclarées, sur 14 et 28 jours (moyenne des deux),
+   tiré vers 100 % tant qu'il y a peu de recul, et borné entre 40 % et 130 %. Le travail coché sans personne
+   est réparti entre tous au prorata de leurs heures. */
 function rythme(td,pid){
-  /* On ne compte qu'à partir de la première tâche cochée dans l'app, et seulement avec au moins 5 jours de recul. */
-  const mine=all.filter(t=>t.projet===pid);
+  const mine=all.filter(t=>t.projet===pid),P=people(pid);
   const first=mine.filter(t=>t.fait&&isWork(t)&&t.faitLe).map(t=>t.faitLe).sort()[0];
-  if(!first)return{r:1,ok:false};
-  const from=first>addD(td,-14)?first:addD(td,-14);if(from>addD(td,-5))return{r:1,ok:false};
-  let av=0,dn=0,any=false;
-  for(let d=from;d<td;d=addD(d,1))for(const p of people(pid))av+=capOf(p,d,pid);
-  for(const t of mine)if(t.fait&&isWork(t)&&t.faitLe&&t.faitLe<td){if(t.faitLe>=addD(td,-28))any=true;if(t.faitLe>=from)dn+=num(t.hr)||mid(t)}
-  if(!any||!av)return{r:1,ok:false};
-  return{r:Math.min(1.5,Math.max(.25,dn/av)),ok:true};
+  if(!first||!mine.some(t=>t.fait&&isWork(t)&&t.faitLe&&t.faitLe<td&&t.faitLe>=addD(td,-28)))return{r:1,ok:false,by:{}};
+  const win=n=>{const from=[first,addD(td,-n)].sort().pop();if(from>addD(td,-5))return null;const av={},dn={};
+    for(const p of P){av[p.nom]=0;dn[p.nom]=0;for(let d=from;d<td;d=addD(d,1))av[p.nom]+=capOf(p,d,pid)}
+    const tot=P.reduce((a,p)=>a+av[p.nom],0);
+    for(const t of mine)if(t.fait&&isWork(t)&&t.faitLe&&t.faitLe>=from&&t.faitLe<td){const h=num(t.hr)||mid(t),q=norm(t.qui),pp=q&&P.find(x=>norm(x.nom)===q);
+      if(pp)dn[pp.nom]+=h;else if(tot)for(const x of P)dn[x.nom]+=h*av[x.nom]/tot}
+    return{av,dn,A:tot,D:P.reduce((a,p)=>a+dn[p.nom],0)}};
+  const a=win(14);if(!a||!a.A)return{r:1,ok:false,by:{}};const b=win(28)||a;
+  const rat=(d,v)=>Math.min(1.3,Math.max(.4,(d+6)/(v+6)));
+  const by={};for(const p of P)by[p.nom]=(rat(a.dn[p.nom],a.av[p.nom])+rat(b.dn[p.nom],b.av[p.nom]))/2;
+  return{r:(rat(a.D,a.A)+rat(b.D,b.A))/2,ok:true,by};
 }
 /* Planning d'un projet, calculé seul avec ses propres disponibilités. */
 /* opt.prevu : calcul « au rythme prévu » (sans tenir compte du retard), pour comparer. */
 function plan(pid=cur,opt){
-  const td=today(),P=people(pid),cal=calib(),ry=opt&&opt.prevu?{r:1,ok:false}:rythme(td,pid);
+  const td=today(),P=people(pid),cal=calib(),ry=opt&&opt.prevu?{r:1,ok:false,by:{}}:rythme(td,pid);
   const byId=new Map(all.map(t=>[t.id,t]));
-  const cap=new Map(),capD=d=>{if(!cap.has(d)){const o={};for(const p of P)o[p.nom]=capOf(p,d,pid)*ry.r;cap.set(d,o)}return cap.get(d)};
-  const capTot=d=>P.reduce((s,p)=>s+capOf(p,d,pid),0)*ry.r;
+  /* Les 7 prochains jours : les heures déclarées, entières. Au-delà : multipliées par le rythme réel de chacun. */
+  const lim=addD(td,7),capP=(p,d)=>capOf(p,d,pid)*(d<lim?1:(ry.by&&ry.by[p.nom]!==undefined?ry.by[p.nom]:ry.r));
+  const cap=new Map(),capD=d=>{if(!cap.has(d)){const o={};for(const p of P)o[p.nom]=capP(p,d);cap.set(d,o)}return cap.get(d)};
+  const capTot=d=>P.reduce((s,p)=>s+capP(p,d),0);
   /* Ce qui a déjà été fait aujourd'hui occupe une partie de la journée. */
   const c0=capD(td);
   for(const t of all)if(t.projet===pid&&t.fait&&t.faitLe===td&&isWork(t)){const h=num(t.hr)||mid(t),p=personOf(t);
@@ -956,7 +963,7 @@ function plan(pid=cur,opt){
       if(a.sa==='commande'&&a.liv){r.liv=a.liv;r.from=a.liv>td?a.liv:td}
       else{r.st='bloque';r.why=a.sa==='commande'?'commandé, sans date de livraison':'pas encore commandé'}}
   }
-  if(!P.length){for(const r of res.values())if(r.st==='ok')r.st='nodispo';return{res,days,td,ry,cal,P,capTot}}
+  if(!P.length){for(const r of res.values())if(r.st==='ok')r.st='nodispo';return{res,days,td,ry,cal,P,capTot,capP}}
   const q=todo.filter(t=>res.get(t.id).st==='ok');
   const late=q.filter(t=>t.date&&t.date<td).sort((a,b)=>a.date.localeCompare(b.date));
   const fixed=q.filter(t=>t.date&&t.date>=td).sort((a,b)=>a.date.localeCompare(b.date));
@@ -975,12 +982,16 @@ function plan(pid=cur,opt){
   /* Les tâches déplacées à la main (« à partir du ») passent avant les autres, à partir de leur jour. */
   for(const t of L){const r=res.get(t.id),p=personOf(t),af=after(t);let left=r.h,d0=[r.from||td,t.debut||td].sort().pop(),d=[d0,af.d||td].sort().pop(),n=0;
     if(af.d&&af.d>d0)r.apres={e:af.n,d:af.d};
-    while(left>.01&&n<730){const c=capD(d);
-      for(const w of p?[p.nom]:Object.keys(c).sort((x,y)=>c[y]-c[x])){if(left<=.01)break;if(c[w]>.01){const h=Math.min(left,c[w]);c[w]-=h;left-=h;put(t,d,w,h,false)}}
+    /* Chaque jour, une seule personne travaille sur la tâche (celle qui a le plus de temps libre, la même que la veille à égalité),
+       et jamais moins d'une heure, sauf si c'est tout ce qui reste à faire ou toute sa journée. */
+    let last='';
+    while(left>.01&&n<730){const c=capD(d),ok=w=>{const P0=P.find(x=>x.nom===w);return c[w]>.01&&c[w]>=Math.min(1,left,P0?capP(P0,d):1)-.01};
+      const w=p?(ok(p.nom)?p.nom:null):Object.keys(c).filter(ok).sort((x,y)=>c[y]-c[x]||(y===last)-(x===last))[0];
+      if(w){const h=Math.min(left,c[w]);c[w]-=h;left-=h;put(t,d,w,h,false);last=w}
       d=addD(d,1);n++}
     if(left>.01)r.st='horizon';mark(t);
   }
-  return{res,days,td,ry,cal,P,capTot};
+  return{res,days,td,ry,cal,P,capTot,capP};
 }
 /* Accueil : les plannings des projets en cours, chacun calculé à part, mis côte à côte. */
 function planAll(){
@@ -1369,7 +1380,7 @@ function renderBord(pl){
   const partOk=x=>!sp||sp.some(p=>p.nom===x.who);
   const W=tasks.filter(t=>t.cat!=='Achat'&&ok(t)),todo=W.filter(t=>!t.fait),ids=new Set(W.map(t=>t.id));
   const dayItems=d=>(days.get(d)||[]).filter(x=>ids.has(x.t.id)&&partOk(x));
-  const capD=d=>sp?sp.reduce((s,p)=>s+capOf(p,d),0)*ry.r:pl.capTot(d);
+  const capD=d=>sp?sp.reduce((s,p)=>s+pl.capP(p,d),0):pl.capTot(d);
   /* chiffres clés */
   const f=finOf(pl,todo),s=stats(W);let wk=0;for(let i=0;i<7;i++)for(const x of dayItems(addD(td,i)))wk+=x.h;
   $('pct').textContent=f.far?'> 2 ans':f.e?fmtL(f.e):todo.length?'–':'Fini';
@@ -1400,12 +1411,12 @@ function renderBord(pl){
     const dn=W.filter(t=>t.fait&&t.faitLe===day&&isWork(t)&&(!sp||sp.some(p=>p.nom===(personOf(t)||{}).nom))).map(t=>({t,parts:[],h:0}));
     $('dToday').textContent=(day===td||day===addD(td,1)?fmtJ(day)+' · ':'')+hh(u)+' prévues sur '+hh(c)+' possibles';
     const PP=sp||P;
-    $('capT').innerHTML=PP.length>1||sp?`<div class="capt">${PP.map(p=>{const pu=it.filter(x=>x.who===p.nom).reduce((a,x)=>a+x.h,0),pc=capOf(p,day)*ry.r,on=!!sp&&sp.length===1&&sp[0].nom===p.nom;
+    $('capT').innerHTML=PP.length>1||sp?`<div class="capt">${PP.map(p=>{const pu=it.filter(x=>x.who===p.nom).reduce((a,x)=>a+x.h,0),pc=pl.capP(p,day),on=!!sp&&sp.length===1&&sp[0].nom===p.nom;
       return`<button type="button" class="caprow" data-fp="${on?'':esc(p.nom)}" aria-pressed="${on}" title="${on?'Revoir tout le monde':'Ne voir que '+esc(p.nom)}">${badge(p.nom)}${gauge(pu,pc,colOf(p.nom))}<b>${hh(pu)} <small>/ ${hh(pc)}</small></b></button>`}).join('')}</div>`:'';
     $('lToday').innerHTML=gs.map(line).join('')+dn.map(line).join('')||(!tasks.length?`<div class="guide"><p><b>Ce projet est vide.</b> Commence par noter une première chose à faire, par exemple « Peindre le salon », environ 4 h.</p>${canWrite?'<button type="button" class="add" data-newtask>+ Ajouter une tâche</button>':''}</div>`
       :`<p class="empty" style="padding:16px 0">${!c?'Personne n’a d’heures prévues ce jour-là.':todo.length?'Rien de prévu ce jour-là.':'Tout est fait, bravo !'}</p>`)}
   /* planning façon Gantt : une ligne par personne (ou par pièce), une colonne par jour */
-  const tot=ganttHTML({td,per,P,W,dayItems,capD,ry,res,gauge});
+  const tot=ganttHTML({td,per,P,W,dayItems,capD,ry,res,gauge,capP:pl.capP});
   $('dPlan').textContent=hh(tot)+' prévues sur la période'+(pl.cal.n>=2&&Math.abs(pl.cal.g-1)>.05?` · durées ${pl.cal.g>1?'allongées':'raccourcies'} de ${Math.round(Math.abs(pl.cal.g-1)*100)} % d’après le temps vraiment passé jusqu’ici`:'');
   /* alertes */
   const ach=tasks.filter(t=>isAchat(t)&&(!fb.f.piece.length||fb.f.piece.some(v=>inc(t.piece,v))));
@@ -1437,9 +1448,9 @@ function weekHTML(pl,f,W){
   $('wFin').innerHTML=`<div class="dh"><h2>Fin des travaux</h2></div>
     <p class="fin">${f.far?'dans plus de 2 ans':f.e?fmtJ(f.e):W.some(t=>!t.fait)?'à estimer':'terminé'}</p>
     ${f.e?(()=>{const rem=W.filter(t=>!t.fait),hR=rem.reduce((s,t)=>{const r=pl.res.get(t.id);return s+(r&&r.st!=='bloque'&&r.st!=='nodispo'?r.h:0)},0),nP=new Set(rem.map(t=>t.piece)).size;
-      let wk=0;for(let i=0;i<7;i++)wk+=pl.capTot(addD(td,i));const np=people().filter(p=>p.h.some(x=>num(x)>0)).length;
-      return wk?`<p class="why">${ic('clock')}<span>Pourquoi cette date : environ ${hh(hR)} de travail dans ${nP} pièce${nP>1?'s':''}, à raison de ${hh(wk)} par semaine${np===2?' à vous deux':np>2?' à '+np:''}${ry.ok&&Math.abs(ry.r-1)>.05?' (à votre rythme réel)':''}.</span></p>`:''})():''}
-    ${late&&!ok?`<div class="moved"><p><b>Le planning a bougé.</b> Au rythme prévu, ce serait le ${fmtJ(fp.e)}. Ces deux dernières semaines, vous avez pu faire ${Math.round(ry.r*100)} % des heures prévues : la date s’est recalée toute seule. Pas de panique, c’est fait pour ça.</p>
+      let wk=0;for(let i=0;i<7;i++)for(const p of people())wk+=capOf(p,addD(td,i));const np=people().filter(p=>p.h.some(x=>num(x)>0)).length;
+      return wk?`<p class="why">${ic('clock')}<span>Pourquoi cette date : environ ${hh(hR)} de travail dans ${nP} pièce${nP>1?'s':''}, à raison de ${hh(wk)} par semaine${np===2?' à vous deux':np>2?' à '+np:''}${ry.ok&&Math.abs(ry.r-1)>.05?`, tenues en ce moment à ${Math.round(ry.r*100)} %`:''}.</span></p>`:''})():''}
+    ${late&&!ok?`<div class="moved"><p><b>Le planning a bougé.</b> Au rythme prévu, ce serait le ${fmtJ(fp.e)} ; ces dernières semaines, vous avez tenu ${Math.round(ry.r*100)} % des heures prévues : au-delà de cette semaine, la date en tient compte. Pas de panique, c’est fait pour ça.</p>
       <div class="nxb"><button type="button" data-ryok="${esc(f.e)}">D’accord, on garde ce rythme</button>${canWrite?'<button type="button" data-rattrape>Je rattrape : ajouter des heures</button>':''}</div></div>`
       :fast?`<p class="muted">Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p>`
       :`<p class="muted">La date se recale toute seule selon ce que vous cochez. Rien à replanifier à la main.</p>`}
@@ -1506,7 +1517,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c||!ca
 function gRange(td,per){
   if(per===30){const d=D(td);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+gOff);const a=d.toISOString().slice(0,10);const e=new Date(d);e.setUTCMonth(e.getUTCMonth()+1);e.setUTCDate(0);return{a,n:e.getUTCDate()}}
   return{a:addD(td,gOff*per),n:per}} /* semaine et 2 semaines : à partir d'aujourd'hui */
-function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge}){
+function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge,capP}){
   const {a,n}=gRange(td,per),ds=[...Array(n)].map((_,i)=>addD(a,i)),lv=gbOf('bord'),one=lv.length===1?lv[0]:'';
   const d0=D(a),d1=D(ds[n-1]);
   $('gLbl').textContent=per===30?MOIS[d0.getUTCMonth()].replace('.','')+' '+d0.getUTCFullYear():`${d0.getUTCDate()} ${MOIS[d0.getUTCMonth()]} – ${d1.getUTCDate()} ${MOIS[d1.getUTCMonth()]} ${d1.getUTCFullYear()}`;
@@ -1547,7 +1558,7 @@ function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge}){
     const kv=rowsM.get(k),lbl=kv.map((x,i)=>`<span class="glv">${gLbl(lv[i],x)}</span>`).join(''),qi=lv.indexOf('qui'),rowWho=qi>=0?kv[qi]:'';
     const dk=JSON.stringify(Object.fromEntries(lv.map((l,i)=>[l,kv[i]])));
     const hRow=mine.filter(x=>!x.done).reduce((s,x)=>s+x.h,0);
-    const pp=one==='qui'&&rowWho?P.find(p=>p.nom===rowWho):null,capRow=pp?ds.filter(d=>d>=td).reduce((s,d)=>s+capOf(pp,d)*ry.r,0):0;
+    const pp=one==='qui'&&rowWho?P.find(p=>p.nom===rowWho):null,capRow=pp?ds.filter(d=>d>=td).reduce((s,d)=>s+capP(pp,d),0):0;
     const wkRow=pp?[0,1,2,3,4,5,6].reduce((s,i)=>s+capOf(pp,addD(td,i)),0):0;
     h+=`<div class="gl" style="grid-row:${row}/span ${L}">${lbl}<small>${hh(hRow)} prévues${capRow?` / ${hh(capRow)}`:''}</small>${pp&&canWrite?`<button type="button" class="lk glh" data-gopers="${esc(pp.nom)}" title="Voir ou changer les heures de ${esc(pp.nom)}">${hh(wkRow)} par semaine</button>`:''}</div>`;
     /* fonds de cases (une par jour, sur toute la hauteur de la ligne) */
