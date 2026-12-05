@@ -330,7 +330,7 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 <section class="wrap" id="vProj" hidden>
   <div class="ph"><div class="h3">Mes projets</div></div>
   <div class="pgrid" id="pList"></div>
-  <div class="hgrid">
+  <div class="hgrid" id="hGrid">
     <div><div class="h3">Les 7 prochains jours, tous projets</div><div id="hWeek"></div></div>
     <div><div class="h3">À surveiller</div><div id="hAlerts"></div></div>
   </div>
@@ -482,7 +482,7 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
     </div>
     <section class="bcard" id="wRooms" aria-label="Où en sont les pièces" hidden></section>
     <section class="bcard" id="wBuy" aria-label="Achats à prévoir" hidden></section>
-    <div class="bcard"><div class="dh" id="planning"><h2>Planning</h2><span id="dPlan"></span></div>
+    <div class="bcard" id="pCard"><div class="dh" id="planning"><h2>Planning</h2><span id="dPlan"></span></div>
     <p class="gfree" id="gFree" hidden></p>
     <div class="gbar">
       <button type="button" class="gnav ic" data-gnav="-1" aria-label="Période précédente">‹</button><button type="button" class="gnav" data-gnav="0">Aujourd’hui</button><button type="button" class="gnav ic" data-gnav="1" aria-label="Période suivante">›</button>
@@ -609,6 +609,10 @@ button.chp{cursor:pointer}button.chp:hover{border-color:var(--ink)}
 .small2{font-size:13px}
 .rh2.etp{align-items:center;margin-top:18px}.rh2 .etn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600}
 .etph{display:block}.etph .svi{vertical-align:-2px}
+.welcome{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 24px;max-width:680px}
+.welcome h2{margin:0 0 8px;font-size:24px}.welcome ol{padding-left:22px;display:grid;gap:8px;margin:12px 0}.welcome .add{margin-top:6px}
+ol.start{padding-left:22px;display:grid;gap:14px;margin:12px 0 4px}ol.start li{line-height:1.45}ol.start li.ok::marker{color:var(--ok)}
+ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--card)}ol.start .add{border:0;background:var(--yel);color:var(--onacc);font-weight:600}
 .why{display:flex;gap:6px;align-items:flex-start;color:var(--mute);font-size:14px;margin:4px 0 8px}
 </style>
 <dialog id="dlg">
@@ -635,7 +639,8 @@ button.chp{cursor:pointer}button.chp:hover{border-color:var(--ink)}
       <label>Statut<select id="fSt"><option value="">À acheter</option><option value="commande">Commandé</option><option value="recu">Reçu</option></select></label>
       <label>Prix estimé (€)<input id="fPe" type="number" min="0" step="1" inputmode="decimal"></label>
       <label>Prix payé (€)<input id="fPp" type="number" min="0" step="1" inputmode="decimal"></label>
-      <label class="full">Livraison prévue<input id="fLiv" type="date"></label>
+      <label>Livraison prévue<input id="fLiv" type="date"></label>
+      <label>Délai de livraison (jours)<input id="fDel" type="number" min="0" step="1" inputmode="numeric" placeholder="7"></label>
     </fieldset>
     <label class="full">Note<textarea id="fNote"></textarea></label>
     </div></details>
@@ -772,7 +777,7 @@ const mid=t=>(num(t.min)+num(t.max))/2;
 const isAchat=t=>t.cat==='Achat'||num(t.pe)>0||num(t.pp)>0;
 const prevu=t=>num(t.pp)>0?num(t.pp):num(t.pe);
 const ST={'':'À acheter',commande:'Commandé',recu:'Reçu'};
-const view=()=>{const h=location.hash;return h==='#reglages'?'reglages':h==='#achats'?'achats':h==='#taches'?'taches':h==='#bord'?'bord':h==='#accueil'||h==='#projets'?'accueil':LS.get('hs_dans')==='1'?'bord':'accueil'};
+const view=()=>{const h=location.hash;if(started&&!projects.length)return'accueil';return h==='#reglages'?'reglages':h==='#achats'?'achats':h==='#taches'?'taches':h==='#bord'?'bord':h==='#accueil'||h==='#projets'?'accueil':LS.get('hs_dans')==='1'?'bord':'accueil'};
 const byOrd=(a,b)=>num(a.ordre)-num(b.ordre)||String(a.nom).localeCompare(String(b.nom));
 const actives=()=>projects.filter(p=>!p.archive).sort(byOrd);
 const curProj=()=>projects.find(p=>p.id===cur);
@@ -809,7 +814,7 @@ const norm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-�
 let dispo=null,dispoBy={}; /* {personnes:[{nom,h:[lun…dim]}], exc:[{du,au,qui,h}]} */
 function defDispo(pid){
   const noms=[...new Set(all.filter(t=>t.projet===pid).map(t=>String(t.qui||'').trim()).filter(q=>q&&!/[&+,/]| et /i.test(q)))].slice(0,4);
-  return{personnes:(noms.length?noms:['Evri','Cassandra']).map(nom=>({nom,h:[2,2,2,2,2,6,6]})),exc:[],defaut:true};
+  return{personnes:(noms.length?noms:['Moi']).map(nom=>({nom,h:[2,2,2,2,2,6,6]})),exc:[],defaut:true};
 }
 const dsp=(pid=cur)=>dispoBy[pid]||(dispo?{...dispo,herite:true}:defDispo(pid));
 const people=(pid=cur)=>dsp(pid).personnes.filter(p=>p.nom);
@@ -819,19 +824,21 @@ const PCOL=['#2f6db5','#8a3fa0','#0f7b7b','#c25a12'];
 const colOf=n=>{const i=people().findIndex(p=>norm(p.nom)===norm(n));return i<0?'#6b6b6b':PCOL[i%PCOL.length]};
 const IC={piece:'<path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/><path d="M6.5 13V9.5h3V13"/>',achat:'<path d="M1.5 2.5h2l1.6 7.5h7l1.4-5.5H4.3"/><circle cx="6" cy="13" r="1"/><circle cx="11.5" cy="13" r="1"/>',
   cal:'<rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/>',lock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
-  unlock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/>',clock:'<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>'};
+  unlock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/>',clock:'<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>',
+  tool:'<path d="M10.5 2.5a3 3 0 0 0-2.8 4L2.5 11.7a1.3 1.3 0 0 0 1.8 1.8l5.2-5.2a3 3 0 0 0 4-2.8l-1.8 1.8-1.8-.4-.4-1.8z"/>'};
 const ic=k=>`<svg class="svi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 /* Pastilles : Pièce (maison), Achat (chariot, pointillés), Personne (sa couleur), Tâche. Un clic mène à ce qu'elles désignent. */
 const chipP=n=>`<button type="button" class="chp pc" data-goroom="${esc(n)}" title="Ouvrir la pièce « ${esc(n)} »">${ic('piece')}${esc(n)}</button>`;
 const achSt=a=>a.fait||a.sa==='recu'?'reçu':a.sa==='commande'?'commandé'+(a.liv?', livré le '+fmtJ(a.liv):''):'à commander';
 const chipA=(a,st)=>`<button type="button" class="chp ac${a.fait||a.sa==='recu'?' recu':''}" data-ed="${esc(a.id)}" title="Ouvrir l’achat">${ic('achat')}${esc(a.titre)}${st?` <small>· ${esc(achSt(a))}</small>`:''}</button>`;
-const chipW=n=>n?`<button type="button" class="chp pe" data-gopers="${esc(n)}" title="Voir les heures de ${esc(n)}">${badge(n)}${esc(n)}</button>`:'';
+const chipW=n=>n==='Artisan'?`<span class="chp mt">${ic('tool')}un artisan</span>`:n?`<button type="button" class="chp pe" data-gopers="${esc(n)}" title="Voir les heures de ${esc(n)}">${badge(n)}${esc(n)}</button>`:'';
 const chipT=t=>`<button type="button" class="chp tk" data-ed="${esc(t.id)}" title="Ouvrir la tâche">${esc(t.titre)}</button>`;
 const badge=(n,s)=>`<span class="who${s?' s':''}" style="background:${colOf(n)}" title="${esc(n)}">${esc(String(n).slice(0,2))}</span>`;
 function capOf(p,day,pid=cur){let h=num(p.h[wd(day)]);for(const e of dsp(pid).exc||[])if(e.du&&day>=e.du&&day<=(e.au||e.du)&&(!e.qui||norm(e.qui)===norm(p.nom)))h=num(e.h);return h}
 
 /* ---------- Planning ---------- */
-const isWork=t=>t.cat!=='Achat'&&mid(t)>0;
+const isWork=t=>t.cat!=='Achat'&&!t.art&&mid(t)>0;
+const delai=a=>num(a.del)||7; /* délai de livraison d'un achat, en jours */
 /* Écart entre temps réel et estimation, par catégorie (dès 2 tâches renseignées). */
 function calib(){
   const m=new Map();let R=0,E=0,n=0;
@@ -880,9 +887,11 @@ function plan(pid=cur,opt){
     const r={parts:[],start:'',end:'',h:mid(t)*cal.f(t),st:'ok',why:'',from:'',liv:''};res.set(t.id,r);
     if(!mid(t)){r.h=2*cal.g;r.est=true} /* durée inconnue : 2 h en attendant qu'on l'estime */
     const a=t.attend&&byId.get(t.attend);
-    if(a&&!a.fait&&a.sa!=='recu'){r.achat=a;
-      if(a.sa==='commande'&&a.liv){r.liv=a.liv;r.from=a.liv>td?a.liv:td}
-      else{r.st='bloque';r.why=a.sa==='commande'?'commandé, sans date de livraison':'pas encore commandé'}}
+    /* Un achat pas encore reçu : la tâche commence à la livraison. Sans date de livraison connue,
+       on suppose une livraison après le délai de l'achat (7 jours par défaut) à compter d'aujourd'hui :
+       tant que rien n'est commandé, la tâche — et la date de fin — glissent chaque jour. */
+    if(a&&!a.fait&&a.sa!=='recu'){r.achat=a;const known=a.sa==='commande'&&a.liv;
+      r.liv=known?a.liv:addD(td,delai(a));r.from=r.liv>td?r.liv:td;r.suppose=!known}
   }
   if(!P.length){for(const r of res.values())if(r.st==='ok')r.st='nodispo';return{res,days,td,ry,cal,P,capTot,capP}}
   const q=todo.filter(t=>res.get(t.id).st==='ok');
@@ -896,13 +905,20 @@ function plan(pid=cur,opt){
     const st=ix.map(i=>L[i]).map((t,k)=>[t,k]).sort((a,b)=>etapeOf(a[0])-etapeOf(b[0])||a[1]-b[1]).map(x=>x[0]);ix.forEach((i,k)=>L[i]=st[k])}
   const endBy=new Map(),mark=t=>{const e=etapeOf(t),r=res.get(t.id);if(e<0||!r.end)return;const a=endBy.get(t.piece)||[];if(!a[e]||r.end>a[e])a[e]=r.end;endBy.set(t.piece,a)};
   const after=t=>{const e=etapeOf(t),a=endBy.get(t.piece)||[];let d='',n=-1;for(let i=0;i<e;i++)if(a[i]&&a[i]>d){d=a[i];n=i}return{d:d&&addD(d,1),n}}; /* l'étape suivante démarre le lendemain */
+  /* Dans une même étape d'une pièce, ce qui suit une tâche qui attend un achat attend aussi la fin de celle-ci
+     (les joints après la pose du carrelage). Les autres tâches d'une étape peuvent avancer en parallèle. */
+  const inStep=new Map(),stepKey=t=>t.piece+'|'+etapeOf(t),stepFrom=t=>{if(etapeOf(t)<0)return'';const o=inStep.get(stepKey(t));return o?o.w:''};
+  const stepMark=t=>{const e=etapeOf(t),r=res.get(t.id);if(e<0||!r.start)return;const k=stepKey(t),o=inStep.get(k)||{s:'',w:''};
+    if(r.start>o.s)o.s=r.start;if(r.achat&&r.end&&addD(r.end,1)>o.w)o.w=addD(r.end,1);inStep.set(k,o)};
   /* 1. Les dates fixes sont posées sur leur jour, même si la journée déborde. */
   for(const t of fixed){const r=res.get(t.id),c=capD(t.date),p=personOf(t);
-    const who=p?p.nom:Object.keys(c).sort((x,y)=>c[y]-c[x])[0];c[who]-=r.h;put(t,t.date,who,r.h,true);mark(t)}
+    const who=t.art?'Artisan':p?p.nom:Object.keys(c).sort((x,y)=>c[y]-c[x])[0];if(!t.art)c[who]-=r.h;put(t,t.date,who,r.h,true);mark(t);stepMark(t)}
   /* 2. Les tâches en retard, puis toutes les autres dans l'ordre des listes, remplissent les heures libres. */
   /* Les tâches déplacées à la main (« à partir du ») passent avant les autres, à partir de leur jour. */
-  for(const t of L){const r=res.get(t.id),p=personOf(t),af=after(t);let left=r.h,d0=[r.from||td,t.debut||td].sort().pop(),d=[d0,af.d||td].sort().pop(),n=0;
+  for(const t of L){const r=res.get(t.id),p=personOf(t),af=after(t);let left=r.h,d0=[r.from||td,t.debut||td].sort().pop(),d=[d0,af.d||td,stepFrom(t)||td].sort().pop(),n=0;
     if(af.d&&af.d>d0)r.apres={e:af.n,d:af.d};
+    /* Tâche confiée à un artisan : elle a sa place dans le planning mais ne prend pas vos heures (8 h par jour ouvré). */
+    if(t.art){let k=0;const nd=Math.max(1,Math.ceil(r.h/8));while(k<nd&&n<730){if(wd(d)<5){put(t,d,'Artisan',r.h/nd,false);k++}d=addD(d,1);n++}mark(t);stepMark(t);continue}
     /* Chaque jour, une seule personne travaille sur la tâche (celle qui a le plus de temps libre, la même que la veille à égalité),
        et jamais moins d'une heure, sauf si c'est tout ce qui reste à faire ou toute sa journée. */
     let last='';
@@ -910,7 +926,7 @@ function plan(pid=cur,opt){
       const w=p?(ok(p.nom)?p.nom:null):Object.keys(c).filter(ok).sort((x,y)=>c[y]-c[x]||(y===last)-(x===last))[0];
       if(w){const h=Math.min(left,c[w]);c[w]-=h;left-=h;put(t,d,w,h,false);last=w}
       d=addD(d,1);n++}
-    if(left>.01)r.st='horizon';mark(t);
+    if(left>.01)r.st='horizon';mark(t);stepMark(t);
   }
   return{res,days,td,ry,cal,P,capTot,capP};
 }
@@ -932,7 +948,7 @@ function render(){
   for(const[id,k]of[['tabB','bord'],['tabT','taches'],['tabA','achats'],['tabR','reglages']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
   $('list').hidden=v!=='taches';$('vAchats').hidden=v!=='achats';$('vProj').hidden=v!=='accueil';$('vBord').hidden=v!=='bord';$('vReg').hidden=v!=='reglages';
   for(const el of document.querySelectorAll('[data-only2]'))el.hidden=!el.dataset.only2.split(' ').includes(v);
-  $('kpis').hidden=v!=='accueil';
+  $('kpis').hidden=v!=='accueil'; /* sur l'accueil, renderHome le cache s'il n'y a encore aucune tâche */
 
   $('plafond').disabled=!canWrite;$('tabR').hidden=!canWrite;if(!canWrite)for(const id of['addBtn','addProj','addAch'])$(id).hidden=true;
   const ps=actives(),cp=curProj();if(cp&&cp.archive)ps.push(cp);
@@ -1021,7 +1037,7 @@ function listHTML(room){
   const cmp=(a,b)=>(!!a.fait-!!b.fait)||(()=>{const x=rk(a),y=rk(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0})();
   const line=t=>{const late=!t.fait&&t.date&&t.date<td,p=personOf(t),dur=durTxt(t);
     const a=t.attend&&all.find(x=>x.id===t.attend),wait=a&&!a.fait&&a.sa!=='recu'?`<small class="wait lnkl lock">${ic('lock')}${par[t.id]?'attend l’achat ci-dessus':'attend '+chipA(a,1)}</small>`:'';
-    const qui=p?`${badge(p.nom)} ${esc(p.nom)}`:t.qui?esc(t.qui):'<span class="ph">+ qui</span>';
+    const qui=t.art?`${ic('tool')} Artisan`:p?`${badge(p.nom)} ${esc(p.nom)}`:t.qui?esc(t.qui):'<span class="ph">+ qui</span>';
     const dCell=lEdit===t.id?`<input class="ldin" data-ldin="${esc(t.id)}" value="${esc(num(t.max)?(num(t.min)===num(t.max)?num(t.min):num(t.min)+'-'+num(t.max)):'')}" placeholder="ex. 3 ou 2-4" aria-label="Durée en heures">`
       :`<button type="button" class="ld" data-ld="${esc(t.id)}" ${canWrite?'':'disabled'} title="Modifier la durée">${dur?esc(dur):'<span class="ph">+ durée</span>'}</button>`;
     return`<div class="lr row${t.fait?' done':''}${par[t.id]?' dep':''}" data-id="${esc(t.id)}">
@@ -1042,14 +1058,15 @@ function listHTML(room){
 }
 /* menu « Qui » sous la case cliquée */
 function quiMenu(btn,ids,done){closeMenus();const m=document.createElement('div');m.className='lmenu';m.id='lMenu';
-  m.innerHTML=people().map(p=>`<button type="button" data-mq="${esc(p.nom)}">${badge(p.nom)} ${esc(p.nom)}</button>`).join('')+'<button type="button" data-mq="">Personne en particulier</button>';
+  m.innerHTML=people().map(p=>`<button type="button" data-mq="${esc(p.nom)}">${badge(p.nom)} ${esc(p.nom)}</button>`).join('')+`<button type="button" data-mq="__art">${ic('tool')} Un artisan</button><button type="button" data-mq="">Personne en particulier</button>`;
   document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-8)+'px';m.style.top=(r.bottom+4)+'px';
   m.addEventListener('click',e=>{const b=e.target.closest('[data-mq]');if(!b)return;closeMenus();done(b.dataset.mq)})}
 function closeMenus(){const m=$('lMenu');if(m)m.remove()}
 addEventListener('scroll',closeMenus,{passive:true});
 document.addEventListener('click',e=>{if(!e.target.closest('#lMenu,[data-lq],[data-free]'))closeMenus()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button,input');if(!b)return;
-  if(b.dataset.lq){const t=all.find(x=>x.id===b.dataset.lq);if(t)quiMenu(b,[t.id],q=>{if(norm(q)!==norm(t.qui))change(t,{qui:q},q?`« ${t.titre} » : ${q}`:`« ${t.titre} » : personne en particulier`)})}
+  if(b.dataset.lq){const t=all.find(x=>x.id===b.dataset.lq);if(t)quiMenu(b,[t.id],q=>{const art=q==='__art';if(art===!!t.art&&norm(art?'':q)===norm(t.qui))return;
+    change(t,{qui:art?'':q,art},art?`« ${t.titre} » : confiée à un artisan`:q?`« ${t.titre} » : ${q}`:`« ${t.titre} » : personne en particulier`)})}
   else if(b.dataset.ld){lEdit=b.dataset.ld;render()}});
 /* durée modifiée sur place : « 3 », « 2-4 », « 2 à 4 » */
 function saveDur(i){const t=all.find(x=>x.id===i.dataset.ldin);lEdit='';if(!t){render();return}
@@ -1108,6 +1125,7 @@ function alertHTML(al,withProj,max,ed){
 }
 function dispoBanner(){
   if(!canWrite)return'';
+  if(!tasks.length)return''; /* projet vide : c'est le mode d'emploi qui en parle */
   if(!people().length)return'<div class="banner"><span>Aucune disponibilité réglée pour ce projet : le planning ne peut rien placer.</span><button data-dispo>Régler les disponibilités</button></div>';
   if(dsp().herite)return''; /* signalé par une petite ligne dans « Fin des travaux » */
   if(dsp().defaut)return`<div class="banner"><span>Le planning utilise des disponibilités par défaut (${esc(people().map(p=>p.nom).join(' et '))} : 2 h en semaine, 6 h le week-end).</span><button data-dispo>Les régler</button></div>`;
@@ -1115,6 +1133,7 @@ function dispoBanner(){
 }
 function renderHome(pl){
   const act=actives(),arch=projects.filter(p=>p.archive).sort(byOrd),td=pl.td;
+  $('kpis').hidden=!all.length;$('hGrid').hidden=!all.some(t=>act.some(p=>p.id===t.projet));
   const inAct=all.filter(t=>act.some(p=>p.id===t.projet)),g=stats(inAct.filter(t=>t.cat!=='Achat'));
   let wk=0;for(let i=0;i<7;i++)for(const x of pl.days.get(addD(td,i))||[])wk+=x.h;
   $('pct').textContent=act.length;$('l1').textContent=act.length>1?'projets en cours':'projet en cours';
@@ -1129,7 +1148,11 @@ function renderHome(pl){
       <div class="pcs"><span>Fin estimée <b>${esc(fin)}</b>${f.bl&&!p.archive?` <small>(hors ${f.bl} non planifiée${f.bl>1?'s':''})</small>`:''}</span></div>
       <div class="pcs"><span>Budget prévu <b>${eur(b.proj)}</b>${pl2?` / ${eur(pl2)}`:''}</span>${pl2&&b.proj>pl2?`<span class="neg">dépassement ${eur(b.proj-pl2)}</span>`:''}</div>
       <button class="open" data-popen="${esc(p.id)}">Ouvrir</button></article>`};
-  $('pList').innerHTML=act.map(card).join('')||`<p class="empty">Aucun projet en cours. Crée-en un avec « + Projet ».</p>`;
+  $('pList').innerHTML=act.map(card).join('')||(projects.length?`<p class="empty">Aucun projet en cours. Crée-en un avec « + Nouveau projet ».</p>`:`<div class="welcome"><h2>Bienvenue dans HomeSoon</h2>
+      <p>Tu ne sais pas par où commencer tes travaux ? L’app s’occupe de l’ordre et du calendrier. Trois étapes :</p>
+      <ol><li><b>Crée ton projet</b> (par exemple « Ma maison »).</li><li><b>Ajoute tes pièces</b> : pour une salle de bain, une cuisine…, l’app propose la liste des tâches et des achats, dans le bon ordre.</li><li><b>Dis combien d’heures tu peux y passer</b> chaque semaine.</li></ol>
+      <p>Ensuite, chaque jour, l’app te dit quoi faire et quand tu auras fini. Si tu prends du retard, elle recalcule toute seule.</p>
+      ${canWrite?'<button type="button" class="add" data-newproj>+ Créer mon projet</button>':''}</div>`);
   $('pArchWrap').hidden=!arch.length;$('pArchN').textContent=arch.length;$('pArch').innerHTML=arch.map(card).join('');
   const pn=id=>(projects.find(p=>p.id===id)||{}).nom||'';
   $('hWeek').innerHTML=[...Array(7)].map((_,i)=>{const d=addD(td,i),it=pl.days.get(d)||[],u=it.reduce((s,x)=>s+x.h,0),c=pl.capTot(d);
@@ -1197,10 +1220,16 @@ function renderBord(pl){
 /* ---------- Ma semaine ---------- */
 const moi=()=>{const m=LS.get('hs_moi_'+cur)||'';return people().some(p=>p.nom===m)?m:''};
 function weekHTML(pl,f,W){
-  const td=pl.td,me=moi(),P=people();
+  const td=pl.td,me=moi(),P=people(),vide=!tasks.length;
+  for(const id of['wFin','wRooms','wBuy','pCard','surv'])if(vide)$(id).hidden=true;else if(id==='wFin'||id==='pCard')$(id).hidden=false;
+  if(vide){const hOk=!!dispoBy[cur];
+    $('wNext').innerHTML=`<div class="dh"><h2>Pour démarrer</h2></div><ol class="start">
+      <li><b>Ajoute tes pièces.</b> Pour chaque pièce, l’app propose la liste des tâches et des achats, dans le bon ordre.${canWrite?'<br><button type="button" class="add" data-newroom2>+ Ajouter une pièce</button>':''}</li>
+      <li class="${hOk?'ok':''}"><b>Dis qui travaille et combien d’heures par semaine.</b> ${hOk?'C’est fait.':`Pour l’instant, l’app compte ${esc(P.map(p=>p.nom).join(' et '))} : 2 h en semaine, 6 h le week-end.`}${canWrite?'<br><button type="button" data-dispo>Régler les heures</button>':''}</li>
+      <li><b>Reviens ici</b> : l’app te dira quoi faire, et quand tu auras fini.</li></ol>`;return}
   /* 1. Ta prochaine étape : la première tâche prévue (pour toi, ou pour tout le monde) */
   const nexts=[];
-  for(let i=0;i<60&&nexts.length<3;i++){const d=addD(td,i);for(const x of pl.days.get(d)||[]){if(me&&x.who!==me)continue;if(!nexts.some(n=>n.t.id===x.t.id))nexts.push({t:x.t,d,who:x.who});if(nexts.length>=3)break}}
+  for(let i=0;i<60&&nexts.length<3;i++){const d=addD(td,i);for(const x of pl.days.get(d)||[]){if(x.who==='Artisan'||(me&&x.who!==me))continue;if(!nexts.some(n=>n.t.id===x.t.id))nexts.push({t:x.t,d,who:x.who});if(nexts.length>=3)break}}
   const dl=d=>d===td?'aujourd’hui':d===addD(td,1)?'demain':fmtJ(d);
   const chips=`<div class="wch" role="group" aria-label="Pour qui">${['',...P.map(p=>p.nom)].map(n=>`<button type="button" data-moi="${esc(n)}" aria-pressed="${me===n}">${n?badge(n)+' '+esc(n):'Tout le monde'}</button>`).join('')}</div>`;
   const n0=nexts[0],r0=n0&&pl.res.get(n0.t.id);
@@ -1216,15 +1245,15 @@ function weekHTML(pl,f,W){
   const ach=tasks.filter(isAchat),bud=ach.reduce((a,t)=>a+prevu(t),0),paid=ach.reduce((a,t)=>a+num(t.pp),0),plaf=num((curProj()||{}).plafond);
   $('wFin').innerHTML=`<div class="dh"><h2>Fin des travaux</h2></div>
     <p class="fin">${f.far?'dans plus de 2 ans':f.e?fmtJ(f.e):W.some(t=>!t.fait)?'à estimer':'terminé'}</p>
-    ${f.e?(()=>{const rem=W.filter(t=>!t.fait),hR=rem.reduce((s,t)=>{const r=pl.res.get(t.id);return s+(r&&r.st!=='bloque'&&r.st!=='nodispo'?r.h:0)},0),nP=new Set(rem.map(t=>t.piece)).size;
+    ${f.e?(()=>{const rem=W.filter(t=>!t.fait&&!t.art),hR=rem.reduce((s,t)=>{const r=pl.res.get(t.id);return s+(r&&r.st!=='bloque'&&r.st!=='nodispo'?r.h:0)},0),nP=new Set(rem.map(t=>t.piece)).size;
       let wk=0;for(let i=0;i<7;i++)for(const p of people())wk+=capOf(p,addD(td,i));const np=people().filter(p=>p.h.some(x=>num(x)>0)).length;
       return wk?`<p class="why">${ic('clock')}<span>Pourquoi cette date : environ ${hh(hR)} de travail dans ${nP} pièce${nP>1?'s':''}, à raison de ${hh(wk)} par semaine${np===2?' à vous deux':np>2?' à '+np:''}${ry.ok&&Math.abs(ry.r-1)>.05?`, tenues en ce moment à ${Math.round(ry.r*100)} %`:''}.</span></p>`:''})():''}
     ${late&&!ok?`<div class="moved"><p><b>Le planning a bougé.</b> Au rythme prévu, ce serait le ${fmtJ(fp.e)} ; ces dernières semaines, vous avez tenu ${Math.round(ry.r*100)} % des heures prévues : au-delà de cette semaine, la date en tient compte. Pas de panique, c’est fait pour ça.</p>
       <div class="nxb"><button type="button" data-ryok="${esc(f.e)}">D’accord, on garde ce rythme</button>${canWrite?'<button type="button" data-rattrape>Je rattrape : ajouter des heures</button>':''}</div></div>`
       :fast?`<p class="muted">Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p>`
       :''}
-    ${LS.get('hs_etp')?'':`<div class="moved"><p><b>Nouveau : les étapes du chantier.</b> Dans chaque pièce, l’app enchaîne démolition → plomberie et électricité → murs → sols → carrelage → menuiserie → peinture → finitions. Une tâche commence après les étapes d’avant, et la date de fin en tient compte.</p><div class="nxb"><button type="button" data-etpok>Compris</button></div></div>`}
-    ${f.bl?`<p class="muted"><button type="button" class="lnk" data-buy>${f.bl} tâche${f.bl>1?'s':''} bloquée${f.bl>1?'s':''}</button> par un achat : pas comptée${f.bl>1?'s':''} dans la date.</p>`:''}
+    ${LS.get('hs_etp')||!tasks.some(t=>t.fait)?'':`<div class="moved"><p><b>Nouveau : les étapes du chantier.</b> Dans chaque pièce, l’app enchaîne démolition → plomberie et électricité → murs → sols → carrelage → menuiserie → peinture → finitions. Une tâche commence après les étapes d’avant, et la date de fin en tient compte.</p><div class="nxb"><button type="button" data-etpok>Compris</button></div></div>`}
+
     ${canWrite&&dsp().herite&&!LS.get('hs_ban_'+cur)?`<p class="muted small2">Heures de chacun reprises des anciens réglages communs · <button type="button" class="lnk" data-dispo>les vérifier</button> · <button type="button" class="lnk" data-banx>c’est bon</button></p>`:''}
     <a class="budl" href="#achats"><span>Budget</span>${bud?`<b>${eur(paid)} payés</b><span class="muted">sur ${eur(bud)} prévus${plaf?` · plafond ${eur(plaf)}`:''}</span>${plaf&&bud>plaf?`<span class="over">dépassement ${eur(bud-plaf)}</span>`:''}`:'<span class="muted">pas encore de prix saisi →</span>'}</a>`;
   /* Où en sont les pièces : une barre par pièce, cliquable */
@@ -1238,9 +1267,9 @@ function weekHTML(pl,f,W){
     items.push({a,deb,o:num(a.pieceOrdre)*1e4+num(a.ordre)})}
   items.sort((x,y)=>(x.a.sa==='commande')-(y.a.sa==='commande')||x.o-y.o);
   $('wBuy').hidden=!items.length;
-  $('wBuy').innerHTML=`<div class="dh"><h2>Achats à prévoir</h2><span>sans eux, ces tâches attendent</span></div><ul class="buy">`+items.slice(0,6).map(({a,deb})=>`<li>
+  $('wBuy').innerHTML=`<div class="dh"><h2>Achats à prévoir</h2><span>chaque jour sans commande décale ces tâches</span></div><ul class="buy">`+items.slice(0,6).map(({a,deb})=>`<li>
     <button type="button" class="sach ${a.sa||'todo'}" data-sacyc="${esc(a.id)}" ${canWrite?'':'disabled'} title="Changer le statut">${a.sa==='commande'?'Commandé':'À commander'}</button>
-    <span class="cps">${chipA(a)}${chipP(a.piece)}${a.sa==='commande'&&a.liv?`<span class="chp mt">${ic('cal')}livré le ${fmtJ(a.liv)}</span>`:''}<span class="lnkl lock" style="flex-basis:100%">${ic('lock')}débloque ${deb.map(chipT).join('')}</span></span></li>`).join('')+'</ul>';
+    <span class="cps">${chipA(a)}${chipP(a.piece)}${a.sa==='commande'&&a.liv?`<span class="chp mt">${ic('cal')}livré le ${fmtJ(a.liv)}</span>`:`<span class="chp mt">${ic('cal')}${a.sa==='commande'?'date de livraison à noter':'à commander'} : livraison comptée vers le ${fmtJ(addD(td,delai(a)))}</span>`}<span class="lnkl lock" style="flex-basis:100%">${ic('lock')}débloque ${deb.map(chipT).join('')}</span></span></li>`).join('')+'</ul>';
 }
 
 /* ---------- Planning façon Gantt ---------- */
@@ -1261,12 +1290,13 @@ function gEnd(g){g.gh.remove();g.b.style.opacity='';document.body.classList.remo
   const t=all.find(x=>x.id===g.id);if(!t||!g.cell)return;const d=g.cell.dataset.gd,k=g.cell.dataset.gk,nx={};
   if(t.date)nx.date=d;else if(t.debut!==d)nx.debut=d;
   let K={};try{K=JSON.parse(k)}catch(e){}
-  if(K.qui&&norm(K.qui)!==norm(t.qui))nx.qui=K.qui;
+  if(K.qui==='Artisan'){if(!t.art){nx.art=true;nx.qui=''}}
+  else if(K.qui&&(t.art||norm(K.qui)!==norm(t.qui))){nx.qui=K.qui;if(t.art)nx.art=false}
   if(K.piece!==undefined&&K.piece&&K.piece!==t.piece){nx.piece=K.piece;const same=tasks.find(x=>x.piece===K.piece);if(same)nx.pieceOrdre=num(same.pieceOrdre)}
   if(K.cat!==undefined&&K.cat!==(t.cat||''))nx.cat=K.cat;
   if(t.date&&nx.date===t.date)delete nx.date;
   if(!Object.keys(nx).length)return;
-  const parts=[nx.date?'le '+fmtJ(d):nx.debut?'à partir du '+fmtJ(d):'',nx.qui?'pour '+nx.qui:'',nx.piece?'dans '+nx.piece:'',nx.cat!==undefined?'en '+(nx.cat||'sans catégorie'):''].filter(Boolean).join(', ');
+  const parts=[nx.date?'le '+fmtJ(d):nx.debut?'à partir du '+fmtJ(d):'',nx.art?'chez un artisan':nx.qui?'pour '+nx.qui:'',nx.piece?'dans '+nx.piece:'',nx.cat!==undefined?'en '+(nx.cat||'sans catégorie'):''].filter(Boolean).join(', ');
   change(t,nx,`« ${t.titre} » déplacée ${parts}`)}
 /* Souris / stylet : on glisse directement. */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.gb[data-drag]');if(!b||e.button!==0||e.pointerType==='touch')return;
@@ -1288,7 +1318,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.gb[data-drag]'
 document.addEventListener('click',e=>{if(gNoClick&&e.target.closest('.gb')){e.stopPropagation();e.preventDefault()}},true);
 /* Clic sur une case vide (aujourd'hui ou après) : nouvelle tâche ce jour-là, pour cette personne / pièce. */
 document.addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c||!canWrite||c.dataset.gd<today())return;
-  const pre={debut:c.dataset.gd>today()?c.dataset.gd:''};let K={};try{K=JSON.parse(c.dataset.gk)}catch(e){}for(const l in K)if(K[l])pre[l]=K[l];openDlg(null,pre)});
+  const pre={debut:c.dataset.gd>today()?c.dataset.gd:''};let K={};try{K=JSON.parse(c.dataset.gk)}catch(e){}for(const l in K)if(K[l])pre[l]=K[l];if(pre.qui==='Artisan'){pre.qui='';pre.art=true}openDlg(null,pre)});
 function gRange(td,per){
   if(per===30){const d=D(td);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+gOff);const a=d.toISOString().slice(0,10);const e=new Date(d);e.setUTCMonth(e.getUTCMonth()+1);e.setUTCDate(0);return{a,n:e.getUTCDate()}}
   return{a:addD(td,gOff*per),n:per}} /* semaine et 2 semaines : à partir d'aujourd'hui */
@@ -1311,11 +1341,11 @@ function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge,capP}){
   const M=per===30,cls=M?' m':per===14?' w2':'',livs=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa==='commande'&&a.liv);
   let h=`<div class="gh">${lv.map(l=>GBL[l]).join(' › ')}</div>`+ds.map((d,i)=>{const it=d>=td?dayItems(d):[],u=it.reduce((s,x)=>s+x.h,0),c=capD(d),dd=D(d);
     const lab=M?`${JOURS[wd(d)].slice(0,2)} ${dd.getUTCDate()}`:`${JOURS[wd(d)]} ${dd.getUTCDate()}`;
-    const lv2=livs.filter(a=>a.liv===d),inner=`<b>${lab}${lv2.length?`<span class="gliv" title="Livraison : ${esc(lv2.map(a=>a.titre).join(', '))}">${ic('achat')}</span>`:''}</b>${d>=td&&!M?`<small>${hh(u)} sur ${hh(c)}</small>${gauge(u,c)}`:''}`;
+    const uo=d>=td?dayItems(d).filter(x=>x.who!=='Artisan').reduce((s,x)=>s+x.h,0):0,lv2=livs.filter(a=>a.liv===d),inner=`<b>${lab}${lv2.length?`<span class="gliv" title="Livraison : ${esc(lv2.map(a=>a.titre).join(', '))}">${ic('achat')}</span>`:''}</b>${d>=td&&!M?`<small>${hh(uo)} sur ${hh(c)}</small>${gauge(uo,c)}`:''}`;
     return d>=td?`<button type="button" class="gh${d===td?' td':''}${selD===d?' sel':''}" data-day="${d}" title="${fmtJ(d)} : ${hh(u)} prévues sur ${hh(c)} possibles. Clique pour voir ce jour en détail.">${inner}</button>`
       :`<div class="gh${d===td?' td':''}" title="${d===td?'Aujourd’hui, ':''}${fmtJ(d)}">${inner}</div>`}).join('');
   $('gLeg').innerHTML=P.map(p=>`<span class="sw"><span class="mb" style="background:${colOf(p.nom)}"></span>${esc(p.nom)}</span>`).join('')
-    +'<span class="sep"></span><span class="sw"><span class="mb late"></span>en retard</span><span class="sw"><span class="mb fix"></span>date imposée</span><span class="sw"><span class="mb done"></span>déjà faite</span><span class="sw"><span class="mb free"></span>personne n’est désigné</span><span class="sw" style="color:var(--amb)">'+ic('achat')+'<span style="color:var(--ink)">livraison prévue</span></span>';
+    +'<span class="sep"></span><span class="sw"><span class="mb late"></span>en retard</span><span class="sw"><span class="mb fix"></span>date imposée</span><span class="sw"><span class="mb done"></span>déjà faite</span>'+(P.length>1?'<span class="sw"><span class="mb free"></span>personne n’est désigné</span>':'')+'<span class="sw" style="color:var(--amb)">'+ic('achat')+'<span style="color:var(--ink)">livraison prévue</span></span>';
   if(!rowsK.length)return $('gantt').innerHTML=h+'<div class="gempty">Rien à afficher sur cette période.</div>',$('gantt').className='gantt'+cls,$('gantt').style.setProperty('--n',n),tot;
   let row=2;
   for(const k of rowsK){
@@ -1340,7 +1370,7 @@ function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge,capP}){
     h+=ds.map((d,i)=>`<div class="gc${d<td?' past':d===td?' td':wd(d)>4?' we':''}" data-gd="${d}" data-gk="${esc(dk)}" style="grid-column:${i+2};grid-row:${row}/span ${L}"${d>=td&&canWrite?` title="Clique pour ajouter une tâche ici"`:''}></div>`).join('');
     for(const sg of segs){const col=sg.done?'#9a978f':colOf(qi>=0?rowWho:([...sg.who.keys()][0]||''));
       const sub=[lv.includes('piece')?'':sg.t.piece,qi>=0?'':[...sg.who.entries()].map(([w,x])=>`${w.slice(0,2)} ${hh(x)}`).join(' · ')].filter(Boolean).join(' · ');
-      const free=!sg.done&&!personOf(sg.t);
+      const free=P.length>1&&!sg.done&&!personOf(sg.t)&&!sg.t.art; /* seul sur le projet : rien à attribuer */
       h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}${free?' free':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${free&&canWrite?` data-free="${esc(rowWho)}"`:''}${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sub?' · '+esc(sub):''}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · date imposée':''}${free?` · personne n’est désigné, placée par l’app chez ${esc(rowWho)} — clique pour l’attribuer`:''}${sg.done||!canWrite?'':' — glisse pour déplacer (appui long sur téléphone)'}">${esc(sg.t.titre)}${lv.includes('piece')?'':`<span class="gbp"> · ${esc(sg.t.piece)}</span>`}</button>`}
     h+=`<div class="gsp" style="grid-row:${row+L-1};grid-column:2"></div>`;
     row+=L;
@@ -1414,13 +1444,13 @@ async function loadAll(){
   /* Première ouverture après la mise à jour : on crée le projet « Maison »
      et on y range toutes les tâches qui n'ont pas encore de projet. */
   const fix=[],now=new Date().toISOString();
-  if(!projects.length){
+  if(!projects.length&&all.some(t=>!t.projet)){
     const b=data.find(r=>r.collection==='reglages'&&r.id==='budget');
     const p={nom:'Maison',ordre:1,archive:false,plafond:b?num(b.data.plafond):0,cree:today()};
     projects.push({id:DEF,...p});fix.push({collection:'projets',id:DEF,data:p,updated_at:now});
   }
-  const home=projects.some(p=>p.id===DEF)?DEF:[...projects].sort(byOrd)[0].id;
-  for(const t of all)if(!t.projet){t.projet=home;fix.push({collection:'tasks',id:t.id,data:clean(t),updated_at:now})}
+  const home=projects.some(p=>p.id===DEF)?DEF:projects.length?[...projects].sort(byOrd)[0].id:'';
+  for(const t of all)if(!t.projet&&home){t.projet=home;fix.push({collection:'tasks',id:t.id,data:clean(t),updated_at:now})}
   $('sync').textContent='Enregistré en ligne · partagé avec les membres invités';
   render();
   if(fix.length&&canWrite){const {error}=await sb.from('docs').upsert(fix);if(error){console.error(error);toast('Mise à jour des projets incomplète, recharge la page.')}}
@@ -1447,6 +1477,8 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.buy!==undefined)goTo('wBuy');
   else if(b.dataset.moi!==undefined){LS.set('hs_moi_'+cur,b.dataset.moi);render()}
   else if(b.dataset.attrib!==undefined)openAttrib();
+  else if(b.dataset.newproj!==undefined)openPDlg(null);
+  else if(b.dataset.newroom2!==undefined){location.hash='#taches';pieceOpen='';setTimeout(openRoomDlg,80)}
   else if(b.dataset.etpok!==undefined){LS.set('hs_etp','1');render()}
   else if(b.dataset.ryok!==undefined){LS.set('hs_ryok_'+cur,b.dataset.ryok);render()}
   else if(b.dataset.rattrape!==undefined){location.hash='#reglages';setTimeout(()=>{const t=today(),sat=addD(t,(5-wd(t)+7)%7||7);if(dDraft){dDraft.exc.push({du:sat,au:sat,qui:'',h:6});dDirty=true;drawDispo();$('dMsg').textContent='Une journée de rattrapage a été ajoutée samedi prochain : ajuste-la puis enregistre.';$('dMsg').className='hint'}goTo('dFrm')},80)}
@@ -1472,9 +1504,9 @@ document.addEventListener('click',async e=>{
 });
 /* Menu d'une tâche sans personne, dans le planning : l'attribuer, ou ouvrir sa fiche. */
 function freeMenu(btn,t){closeMenus();const m=document.createElement('div');m.className='lmenu';m.id='lMenu';
-  m.innerHTML=`<p class="lmh">« ${esc(t.titre)} »<br><small>personne n’est désigné : à qui l’attribuer ?</small></p>`+people().map(p=>`<button type="button" data-mq="${esc(p.nom)}">${badge(p.nom)} ${esc(p.nom)}${p.nom===btn.dataset.free?' <small>(proposé)</small>':''}</button>`).join('')+'<button type="button" data-mopen>Ouvrir la fiche</button>';
+  m.innerHTML=`<p class="lmh">« ${esc(t.titre)} »<br><small>personne n’est désigné : à qui l’attribuer ?</small></p>`+people().map(p=>`<button type="button" data-mq="${esc(p.nom)}">${badge(p.nom)} ${esc(p.nom)}${p.nom===btn.dataset.free?' <small>(proposé)</small>':''}</button>`).join('')+`<button type="button" data-mq="__art">${ic('tool')} Un artisan</button><button type="button" data-mopen>Ouvrir la fiche</button>`;
   document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.min(r.bottom+4,innerHeight-m.offsetHeight-8)+'px';
-  m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeMenus();if(b.dataset.mopen!==undefined)openDlg(t.id);else change(t,{qui:b.dataset.mq},`« ${t.titre} » attribuée à ${b.dataset.mq}`)})}
+  m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeMenus();if(b.dataset.mopen!==undefined)openDlg(t.id);else if(b.dataset.mq==='__art')change(t,{qui:'',art:true},`« ${t.titre} » : confiée à un artisan`);else change(t,{qui:b.dataset.mq},`« ${t.titre} » attribuée à ${b.dataset.mq}`)})}
 /* Cliquer sur une tâche l'ouvre ; la case à cocher et les liens gardent leur rôle. */
 document.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,label,.hdl'))return;
   const r=e.target.closest('.task.row,.it.row,.lr.row');if(r&&!getSelection().toString()){const k=r.querySelector('.tt[data-ed]');if(k)k.click();return}
@@ -1527,7 +1559,7 @@ $('pFrm').addEventListener('submit',async e=>{
   const id=old?old.id:newId('p');
   $('pDlg').close();
   if(old){Object.assign(old,d);render()}
-  else{projects.push({id,...d});setCur(id);pieceOpen='';if(location.hash!=='#taches')location.hash='#taches';else render()}
+  else{projects.push({id,...d});setCur(id);pieceOpen='';if(location.hash!=='#taches')location.hash='#taches';else render();setTimeout(openRoomDlg,120)}
   if(await save('projets',id,d))toast(old?'Projet enregistré':'Projet « '+nom+' » créé');
 });
 $('pDel').addEventListener('click',async()=>{
@@ -1541,11 +1573,12 @@ function openDlg(id,pre){
   $('dlgT').textContent=id?'Modifier la tâche':(view()==='achats'?'Nouvel achat':'Nouvelle tâche');$('bDel').hidden=!id;
   const set=(k,v)=>{$(k).value=v??''};
   set('fTitre',t.titre);set('fPiece',t.piece);set('fCat',t.cat);set('fMin',id?t.min:'');set('fMax',id?t.max:'');{const q=String(t.qui||'').trim(),P=people(),known=!q||P.some(p=>norm(p.nom)===norm(q));
-    $('fQui').innerHTML='<option value="">Personne en particulier (le planning répartit)</option>'+P.map(p=>`<option value="${esc(p.nom)}" ${norm(p.nom)===norm(q)?'selected':''}>${esc(p.nom)}</option>`).join('')+(known?'':`<option value="${esc(q)}" selected>${esc(q)} (non reconnu)</option>`)}set('fDate',t.date);set('fDebut',t.debut);set('fNote',t.note);
+    const art=!!t.art||q==='Artisan';
+    $('fQui').innerHTML='<option value="">Personne en particulier (le planning répartit)</option>'+P.map(p=>`<option value="${esc(p.nom)}" ${!art&&norm(p.nom)===norm(q)?'selected':''}>${esc(p.nom)}</option>`).join('')+`<option value="__art" ${art?'selected':''}>Un artisan (ne prend pas vos heures)</option>`+(known||art?'':`<option value="${esc(q)}" selected>${esc(q)} (non reconnu)</option>`)}set('fDate',t.date);set('fDebut',t.debut);set('fNote',t.note);
   set('fHr',num(t.hr)||'');
   const ach=tasks.filter(x=>isAchat(x)&&x.id!==id).sort((a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||String(a.titre).localeCompare(b.titre));
   $('fAtt').innerHTML='<option value="">Rien, peut commencer</option>'+ach.map(a=>`<option value="${esc(a.id)}">${esc(a.titre)} (${esc(a.piece)}) · ${ST[a.sa||''].toLowerCase()}</option>`).join('');$('fAtt').value=t.attend&&ach.some(a=>a.id===t.attend)?t.attend:'';
-  set('fMag',t.mag);set('fSt',t.sa||'');set('fPe',num(t.pe)||'');set('fPp',num(t.pp)||'');set('fLiv',t.liv);
+  set('fMag',t.mag);set('fSt',t.sa||'');set('fPe',num(t.pe)||'');set('fPp',num(t.pp)||'');set('fLiv',t.liv);set('fDel',num(t.del)||'');
   $('fMoreD').open=view()==='achats'||!!(t.date||t.debut||t.attend||t.note||num(t.hr)||t.mag||t.sa||num(t.pe)||num(t.pp)||t.liv||t.cat==='Achat');
   $('fCtx').hidden=!id;if(id)$('fCtx').innerHTML=ctxHTML(t);
   catAuto=!t.cat;etpHint(false);
@@ -1569,7 +1602,7 @@ function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=
   else if(t.cat==='Achat'){L.push(`<div class="lnkl">${ic('cal')}${esc(achSt(t).replace(/^./,c=>c.toUpperCase()))}</div>`)}
   else{const r=plan(t.projet||cur).res.get(t.id);
     if(r&&r.start){const who=[...new Set(r.parts.map(x=>x.who))];L.push(`<div class="lnkl">${ic('cal')}Prévue ${r.start===r.end?'le '+fmtJ(r.start):'du '+fmtJ(r.start)+' au '+fmtJ(r.end)}${who.map(chipW).join('')}</div>`)}
-    else if(r&&r.st==='bloque')L.push(`<div class="lnkl lock">${ic('cal')}Pas encore dans le planning : achat ${esc(r.why)}.</div>`)
+    if(r&&r.suppose)L.push(`<div class="lnkl lock">${ic('achat')}${r.achat.sa==='commande'?'Date de livraison inconnue':'Achat pas encore commandé'} : le planning compte une livraison vers le ${fmtJ(r.liv)} (délai de ${delai(r.achat)} jours).</div>`)
     else if(r&&r.st==='nodispo')L.push(`<div class="lnkl">${ic('cal')}Pas encore dans le planning : personne n’a d’heures dans ce projet.</div>`)}
   const deb=all.filter(x=>x.attend===t.id&&!x.fait);
   if(deb.length)L.push(`<div class="lnkl">${ic('unlock')}Débloque ${deb.map(chipT).join('')}</div>`);
@@ -1583,8 +1616,8 @@ $('frm').addEventListener('submit',async e=>{
   const cat=$('fCat').value.trim(),sa=$('fSt').value;
   let fait=old?!!old.fait:false;
   if(cat==='Achat'&&(!old||sa!==(old.sa||'')))fait=sa==='recu';
-  const d={projet:old&&old.projet||cur,piece,pieceOrdre:old&&old.piece===piece?num(old.pieceOrdre):po,titre,cat,min:mn,max:mx,qui:$('fQui').value.trim(),date:$('fDate').value,debut:$('fDebut').value,note:$('fNote').value.trim(),
-    hr:num($('fHr').value),attend:$('fAtt').value,mag:$('fMag').value.trim(),sa,pe:num($('fPe').value),pp:num($('fPp').value),liv:$('fLiv').value,
+  const d={projet:old&&old.projet||cur,piece,pieceOrdre:old&&old.piece===piece?num(old.pieceOrdre):po,titre,cat,min:mn,max:mx,qui:$('fQui').value==='__art'?'':$('fQui').value.trim(),art:$('fQui').value==='__art',date:$('fDate').value,debut:$('fDebut').value,note:$('fNote').value.trim(),
+    hr:num($('fHr').value),attend:$('fAtt').value,mag:$('fMag').value.trim(),sa,pe:num($('fPe').value),pp:num($('fPp').value),liv:$('fLiv').value,del:num($('fDel').value),
     fait,faitLe:fait?(old&&old.fait?old.faitLe||today():today()):'',ordre:old&&old.piece===piece?num(old.ordre):Math.max(0,...same.map(x=>num(x.ordre)))+1};
   if(old&&old.txt&&mn===num(old.min)&&mx===num(old.max))d.txt=old.txt;
   const id=editId||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
@@ -1642,20 +1675,20 @@ $('rFrm').addEventListener('submit',async e=>{e.preventDefault();
   else{for(const[t,o]of prev)Object.assign(t,o);render()}});
 
 /* ---------- Attribuer les tâches sans personne, en lot ---------- */
-const freeTasks=pl=>tasks.filter(t=>t.cat!=='Achat'&&!t.fait&&!personOf(t)).map(t=>{const r=pl.res.get(t.id)||{parts:[]},w={};for(const x of r.parts)w[x.who]=(w[x.who]||0)+x.h;
+const freeTasks=pl=>tasks.filter(t=>t.cat!=='Achat'&&!t.fait&&!personOf(t)&&!t.art).map(t=>{const r=pl.res.get(t.id)||{parts:[]},w={};for(const x of r.parts)w[x.who]=(w[x.who]||0)+x.h;
   return{t,r,sug:Object.keys(w).sort((a,b)=>w[b]-w[a])[0]||''}}).sort((a,b)=>(a.r.start||'9999').localeCompare(b.r.start||'9999')||num(a.t.pieceOrdre)-num(b.t.pieceOrdre)||num(a.t.ordre)-num(b.t.ordre));
 function openAttrib(){if(!canWrite)return;const fr=freeTasks(plan(cur)),P=people();
   $('atL').innerHTML=fr.map(({t,r,sug})=>`<div class="prr atr" data-atid="${esc(t.id)}"><div class="prt"><b>${esc(t.titre)}</b><small>${esc(t.piece)}${r.start?' · prévue '+(r.start===r.end?'le '+fmtJ(r.start):'du '+fmtJ(r.start)+' au '+fmtJ(r.end)):r.st==='bloque'?' · bloquée par un achat':''}${durTxt(t)?' · '+esc(durTxt(t)):''}</small></div>
-    <label class="prs">Personne<select data-k="qui"><option value="">Personne en particulier</option>${P.map(p=>`<option value="${esc(p.nom)}" ${p.nom===sug?'selected':''}>${esc(p.nom)}${p.nom===sug?' (proposé)':''}</option>`).join('')}</select></label></div>`).join('')||'<p class="hint">Toutes les tâches ont une personne.</p>';
+    <label class="prs">Personne<select data-k="qui"><option value="">Personne en particulier</option>${P.map(p=>`<option value="${esc(p.nom)}" ${p.nom===sug?'selected':''}>${esc(p.nom)}${p.nom===sug?' (proposé)':''}</option>`).join('')}<option value="__art">Un artisan</option></select></label></div>`).join('')||'<p class="hint">Toutes les tâches ont une personne.</p>';
   $('atDlg').showModal()}
 $('atCancel').addEventListener('click',()=>$('atDlg').close());
 $('atFrm').addEventListener('submit',async e=>{e.preventDefault();const chg=[];
-  for(const r of $('atL').querySelectorAll('.atr')){const t=all.find(x=>x.id===r.dataset.atid),q=r.querySelector('[data-k=qui]').value;if(t&&q&&norm(q)!==norm(t.qui))chg.push([t,t.qui||''])}
+  for(const r of $('atL').querySelectorAll('.atr')){const t=all.find(x=>x.id===r.dataset.atid),q=r.querySelector('[data-k=qui]').value;if(t&&q)chg.push([t,{qui:t.qui||'',art:!!t.art},q])}
   $('atDlg').close();if(!chg.length)return;
-  for(const[t]of chg)t.qui=$('atL').querySelector(`.atr[data-atid="${CSS.escape(t.id)}"] [data-k=qui]`).value;render();
-  const list=chg.map(c=>c[0]);
-  if(await writeMany(list))toast(`${list.length} tâche${list.length>1?'s':''} attribuée${list.length>1?'s':''}`,async()=>{for(const[t,q]of chg)t.qui=q;render();await writeMany(list)});
-  else{for(const[t,q]of chg)t.qui=q;render()}});
+  for(const[t,,q]of chg){if(q==='__art'){t.qui='';t.art=true}else{t.qui=q;t.art=false}}render();
+  const list=chg.map(c=>c[0]),back=()=>{for(const[t,o]of chg)Object.assign(t,o);render()};
+  if(await writeMany(list))toast(`${list.length} tâche${list.length>1?'s':''} attribuée${list.length>1?'s':''}`,async()=>{back();await writeMany(list)});
+  else back()});
 
 /* ---------- Prix des achats, mis à jour en lot ---------- */
 let prScope=null;

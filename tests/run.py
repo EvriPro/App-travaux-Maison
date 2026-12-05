@@ -8,7 +8,8 @@ src=open(os.path.join(ROOT,'index.html'),encoding='utf-8').read()
 src=re.sub(r'<script src="https://cdn\.jsdelivr\.net/npm/@supabase/supabase-js@2"></script>','<script src="fake.js"></script>',src)
 src=re.sub(r'<link[^>]*fonts\.googleapis[^>]*>','',src)
 page_path=os.path.join(HERE,'_page.html');open(page_path,'w',encoding='utf-8').write(src)
-U='file://'+page_path
+vide_path=os.path.join(HERE,'_vide.html');open(vide_path,'w',encoding='utf-8').write(src.replace('<script src="fake.js"></script>','<script src="fake_vide.js"></script>'))
+U='file://'+page_path;UV='file://'+vide_path
 NOW="2026-12-05T10:00:00"
 res=[]
 def check(name,cond,info=''):
@@ -130,6 +131,29 @@ with sync_playwright() as p:
     d=new(b,1200,900,'dark')
     for h in ['#accueil','#bord','#taches','#achats','#reglages']:go(d,h)
     check('bureau sombre : aucune erreur',not d.errs,d.errs[:1])
+    # --- achats pas encore commandés : la tâche est planifiée après le délai
+    go(pg,'#taches');pg.click('.pcard[data-piece="Cuisine"]');pg.wait_for_timeout(200);pg.click('#list .tt[data-ed="c"]');pg.wait_for_timeout(200)
+    ctx=pg.inner_text('#fCtx');check('achat non commandé : tâche planifiée, livraison supposée','pas encore commandé' in ctx and 'Prévue' in ctx,ctx)
+    # --- artisan
+    pg.select_option('#fQui','__art');n=nw(pg);pg.click('#frm .pri');pg.wait_for_timeout(300)
+    check('fiche : « un artisan » enregistré',nw(pg)==n+1 and pg.evaluate('W[W.length-1].data.art')==True and pg.evaluate('W[W.length-1].data.qui')=='')
+    pg.click('#tabB');pg.wait_for_timeout(400);pg.select_option('#gPer','30');pg.wait_for_timeout(200)
+    check('planning : ligne Artisan',any('Artisan' in x for x in pg.eval_on_selector_all('#gantt .gl','e=>e.map(x=>x.textContent)')))
+    check('la prochaine étape n’est jamais une tâche d’artisan',pg.inner_text('#wNext .nx h3').strip()!='Installer la porte')
+    pg.select_option('#gPer','7')
+    # --- compte vide : premier lancement
+    v=new(b);v.goto(UV);v.wait_for_timeout(500)
+    check('compte vide : message de bienvenue, aucun projet créé d’office',v.is_visible('.welcome') and v.evaluate('W.length')==0)
+    v.click('[data-newproj]');v.wait_for_timeout(150);v.fill('#pNom','Ma maison');v.click('#pFrm .pri');v.wait_for_timeout(500)
+    check('nouveau projet : la fenêtre « nouvelle pièce » s’ouvre',v.evaluate("document.getElementById('roomDlg').open"))
+    v.keyboard.press('Escape');v.click('#tabB');v.wait_for_timeout(400)
+    check('projet vide : « Pour démarrer » au lieu des blocs vides',v.is_visible('ol.start') and not v.is_visible('#pCard') and not v.is_visible('#wFin'))
+    check('personne par défaut : « Moi »','Moi' in v.inner_text('ol.start'))
+    v.click('[data-newroom2]');v.wait_for_timeout(300);v.select_option('#rmTpl','sdb');v.click('#roomFrm .pri');v.wait_for_timeout(500);v.click('#tabB');v.wait_for_timeout(400)
+    check('seul sur le projet : pas de barres « sans personne »',v.locator('#gantt .gb.free').count()==0 and not v.is_visible('#gFree'))
+    check('pas d’annonce « Nouveau » sur un projet neuf','Nouveau' not in v.inner_text('#wFin'))
+    check('la date de fin compte les tâches qui attendent un achat','bloqu' not in v.inner_text('#wFin') and v.locator('#wBuy li').count()==3)
+    check('compte vide : aucune erreur',not v.errs,v.errs[:1])
     # --- mobile et mode sombre
     for sch in ['light','dark']:
         m=new(b,390,844,sch)
@@ -138,7 +162,7 @@ with sync_playwright() as p:
         ov=m.evaluate('document.documentElement.scrollWidth>innerWidth+1')
         check(f'mobile {sch} : pas de débordement horizontal, pas d’erreur',not ov and not m.errs,(ov,m.errs[:1]))
     b.close()
-os.remove(page_path)
+os.remove(page_path);os.remove(vide_path)
 ko=[r for r in res if not r[1]]
 print(f'\n{len(res)-len(ko)}/{len(res)} tests réussis')
 sys.exit(1 if ko else 0)
