@@ -374,7 +374,6 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .gc.drop{background:light-dark(#f1e6d2,#3a3122)!important;box-shadow:inset 0 0 0 2px var(--yel)}
 .gc[title]{cursor:copy}
 .gc[title]:hover{background:light-dark(#faf6ee,#22201b)}
-.gb.pin{box-shadow:inset 0 0 0 2px #ffffff80}
 .gb small{display:block;opacity:.85;font-size:12px;overflow:hidden;text-overflow:ellipsis}
 .gb.fix{box-shadow:inset 0 0 0 2px #2b2b2b}
 .gb.late{box-shadow:inset 4px 0 0 var(--red)}
@@ -399,7 +398,7 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
       <div class="seg" role="group" aria-label="Une ligne par"><button type="button" data-gg="who">Par personne</button><button type="button" data-gg="room">Par pièce</button></div>
     </div>
     <div class="gwrap"><div class="gantt" id="gantt"></div></div>
-    <div class="legend plleg"><span><i class="a"></i>tâche prévue (couleur de la personne)</span><span><i class="f"></i>date imposée</span><span><i class="r"></i>en retard</span><span><i class="d"></i>faite</span><span>📌 placée à la main</span><span>En haut de chaque jour : heures prévues / heures possibles. Glisse une tâche pour la déplacer (autre jour, autre personne) ; sur téléphone, appuie longuement dessus puis glisse. Clique sur une tâche pour l’ouvrir, sur une case vide pour ajouter une tâche, sur un jour pour le voir en détail.</span></div>
+    <div class="legend plleg"><span><i class="a"></i>tâche prévue (couleur de la personne)</span><span><i class="f"></i>date imposée</span><span><i class="r"></i>en retard</span><span><i class="d"></i>faite</span><span>En haut de chaque jour : heures prévues / heures possibles. Glisse une tâche pour la déplacer (autre jour, autre personne) ; sur téléphone, appuie longuement dessus puis glisse. Clique sur une tâche pour l’ouvrir, sur une case vide pour ajouter une tâche, sur un jour pour le voir en détail.</span></div>
     <p class="plhint">Le planning se remplit tout seul, dans l’ordre des tâches de chaque pièce, selon les heures de chacun. Pour le changer : modifie une tâche, l’ordre des pièces ou les heures de chacun dans l’onglet <a href="#reglages">⚙ Réglages</a>.</p>
     <div class="dgrid">
       <div id="dSec"><div class="dh"><h2 id="dTitle">Aujourd’hui</h2><span><button type="button" class="lk back" id="dBack" data-day="" hidden>← aujourd’hui</button> <span id="dToday"></span></span></div><div id="capT"></div><div id="lToday"></div></div>
@@ -985,7 +984,7 @@ function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge}){
     h+=ds.map((d,i)=>`<div class="gc${d<td?' past':d===td?' td':wd(d)>4?' we':''}" data-gd="${d}" data-gk="${esc(k)}" style="grid-column:${i+2};grid-row:${row}/span ${L}"${d>=td&&canWrite?` title="Clique pour ajouter une tâche ici"`:''}></div>`).join('');
     for(const sg of segs){const col=sg.done?'#9a978f':colOf(g==='who'?k:([...sg.who.keys()][0]||''));
       const sub=g==='who'?sg.t.piece:[...sg.who.entries()].map(([w,x])=>`${w.slice(0,2)} ${hh(x)}`).join(' · ');
-      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}${!sg.done&&sg.t.debut?' pin':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · date imposée':sg.t.debut?' · à partir du '+fmtJ(sg.t.debut):''}${sg.done||!canWrite?'':' — glisse pour déplacer (appui long sur téléphone)'}">${!sg.done&&(sg.t.debut||sg.fix)?'📌 ':''}${esc(sg.t.titre)}<small>${hh(sg.h)}${sub?' · '+esc(sub):''}</small></button>`}
+      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · date imposée':''}${sg.done||!canWrite?'':' — glisse pour déplacer (appui long sur téléphone)'}">${esc(sg.t.titre)}<small>${hh(sg.h)}${sub?' · '+esc(sub):''}</small></button>`}
     h+=`<div class="gsp" style="grid-row:${row+L-1};grid-column:2"></div>`;
     row+=L;
   }
