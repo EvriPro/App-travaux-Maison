@@ -454,6 +454,17 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .gempty{grid-column:1/-1;padding:24px;color:var(--mute);text-align:center}
 .plleg i.d{background:#9a978f}
 @media(max-width:700px){.gantt{grid-template-columns:96px repeat(var(--n),var(--cw))}.gl{font-size:13px;padding:6px}.gbar .seg:first-of-type{margin-left:0}}
+.gleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;font-size:14px;color:var(--mute)}
+.gleg .sw{display:inline-flex;align-items:center;gap:6px}
+.gleg .mb{display:inline-block;width:34px;height:16px;border-radius:4px;background:#8a8a8a}
+.gleg .mb.late{background:#8a8a8a;box-shadow:inset 4px 0 0 var(--red)}
+.gleg .mb.fix{box-shadow:inset 0 0 0 2px #2b2b2b}
+.gleg .mb.done{background:repeating-linear-gradient(135deg,#9a978f 0 6px,#a8a59d 6px 12px)}
+.gleg .sep{width:1px;height:18px;background:var(--line)}
+.ghelp{margin-top:8px;font-size:15px}
+.ghelp summary{cursor:pointer;color:var(--yel2);font-weight:600;min-height:36px;display:flex;align-items:center;gap:6px}
+.ghelp summary::before{content:"ⓘ";font-weight:400}
+.ghelp ul{margin:4px 0 0;padding-left:22px;display:grid;gap:4px;color:var(--ink)}
 .plhint{color:var(--mute);font-size:15px;margin:6px 0 0;max-width:70ch}
 .plleg{margin-top:2px}.plleg i{width:4px;height:16px;border-radius:1px}.plleg i.a{background:var(--yel)}.plleg i.f{background:var(--slate)}.plleg i.r{background:var(--red)}
 .legend i.p{background:repeating-linear-gradient(90deg,var(--yel) 0 5px,transparent 5px 8px)}
@@ -470,8 +481,17 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
       <div class="seg" role="group" aria-label="Une ligne par"><button type="button" data-gg="qui">Par personne</button><button type="button" data-gg="piece">Par pièce</button></div>
     </div>
     <div class="gwrap"><div class="gantt" id="gantt"></div></div>
-    <div class="legend plleg"><span><i class="a"></i>tâche prévue (couleur de la personne)</span><span><i class="f"></i>date imposée</span><span><i class="r"></i>en retard</span><span><i class="d"></i>faite</span><span>En haut de chaque jour : heures prévues / heures possibles. Glisse une tâche pour la déplacer (autre jour, autre personne) ; sur téléphone, appuie longuement dessus puis glisse. Clique sur une tâche pour l’ouvrir, sur une case vide pour ajouter une tâche, sur un jour pour le voir en détail.</span></div>
-    <p class="plhint">Le planning se remplit tout seul, dans l’ordre des tâches de chaque pièce, selon les heures de chacun. Pour le changer : modifie une tâche, l’ordre des pièces ou les heures de chacun dans l’onglet <a href="#reglages">⚙ Réglages</a>.</p></div>
+    <div class="gleg" id="gLeg"></div>
+    <details class="ghelp"><summary>Comment utiliser le planning ?</summary>
+      <ul>
+        <li><b>Ouvrir une tâche</b> : clique dessus.</li>
+        <li><b>La déplacer</b> : fais-la glisser vers un autre jour ou une autre ligne (personne, pièce). Sur téléphone : appui long, puis glisse.</li>
+        <li><b>Ajouter une tâche</b> : clique sur une case vide, le jour et la personne sont déjà remplis.</li>
+        <li><b>Voir un jour en détail</b> : clique sur son en-tête, en haut de la colonne.</li>
+        <li><b>Sous chaque jour</b>, « 3 h / 4 h » veut dire 3 h prévues sur 4 h possibles.</li>
+        <li>Le planning <b>se remplit tout seul</b>, dans l’ordre des pièces et des tâches, selon les heures de chacun (onglet <a href="#reglages">⚙ Réglages</a>).</li>
+      </ul>
+    </details></div>
     <div class="dgrid">
       <div id="dSec" class="bcard"><div class="dh"><h2 id="dTitle">Aujourd’hui</h2><span><button type="button" class="lk back" id="dBack" data-day="" hidden>← aujourd’hui</button> <span id="dToday"></span></span></div><div id="capT"></div><div id="lToday"></div></div>
       <div id="surv" class="bcard"><div class="dh"><h2>À surveiller</h2></div><div id="bAlerts"></div></div>
@@ -1118,6 +1138,8 @@ function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge}){
     const inner=`<b>${lab}</b>${d>=td&&!M?`<small>${hh(u)} / ${hh(c)}</small>${gauge(u,c)}`:''}`;
     return d>td?`<button type="button" class="gh${selD===d?' sel':''}" data-day="${d}" title="${fmtJ(d)} : ${hh(u)} prévues sur ${hh(c)} possibles. Clique pour voir ce jour en détail.">${inner}</button>`
       :`<div class="gh${d===td?' td':''}" title="${d===td?'Aujourd’hui, ':''}${fmtJ(d)}">${inner}</div>`}).join('');
+  $('gLeg').innerHTML=P.map(p=>`<span class="sw"><span class="mb" style="background:${colOf(p.nom)}"></span>${esc(p.nom)}</span>`).join('')
+    +'<span class="sep"></span><span class="sw"><span class="mb late"></span>en retard</span><span class="sw"><span class="mb fix"></span>date imposée</span><span class="sw"><span class="mb done"></span>déjà faite</span>';
   if(!rowsK.length)return $('gantt').innerHTML=h+'<div class="gempty">Rien à afficher sur cette période.</div>',$('gantt').className='gantt'+cls,$('gantt').style.setProperty('--n',n),tot;
   let row=2;
   for(const k of rowsK){
