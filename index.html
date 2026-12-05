@@ -306,6 +306,20 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 .rooms th:first-child,.rooms td:first-child{text-align:left;white-space:normal}
 .rooms th{color:var(--mute);font-weight:500;font-size:14px}
 .rooms tfoot td{font-weight:700;border-bottom:0}
+.rooms tbody tr[data-prix]{cursor:pointer}.rooms tbody tr[data-prix]:hover td,.rooms tbody tr[data-prix]:focus-visible td{background:var(--bg)}
+.rooms .edt{color:var(--yel);font-size:13px;font-weight:600;margin-left:10px;opacity:0}.rooms tr:hover .edt,.rooms tr:focus-visible .edt{opacity:1}
+.rooms .np{color:var(--amb);font-size:12px;margin-left:6px}.rooms .np2{font-weight:400;font-size:14px;color:var(--amb)}
+.kpi[data-prix]{cursor:pointer}.kpi[data-prix]:hover{border-color:var(--ink)}
+.h3s{font-weight:400;font-size:13px;color:var(--mute);margin-left:8px}
+#prDlg{width:min(780px,96vw)}
+.prl{grid-column:1/-1;display:grid}
+.prg{font-weight:600;font-size:15px;color:var(--ink);margin:12px 0 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.prr{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px 110px;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.prr .prt{align-self:center;min-width:0}.prr .prt b{display:block;font-weight:500;color:var(--ink);font-size:15px}.prr .prt small{color:var(--mute);font-size:13px}
+.prr.np input[data-k=pe]{border-color:var(--amb)}
+.frm .prr label{font-size:12px}
+.prsum{grid-column:1/-1;margin:0;font-size:14px;color:var(--ink)}
+@media(max-width:600px){.prr{grid-template-columns:1fr 1fr}.prr .prt,.prr label.prs{grid-column:1/-1}}
 .atools{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .atools input{height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 12px;font-size:16px;flex:1 1 200px}
 .scroll{overflow-x:auto}
@@ -324,11 +338,11 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 <section class="wrap" id="vAchats" hidden>
   <div class="bud">
     <div class="kpi"><small>Plafond de budget (€)</small><input id="plafond" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 15000" aria-label="Plafond de budget en euros"></div>
-    <div class="kpi"><small>Budget estimé (tous achats)</small><b id="kEst">–</b></div>
-    <div class="kpi"><small>Déjà payé</small><b id="kPay">–</b></div>
-    <div class="kpi"><small id="kMargeL">Marge restante</small><b id="kMarge">–</b></div>
+    <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small>Budget estimé (tous achats)</small><b id="kEst">–</b></div>
+    <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small>Déjà payé</small><b id="kPay">–</b></div>
+    <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small id="kMargeL">Marge restante</small><b id="kMarge">–</b></div>
   </div>
-  <div class="h3">Par pièce</div>
+  <div class="h3">Par pièce <small class="h3s">clique sur une pièce pour mettre ses prix à jour</small></div>
   <div class="scroll"><table class="rooms"><thead><tr><th>Pièce</th><th>Estimé</th><th>Payé</th><th>Reste à payer</th></tr></thead><tbody id="tRooms"></tbody><tfoot id="tFoot"></tfoot></table></div>
   <div class="h3">Liste d'achats</div>
   <div class="atools">
@@ -720,6 +734,15 @@ button.chp{cursor:pointer}button.chp:hover{border-color:var(--ink)}
     <label class="chk full" id="pArchL"><input type="checkbox" id="pArchC"> Projet terminé (le ranger dans les archives)</label>
     <p class="hint" id="pHint"></p>
     <div class="acts"><button type="button" class="del" id="pDel">Supprimer</button><button type="button" id="pCancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
+<dialog id="prDlg">
+  <form id="prFrm" class="frm">
+    <h2 id="prT">Mettre les prix à jour</h2>
+    <p class="hint" id="prH">Prix estimé tant que tu ne sais pas ; le prix payé le remplace dès qu’il est saisi.</p>
+    <div class="prl" id="prL"></div>
+    <p class="prsum" id="prS"></p>
+    <div class="acts"><button type="button" id="prAdd" style="margin-right:auto">+ Ajouter un achat</button><button type="button" id="prCancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
 <dialog id="hrDlg">
@@ -1575,8 +1598,9 @@ function renderAchats(rs){
   $('cnt').textContent=recus+' / '+items.length;$('l3').textContent='achats reçus';
   const noPrice=items.filter(t=>!prevu(t)).length;
   $('tRooms').innerHTML=rs.map(x=>{const it=x.list.filter(isAchat);if(!it.length)return'';const e=it.reduce((s,t)=>s+num(t.pe),0),p=it.reduce((s,t)=>s+num(t.pp),0),r=it.reduce((s,t)=>s+(num(t.pp)?0:num(t.pe)),0);
-    return`<tr><td>${esc(x.n)}</td><td>${eur(e)}</td><td>${eur(p)}</td><td>${eur(r)}</td></tr>`}).join('');
-  $('tFoot').innerHTML=`<tr><td>Total${noPrice?` <span style="font-weight:400;color:var(--mute)">(${noPrice} achat${noPrice>1?'s':''} sans prix)</span>`:''}</td><td>${eur(est)}</td><td>${eur(paid)}</td><td>${eur(aPayer)}</td></tr>`;
+    const np=it.filter(t=>!prevu(t)).length;
+    return`<tr data-prix="${esc(x.n)}" tabindex="${canWrite?0:-1}"><td>${esc(x.n)}${np?` <small class="np">${np} sans prix</small>`:''}<span class="edt">${canWrite?'Mettre à jour ›':''}</span></td><td>${eur(e)}</td><td>${eur(p)}</td><td>${eur(r)}</td></tr>`}).join('');
+  $('tFoot').innerHTML=`<tr><td>Total${noPrice?` <button type="button" class="lk np2" data-prix="*sans">${noPrice} achat${noPrice>1?'s':''} sans prix ›</button>`:''}</td><td>${eur(est)}</td><td>${eur(paid)}</td><td>${eur(aPayer)}</td></tr>`;
   const q=st.aq.toLowerCase();
   const vis=items.filter(t=>(st.a==='all'||(st.a==='recu')===(t.sa==='recu'))&&(!q||[t.titre,t.mag,t.piece,t.note].join(' ').toLowerCase().includes(q)));
   const groups=new Map();
@@ -1863,6 +1887,42 @@ $('rFrm').addEventListener('submit',async e=>{e.preventDefault();
   fb.f.piece=[];saveFb();render();
   if(await writeMany(chg.map(c=>c[0]))){await saveRep();toast(`Pièces enregistrées · ${chg.length} tâche${chg.length>1?'s':''} mise${chg.length>1?'s':''} à jour`)}
   else{for(const[t,o]of prev)Object.assign(t,o);render()}});
+
+/* ---------- Prix des achats, mis à jour en lot ---------- */
+let prScope=null;
+function openPrix(scope){if(!canWrite)return;prScope=scope;
+  const ach=tasks.filter(isAchat).filter(t=>scope==='*sans'?!prevu(t):scope?t.piece===scope:true)
+    .sort((a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre));
+  $('prT').textContent=scope==='*sans'?'Achats sans prix':scope?'Prix · '+scope:'Prix de tous les achats';
+  $('prAdd').hidden=!scope||scope==='*sans';$('prAdd').textContent=scope&&scope!=='*sans'?'+ Ajouter un achat dans '+scope:'';
+  let last='';
+  $('prL').innerHTML=ach.length?ach.map(t=>{const g=scope&&scope!=='*sans'?'':t.piece!==last?(last=t.piece,`<div class="prg">${esc(t.piece)}</div>`):'';
+    const deb=tasks.filter(x=>x.attend===t.id&&!x.fait);
+    return g+`<div class="prr${prevu(t)?'':' np'}" data-prid="${esc(t.id)}"><div class="prt"><b>${esc(t.titre)}</b><small>${[t.mag,deb.length?'débloque : '+deb.map(x=>x.titre).join(', '):''].filter(Boolean).map(esc).join(' · ')}</small></div>
+      <label class="prs">Statut<select data-k="sa">${Object.entries(ST).map(([v,l])=>`<option value="${v}" ${(t.sa||'')===v?'selected':''}>${l}</option>`).join('')}</select></label>
+      <label>Estimé (€)<input data-k="pe" type="number" min="0" step="1" inputmode="decimal" value="${num(t.pe)||''}" placeholder="?"></label>
+      <label>Payé (€)<input data-k="pp" type="number" min="0" step="1" inputmode="decimal" value="${num(t.pp)||''}"></label></div>`}).join('')
+    :`<p class="hint">${scope==='*sans'?'Tous les achats ont un prix.':'Aucun achat dans cette pièce pour l’instant.'}</p>`;
+  prSum();$('prDlg').showModal();const f=$('prL').querySelector('.np input[data-k=pe]')||$('prL').querySelector('input');if(f)f.focus()}
+function prSum(){let e=0,p=0,n=0,k=0;for(const r of $('prL').querySelectorAll('.prr')){const pe=num(r.querySelector('[data-k=pe]').value),pp=num(r.querySelector('[data-k=pp]').value);
+    e+=pp||pe;p+=pp;k++;if(!pe&&!pp)n++;r.classList.toggle('np',!pe&&!pp)}
+  $('prS').innerHTML=k?`Total : <b>${eur(e)}</b> prévus · <b>${eur(p)}</b> payés · reste <b>${eur(e-p)}</b>${n?` · <span style="color:var(--amb)">${n} sans prix</span>`:''}`:''}
+$('prL').addEventListener('input',prSum);
+$('prCancel').addEventListener('click',()=>$('prDlg').close());
+$('prAdd').addEventListener('click',()=>{const pc=prScope;$('prDlg').close();openDlg(null,{piece:pc,cat:'Achat'})});
+$('prFrm').addEventListener('submit',async e=>{e.preventDefault();const chg=[];
+  for(const r of $('prL').querySelectorAll('.prr')){const t=all.find(x=>x.id===r.dataset.prid);if(!t)continue;
+    const nx={pe:num(r.querySelector('[data-k=pe]').value),pp:num(r.querySelector('[data-k=pp]').value),sa:r.querySelector('[data-k=sa]').value};
+    if(t.cat==='Achat'&&nx.sa!==(t.sa||'')){nx.fait=nx.sa==='recu';nx.faitLe=nx.fait?today():''}
+    if(Object.keys(nx).some(k=>k==='sa'?nx.sa!==(t.sa||''):k==='fait'?nx.fait!==!!t.fait:k==='faitLe'?false:nx[k]!==num(t[k])))chg.push([t,nx,clean(t)])}
+  $('prDlg').close();if(!chg.length)return;
+  for(const[t,nx]of chg)Object.assign(t,nx);render();
+  const list=chg.map(c=>c[0]);
+  if(await writeMany(list))toast(`${list.length} achat${list.length>1?'s':''} mis à jour`,async()=>{for(const[t,,o]of chg){for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)}render();await writeMany(list)});
+  else{for(const[t,,o]of chg){for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)}render()}});
+/* clic sur une ligne du tableau, le lien « sans prix » ou un chiffre */
+$('vAchats').addEventListener('click',e=>{const el=e.target.closest('[data-prix]');if(el&&!e.target.closest('input'))openPrix(el.dataset.prix)});
+$('vAchats').addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('tr[data-prix],.kpi[data-prix]');if(el&&e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPrix(el.dataset.prix)}});
 
 /* ---------- Temps réel d'une tâche ---------- */
 let hrId=null;
