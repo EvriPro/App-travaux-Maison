@@ -247,8 +247,7 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 .frm .hint.err{color:var(--red)}
 </style>
 <section class="wrap" id="vProj" hidden>
-  <div class="ph"><div class="h3">Mes projets</div><div class="row"><button class="sec" id="bDispo">Disponibilités</button><button class="add" id="addProj">+ Projet</button></div></div>
-  <div id="dispoWarn"></div>
+  <div class="ph"><div class="h3">Mes projets</div><div class="row"><button class="add" id="addProj">+ Projet</button></div></div>
   <div class="pgrid" id="pList"></div>
   <div class="hgrid">
     <div><div class="h3">Les 7 prochains jours, tous projets</div><div id="hWeek"></div></div>
@@ -370,7 +369,7 @@ fieldset .full{grid-column:1/-1}
     <label>Catégorie<input id="fCat" list="dlCats"></label>
     <label>Durée min (h)<input id="fMin" type="number" min="0" step="0.5" inputmode="decimal"></label>
     <label>Durée max (h)<input id="fMax" type="number" min="0" step="0.5" inputmode="decimal"></label>
-    <label>Qui<input id="fQui" list="dlQui"></label>
+    <label>Qui<select id="fQui"></select></label>
     <label>Date fixe (facultatif)<input id="fDate" type="date"></label>
     <label>Temps réel passé (h)<input id="fHr" type="number" min="0" step="0.5" inputmode="decimal" placeholder="une fois faite"></label>
     <label>Attend la livraison de<select id="fAtt"><option value="">Rien, peut commencer</option></select></label>
@@ -390,6 +389,7 @@ fieldset .full{grid-column:1/-1}
     <h2 id="pDlgT">Projet</h2>
     <label class="full">Nom du projet<input id="pNom" required maxlength="60" placeholder="ex. Salle de bain, Appartement Liège…"></label>
     <label class="full">Plafond de budget (€, facultatif)<input id="pPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
+    <div class="full pset" id="pSet"><button type="button" class="sec" id="pPeople">Personnes et disponibilités</button><button type="button" class="sec" id="pRooms">Pièces</button></div>
     <label class="chk full" id="pArchL"><input type="checkbox" id="pArchC"> Projet terminé (le ranger dans les archives)</label>
     <p class="hint" id="pHint"></p>
     <div class="acts"><button type="button" class="del" id="pDel">Supprimer</button><button type="button" id="pCancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
@@ -405,6 +405,13 @@ fieldset .full{grid-column:1/-1}
 </dialog>
 <style>
 #dDlg{width:min(720px,96vw)}
+.pset{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
+.rlist{display:grid;gap:6px;grid-column:1/-1}
+.rrow{display:grid;grid-template-columns:40px 40px minmax(0,1fr) auto;gap:6px;align-items:center}
+.rrow button{width:40px;height:40px;border:1px solid var(--line);border-radius:6px;background:none}
+.rrow button:disabled{opacity:.3}
+.rrow small{color:var(--mute);white-space:nowrap;font-size:13px}
+.frm .rrow input{height:40px;width:100%}
 .dtab{grid-column:1/-1;overflow-x:auto}
 .dtab table{border-collapse:collapse;width:100%;font-size:14px}
 .dtab th{color:var(--mute);font-weight:500;padding:4px;text-align:center}
@@ -417,8 +424,8 @@ fieldset .full{grid-column:1/-1}
 </style>
 <dialog id="dDlg">
   <form id="dFrm" class="frm">
-    <h2>Disponibilités</h2>
-    <p class="hint">Le temps que chacun peut consacrer au chantier, en heures, pour une semaine normale. Le planning de tous les projets s’en sert.</p>
+    <h2 id="dT">Disponibilités</h2>
+    <p class="hint">Les personnes de ce projet et le temps que chacune peut y consacrer, en heures, pour une semaine normale. Chaque projet a les siennes : si quelqu’un travaille sur deux projets, répartis ses heures entre les deux.</p>
     <div class="dtab"><table><thead><tr><th style="text-align:left">Personne</th><th>lun</th><th>mar</th><th>mer</th><th>jeu</th><th>ven</th><th>sam</th><th>dim</th><th></th></tr></thead><tbody id="dRows"></tbody></table>
       <button type="button" class="addr" id="dAddP">+ Personne</button></div>
     <h3>Exceptions</h3>
@@ -427,6 +434,15 @@ fieldset .full{grid-column:1/-1}
       <button type="button" class="addr" id="dAddE">+ Exception</button></div>
     <p class="hint" id="dMsg"></p>
     <div class="acts"><button type="button" id="dCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
+<dialog id="rDlg">
+  <form id="rFrm" class="frm">
+    <h2 id="rT">Pièces</h2>
+    <p class="hint">Renomme une pièce, change l’ordre avec les flèches. Donner à une pièce le nom d’une autre les fusionne.</p>
+    <div class="full rlist" id="rList"></div>
+    <p class="hint" id="rMsg"></p>
+    <div class="acts"><button type="button" id="rCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
 <dialog id="pwDlg">
@@ -438,7 +454,7 @@ fieldset .full{grid-column:1/-1}
     <div class="acts"><button type="button" id="pwCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
-<datalist id="dlPieces"></datalist><datalist id="dlCats"></datalist><datalist id="dlQui"></datalist><datalist id="dlMag"></datalist>
+<datalist id="dlPieces"></datalist><datalist id="dlCats"></datalist><datalist id="dlMag"></datalist>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastB">Annuler</button></div>
 
 <script>
@@ -497,19 +513,22 @@ const hh=v=>{v=Math.round(v*2)/2;return String(v).replace('.',',')+' h'};
 const norm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 
 /* ---------- Disponibilités ---------- */
-let dispo=null; /* {personnes:[{nom,h:[lun…dim]}], exc:[{du,au,qui,h}]} */
-function defDispo(){
-  const noms=[...new Set(all.map(t=>String(t.qui||'').trim()).filter(q=>q&&!/[&+,/]| et /i.test(q)))].slice(0,4);
+/* Chaque projet a ses personnes et ses heures (reglages/dispo_<projet>).
+   Tant qu'un projet n'a rien d'enregistré, il reprend en lecture les anciennes
+   disponibilités communes (reglages/dispo) : rien n'est écrit tant qu'on n'enregistre pas. */
+let dispo=null,dispoBy={}; /* {personnes:[{nom,h:[lun…dim]}], exc:[{du,au,qui,h}]} */
+function defDispo(pid){
+  const noms=[...new Set(all.filter(t=>t.projet===pid).map(t=>String(t.qui||'').trim()).filter(q=>q&&!/[&+,/]| et /i.test(q)))].slice(0,4);
   return{personnes:(noms.length?noms:['Evri','Cassandra']).map(nom=>({nom,h:[2,2,2,2,2,6,6]})),exc:[],defaut:true};
 }
-const dsp=()=>dispo||defDispo();
-const people=()=>dsp().personnes.filter(p=>p.nom);
-const personOf=t=>{const q=norm(t.qui);return q?people().find(p=>norm(p.nom)===q)||null:null};
+const dsp=(pid=cur)=>dispoBy[pid]||(dispo?{...dispo,herite:true}:defDispo(pid));
+const people=(pid=cur)=>dsp(pid).personnes.filter(p=>p.nom);
+const personOf=t=>{const q=norm(t.qui);return q?people(t.projet).find(p=>norm(p.nom)===q)||null:null};
 /* Une couleur par personne, dans l'ordre des disponibilités (laiton, bleu ardoise, sauge, prune). */
 const PCOL=['#8a6a3c','#4f6a86','#5c735e','#8b5a7a'];
 const colOf=n=>{const i=people().findIndex(p=>norm(p.nom)===norm(n));return i<0?'#6b6b6b':PCOL[i%PCOL.length]};
 const badge=(n,s)=>`<span class="who${s?' s':''}" style="background:${colOf(n)}" title="${esc(n)}">${esc(String(n).slice(0,2))}</span>`;
-function capOf(p,day){let h=num(p.h[wd(day)]);for(const e of dsp().exc||[])if(e.du&&day>=e.du&&day<=(e.au||e.du)&&(!e.qui||norm(e.qui)===norm(p.nom)))h=num(e.h);return h}
+function capOf(p,day,pid=cur){let h=num(p.h[wd(day)]);for(const e of dsp(pid).exc||[])if(e.du&&day>=e.du&&day<=(e.au||e.du)&&(!e.qui||norm(e.qui)===norm(p.nom)))h=num(e.h);return h}
 
 /* ---------- Planning ---------- */
 const isWork=t=>t.cat!=='Achat'&&mid(t)>0;
@@ -522,32 +541,33 @@ function calib(){
   return{g,n,f:t=>by.has(t.cat||'')?by.get(t.cat||''):g};
 }
 /* Rythme réel : travail fait ces 14 derniers jours / heures disponibles sur la même période. */
-function rythme(td){
+function rythme(td,pid){
   /* On ne compte qu'à partir de la première tâche cochée dans l'app, et seulement avec au moins 5 jours de recul. */
-  const first=all.filter(t=>t.fait&&isWork(t)&&t.faitLe).map(t=>t.faitLe).sort()[0];
+  const mine=all.filter(t=>t.projet===pid);
+  const first=mine.filter(t=>t.fait&&isWork(t)&&t.faitLe).map(t=>t.faitLe).sort()[0];
   if(!first)return{r:1,ok:false};
   const from=first>addD(td,-14)?first:addD(td,-14);if(from>addD(td,-5))return{r:1,ok:false};
   let av=0,dn=0,any=false;
-  for(let d=from;d<td;d=addD(d,1))for(const p of people())av+=capOf(p,d);
-  for(const t of all)if(t.fait&&isWork(t)&&t.faitLe&&t.faitLe<td){if(t.faitLe>=addD(td,-28))any=true;if(t.faitLe>=from)dn+=num(t.hr)||mid(t)}
+  for(let d=from;d<td;d=addD(d,1))for(const p of people(pid))av+=capOf(p,d,pid);
+  for(const t of mine)if(t.fait&&isWork(t)&&t.faitLe&&t.faitLe<td){if(t.faitLe>=addD(td,-28))any=true;if(t.faitLe>=from)dn+=num(t.hr)||mid(t)}
   if(!any||!av)return{r:1,ok:false};
   return{r:Math.min(1.5,Math.max(.25,dn/av)),ok:true};
 }
-function plan(){
-  const td=today(),P=people(),cal=calib(),ry=rythme(td);
-  const act=new Set(actives().map(p=>p.id));const cp=curProj();if(cp)act.add(cp.id);
-  const byId=new Map(all.map(t=>[t.id,t])),po=id=>num((projects.find(p=>p.id===id)||{}).ordre);
-  const cap=new Map(),capD=d=>{if(!cap.has(d)){const o={};for(const p of P)o[p.nom]=capOf(p,d)*ry.r;cap.set(d,o)}return cap.get(d)};
-  const capTot=d=>P.reduce((s,p)=>s+capOf(p,d),0)*ry.r;
+/* Planning d'un projet, calculé seul avec ses propres disponibilités. */
+function plan(pid=cur){
+  const td=today(),P=people(pid),cal=calib(),ry=rythme(td,pid);
+  const byId=new Map(all.map(t=>[t.id,t]));
+  const cap=new Map(),capD=d=>{if(!cap.has(d)){const o={};for(const p of P)o[p.nom]=capOf(p,d,pid)*ry.r;cap.set(d,o)}return cap.get(d)};
+  const capTot=d=>P.reduce((s,p)=>s+capOf(p,d,pid),0)*ry.r;
   /* Ce qui a déjà été fait aujourd'hui occupe une partie de la journée. */
   const c0=capD(td);
-  for(const t of all)if(t.fait&&t.faitLe===td&&isWork(t)){const h=num(t.hr)||mid(t),p=personOf(t);
+  for(const t of all)if(t.projet===pid&&t.fait&&t.faitLe===td&&isWork(t)){const h=num(t.hr)||mid(t),p=personOf(t);
     if(p)c0[p.nom]=Math.max(0,c0[p.nom]-h);
     else{const tot=Object.values(c0).reduce((a,b)=>a+b,0);if(tot)for(const k in c0)c0[k]=Math.max(0,c0[k]-h*c0[k]/tot)}}
   const res=new Map(),days=new Map();
   const put=(t,d,who,h,fix)=>{const r=res.get(t.id);r.parts.push({d,who,h});if(!r.start||d<r.start)r.start=d;if(!r.end||d>r.end)r.end=d;
     if(!days.has(d))days.set(d,[]);days.get(d).push({t,who,h,fix,late:!!t.date&&t.date<td})};
-  const todo=all.filter(t=>!t.fait&&act.has(t.projet)&&t.cat!=='Achat');
+  const todo=all.filter(t=>!t.fait&&t.projet===pid&&t.cat!=='Achat');
   for(const t of todo){
     const r={parts:[],start:'',end:'',h:mid(t)*cal.f(t),st:'ok',why:'',from:'',liv:''};res.set(t.id,r);
     if(!mid(t)){r.st='sansduree';continue}
@@ -560,7 +580,7 @@ function plan(){
   const q=todo.filter(t=>res.get(t.id).st==='ok');
   const late=q.filter(t=>t.date&&t.date<td).sort((a,b)=>a.date.localeCompare(b.date));
   const fixed=q.filter(t=>t.date&&t.date>=td).sort((a,b)=>a.date.localeCompare(b.date));
-  const rest=q.filter(t=>!t.date).sort((a,b)=>po(a.projet)-po(b.projet)||num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre));
+  const rest=q.filter(t=>!t.date).sort((a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre));
   /* 1. Les dates fixes sont posées sur leur jour, même si la journée déborde. */
   for(const t of fixed){const r=res.get(t.id),c=capD(t.date),p=personOf(t);
     const who=p?p.nom:Object.keys(c).sort((x,y)=>c[y]-c[x])[0];c[who]-=r.h;put(t,t.date,who,r.h,true)}
@@ -573,6 +593,12 @@ function plan(){
   }
   return{res,days,td,ry,cal,P,capTot};
 }
+/* Accueil : les plannings des projets en cours, chacun calculé à part, mis côte à côte. */
+function planAll(){
+  const ps=actives().map(p=>plan(p.id)),res=new Map(),days=new Map();
+  for(const q of ps){for(const[k,v]of q.res)res.set(k,v);for(const[d,l]of q.days){if(!days.has(d))days.set(d,[]);days.get(d).push(...l)}}
+  return{res,days,td:today(),capTot:d=>ps.reduce((a,q)=>a+q.capTot(d),0)};
+}
 /* Date de fin d'un ensemble de tâches : '' si rien à faire, '>' si au-delà de 2 ans. */
 function finOf(pl,list){let e='',far=false,bl=0;
   for(const t of list){const r=pl.res.get(t.id);if(!r)continue;if(r.st==='horizon')far=true;else if(r.st==='bloque'||r.st==='sansduree'||r.st==='nodispo')bl++;else if(r.end>e)e=r.end}
@@ -584,19 +610,18 @@ function render(){
   if(started)LS.set('hs_dans',inP?'1':'0');
   for(const[id,k]of[['tabB','bord'],['tabT','taches'],['tabA','achats']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
   $('list').hidden=v!=='taches';document.querySelector('.tools').hidden=v!=='taches';$('vAchats').hidden=v!=='achats';$('vProj').hidden=v!=='accueil';$('vBord').hidden=v!=='bord';
-  $('addBtn').hidden=!canWrite;$('plafond').disabled=!canWrite;$('addProj').hidden=!canWrite;$('bDispo').hidden=!canWrite;$('bGear').hidden=!inP||!canWrite;
+  $('addBtn').hidden=!canWrite;$('plafond').disabled=!canWrite;$('addProj').hidden=!canWrite;$('bGear').hidden=!inP||!canWrite;
   const ps=actives(),cp=curProj();if(cp&&cp.archive)ps.push(cp);
   $('projSel').innerHTML=ps.map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc(p.nom)}${p.archive?' (terminé)':''}</option>`).join('');
   $('projSel').hidden=!inP||!ps.length;$('crumb').hidden=!inP;$('tabs').hidden=!inP;
   document.title=inP&&cp?cp.nom+' · HomeSoon':'HomeSoon';
   $('s3').hidden=false;$('barL').textContent='';
-  const pl=v==='accueil'||v==='bord'?plan():null;
+  const pl=v==='bord'?plan(cur):v==='accueil'?planAll():null;
   if(v==='accueil'){renderHome(pl);return}
   const rs=rooms(),all=tasks;
   const cats=[...new Set(all.map(t=>t.cat).filter(Boolean))].sort();
   $('dlCats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
   $('dlPieces').innerHTML=rs.map(x=>`<option value="${esc(x.n)}">`).join('');
-  $('dlQui').innerHTML=[...new Set(all.map(t=>t.qui).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
   $('dlMag').innerHTML=[...new Set(all.map(t=>t.mag).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
   if(v==='bord'){renderBord(pl);return}
   if(v==='achats'){renderAchats(rs);return}
@@ -647,7 +672,8 @@ function alertHTML(al,withProj,max,ed){
 }
 function dispoBanner(){
   if(!canWrite)return'';
-  if(!people().length)return'<div class="banner"><span>Aucune disponibilité réglée : le planning ne peut rien placer.</span><button data-dispo>Régler les disponibilités</button></div>';
+  if(!people().length)return'<div class="banner"><span>Aucune disponibilité réglée pour ce projet : le planning ne peut rien placer.</span><button data-dispo>Régler les disponibilités</button></div>';
+  if(dsp().herite)return'<div class="banner"><span>Ce projet reprend les disponibilités communes d’avant. Règle celles de ce projet pour qu’elles lui soient propres.</span><button data-dispo>Les régler</button></div>';
   if(dsp().defaut)return`<div class="banner"><span>Le planning utilise des disponibilités par défaut (${esc(people().map(p=>p.nom).join(' et '))} : 2 h en semaine, 6 h le week-end).</span><button data-dispo>Les régler</button></div>`;
   return'';
 }
@@ -659,7 +685,6 @@ function renderHome(pl){
   $('bar').style.width=g.p+'%';$('bar').classList.remove('over');$('barL').textContent=g.p+' % du travail fait, tous projets en cours';
   $('rest').textContent=hh(wk);$('l2').textContent='de travail prévues ces 7 jours';
   $('cnt').textContent=g.late;$('l3').textContent=g.late>1?'tâches en retard':'tâche en retard';
-  $('dispoWarn').innerHTML=dispoBanner();
   const card=p=>{const list=all.filter(t=>t.projet===p.id),s=stats(list.filter(t=>t.cat!=='Achat')),b=stats(list),pl2=num(p.plafond),c=p.id===cur,f=finOf(pl,list);
     const fin=p.archive?'terminé':f.far?'dans plus de 2 ans':f.e?fmtL(f.e):s.n&&s.n===s.done?'tout est fait':'–';
     return`<article class="pc${c?' cur':''}" data-card="${esc(p.id)}"><div class="pch"><h3>${esc(p.nom)}</h3></div>
@@ -809,12 +834,21 @@ async function save(collection,id,data,del){
   return true;
 }
 const write=(id,data,del)=>save('tasks',id,data,del);
+/* Plusieurs tâches d'un coup, uniquement à la suite d'une action explicite (renommage, réorganisation). */
+async function writeMany(list){
+  if(!sb||!canWrite){toast('Pas de connexion : modification non enregistrée.');return false}
+  const now=new Date().toISOString();
+  const {error}=await sb.from('docs').upsert(list.map(t=>({collection:'tasks',id:t.id,data:clean(t),updated_at:now})));
+  if(error){console.error(error);toast('Enregistrement impossible, réessaie.');return false}
+  return true;
+}
 async function loadAll(){
   const {data,error}=await sb.from('docs').select('collection,id,data');
   if(error){console.error(error);$('sync').textContent='Impossible de lire les données ('+error.message+').';return}
   all=data.filter(r=>r.collection==='tasks').map(r=>({...r.data,id:r.id}));
   projects=data.filter(r=>r.collection==='projets').map(r=>({...r.data,id:r.id}));
   const dz=data.find(r=>r.collection==='reglages'&&r.id==='dispo');dispo=dz&&dz.data&&Array.isArray(dz.data.personnes)?{exc:[],...dz.data}:null;
+  dispoBy={};for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('dispo_')&&r.data&&Array.isArray(r.data.personnes))dispoBy[r.id.slice(6)]={exc:[],...r.data};
   /* Première ouverture après la mise à jour : on crée le projet « Maison »
      et on y range toutes les tâches qui n'ont pas encore de projet. */
   const fix=[],now=new Date().toISOString();
@@ -863,7 +897,6 @@ $('acct').addEventListener('click',e=>{if(e.target.closest('.menu button'))$('ac
 document.addEventListener('click',e=>{if($('acct').open&&!$('acct').contains(e.target))$('acct').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('acct').open){$('acct').open=false;$('acct').querySelector('summary').focus()}});
 $('bGear').addEventListener('click',()=>openPDlg(cur));
-$('bDispo').addEventListener('click',()=>openDispo());
 for(const[id,k]of[['fPer','per'],['fRoom','room'],['fCatB','cat'],['fShow','show']])$(id).addEventListener('change',e=>{fb[k]=e.target.value;saveFb();render()});
 $('fReset').addEventListener('click',()=>{fb={pers:'',per:'7',room:'',cat:'',show:''};saveFb();render()});
 $('projSel').addEventListener('change',e=>{setCur(e.target.value);$('q').value='';st.q='';render();scrollTo(0,0)});
@@ -887,7 +920,7 @@ function openPDlg(id){
   const n=id?all.filter(t=>t.projet===id).length:0,last=projects.length<=1;
   $('pDlgT').textContent=id?'Modifier le projet':'Nouveau projet';
   $('pNom').value=p.nom||'';$('pPlaf').value=num(p.plafond)||'';$('pArchC').checked=!!p.archive;
-  $('pArchL').hidden=!id;$('pDel').hidden=!id;$('pDel').disabled=!!n||last;
+  $('pArchL').hidden=!id;$('pDel').hidden=!id;$('pSet').hidden=!id||id!==cur;$('pDel').disabled=!!n||last;
   $('pHint').textContent=!id?'Le projet démarre vide. Tu y ajouteras ses pièces et ses tâches avec « + Tâche ».'
     :n?`Ce projet contient ${n} tâche${n>1?'s':''}. Pour le supprimer, supprime d’abord ses tâches. Sinon, coche « Projet terminé » pour le ranger.`
     :last?'C’est le seul projet : il ne peut pas être supprimé.':'';
@@ -895,6 +928,8 @@ function openPDlg(id){
 }
 $('addProj').addEventListener('click',()=>openPDlg(null));
 $('pCancel').addEventListener('click',()=>$('pDlg').close());
+$('pPeople').addEventListener('click',()=>{$('pDlg').close();openDispo()});
+$('pRooms').addEventListener('click',()=>{$('pDlg').close();openRooms()});
 $('pFrm').addEventListener('submit',async e=>{
   e.preventDefault();const nom=$('pNom').value.trim();if(!nom)return;
   const old=projects.find(x=>x.id===pEdit);
@@ -916,7 +951,8 @@ function openDlg(id){
   if(!canWrite)return;editId=id;const t=tasks.find(x=>x.id===id)||{piece:st.room||'',cat:view()==='achats'?'Achat':''};
   $('dlgT').textContent=id?'Modifier la tâche':(view()==='achats'?'Nouvel achat':'Nouvelle tâche');$('bDel').hidden=!id;
   const set=(k,v)=>{$(k).value=v??''};
-  set('fTitre',t.titre);set('fPiece',t.piece);set('fCat',t.cat);set('fMin',id?t.min:'');set('fMax',id?t.max:'');set('fQui',t.qui);set('fDate',t.date);set('fNote',t.note);
+  set('fTitre',t.titre);set('fPiece',t.piece);set('fCat',t.cat);set('fMin',id?t.min:'');set('fMax',id?t.max:'');{const q=String(t.qui||'').trim(),P=people(),known=!q||P.some(p=>norm(p.nom)===norm(q));
+    $('fQui').innerHTML='<option value="">Personne en particulier (le planning répartit)</option>'+P.map(p=>`<option value="${esc(p.nom)}" ${norm(p.nom)===norm(q)?'selected':''}>${esc(p.nom)}</option>`).join('')+(known?'':`<option value="${esc(q)}" selected>${esc(q)} (non reconnu)</option>`)}set('fDate',t.date);set('fNote',t.note);
   set('fHr',num(t.hr)||'');
   const ach=tasks.filter(x=>isAchat(x)&&x.id!==id).sort((a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||String(a.titre).localeCompare(b.titre));
   $('fAtt').innerHTML='<option value="">Rien, peut commencer</option>'+ach.map(a=>`<option value="${esc(a.id)}">${esc(a.titre)} (${esc(a.piece)}) · ${ST[a.sa||''].toLowerCase()}</option>`).join('');$('fAtt').value=t.attend&&ach.some(a=>a.id===t.attend)?t.attend:'';
@@ -947,6 +983,33 @@ $('bDel').addEventListener('click',async()=>{
   if(await write(t.id,null,true))toast('Supprimé',async()=>{all.push(t);render();await write(t.id,keep)});
 });
 
+/* ---------- Pièces du projet ---------- */
+let rDraft=[],rOk='';
+function openRooms(){if(!canWrite)return;rDraft=rooms().map(x=>({orig:x.n,nom:x.n,n:x.list.length}));rOk='';
+  $('rT').textContent='Pièces · '+((curProj()||{}).nom||'');$('rMsg').textContent=rDraft.length?'':'Aucune pièce : elles se créent en ajoutant une tâche.';$('rMsg').className='hint';drawRooms();$('rDlg').showModal()}
+function drawRooms(){$('rList').innerHTML=rDraft.map((r,i)=>`<div class="rrow"><button type="button" data-rup="${i}" aria-label="Monter ${esc(r.nom)}" ${i?'':'disabled'}>↑</button><button type="button" data-rdn="${i}" aria-label="Descendre ${esc(r.nom)}" ${i<rDraft.length-1?'':'disabled'}>↓</button><input data-rn="${i}" value="${esc(r.nom)}" aria-label="Nom de la pièce" required><small>${r.n} tâche${r.n>1?'s':''}</small></div>`).join('')}
+$('rFrm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const sw=(i,j)=>{[rDraft[i],rDraft[j]]=[rDraft[j],rDraft[i]];rOk='';drawRooms();$('rList').querySelector(`[data-r${j<i?'up':'dn'}="${j}"]`)?.focus()};
+  if(b.dataset.rup!==undefined)sw(+b.dataset.rup,+b.dataset.rup-1);else if(b.dataset.rdn!==undefined)sw(+b.dataset.rdn,+b.dataset.rdn+1)});
+$('rFrm').addEventListener('input',e=>{const i=e.target.dataset.rn;if(i!==undefined){rDraft[i].nom=e.target.value;rOk=''}});
+$('rCancel').addEventListener('click',()=>$('rDlg').close());
+$('rFrm').addEventListener('submit',async e=>{e.preventDefault();
+  if(rDraft.some(r=>!r.nom.trim())){$('rMsg').textContent='Chaque pièce doit avoir un nom.';$('rMsg').className='hint err';return}
+  /* Ordre final : première apparition de chaque nom ; deux noms identiques = fusion. */
+  const order=[],to=new Map();
+  for(const r of rDraft){const k=norm(r.nom);let g=order.find(o=>o.k===k);if(!g){g={k,nom:r.nom.trim()};order.push(g)}to.set(r.orig,g)}
+  const pid=cur,chg=[];
+  for(const t of all){if(t.projet!==pid)continue;const g=to.get(t.piece);if(!g)continue;const po=order.indexOf(g)+1;
+    if(t.piece!==g.nom||num(t.pieceOrdre)!==po)chg.push([t,g.nom,po])}
+  if(!chg.length){$('rDlg').close();return}
+  const sig=chg.map(c=>c[0].id+c[1]+c[2]).join();
+  if(rOk!==sig){rOk=sig;const fus=order.length<rDraft.length,ren=rDraft.filter(r=>norm(r.nom)!==norm(r.orig)).length;
+    $('rMsg').textContent=`${chg.length} tâche${chg.length>1?'s':''} ser${chg.length>1?'ont':'a'} mise${chg.length>1?'s':''} à jour`+(ren?` (${ren} pièce${ren>1?'s':''} renommée${ren>1?'s':''}${fus?', dont une fusion':''})`:'')+'. Clique encore sur Enregistrer pour confirmer.';$('rMsg').className='hint err';return}
+  $('rDlg').close();const prev=chg.map(([t])=>[t,{piece:t.piece,pieceOrdre:t.pieceOrdre}]);
+  for(const[t,n,po]of chg){t.piece=n;t.pieceOrdre=po}
+  st.room='';fb.room='';saveFb();render();
+  if(await writeMany(chg.map(c=>c[0])))toast(`Pièces enregistrées · ${chg.length} tâche${chg.length>1?'s':''} mise${chg.length>1?'s':''} à jour`);
+  else{for(const[t,o]of prev)Object.assign(t,o);render()}});
+
 /* ---------- Temps réel d'une tâche ---------- */
 let hrId=null;
 function openHr(id){const t=all.find(x=>x.id===id);if(!t||!canWrite)return;hrId=id;
@@ -958,14 +1021,18 @@ $('hrFrm').addEventListener('submit',async e=>{e.preventDefault();const t=all.fi
 
 /* ---------- Disponibilités ---------- */
 let dDraft=null;
-function openDispo(){if(!canWrite)return;dDraft=JSON.parse(JSON.stringify(dsp()));delete dDraft.defaut;dDraft.exc=dDraft.exc||[];drawDispo();$('dMsg').textContent='';$('dMsg').className='hint';$('dDlg').showModal()}
+let dOk='';
+function openDispo(){if(!canWrite)return;const src=dsp();dDraft=JSON.parse(JSON.stringify(src));delete dDraft.defaut;delete dDraft.herite;dDraft.exc=dDraft.exc||[];
+  for(const p of dDraft.personnes)p.orig=p.nom;dOk='';
+  $('dT').textContent='Disponibilités · '+((curProj()||{}).nom||'');drawDispo();
+  $('dMsg').textContent=src.herite?'Reprises des disponibilités communes d’avant. En enregistrant, elles deviennent propres à ce projet.':src.defaut?'Valeurs par défaut, pas encore enregistrées.':'';$('dMsg').className='hint';$('dDlg').showModal()}
 function drawDispo(){
   $('dRows').innerHTML=dDraft.personnes.map((p,i)=>`<tr><td><input data-pn="${i}" value="${esc(p.nom)}" aria-label="Nom" placeholder="Prénom"></td>${[0,1,2,3,4,5,6].map(j=>`<td><input class="h" data-ph="${i}-${j}" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${num(p.h[j])}" aria-label="${esc(p.nom)}, ${JOURS[j]}"></td>`).join('')}<td><button type="button" class="x" data-pdel="${i}" aria-label="Retirer ${esc(p.nom)}">✕</button></td></tr>`).join('');
   $('dExc').innerHTML=dDraft.exc.map((x,i)=>`<tr><td><input type="date" data-e1="${i}" value="${esc(x.du)}" aria-label="Du"></td><td><input type="date" data-e2="${i}" value="${esc(x.au)}" aria-label="Au"></td><td><select data-eq="${i}" aria-label="Qui"><option value="">Tout le monde</option>${dDraft.personnes.filter(p=>p.nom).map(p=>`<option ${norm(p.nom)===norm(x.qui)?'selected':''}>${esc(p.nom)}</option>`).join('')}</select></td><td><input class="h" type="number" min="0" max="24" step="0.5" inputmode="decimal" data-eh="${i}" value="${num(x.h)}" aria-label="Heures par jour"></td><td><button type="button" class="x" data-edel="${i}" aria-label="Retirer l’exception">✕</button></td></tr>`).join('')
     ||'<tr><td colspan="5" style="color:var(--mute);padding:8px 4px">Aucune exception.</td></tr>';
 }
 $('dFrm').addEventListener('change',e=>{const t=e.target,d=t.dataset;
-  if(d.pn!==undefined){dDraft.personnes[d.pn].nom=t.value.trim();drawDispo()}
+  if(d.pn!==undefined){const p=dDraft.personnes[d.pn],old=p.nom;p.nom=t.value.trim();for(const x of dDraft.exc)if(old&&norm(x.qui)===norm(old))x.qui=p.nom;dOk='';drawDispo()}
   else if(d.ph){const[i,j]=d.ph.split('-');dDraft.personnes[i].h[j]=Math.min(24,num(t.value))}
   else if(d.e1!==undefined)dDraft.exc[d.e1].du=t.value;else if(d.e2!==undefined)dDraft.exc[d.e2].au=t.value;
   else if(d.eq!==undefined)dDraft.exc[d.eq].qui=t.value;else if(d.eh!==undefined)dDraft.exc[d.eh].h=Math.min(24,num(t.value))});
@@ -982,8 +1049,19 @@ $('dFrm').addEventListener('submit',async e=>{e.preventDefault();
   if(new Set(noms).size!==noms.length)return err('Deux personnes ont le même nom.');
   const exc=dDraft.exc.filter(x=>x.du).map(x=>({du:x.au&&x.au<x.du?x.au:x.du,au:x.au&&x.au<x.du?x.du:(x.au||x.du),qui:x.qui||'',h:num(x.h)})).sort((a,b)=>a.du.localeCompare(b.du));
   const d={personnes:ps.map(p=>({nom:p.nom,h:[0,1,2,3,4,5,6].map(j=>num(p.h[j]))})),exc};
-  $('dDlg').close();dispo=d;render();
-  if(await save('reglages','dispo',d))toast('Disponibilités enregistrées, planning recalculé');
+  /* Une personne renommée : ses tâches dans ce projet suivent (après confirmation). */
+  const rn=ps.filter(p=>p.orig&&norm(p.orig)!==norm(p.nom)),pid=cur;
+  const moved=all.filter(t=>t.projet===pid&&rn.some(r=>norm(t.qui)===norm(r.orig)));
+  const sig=moved.map(t=>t.id).join();
+  if(moved.length&&dOk!==sig){dOk=sig;$('dMsg').className='hint err';
+    $('dMsg').textContent=rn.map(r=>`« ${r.orig} » → « ${r.nom} »`).join(', ')+` : ${moved.length} tâche${moved.length>1?'s':''} de ce projet ser${moved.length>1?'ont':'a'} mise${moved.length>1?'s':''} à jour. Clique encore sur Enregistrer pour confirmer.`;return}
+  $('dDlg').close();dispoBy[pid]=d;
+  const prev=moved.map(t=>[t,clean(t)]);
+  for(const t of moved){const r=rn.find(r=>norm(t.qui)===norm(r.orig));t.qui=r.nom}
+  render();
+  if(!await save('reglages','dispo_'+pid,d))return;
+  if(moved.length){if(await writeMany(moved))toast(`Disponibilités enregistrées · ${moved.length} tâche${moved.length>1?'s':''} mise${moved.length>1?'s':''} à jour`);else{for(const[t,o]of prev)Object.assign(t,o);render()}}
+  else toast('Disponibilités enregistrées, planning recalculé');
 });
 
 /* ---------- Export CSV (sauvegarde) ---------- */
