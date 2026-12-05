@@ -20,14 +20,62 @@ button{cursor:pointer}
 .wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.top{background:var(--slate);color:#fafaf8;padding:28px 0 26px}
+.top{background:var(--slate);color:#fafaf8;padding:10px 0}
+.top .hd{flex-wrap:nowrap;gap:8px 20px}
+.top .tabs{background:none;padding:0;gap:2px}
+.top .tabs a{height:40px;padding:0 12px;color:#e4e0d8}
+.top .tabs a:hover{background:#ffffff14}
+.top .tabs a[aria-current=page]{background:#ffffff1f;color:#fff;box-shadow:inset 0 -3px 0 var(--yel);border-radius:6px 6px 0 0}
+.top .brand{flex:none}
+.top .tabs{flex:0 1 auto;min-width:0;overflow-x:auto}
+.top .acct{margin-left:auto}
+.kc .lnk{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cp{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line);padding:10px 0;box-shadow:0 1px 3px #0000000d}
+.cprow{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.cpl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.cp .add{height:40px;padding:0 16px}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:18px}
+.crumbs a{color:var(--yel2);text-decoration:none}.crumbs a:hover{text-decoration:underline}
+.crumbs a[aria-current]{color:var(--ink);font-weight:600}
+.crumbs .sep{color:var(--mute)}
+.crumbs b{font-weight:600}
+#projSel{height:38px;border:1px solid var(--line)!important;background:var(--bg)!important;color:var(--ink)!important;font-size:17px!important}
+#projSel option{color:var(--ink);background:var(--card)}
+.osearch{position:relative;flex:1 1 380px;max-width:560px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:42px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:3px 4px 3px 8px}
+.osearch:focus-within{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel)}
+.oico{color:var(--mute);font-size:20px;line-height:1}
+.facets{display:contents}
+.facet{display:inline-flex;align-items:stretch;border-radius:4px;overflow:hidden;font-size:14px;border:1px solid var(--line);background:var(--card);max-width:100%}
+.facet i{font-style:normal;background:var(--slate);color:#fff;padding:3px 7px;font-size:12px;display:flex;align-items:center}
+.facet span{padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.facet button{border:0;background:none;color:var(--mute);width:26px;font-size:15px}
+.facet button:hover{color:var(--red)}
+.osearch input{flex:1 1 120px;border:0;background:none;height:34px;font-size:16px;outline:none;padding:0 4px}
+.otog{border:0;background:none;width:34px;height:34px;border-radius:4px;color:var(--ink);font-size:14px}
+.otog:hover,.otog[aria-expanded=true]{background:var(--line)}
+.opanel,.osug{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px #0003}
+.opanel{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 10px;padding:10px;min-width:min(560px,92vw);left:auto}
+.opanel h4{margin:4px 6px 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.opanel button,.osug button{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;border:0;background:none;text-align:left;padding:0 8px;border-radius:5px;font-size:15px}
+.opanel button:hover,.osug button:hover,.osug button.on{background:light-dark(#f4f3ef,#2a2927)}
+.opanel button[aria-pressed=true]::before{content:"✓";color:var(--ok);font-weight:700;width:12px}
+.opanel button[aria-pressed=false]::before{content:"";width:12px}
+.opanel .clr{grid-column:1/-1;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.osug{padding:6px}.osug b{font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.kc .big{font-size:30px!important;color:var(--yel2)!important}
+.kc b{font-family:Fraunces,Georgia,serif;font-size:28px;font-weight:600}
+.kc small{color:var(--mute)!important;font-size:14px}
+.kc[data-go]{cursor:pointer}.kc[data-go]:hover{border-color:var(--yel)}
+.kprog .rule{margin:0 0 8px;background:var(--line)}
+.kprog #barL{color:var(--ink);font-size:15px}
+.kpis[hidden]{display:none}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 16px 16px;margin-top:16px}
+.bcard>.dh:first-child,.bcard>div>.dh:first-child{margin-top:10px}
+#vBord .dgrid{gap:0 16px}
+@media(max-width:700px){.top .hd{flex-wrap:wrap}.cp{position:static}.crumbs{font-size:16px}}
 .top h1{font-size:clamp(24px,3.5vw,30px);text-wrap:balance}
-.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:14px;font-size:17px}
-.crumbs a{color:#e4e0d8;text-underline-offset:3px}
-.crumbs a[aria-current]{color:#fafaf8;font-weight:600;text-decoration:none;font-size:22px;font-family:Fraunces,Georgia,serif}
-.top .tabs{margin-top:12px;width:max-content}
-.top.slim .stats,.top.slim .rule,.top.slim .foot{display:none}
-.stats{display:flex;flex-wrap:wrap;gap:10px 36px;align-items:flex-end;margin-top:16px}
 .big{font-size:clamp(34px,5.5vw,48px);color:var(--yel)}
 .stat small{display:block;color:#bdb8ae;font-size:14px}
 .stat b{font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:600;white-space:nowrap}
@@ -36,12 +84,12 @@ button{cursor:pointer}
 .foot{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between;margin-top:6px;font-size:14px;color:#bdb8ae}
 #barL{color:#e4e0d8}
 #sync{min-height:1.2em}
-@media(max-width:600px){#sync{display:none}}
+
 .hd{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
 .hr{display:flex;align-items:center;gap:8px;max-width:100%}
 .acct{position:relative;flex:none}
 .top .wrap{position:relative}
-@media(max-width:600px){.acct summary{font-size:14px}.top .tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}.top .tabs a{justify-content:center}}
+@media(max-width:700px){.acct summary{font-size:14px}.top .tabs{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr}.top .tabs a{justify-content:center}.acct{margin-left:auto}}
 .acct summary{list-style:none;height:40px;padding:0 12px 0 5px;gap:8px;display:flex!important;align-items:center;border-radius:20px;white-space:nowrap;font-size:15px;border:1px solid #ffffff40;background:#ffffff14;color:#fafaf8;display:grid;place-items:center;cursor:pointer;font-weight:600}
 .acct summary::-webkit-details-marker{display:none}
 #acctI{width:30px;height:30px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;font-size:14px}
@@ -67,7 +115,7 @@ button{cursor:pointer}
 .rule i.over{background:#c0675d}
 
 /* écran de connexion */
-body.out .tabs,body.out .crumbs,body.out #vReg,body.out #fbar,body.out #vBord,body.out .stats,body.out .rule,body.out #acct,body.out .foot,body.out .tools,body.out main,body.out #vAchats,body.out #vProj{display:none!important}
+body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.out #acct,body.out .tools,body.out main,body.out #vAchats,body.out #vProj{display:none!important}
 #login .lnk{height:auto;background:none;border:0;padding:0;margin-top:14px;color:var(--mute);text-decoration:underline;font-weight:400;font-size:15px}
 #login{padding:40px 0 80px}
 #login .box{max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px}
@@ -86,19 +134,33 @@ body.out .tabs,body.out .crumbs,body.out #vReg,body.out #fbar,body.out #vBord,bo
 <header class="top">
   <div class="wrap">
     <div class="hd"><div class="brand"><h1><a href="#accueil" id="home" title="Revenir à mes projets">HomeSoon</a></h1></div>
+      <nav class="tabs" id="tabs" aria-label="Pages du projet"><a href="#bord" id="tabB">Tableau de bord</a><a href="#taches" id="tabT">Tâches</a><a href="#achats" id="tabA">Achats &amp; budget</a><a href="#reglages" id="tabR">⚙ Réglages</a></nav>
       <details class="acct" id="acct"><summary title="Exporter, mot de passe, déconnexion"><span id="acctI">?</span>Mon compte</summary>
-        <div class="menu"><small id="acctMail"></small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bOut">Se déconnecter</button></div></details></div>
-    <nav class="crumbs" aria-label="Où je suis"><a href="#accueil" id="crHome">Mes projets</a><span class="sep" id="crumb" aria-hidden="true">›</span><select id="projSel" aria-label="Changer de projet"></select></nav>
-    <nav class="tabs" id="tabs" aria-label="Pages du projet"><a href="#bord" id="tabB">Tableau de bord</a><a href="#taches" id="tabT">Tâches</a><a href="#achats" id="tabA">Achats &amp; budget</a><a href="#reglages" id="tabR">⚙ Réglages</a></nav>
-    <div class="stats">
-      <div class="stat" id="s1"><span class="big" id="pct">0 %</span><small id="l1">du travail estimé terminé</small></div>
-      <div class="stat" id="s2"><b id="rest">–</b><small id="l2">restant à faire</small></div>
-      <div class="stat" id="s3"><b id="cnt">–</b><small id="l3">tâches faites</small></div>
-    </div>
-    <div class="rule" aria-hidden="true"><i id="bar" style="width:0"></i></div>
-    <div class="foot"><div id="barL"></div><div id="sync">Chargement…</div></div>
+        <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bOut">Se déconnecter</button></div></details></div>
   </div>
 </header>
+<!-- Panneau de contrôle (comme Odoo) : bouton Nouveau + fil d'Ariane à gauche, recherche avec filtres à droite -->
+<div class="cp" id="cp"><div class="wrap cprow">
+  <div class="cpl">
+    <button class="add" id="addBtn" data-only2="bord taches">+ Nouvelle tâche</button><button class="add" id="addAch" data-only2="achats">+ Nouvel achat</button><button class="add" id="addProj" data-only2="accueil">+ Nouveau projet</button>
+    <nav class="crumbs" aria-label="Où je suis"><a href="#accueil" id="crHome">Mes projets</a><span class="sep" id="crumb" aria-hidden="true">/</span><select id="projSel" aria-label="Changer de projet"></select><span class="sep" id="crumb2" aria-hidden="true">/</span><b id="crPage"></b></nav>
+  </div>
+  <div class="osearch" id="osearch" data-only2="bord taches">
+    <span class="oico" aria-hidden="true">⌕</span>
+    <div class="facets" id="facets"></div>
+    <input id="q" type="search" autocomplete="off" placeholder="Rechercher…" aria-label="Rechercher une tâche, une personne, une pièce">
+    <button type="button" class="otog" id="oTog" aria-expanded="false" aria-controls="oPanel" title="Filtres et regroupements">▾</button>
+    <div class="osug" id="oSug" hidden></div>
+    <div class="opanel" id="oPanel" hidden></div>
+  </div>
+</div></div>
+<!-- Indicateurs clés, en cartes -->
+<section class="wrap kpis" id="kpis">
+  <div class="stat kc" id="s1"><span class="big" id="pct">0 %</span><small id="l1">du travail estimé terminé</small></div>
+  <div class="stat kc" id="s2"><b id="rest">–</b><small id="l2">restant à faire</small></div>
+  <div class="stat kc" id="s3"><b id="cnt">–</b><small id="l3">tâches faites</small></div>
+  <div class="kc kprog"><div class="rule" aria-hidden="true"><i id="bar" style="width:0"></i></div><div id="barL"></div></div>
+</section>
 
 <section class="wrap" id="login" hidden>
   <div class="box">
@@ -128,22 +190,6 @@ body.out .tabs,body.out .crumbs,body.out #vReg,body.out #fbar,body.out #vBord,bo
 .chip[aria-pressed=true]{background:var(--slate);color:#fafaf8;border-color:var(--slate)}
 .chip em{font-style:normal;color:var(--mute);margin-left:4px}.chip[aria-pressed=true] em{color:var(--yel)}
 </style>
-<div class="ftools" id="fbar" hidden><div class="wrap">
-  <div class="row">
-    <div class="pp" id="fPers" role="group" aria-label="Qui"></div>
-    <select id="fRoom" aria-label="Pièce"></select>
-    <select id="fCatB" aria-label="Catégorie"></select>
-    <select id="fShow" aria-label="Afficher" data-only="bord"><option value="">Afficher : toutes les tâches</option><option value="late">Afficher : en retard</option><option value="block">Afficher : en attente d’un achat</option><option value="nobody">Afficher : sans personne désignée</option></select>
-    <button class="reset" id="fReset">✕ Enlever les filtres</button>
-    <button class="add" id="addBtn">+ Tâche</button>
-  </div>
-  <div class="row" data-only="taches" style="margin-top:8px">
-    <input id="q" type="search" placeholder="Rechercher une tâche…" aria-label="Rechercher">
-    <div class="seg" role="group" aria-label="Statut">
-      <button data-s="todo" aria-pressed="true">À faire</button><button data-s="all" aria-pressed="false">Tout</button><button data-s="done" aria-pressed="false">Fait</button>
-    </div>
-  </div>
-</div></div>
 
 <style>
 main{padding-top:18px;padding-bottom:80px}
@@ -215,7 +261,6 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
     <input id="aq" type="search" placeholder="Rechercher un achat, un magasin…" aria-label="Rechercher un achat">
     <div class="seg" role="group" aria-label="Statut des achats"><button data-a="open" aria-pressed="true">À acheter / commandé</button><button data-a="all" aria-pressed="false">Tout</button><button data-a="recu" aria-pressed="false">Reçu</button></div>
     <div class="seg" role="group" aria-label="Regrouper par"><button data-g="mag" aria-pressed="true">Par magasin</button><button data-g="piece" aria-pressed="false">Par pièce</button></div>
-    <button class="add" id="addAch" style="margin-left:auto">+ Achat</button>
   </div>
   <div id="shop"></div>
 </section>
@@ -264,7 +309,7 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 .frm .hint.err{color:var(--red)}
 </style>
 <section class="wrap" id="vProj" hidden>
-  <div class="ph"><div class="h3">Mes projets</div><div class="row"><button class="add" id="addProj">+ Projet</button></div></div>
+  <div class="ph"><div class="h3">Mes projets</div></div>
   <div class="pgrid" id="pList"></div>
   <div class="hgrid">
     <div><div class="h3">Les 7 prochains jours, tous projets</div><div id="hWeek"></div></div>
@@ -389,7 +434,7 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 <section id="vBord" hidden>
   <div class="wrap">
     <div id="bWarn"></div>
-    <div class="dh" id="planning"><h2>Planning</h2><span id="dPlan"></span></div>
+    <div class="bcard"><div class="dh" id="planning"><h2>Planning</h2><span id="dPlan"></span></div>
     <div class="gbar">
       <button type="button" class="gnav" data-gnav="0">Aujourd’hui</button>
       <button type="button" class="gnav ic" data-gnav="-1" aria-label="Période précédente">‹</button><button type="button" class="gnav ic" data-gnav="1" aria-label="Période suivante">›</button>
@@ -399,13 +444,13 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
     </div>
     <div class="gwrap"><div class="gantt" id="gantt"></div></div>
     <div class="legend plleg"><span><i class="a"></i>tâche prévue (couleur de la personne)</span><span><i class="f"></i>date imposée</span><span><i class="r"></i>en retard</span><span><i class="d"></i>faite</span><span>En haut de chaque jour : heures prévues / heures possibles. Glisse une tâche pour la déplacer (autre jour, autre personne) ; sur téléphone, appuie longuement dessus puis glisse. Clique sur une tâche pour l’ouvrir, sur une case vide pour ajouter une tâche, sur un jour pour le voir en détail.</span></div>
-    <p class="plhint">Le planning se remplit tout seul, dans l’ordre des tâches de chaque pièce, selon les heures de chacun. Pour le changer : modifie une tâche, l’ordre des pièces ou les heures de chacun dans l’onglet <a href="#reglages">⚙ Réglages</a>.</p>
+    <p class="plhint">Le planning se remplit tout seul, dans l’ordre des tâches de chaque pièce, selon les heures de chacun. Pour le changer : modifie une tâche, l’ordre des pièces ou les heures de chacun dans l’onglet <a href="#reglages">⚙ Réglages</a>.</p></div>
     <div class="dgrid">
-      <div id="dSec"><div class="dh"><h2 id="dTitle">Aujourd’hui</h2><span><button type="button" class="lk back" id="dBack" data-day="" hidden>← aujourd’hui</button> <span id="dToday"></span></span></div><div id="capT"></div><div id="lToday"></div></div>
-      <div id="surv"><div class="dh"><h2>À surveiller</h2></div><div id="bAlerts"></div></div>
+      <div id="dSec" class="bcard"><div class="dh"><h2 id="dTitle">Aujourd’hui</h2><span><button type="button" class="lk back" id="dBack" data-day="" hidden>← aujourd’hui</button> <span id="dToday"></span></span></div><div id="capT"></div><div id="lToday"></div></div>
+      <div id="surv" class="bcard"><div class="dh"><h2>À surveiller</h2></div><div id="bAlerts"></div></div>
     </div>
     <div class="dgrid">
-      <div id="avance"><div class="dh"><h2>Avancement</h2><span>heures de travail restantes</span></div>
+      <div id="avance" class="bcard"><div class="dh"><h2>Avancement</h2><span>heures de travail restantes</span></div>
         <div id="chart"></div>
         <div class="legend"><span><i></i>réalisé</span><span><i class="p"></i>prévision</span></div></div>
     </div>
@@ -718,13 +763,14 @@ function finOf(pl,list){let e='',far=false,bl=0;
 
 function render(){
   pickCur();
-  const v=view(),inP=v!=='accueil';
+  const v=view(),inP=v!=='accueil';$('oSug').hidden=true;
   if(started)LS.set('hs_dans',inP?'1':'0');
   for(const[id,k]of[['tabB','bord'],['tabT','taches'],['tabA','achats'],['tabR','reglages']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
   $('list').hidden=v!=='taches';$('vAchats').hidden=v!=='achats';$('vProj').hidden=v!=='accueil';$('vBord').hidden=v!=='bord';$('vReg').hidden=v!=='reglages';
-  $('fbar').hidden=v!=='bord'&&v!=='taches';for(const el of document.querySelectorAll('[data-only]'))el.hidden=el.dataset.only!==v;
-  document.querySelector('.top').classList.toggle('slim',v==='reglages');
-  $('addBtn').hidden=!canWrite;$('plafond').disabled=!canWrite;$('addProj').hidden=!canWrite;$('addAch').hidden=!canWrite;$('tabR').hidden=!canWrite;
+  for(const el of document.querySelectorAll('[data-only2]'))el.hidden=!el.dataset.only2.split(' ').includes(v);
+  $('kpis').hidden=v==='reglages'||v==='achats';$('oPanel').hidden=true;$('oSug').hidden=true;$('oTog').setAttribute('aria-expanded','false');
+  $('crPage').textContent={bord:'Tableau de bord',taches:'Tâches',achats:'Achats & budget',reglages:'Réglages'}[v]||'';$('crumb2').hidden=!inP;
+  $('plafond').disabled=!canWrite;$('tabR').hidden=!canWrite;if(!canWrite)for(const id of['addBtn','addProj','addAch'])$(id).hidden=true;
   const ps=actives(),cp=curProj();if(cp&&cp.archive)ps.push(cp);
   $('projSel').innerHTML=ps.map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc(p.nom)}${p.archive?' (terminé)':''}</option>`).join('');
   $('projSel').hidden=!inP||!ps.length;$('crumb').hidden=!inP;$('tabs').hidden=!inP;
@@ -752,7 +798,7 @@ function render(){
   renderFilters('taches');
   const q=st.q.toLowerCase(),td=today();
   const out=rs.filter(x=>!fb.room||x.n===fb.room).map(x=>{
-    const vis=x.list.filter(t=>(st.s==='all'||(st.s==='done')===!!t.fait)&&(!fb.cat||t.cat===fb.cat)&&(!fb.pers||(personOf(t)||{}).nom===fb.pers)&&(!q||[t.titre,t.qui,t.note,t.cat,t.piece,t.mag].join(' ').toLowerCase().includes(q))).sort((a,b)=>num(a.ordre)-num(b.ordre));
+    const vis=x.list.filter(t=>(st.s==='all'||(st.s==='done')===!!t.fait)&&(!fb.cat||t.cat===fb.cat)&&(!fb.pers||(personOf(t)||{}).nom===fb.pers)&&qOk(t)).sort((a,b)=>num(a.ordre)-num(b.ordre));
     if(!vis.length)return'';
     const rem=x.list.filter(t=>!t.fait),rp=x.list.length?Math.round(x.list.filter(t=>t.fait).length/x.list.length*100):0;
     return`<section class="room"><div class="rh"><h2>${esc(x.n)}</h2><div class="mini"><i style="width:${rp}%"></i></div><span>${rem.length?'reste '+fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0)):'terminé'}</span></div>`+
@@ -760,7 +806,7 @@ function render(){
       const px=num(t.pp)?'payé '+eur(num(t.pp)):num(t.pe)?'≈ '+eur(num(t.pe)):'';
       const ach=isAchat(t)&&t.sa==='commande'?'commandé'+(t.liv?' · livraison '+fmtD(t.liv):''):'';
       return`<div class="task row${t.fait?' done':''}"><button class="ck" data-ck="${esc(t.id)}" aria-pressed="${!!t.fait}" aria-label="${t.fait?'Marquer à faire':'Marquer fait'} : ${esc(t.titre)}"><span></span></button><div>${ttl(t)}<div class="meta">${t.cat?`<span class="tag">${esc(t.cat)}</span>`:''}${dur?`<span>${esc(dur)}</span>`:''}${px?`<span>${esc(px)}</span>`:''}${t.mag?`<span>${esc(t.mag)}</span>`:''}${ach?`<span>${esc(ach)}</span>`:''}${t.qui?(personOf(t)?`<span class="wh">${badge(personOf(t).nom)} ${esc(t.qui)}</span>`:`<span>${esc(t.qui)}</span>`):''}${t.date?`<span class="${late?'late':''}">${late?'en retard · ':'prévu '}${esc(fmtD(t.date))}</span>`:''}${t.note?`<span class="note">${esc(t.note)}</span>`:''}</div></div></div>`}).join('')+`</section>`}).join('');
-  $('list').innerHTML=out||`<p class="empty">${tasks.length?'Aucune tâche ne correspond à ces filtres.':'Aucune tâche dans ce projet pour l’instant. Clique sur « + Tâche » en haut pour noter la première chose à faire, par exemple « Peindre le salon ».'}</p>`;
+  $('list').innerHTML=out||`<p class="empty">${tasks.length?'Aucune tâche ne correspond à ces filtres.':'Aucune tâche dans ce projet pour l’instant. Clique sur « + Nouvelle tâche » en haut pour noter la première chose à faire, par exemple « Peindre le salon ».'}</p>`;
 }
 
 /* ---------- Accueil : mes projets ---------- */
@@ -825,22 +871,54 @@ let fb={pers:'',per:'7',room:'',cat:'',show:''};
 try{Object.assign(fb,JSON.parse(LS.get(FK)||'{}'))}catch(e){}
 const saveFb=()=>LS.set(FK,JSON.stringify(fb));
 /* Barre de filtres commune au tableau de bord et à la liste des tâches : mêmes filtres, mêmes valeurs. */
+/* Recherche façon Odoo : les filtres actifs sont des étiquettes dans la barre ; ▾ ouvre Filtres / Qui / Pièce / Catégorie / Regrouper par. */
+const SHOW={late:'En retard',block:'En attente d’un achat',nobody:'Sans personne désignée'},STS={todo:'À faire',done:'Faites'};
+const qOk=t=>!st.q||[t.titre,t.qui,t.note,t.cat,t.piece,t.mag].join(' ').toLowerCase().includes(st.q.toLowerCase());
 function renderFilters(v){
   const P=people(),rs=rooms(),cats=[...new Set(tasks.map(t=>t.cat).filter(c=>c&&c!=='Achat'))].sort();
   if(fb.pers&&!P.some(p=>p.nom===fb.pers))fb.pers='';if(fb.room&&!rs.some(x=>x.n===fb.room))fb.room='';if(fb.cat&&!cats.includes(fb.cat))fb.cat='';
-  const opt=(id,list,val,lbl)=>{$(id).innerHTML=`<option value="">${lbl}toutes</option>`+list.map(x=>`<option value="${esc(x)}" ${x===val?'selected':''}>${lbl}${esc(x)}</option>`).join('')};
-  $('fPers').innerHTML=`<button type="button" data-fp="" aria-pressed="${!fb.pers}">Tout le monde</button>`+P.map(p=>`<button type="button" data-fp="${esc(p.nom)}" aria-pressed="${fb.pers===p.nom}">${badge(p.nom)}${esc(p.nom)}</button>`).join('');
-  opt('fRoom',rs.map(x=>x.n),fb.room,'Pièce : ');opt('fCatB',cats,fb.cat,'Catégorie : ');$('fCatB').hidden=!cats.length;
-  const per=Number(fb.per)||7;$('fShow').value=fb.show;
-  $('fReset').hidden=!(fb.pers||fb.room||fb.cat||(v==='bord'&&fb.show)||(v==='taches'&&st.q));
+  const f=[];
+  if(v==='taches'&&st.s!=='all')f.push(['Statut',STS[st.s],'s']);
+  if(v==='bord'&&fb.show)f.push(['Filtre',SHOW[fb.show],'show']);
+  if(fb.pers)f.push(['Qui',fb.pers,'pers']);if(fb.room)f.push(['Pièce',fb.room,'room']);if(fb.cat)f.push(['Catégorie',fb.cat,'cat']);
+  if(st.q)f.push(['Recherche',st.q,'q']);
+  $('facets').innerHTML=f.map(([k,x,id])=>`<span class="facet"><i>${esc(k)}</i><span>${esc(x)}</span><button type="button" data-unf="${id}" aria-label="Enlever le filtre ${esc(k)} : ${esc(x)}">×</button></span>`).join('');
+  $('q').placeholder=f.length?'':'Rechercher une tâche, une personne, une pièce…';
+  const it=(k,val,on,lbl,extra='')=>`<button type="button" data-of="${k}" data-ov="${esc(val)}" aria-pressed="${on}">${extra}${esc(lbl)}</button>`;
+  const col=(h,body)=>body?`<div><h4>${h}</h4>${body}</div>`:'';
+  $('oPanel').innerHTML=
+    (v==='taches'?col('Statut',it('s','todo',st.s==='todo','À faire')+it('s','done',st.s==='done','Faites')+it('s','all',st.s==='all','Toutes')):col('Filtres',Object.entries(SHOW).map(([k,l])=>it('show',k,fb.show===k,l)).join('')))
+    +col('Qui',P.map(p=>it('pers',p.nom,fb.pers===p.nom,p.nom,badge(p.nom,true))).join(''))
+    +col('Pièce',rs.map(x=>it('room',x.n,fb.room===x.n,x.n)).join(''))
+    +col('Catégorie',cats.map(c=>it('cat',c,fb.cat===c,c)).join(''))
+    +(v==='bord'?col('Regrouper le planning par',it('gg','who',gg()==='who','Personne')+it('gg','room',gg()==='room','Pièce')):'')
+    +(f.length?`<div class="clr"><button type="button" data-unf="*">✕ Enlever tous les filtres</button></div>`:'');
 }
+function setF(k,val){if(k==='s')st.s=val;else if(k==='gg')LS.set('hs_gg',val);else if(k==='q')st.q=val;else{fb[k]=fb[k]===val?'':val;saveFb()}}
+function suggest(){const q=$('q').value.trim(),box=$('oSug');if(!q){box.hidden=true;return}
+  const n=norm(q),P=people(),rs=rooms(),cats=[...new Set(tasks.map(t=>t.cat).filter(c=>c&&c!=='Achat'))];
+  const opts=[['q',q,`Rechercher <b>« ${esc(q)} »</b> dans les tâches`],...P.filter(p=>norm(p.nom).includes(n)).map(p=>['pers',p.nom,`Qui : <b>${esc(p.nom)}</b>`]),
+    ...rs.filter(x=>norm(x.n).includes(n)).map(x=>['room',x.n,`Pièce : <b>${esc(x.n)}</b>`]),...cats.filter(c=>norm(c).includes(n)).map(c=>['cat',c,`Catégorie : <b>${esc(c)}</b>`])].slice(0,8);
+  box.innerHTML=opts.map(([k,x,l],i)=>`<button type="button" class="${i?'':'on'}" data-sg="${k}" data-ov="${esc(x)}">${l}</button>`).join('');box.hidden=false;$('oPanel').hidden=true}
+$('q').addEventListener('input',suggest);
+$('q').addEventListener('keydown',e=>{const box=$('oSug'),bs=[...box.querySelectorAll('button')],i=bs.findIndex(b=>b.classList.contains('on'));
+  if(e.key==='Enter'){e.preventDefault();const b=bs[i>=0?i:0];if(b)b.click()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!bs.length)return;e.preventDefault();bs.forEach(b=>b.classList.remove('on'));bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].classList.add('on')}
+  else if(e.key==='Escape'){box.hidden=true;$('oPanel').hidden=true}
+  else if(e.key==='Backspace'&&!$('q').value){const l=[...$('facets').querySelectorAll('[data-unf]')].pop();if(l)l.click()}});
+$('oTog').addEventListener('click',()=>{const o=$('oPanel').hidden;$('oPanel').hidden=!o;$('oSug').hidden=true;$('oTog').setAttribute('aria-expanded',o)});
+document.addEventListener('click',e=>{if(!e.target.closest('#osearch')){$('oPanel').hidden=true;$('oSug').hidden=true;$('oTog').setAttribute('aria-expanded','false')}});
+$('osearch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===$('osearch')||e.target.closest('.facets'))$('q').focus();return}
+  if(b.dataset.of){const k=b.dataset.of,val=b.dataset.ov;setF(k,k==='s'||k==='gg'?val:val);render();$('oPanel').hidden=false;$('oTog').setAttribute('aria-expanded','true')}
+  else if(b.dataset.sg){const k=b.dataset.sg,val=b.dataset.ov;if(k==='q')st.q=val;else{fb[k]=val;saveFb()}$('q').value='';$('oSug').hidden=true;render();$('q').focus()}
+  else if(b.dataset.unf){const k=b.dataset.unf;if(k==='*'){Object.assign(fb,{pers:'',room:'',cat:'',show:''});saveFb();st.q='';st.s='todo'}else if(k==='s')st.s='all';else if(k==='q')st.q='';else{fb[k]='';saveFb()}render();$('q').focus()}});
 let alAll=false,selD=''; /* liste d'alertes dépliée ; jour affiché en détail (vide = aujourd'hui) */
 function renderBord(pl){
   const {res,days,td,ry,P}=pl,per=Number(fb.per)||7;
   const rs=rooms(),cats=[...new Set(tasks.map(t=>t.cat).filter(c=>c&&c!=='Achat'))].sort();
   if(fb.pers&&!P.some(p=>p.nom===fb.pers))fb.pers='';if(fb.room&&!rs.some(x=>x.n===fb.room))fb.room='';if(fb.cat&&!cats.includes(fb.cat))fb.cat='';
   renderFilters('bord');
-  const ok=t=>{const r=res.get(t.id);
+  const ok=t=>{const r=res.get(t.id);if(!qOk(t))return false;
     if(fb.room&&t.piece!==fb.room)return false;if(fb.cat&&t.cat!==fb.cat)return false;
     if(fb.pers){const p=personOf(t);if(p?p.nom!==fb.pers:!(r&&r.parts.some(x=>x.who===fb.pers)))return false}
     if(fb.show==='late'&&!(t.date&&t.date<td&&!t.fait))return false;
@@ -1041,7 +1119,7 @@ function renderAchats(rs){
       const sub=[st.g==='mag'?t.piece:(t.mag||''),t.sa==='commande'&&t.liv?(late?'livraison en retard ('+fmtD(t.liv)+')':'livraison prévue '+fmtD(t.liv)):''].filter(Boolean);
       const px=num(t.pp)?`${num(t.pe)&&num(t.pe)!==num(t.pp)?`<s>${eur(num(t.pe))}</s> `:''}<b>${eur(num(t.pp))}</b><br><small>payé</small>`:num(t.pe)?`≈ ${eur(num(t.pe))}<br><small>estimé</small>`:'<small>pas de prix</small>';
       return`<div class="it row"><div>${ttl(t)}<div class="meta">${sub.map((x,i)=>`<span class="${i===1&&late?'late':''}">${esc(x)}</span>`).join('')}</div></div><div class="px">${px}</div>`+
-      (canWrite?`<div class="st3" role="group" aria-label="Statut de ${esc(t.titre)}">${Object.entries(ST).map(([v,l])=>`<button data-sa="${v}" data-v="${v}" data-id="${esc(t.id)}" aria-pressed="${(t.sa||'')===v}">${l}</button>`).join('')}</div>`:`<div class="meta">${ST[t.sa||'']}</div>`)+`</div>`}).join('')+`</div>`}).join('')||`<p class="empty">${items.length?'Aucun achat ne correspond.':'Aucun achat pour l’instant. Clique sur « + Achat » pour noter le premier.'}</p>`;
+      (canWrite?`<div class="st3" role="group" aria-label="Statut de ${esc(t.titre)}">${Object.entries(ST).map(([v,l])=>`<button data-sa="${v}" data-v="${v}" data-id="${esc(t.id)}" aria-pressed="${(t.sa||'')===v}">${l}</button>`).join('')}</div>`:`<div class="meta">${ST[t.sa||'']}</div>`)+`</div>`}).join('')+`</div>`}).join('')||`<p class="empty">${items.length?'Aucun achat ne correspond.':'Aucun achat pour l’instant. Clique sur « + Nouvel achat » en haut pour noter le premier.'}</p>`;
 }
 
 let xact=null;
@@ -1131,7 +1209,7 @@ document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.close
 document.addEventListener('click',e=>{if(e.target.closest('button'))return;const c=e.target.closest('[data-card]');if(c){setCur(c.dataset.card);location.hash='#bord'}});
 /* Aller à une section du tableau de bord (sous la barre de filtres collante), ou à la liste des tâches. */
 function goTo(id){if(id==='taches'){location.hash='#taches';return}
-  const el=$(id);if(!el)return;const ft=document.querySelector('.ftools'),off=getComputedStyle(ft).position==='sticky'?ft.offsetHeight:0;
+  const el=$(id);if(!el)return;const ft=$('cp'),off=getComputedStyle(ft).position==='sticky'?ft.offsetHeight:0;
   scrollTo({top:el.getBoundingClientRect().top+scrollY-off-12,behavior:'smooth'});
   const f=el.matches('.dh')?el:el.querySelector('.dh')||el;f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}
 function setGo(el,go,tip){if(go){el.dataset.go=go;el.title=tip;el.tabIndex=0;el.setAttribute('role','button')}else{delete el.dataset.go;el.removeAttribute('title');el.removeAttribute('tabindex');el.removeAttribute('role')}}
@@ -1139,10 +1217,7 @@ function setGo(el,go,tip){if(go){el.dataset.go=go;el.title=tip;el.tabIndex=0;el.
 $('acct').addEventListener('click',e=>{if(e.target.closest('.menu button'))$('acct').open=false});
 document.addEventListener('click',e=>{if($('acct').open&&!$('acct').contains(e.target))$('acct').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('acct').open){$('acct').open=false;$('acct').querySelector('summary').focus()}});
-for(const[id,k]of[['fRoom','room'],['fCatB','cat'],['fShow','show']])$(id).addEventListener('change',e=>{fb[k]=e.target.value;saveFb();render()});
-$('fReset').addEventListener('click',()=>{Object.assign(fb,{pers:'',room:'',cat:'',show:''});saveFb();st.q='';$('q').value='';render()});
-$('projSel').addEventListener('change',e=>{setCur(e.target.value);$('q').value='';st.q='';render();scrollTo(0,0)});
-$('q').addEventListener('input',e=>{st.q=e.target.value;render()});
+$('projSel').addEventListener('change',e=>{setCur(e.target.value);$('q').value='';st.q='';$('oPanel').hidden=true;render();scrollTo(0,0)});
 $('aq').addEventListener('input',e=>{st.aq=e.target.value;render()});
 $('addBtn').addEventListener('click',()=>openDlg(null));
 $('addAch').addEventListener('click',()=>openDlg(null));
