@@ -80,8 +80,8 @@ body.out .tabs,body.out #projSel,body.out #crumb,body.out #bGear,body.out #vBord
       <details class="acct" id="acct"><summary aria-label="Mon compte" title="Mon compte"><span id="acctI">?</span></summary>
         <div class="menu"><small id="acctMail"></small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bOut">Se déconnecter</button></div></details></div></div>
     <div class="stats">
-      <div class="stat"><span class="big" id="pct">0 %</span><small id="l1">du travail estimé terminé</small></div>
-      <div class="stat"><b id="rest">–</b><small id="l2">restant à faire</small></div>
+      <div class="stat" id="s1"><span class="big" id="pct">0 %</span><small id="l1">du travail estimé terminé</small></div>
+      <div class="stat" id="s2"><b id="rest">–</b><small id="l2">restant à faire</small></div>
       <div class="stat" id="s3"><b id="cnt">–</b><small id="l3">tâches faites</small></div>
     </div>
     <div class="rule" aria-hidden="true"><i id="bar" style="width:0"></i></div>
@@ -270,11 +270,28 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 .capt .gauge{grid-column:auto}
 .capt b{font-weight:600;white-space:nowrap}.capt b small{font-weight:400;color:var(--mute)}
 .task.row{cursor:pointer}
+.lk{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+.lk:hover{text-decoration-color:currentColor}
+.dh .back{color:var(--ink);font-weight:600;margin-right:6px}
+.capt{grid-template-columns:1fr}
+.caprow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:0;background:none;padding:3px 4px;border-radius:6px;font-size:14px;text-align:left}
+.caprow:hover{background:light-dark(#f4f3ef,#1a1a19)}
+.caprow[aria-pressed=true]{background:light-dark(#efede8,#2a2927)}
+.caprow .gauge{grid-column:auto}
+.caprow b{font-weight:600;white-space:nowrap}.caprow b small{font-weight:400;color:var(--mute)}
+.colh{display:grid;gap:6px;border:0;background:none;padding:2px;margin:-2px;border-radius:6px;text-align:left;color:inherit}
+.colh:hover h3{text-decoration:underline;text-underline-offset:3px}
+.col.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+button.chipT{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--yel);color:inherit;cursor:pointer}
+button.chipT.fix{border-left-color:var(--slate)}button.chipT.late{border-left-color:var(--red)}
+button.chipT:hover{background:light-dark(#efece4,#2c2b28)}
+.stat[data-go],#barL[data-go]{cursor:pointer;border-radius:6px}
+.stat[data-go]:hover small,#barL[data-go]:hover{text-decoration:underline;text-underline-offset:3px}
 .task.row:hover{background:light-dark(#f4f3ef,#1a1a19)}
 .task.row .ed{opacity:.55}.task.row:hover .ed,.task.row .ed:focus-visible{opacity:1}
 #bAlerts .al button{border:0;background:none;padding:0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
 #bAlerts .al button:hover{text-decoration-color:currentColor}
-#surv.flash .dh{animation:flash 1.2s}
+.dh.flash{animation:flash 1.2s}
 @keyframes flash{0%,60%{border-color:var(--yel)}}
 .top .lnk{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px}
@@ -326,13 +343,13 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
   <div class="wrap">
     <div id="bWarn"></div>
     <div class="dgrid">
-      <div><div class="dh"><h2>Aujourd’hui</h2><span id="dToday"></span></div><div id="capT"></div><div id="lToday"></div></div>
+      <div id="dSec"><div class="dh"><h2 id="dTitle">Aujourd’hui</h2><span><button type="button" class="lk back" id="dBack" data-day="" hidden>← aujourd’hui</button> <span id="dToday"></span></span></div><div id="capT"></div><div id="lToday"></div></div>
       <div id="surv"><div class="dh"><h2>À surveiller</h2></div><div id="bAlerts"></div></div>
     </div>
-    <div class="dh"><h2>Planning</h2><span id="dPlan"></span></div>
+    <div class="dh" id="planning"><h2>Planning</h2><span id="dPlan"></span></div>
     <div class="cols" id="cols"></div>
     <div class="dgrid">
-      <div><div class="dh"><h2>Avancement</h2><span>heures de travail restantes</span></div>
+      <div id="avance"><div class="dh"><h2>Avancement</h2><span>heures de travail restantes</span></div>
         <div id="chart"></div>
         <div class="legend"><span><i></i>réalisé</span><span><i class="p"></i>prévision</span></div></div>
     </div>
@@ -615,7 +632,7 @@ function render(){
   $('projSel').innerHTML=ps.map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc(p.nom)}${p.archive?' (terminé)':''}</option>`).join('');
   $('projSel').hidden=!inP||!ps.length;$('crumb').hidden=!inP;$('tabs').hidden=!inP;
   document.title=inP&&cp?cp.nom+' · HomeSoon':'HomeSoon';
-  $('s3').hidden=false;$('barL').textContent='';
+  $('s3').hidden=false;$('barL').textContent='';for(const id of['s1','s2','barL'])setGo($(id));
   const pl=v==='bord'?plan(cur):v==='accueil'?planAll():null;
   if(v==='accueil'){renderHome(pl);return}
   const rs=rooms(),all=tasks;
@@ -649,7 +666,7 @@ function render(){
 }
 
 /* ---------- Accueil : mes projets ---------- */
-function alertsOf(pl,list,achats,per){
+function alertsOf(pl,list,achats,per,each){
   const td=pl.td,out=[],lim=addD(td,per);
   for(const t of list){const r=pl.res.get(t.id);if(!r)continue;
     if(t.date&&t.date<td)out.push({k:'r',l:'En retard',t,txt:`prévue le ${fmtD(t.date)}`,o:0});
@@ -658,7 +675,8 @@ function alertsOf(pl,list,achats,per){
     if(r.st==='horizon')out.push({k:'',l:'Pas planifiée',t,txt:'pas assez de disponibilités dans les 2 ans à venir',o:4});
     if(r.st==='nodispo')out.push({k:'',l:'Pas planifiée',t,txt:'aucune disponibilité réglée',o:4});}
   const sd=list.filter(t=>(pl.res.get(t.id)||{}).st==='sansduree');
-  if(sd.length)out.push({k:'',l:'Sans durée',t:sd[0],txt:sd.length>1?`et ${sd.length-1} autre${sd.length>2?'s':''} : ajoute une durée pour les planifier`:'ajoute une durée pour la planifier',o:5});
+  if(each)for(const t of sd)out.push({k:'',l:'Sans durée',t,txt:'ajoute une durée pour la planifier',o:5});
+  else if(sd.length)out.push({k:'',l:'Sans durée',t:sd[0],txt:sd.length>1?`et ${sd.length-1} autre${sd.length>2?'s':''} : ajoute une durée pour les planifier`:'ajoute une durée pour la planifier',o:5});
   for(const a of achats){if(a.fait||a.sa==='recu')continue;
     if(a.sa==='commande'&&a.liv&&a.liv<td)out.push({k:'r',l:'Livraison',t:a,txt:`en retard (prévue le ${fmtD(a.liv)})`,o:2});
     else if(a.sa==='commande'&&a.liv&&a.liv<lim)out.push({k:'y',l:'Livraison',t:a,txt:`prévue ${a.liv===td?'aujourd’hui':'le '+fmtJ(a.liv)}`,o:3});}
@@ -668,7 +686,7 @@ function alertHTML(al,withProj,max,ed){
   if(!al.length)return'<p class="empty" style="padding:16px 0">Rien à signaler.</p>';
   const pn=id=>(projects.find(p=>p.id===id)||{}).nom||'';
   return'<ul class="al">'+al.slice(0,max).map(a=>`<li><b class="${a.k}">${esc(a.l)}</b><span>${ed?`<button type="button" data-ed="${esc(a.t.id)}" title="Ouvrir la tâche">${esc(a.t.titre)}</button>`:esc(a.t.titre)} <small>· ${esc(a.txt)}${withProj?' · '+esc(pn(a.t.projet)):' · '+esc(a.t.piece||'')}</small></span></li>`).join('')
-    +(al.length>max?`<li><span><small>et ${al.length-max} autre${al.length-max>1?'s':''}…</small></span></li>`:'')+'</ul>';
+    +(al.length>max?`<li><span><small>${ed?`<button type="button" data-allal>Voir les ${al.length-max} autre${al.length-max>1?'s':''}</button>`:`et ${al.length-max} autre${al.length-max>1?'s':''}…`}</small></span></li>`:'')+'</ul>';
 }
 function dispoBanner(){
   if(!canWrite)return'';
@@ -708,6 +726,7 @@ const FK='hs_filtres';
 let fb={pers:'',per:'7',room:'',cat:'',show:''};
 try{Object.assign(fb,JSON.parse(LS.get(FK)||'{}'))}catch(e){}
 const saveFb=()=>LS.set(FK,JSON.stringify(fb));
+let alAll=false,selD=''; /* liste d'alertes dépliée ; jour affiché en détail (vide = aujourd'hui) */
 function renderBord(pl){
   const {res,days,td,ry,P}=pl,per=Number(fb.per)||7;
   const rs=rooms(),cats=[...new Set(tasks.map(t=>t.cat).filter(c=>c&&c!=='Achat'))].sort();
@@ -735,36 +754,41 @@ function renderBord(pl){
   $('bar').style.width=s.p+'%';$('bar').classList.remove('over');$('barL').textContent=`${s.p} % du travail fait · ${s.done} / ${s.n} tâches`;
   $('rest').textContent=hh(wk);$('l2').textContent='prévues ces 7 jours';
   $('cnt').textContent=ry.ok?Math.round(ry.r*100)+' %':'–';$('l3').textContent='rythme réel sur 14 jours';$('s3').hidden=!ry.ok;
+  for(const[id,go,tip]of[['s1','avance','Voir la courbe d’avancement'],['s2','planning','Voir le planning']])setGo($(id),go,tip);setGo($('barL'),'taches','Voir la liste des tâches');
   $('bWarn').innerHTML=dispoBanner();
   /* Une même tâche répartie entre plusieurs personnes le même jour = une seule ligne. */
   const group=it=>{const m=new Map();for(const x of it){let g=m.get(x.t.id);if(!g){g={t:x.t,parts:[],h:0,late:x.late,fix:x.fix};m.set(x.t.id,g)}
     const p=g.parts.find(p=>p.who===x.who);if(p)p.h+=x.h;else g.parts.push({who:x.who,h:x.h});g.h+=x.h}return[...m.values()]};
   const whos=(g,s)=>`<span class="whs">${g.parts.map(p=>`<span class="wh">${badge(p.who,s)} ${hh(p.h)}</span>`).join('')}</span>`;
   const gauge=(u,c,col)=>`<div class="gauge"><i class="${u>c+.01?'over':''}" style="width:${c?Math.min(100,u/c*100):0}%${col&&u<=c+.01?';background:'+col:''}"></i></div>`;
+  const roomBtn=n=>`<button type="button" class="lk" data-goroom="${esc(n)}" title="Voir toutes les tâches de la pièce">${esc(n)}</button>`;
   const line=g=>{const t=g.t,dn=!!t.fait,lbl=dn?'Remettre à faire':'Marquer la tâche entière comme faite';let meta;
-    if(dn){const p=personOf(t),h=num(t.hr)||mid(t);meta=`${p?`<span class="wh">${badge(p.nom)} ${hh(h)}</span>`:`<span>${hh(h)}</span>`}<span>${esc(t.piece)}</span><span>fait aujourd’hui</span>`}
+    if(dn){const p=personOf(t),h=num(t.hr)||mid(t);meta=`${p?`<span class="wh">${badge(p.nom)} ${hh(h)}</span>`:`<span>${hh(h)}</span>`}${roomBtn(t.piece)}<span>fait ${t.faitLe===td?'aujourd’hui':'le '+fmtD(t.faitLe)}</span>`}
     else{const r=res.get(t.id),nd=new Set(r.parts.map(p=>p.d)).size;
-      meta=`${whos(g)}<span>${esc(t.piece)}</span>${r.h>g.h+.05?`<span>tâche de ${hh(r.h)}${nd>1?` étalée sur ${nd} jours`:''}</span>`:''}${g.late?`<span class="late">en retard · ${fmtD(t.date)}</span>`:g.fix?'<span>date fixe</span>':''}`}
+      meta=`${whos(g)}${roomBtn(t.piece)}${r.h>g.h+.05?`<span>tâche de ${hh(r.h)}${nd>1?` étalée sur ${nd} jours`:''}</span>`:''}${g.late?`<span class="late">en retard · ${fmtD(t.date)}</span>`:g.fix?'<span>date fixe</span>':''}`}
     return`<div class="task row${dn?' done':''}"><button class="ck" data-ck="${esc(t.id)}" aria-pressed="${dn}" aria-label="${lbl} : ${esc(t.titre)}" title="${lbl}" ${canWrite?'':'disabled'}><span></span></button><div><div class="tt">${esc(t.titre)}</div><div class="meta">${meta}</div></div><button class="ed" data-ed="${esc(t.id)}" aria-label="Modifier : ${esc(t.titre)}" ${canWrite?'':'hidden'}>✎</button></div>`};
   /* Aujourd'hui : groupé par pièce (ordre des listes), avec ce qui a déjà été fait aujourd'hui, barré, en bas. */
-  {const it=dayItems(td),u=it.reduce((a,x)=>a+x.h,0),c=capD(td);
+  if(selD&&(selD<=td||selD>addD(td,per)))selD='';
+  {const day=selD||td,it=dayItems(day),u=it.reduce((a,x)=>a+x.h,0),c=capD(day);
+    $('dTitle').textContent=day===td?'Aujourd’hui':day===addD(td,1)?'Demain':fmtJ(day).replace(/^./,m=>m.toUpperCase());
+    $('dBack').hidden=day===td;
     const po=t=>num(t.pieceOrdre)*1e4+num(t.ordre);
     const gs=group(it).sort((a,b)=>(b.late-a.late)||po(a.t)-po(b.t));
-    const dn=W.filter(t=>t.fait&&t.faitLe===td&&isWork(t)&&(!fb.pers||(personOf(t)||{}).nom===fb.pers)).map(t=>({t,parts:[],h:0}));
-    $('dToday').textContent=fmtJ(td)+' · '+hh(u)+' prévues / '+hh(c)+' dispo';
+    const dn=W.filter(t=>t.fait&&t.faitLe===day&&isWork(t)&&(!fb.pers||(personOf(t)||{}).nom===fb.pers)).map(t=>({t,parts:[],h:0}));
+    $('dToday').textContent=(day===td||day===addD(td,1)?fmtJ(day)+' · ':'')+hh(u)+' prévues / '+hh(c)+' dispo';
     const PP=fb.pers?P.filter(p=>p.nom===fb.pers):P;
-    $('capT').innerHTML=PP.length>1||fb.pers?`<div class="capt">${PP.map(p=>{const pu=it.filter(x=>x.who===p.nom).reduce((a,x)=>a+x.h,0),pc=capOf(p,td)*ry.r;
-      return`${badge(p.nom)}${gauge(pu,pc,colOf(p.nom))}<b>${hh(pu)} <small>/ ${hh(pc)}</small></b>`}).join('')}</div>`:'';
-    $('lToday').innerHTML=gs.map(line).join('')+dn.map(line).join('')||`<p class="empty" style="padding:16px 0">${c?'Rien de prévu.':'Pas de disponibilité aujourd’hui.'}</p>`}
+    $('capT').innerHTML=PP.length>1||fb.pers?`<div class="capt">${PP.map(p=>{const pu=it.filter(x=>x.who===p.nom).reduce((a,x)=>a+x.h,0),pc=capOf(p,day)*ry.r,on=fb.pers===p.nom;
+      return`<button type="button" class="caprow" data-fp="${on?'':esc(p.nom)}" aria-pressed="${on}" title="${on?'Revoir tout le monde':'Ne voir que '+esc(p.nom)}">${badge(p.nom)}${gauge(pu,pc,colOf(p.nom))}<b>${hh(pu)} <small>/ ${hh(pc)}</small></b></button>`}).join('')}</div>`:'';
+    $('lToday').innerHTML=gs.map(line).join('')+dn.map(line).join('')||`<p class="empty" style="padding:16px 0">${c?'Rien de prévu.':'Pas de disponibilité ce jour-là.'}</p>`}
   /* planning, à partir de demain (aujourd'hui est juste au-dessus) */
   let tot=0;
   $('cols').innerHTML=[...Array(per)].map((_,i)=>{const d=addD(td,i+1),it=dayItems(d),u=it.reduce((a,x)=>a+x.h,0),c=capD(d);tot+=u;
-    return`<div class="col${wd(d)>4?' we':''}"><h3>${i===0?'Demain':esc(fmtJ(d))}<small>${hh(u)} / ${hh(c)}</small></h3>${gauge(u,c)}`+
-      (group(it).map(g=>`<div class="chipT${g.late?' late':g.fix?' fix':''}"><b>${esc(g.t.titre)}</b><span>${esc(g.t.piece)}</span> ${whos(g,true)}</div>`).join('')||`<span class="rest">${c?'libre':'repos'}</span>`)+`</div>`}).join('');
+    return`<div class="col${wd(d)>4?' we':''}${selD===d?' sel':''}"><button type="button" class="colh" data-day="${d}" aria-pressed="${selD===d}" title="${selD===d?'Revenir à aujourd’hui':'Voir ce jour en détail'}"><h3>${i===0?'Demain':esc(fmtJ(d))}<small>${hh(u)} / ${hh(c)}</small></h3>${gauge(u,c)}</button>`+
+      (group(it).map(g=>`<button type="button" class="chipT${g.late?' late':g.fix?' fix':''}" data-ed="${esc(g.t.id)}" title="Ouvrir la tâche"><b>${esc(g.t.titre)}</b><span>${esc(g.t.piece)}</span> ${whos(g,true)}</button>`).join('')||`<span class="rest">${c?'libre':'repos'}</span>`)+`</div>`}).join('');
   $('dPlan').textContent='à partir de demain · '+hh(tot)+' prévues sur '+per+' jours'+(pl.cal.n>=2&&Math.abs(pl.cal.g-1)>.05?` · durées corrigées ×${String(Math.round(pl.cal.g*10)/10).replace('.',',')} d’après vos temps réels`:'');
   /* alertes */
   const ach=tasks.filter(t=>isAchat(t)&&(!fb.room||t.piece===fb.room));
-  $('bAlerts').innerHTML=alertHTML(alertsOf(pl,todo,fb.cat||fb.pers||fb.show?[]:ach,per),false,10,canWrite);
+  $('bAlerts').innerHTML=alertHTML(alertsOf(pl,todo,fb.cat||fb.pers||fb.show?[]:ach,per,true),false,alAll?999:8,canWrite);
   /* courbe */
   $('chart').innerHTML=chartSVG(pl,W,dayItems);
 }
@@ -881,17 +905,29 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.sa!==undefined){if(!canWrite)return;const t=all.find(x=>x.id===b.dataset.id);if(!t||(t.sa||'')===b.dataset.sa)return;const nx={sa:b.dataset.sa};
     if(t.cat==='Achat'){nx.fait=b.dataset.sa==='recu';nx.faitLe=nx.fait?today():''}
     change(t,nx,'« '+t.titre+' » : '+ST[b.dataset.sa].toLowerCase())}
-  else if(b.dataset.surv!==undefined){const el=$('surv'),ft=document.querySelector('.ftools'),off=getComputedStyle(ft).position==='sticky'?ft.offsetHeight:0;scrollTo({top:el.getBoundingClientRect().top+scrollY-off-12,behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+  else if(b.dataset.surv!==undefined)goTo('surv');
+  else if(b.dataset.allal!==undefined){alAll=true;render()}
+  else if(b.dataset.goroom!==undefined){st.room=b.dataset.goroom;st.s='todo';document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='todo'));location.hash='#taches'}
+  else if(b.dataset.day!==undefined){selD=b.dataset.day===selD?'':b.dataset.day;render();if(selD||b.id==='dBack')goTo('dSec')}
   else if(b.dataset.fp!==undefined){fb.pers=b.dataset.fp;saveFb();render()}
   else if(b.dataset.popen){setCur(b.dataset.popen);location.hash='#bord'}
   else if(b.dataset.dispo!==undefined)openDispo();
   else if(b.dataset.pedit)openPDlg(b.dataset.pedit);
   else if(b.dataset.ed)openDlg(b.dataset.ed);
 });
-/* Toute la ligne d'une tâche coche la case (le crayon et les liens gardent leur rôle). */
-document.addEventListener('click',e=>{if(e.target.closest('button,a,input,select'))return;const r=e.target.closest('.task.row');if(r&&!getSelection().toString()){const k=r.querySelector('.ck');if(k&&!k.disabled)k.click()}});
+/* Cliquer sur une tâche l'ouvre ; la case à cocher et les liens gardent leur rôle. */
+document.addEventListener('click',e=>{if(e.target.closest('button,a,input,select'))return;
+  const r=e.target.closest('.task.row');if(r&&!getSelection().toString()){const k=r.querySelector('.ed');if(k&&!k.hidden)k.click();return}
+  const g=e.target.closest('[data-go]');if(g)goTo(g.dataset.go)});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g&&e.target===g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goTo(g.dataset.go)}});
 $('fMore').addEventListener('click',()=>{const o=$('fPanel').hidden;$('fPanel').hidden=!o;$('fMore').setAttribute('aria-expanded',o)});
 document.addEventListener('click',e=>{if(e.target.closest('button'))return;const c=e.target.closest('[data-card]');if(c){setCur(c.dataset.card);location.hash='#bord'}});
+/* Aller à une section du tableau de bord (sous la barre de filtres collante), ou à la liste des tâches. */
+function goTo(id){if(id==='taches'){location.hash='#taches';return}
+  const el=$(id);if(!el)return;const ft=document.querySelector('.ftools'),off=getComputedStyle(ft).position==='sticky'?ft.offsetHeight:0;
+  scrollTo({top:el.getBoundingClientRect().top+scrollY-off-12,behavior:'smooth'});
+  const f=el.matches('.dh')?el:el.querySelector('.dh')||el;f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}
+function setGo(el,go,tip){if(go){el.dataset.go=go;el.title=tip;el.tabIndex=0;el.setAttribute('role','button')}else{delete el.dataset.go;el.removeAttribute('title');el.removeAttribute('tabindex');el.removeAttribute('role')}}
 /* Menu compte : se ferme après un choix, en cliquant ailleurs ou avec Échap. */
 $('acct').addEventListener('click',e=>{if(e.target.closest('.menu button'))$('acct').open=false});
 document.addEventListener('click',e=>{if($('acct').open&&!$('acct').contains(e.target))$('acct').open=false});
