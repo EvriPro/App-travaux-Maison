@@ -369,7 +369,7 @@ button.gh:hover{background:light-dark(#f4f3ef,#1a1a19)}
 .gc.we{background:light-dark(#f6f5f1,#1a1a19)}.gc.past{background:light-dark(#f2f1ed,#191918)}.gc.td{background:light-dark(#fbf7ef,#24211b)}
 .gb{margin:3px 2px;border:0;border-radius:5px;padding:4px 7px;text-align:left;color:#fff;font-size:13px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;min-height:34px;z-index:1;position:relative;align-self:start}
 .gb:hover{filter:brightness(1.1)}
-.gb[data-drag]{cursor:grab}
+.gb[data-drag]{cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .gc.drop{background:light-dark(#f1e6d2,#3a3122)!important;box-shadow:inset 0 0 0 2px var(--yel)}
 .gc[title]{cursor:copy}
@@ -399,7 +399,7 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
       <div class="seg" role="group" aria-label="Une ligne par"><button type="button" data-gg="who">Par personne</button><button type="button" data-gg="room">Par pièce</button></div>
     </div>
     <div class="gwrap"><div class="gantt" id="gantt"></div></div>
-    <div class="legend plleg"><span><i class="a"></i>tâche prévue (couleur de la personne)</span><span><i class="f"></i>date imposée</span><span><i class="r"></i>en retard</span><span><i class="d"></i>faite</span><span>📌 placée à la main</span><span>En haut de chaque jour : heures prévues / heures possibles. Glisse une tâche pour la déplacer (autre jour, autre personne). Clique sur une tâche pour l’ouvrir, sur une case vide pour ajouter une tâche, sur un jour pour le voir en détail.</span></div>
+    <div class="legend plleg"><span><i class="a"></i>tâche prévue (couleur de la personne)</span><span><i class="f"></i>date imposée</span><span><i class="r"></i>en retard</span><span><i class="d"></i>faite</span><span>📌 placée à la main</span><span>En haut de chaque jour : heures prévues / heures possibles. Glisse une tâche pour la déplacer (autre jour, autre personne) ; sur téléphone, appuie longuement dessus puis glisse. Clique sur une tâche pour l’ouvrir, sur une case vide pour ajouter une tâche, sur un jour pour le voir en détail.</span></div>
     <p class="plhint">Le planning se remplit tout seul, dans l’ordre des tâches de chaque pièce, selon les heures de chacun. Pour le changer : modifie une tâche, l’ordre des pièces ou les heures de chacun dans l’onglet <a href="#reglages">⚙ Réglages</a>.</p>
     <div class="dgrid">
       <div id="dSec"><div class="dh"><h2 id="dTitle">Aujourd’hui</h2><span><button type="button" class="lk back" id="dBack" data-day="" hidden>← aujourd’hui</button> <span id="dToday"></span></span></div><div id="capT"></div><div id="lToday"></div></div>
@@ -900,26 +900,41 @@ let gOff=0; /* décalage en périodes depuis la période qui contient aujourd'hu
 const gg=()=>LS.get('hs_gg')==='room'?'room':'who';
 /* Glisser-déposer dans le planning (souris) : la tâche commence le jour visé, et change de personne
    (ou de pièce) si on la pose sur une autre ligne. Écrit seulement au lâcher, avec « Annuler ». */
-let gDrag=null,gNoClick=false;
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('.gb[data-drag]');if(!b||e.button!==0||e.pointerType==='touch')return;
-  gDrag={b,id:b.dataset.gt,x:e.clientX,y:e.clientY,on:false,cell:null,gh:null}});
-document.addEventListener('pointermove',e=>{if(!gDrag)return;const g=gDrag;
-  if(!g.on){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<6)return;g.on=true;const r=g.b.getBoundingClientRect();
-    g.gh=g.b.cloneNode(true);Object.assign(g.gh.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:Math.min(r.width,240)+'px',margin:0,opacity:.85,pointerEvents:'none',zIndex:50,boxShadow:'0 6px 20px #0005'});
-    g.ox=e.clientX-r.left;g.oy=e.clientY-r.top;document.body.appendChild(g.gh);g.b.style.opacity=.35;document.body.classList.add('gdrag')}
-  g.gh.style.left=e.clientX-g.ox+'px';g.gh.style.top=e.clientY-g.oy+'px';
-  const c=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('gc'));
-  if(g.cell&&g.cell!==c)g.cell.classList.remove('drop');g.cell=c&&c.dataset.gd>=today()?c:null;if(g.cell)g.cell.classList.add('drop')});
-document.addEventListener('pointerup',()=>{const g=gDrag;gDrag=null;if(!g||!g.on)return;
-  g.gh.remove();g.b.style.opacity='';document.body.classList.remove('gdrag');if(g.cell)g.cell.classList.remove('drop');
-  gNoClick=true;setTimeout(()=>gNoClick=false,0);
+let gDrag=null,gNoClick=false,gPress=null;
+function gStart(g,x,y){g.on=true;const r=g.b.getBoundingClientRect();
+  g.gh=g.b.cloneNode(true);Object.assign(g.gh.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:Math.min(r.width,240)+'px',margin:0,opacity:.85,pointerEvents:'none',zIndex:50,boxShadow:'0 6px 20px #0005'});
+  g.ox=Math.min(x-r.left,120);g.oy=y-r.top;document.body.appendChild(g.gh);g.b.style.opacity=.35;document.body.classList.add('gdrag')}
+function gMove(g,x,y){g.gh.style.left=x-g.ox+'px';g.gh.style.top=y-g.oy+'px';
+  const c=document.elementsFromPoint(x,y).find(el=>el.classList&&el.classList.contains('gc'));
+  if(g.cell&&g.cell!==c)g.cell.classList.remove('drop');g.cell=c&&c.dataset.gd>=today()?c:null;if(g.cell)g.cell.classList.add('drop');
+  /* défilement automatique du planning près des bords */
+  const w=document.querySelector('.gwrap'),r=w.getBoundingClientRect();if(x>r.right-40)w.scrollLeft+=12;else if(x<r.left+190)w.scrollLeft-=12}
+function gEnd(g){g.gh.remove();g.b.style.opacity='';document.body.classList.remove('gdrag');if(g.cell)g.cell.classList.remove('drop');
+  gNoClick=true;setTimeout(()=>gNoClick=false,400);
   const t=all.find(x=>x.id===g.id);if(!t||!g.cell)return;const d=g.cell.dataset.gd,k=g.cell.dataset.gk,nx={};
   if(t.date)nx.date=d;else if(t.debut!==d)nx.debut=d;
   if(gg()==='who'){if(k&&norm(k)!==norm(t.qui))nx.qui=k}else if(k&&k!==t.piece){nx.piece=k;const same=tasks.find(x=>x.piece===k);if(same)nx.pieceOrdre=num(same.pieceOrdre)}
   if(t.date&&nx.date===t.date)delete nx.date;
   if(!Object.keys(nx).length)return;
   const parts=[nx.date?'le '+fmtJ(d):nx.debut?'à partir du '+fmtJ(d):'',nx.qui?'pour '+nx.qui:'',nx.piece?'dans '+nx.piece:''].filter(Boolean).join(', ');
-  change(t,nx,`« ${t.titre} » déplacée ${parts}`)});
+  change(t,nx,`« ${t.titre} » déplacée ${parts}`)}
+/* Souris / stylet : on glisse directement. */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.gb[data-drag]');if(!b||e.button!==0||e.pointerType==='touch')return;
+  gDrag={b,id:b.dataset.gt,x:e.clientX,y:e.clientY,on:false,cell:null}});
+document.addEventListener('pointermove',e=>{const g=gDrag;if(!g)return;
+  if(!g.on){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<6)return;gStart(g,e.clientX,e.clientY)}gMove(g,e.clientX,e.clientY)});
+document.addEventListener('pointerup',()=>{const g=gDrag;gDrag=null;if(g&&g.on)gEnd(g)});
+/* Doigt (téléphone, tablette) : appui long sur la barre, puis on glisse. Un glissement rapide fait défiler normalement. */
+document.addEventListener('touchstart',e=>{const b=e.target.closest('.gb[data-drag]');if(!b||e.touches.length>1)return;const p=e.touches[0];
+  const g={b,id:b.dataset.gt,x:p.clientX,y:p.clientY,on:false,cell:null};
+  g.tm=setTimeout(()=>{gPress=g;gStart(g,g.x,g.y);gMove(g,g.x,g.y);if(navigator.vibrate)navigator.vibrate(15)},350);gPress={wait:g}},{passive:true});
+document.addEventListener('touchmove',e=>{if(!gPress)return;const p=e.touches[0];
+  if(gPress.wait){const g=gPress.wait;if(Math.hypot(p.clientX-g.x,p.clientY-g.y)>8){clearTimeout(g.tm);gPress=null}return}
+  e.preventDefault();gMove(gPress,p.clientX,p.clientY)},{passive:false});
+document.addEventListener('touchend',e=>{if(!gPress)return;if(gPress.wait){clearTimeout(gPress.wait.tm);gPress=null;return}
+  const g=gPress;gPress=null;e.preventDefault();gEnd(g)},{passive:false});
+document.addEventListener('touchcancel',()=>{if(!gPress)return;if(gPress.wait)clearTimeout(gPress.wait.tm);else{const g=gPress;g.cell=null;gEnd(g)}gPress=null});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.gb[data-drag]'))e.preventDefault()});
 document.addEventListener('click',e=>{if(gNoClick&&e.target.closest('.gb')){e.stopPropagation();e.preventDefault()}},true);
 /* Clic sur une case vide (aujourd'hui ou après) : nouvelle tâche ce jour-là, pour cette personne / pièce. */
 document.addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c||!canWrite||c.dataset.gd<today())return;
@@ -970,7 +985,7 @@ function ganttHTML({td,per,P,W,dayItems,capD,ry,gauge}){
     h+=ds.map((d,i)=>`<div class="gc${d<td?' past':d===td?' td':wd(d)>4?' we':''}" data-gd="${d}" data-gk="${esc(k)}" style="grid-column:${i+2};grid-row:${row}/span ${L}"${d>=td&&canWrite?` title="Clique pour ajouter une tâche ici"`:''}></div>`).join('');
     for(const sg of segs){const col=sg.done?'#9a978f':colOf(g==='who'?k:([...sg.who.keys()][0]||''));
       const sub=g==='who'?sg.t.piece:[...sg.who.entries()].map(([w,x])=>`${w.slice(0,2)} ${hh(x)}`).join(' · ');
-      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}${!sg.done&&sg.t.debut?' pin':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · date imposée':sg.t.debut?' · à partir du '+fmtJ(sg.t.debut):''}${sg.done||!canWrite?'':' — glisse pour déplacer'}">${!sg.done&&(sg.t.debut||sg.fix)?'📌 ':''}${esc(sg.t.titre)}<small>${hh(sg.h)}${sub?' · '+esc(sub):''}</small></button>`}
+      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}${!sg.done&&sg.t.debut?' pin':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · date imposée':sg.t.debut?' · à partir du '+fmtJ(sg.t.debut):''}${sg.done||!canWrite?'':' — glisse pour déplacer (appui long sur téléphone)'}">${!sg.done&&(sg.t.debut||sg.fix)?'📌 ':''}${esc(sg.t.titre)}<small>${hh(sg.h)}${sub?' · '+esc(sub):''}</small></button>`}
     h+=`<div class="gsp" style="grid-row:${row+L-1};grid-column:2"></div>`;
     row+=L;
   }
