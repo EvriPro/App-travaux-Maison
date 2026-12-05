@@ -269,6 +269,9 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 @media(max-width:600px){.st3{width:100%}.st3 button{flex:1}}
 </style>
 <section class="wrap" id="vAchats" hidden>
+  <div class="guide" id="bVide"><p><b>Le budget se remplit tout seul.</b> Chaque fourniture notée dans une tâche et chaque travail confié à un artisan arrive ici, avec son prix, et l’app te dit quoi commander et quand.</p>
+    <p>Le plus simple pour commencer : ajoute une pièce à partir d’une liste toute prête. Les quantités et des prix indicatifs sont déjà remplis, tu les corrigeras avec tes vrais prix.</p>
+    <button type="button" class="add" data-newroom2>+ Ajouter une pièce</button></div>
   <div class="bud">
     <div class="kpi"><small>Plafond de budget (€)</small><input id="plafond" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 15000" aria-label="Plafond de budget en euros"></div>
     <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small>Budget probable</small><b id="kEst">–</b><small id="kEstS" class="ksub"></small></div>
@@ -476,6 +479,17 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .pcard em{font-style:normal;font-weight:600}.pcard .amb{color:var(--amb)}.pcard .red{color:var(--red)}
 .pcard.add2{border-style:dashed;justify-content:center;align-items:center;color:var(--mute);font-weight:600}.pcard.add2 small{font-weight:400}
 .tplv ul{margin:0;padding:10px 14px 10px 30px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;display:grid;gap:3px;font-size:15px;color:var(--ink)}
+.frm>.full{grid-column:1/-1}
+.rmq{display:grid;gap:8px;background:var(--bg);border-radius:8px;padding:10px 12px}.rmq label{grid-template-columns:minmax(150px,38%) 1fr;align-items:center;color:var(--ink)}
+.rmq .qn{display:flex;align-items:center;gap:6px}.rmq .qn input{width:90px}.rmq select,.rmq input{min-width:0}
+@media(max-width:600px){.rmq label{grid-template-columns:1fr}}.etph .lk{text-decoration:underline}.rmsum{margin:0;font-size:15px}.rmsum:empty{display:none}
+#vAchats:not(.vide)>#bVide,#vAchats.vide>:not(#bVide){display:none}
+.regav{margin-top:18px}.regav>summary{min-height:52px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;cursor:pointer;font-weight:600;font-size:18px}.regav>summary small{font-weight:400;font-size:14px;color:var(--mute)}
+.aide{background:var(--bg);border-left:3px solid var(--yel);border-radius:6px;padding:8px 12px;font-size:14px;line-height:1.45}.aide p{margin:0}.aide p+p{margin-top:6px}.aide b{display:block;font-size:13px}
+.aided summary::before,.nxa summary::before,.regav>summary::before{content:'▸';display:inline-block;transition:transform .15s;color:var(--mute)}
+.aided[open] summary::before,.nxa[open] summary::before,.regav[open]>summary::before{transform:rotate(90deg)}
+.aided summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}.aided summary small{color:var(--mute)}.aided .aide{margin-top:4px}
+.nxa{margin-top:10px;font-size:14px}.nxa summary{cursor:pointer;color:var(--mute);min-height:32px;display:flex;align-items:center;gap:6px}.nxa .aide{margin-top:4px}
 .tplv small{color:var(--mute)}.tplv .ach,.lt .ach{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--amb);border:1px solid currentColor;border-radius:4px;padding:0 5px}
 .legend i.p{background:repeating-linear-gradient(90deg,var(--yel) 0 5px,transparent 5px 8px)}
 </style>
@@ -526,24 +540,8 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 <section class="wrap" id="vReg" hidden>
   <h2 class="h3" style="margin-top:0">Réglages du chantier</h2>
   <p class="intro">Ce qu’on règle une fois au début, et qu’on revient changer quand ça bouge. Le tableau de bord et le planning s’en servent.</p>
-  <form id="sFrm" class="frm regf">
-    <h2><span class="num">1</span>Le chantier</h2>
-    <label class="full">Nom du chantier<input id="sNom" required maxlength="60"></label>
-    <label>Plafond de budget (€, facultatif)<input id="sPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
-    <label>Marge pour les imprévus (%)<input id="sMarge" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="10"></label>
-    <label class="chk full"><input type="checkbox" id="sArch"> Chantier terminé (le ranger dans les archives)</label>
-    <p class="hint" id="sHint"></p>
-    <div class="acts"><button type="button" class="del" id="sDel">Supprimer le chantier</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le chantier</button></div>
-  </form>
-  <form id="rFrm" class="frm regf">
-    <h2><span class="num">2</span>Les pièces</h2>
-    <p class="hint">Une pièce apparaît dès qu’une tâche y est rattachée (champ « Pièce » d’une tâche). Ici, tu peux la renommer et changer l’ordre avec les flèches : le planning suit cet ordre. Donner à une pièce le nom d’une autre les fusionne.</p>
-    <div class="full rlist" id="rList"></div>
-    <p class="hint" id="rMsg"></p>
-    <div class="acts"><button type="button" id="rCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les pièces</button></div>
-  </form>
   <form id="dFrm" class="frm regf">
-    <h2><span class="num">3</span>Les personnes et leurs heures</h2>
+    <h2><span class="num">1</span>Les personnes et leurs heures</h2>
     <p class="hint">Les personnes et les heures que chacune compte <b>vraiment</b> passer sur ses chantiers, pour une semaine normale (pas tout son temps libre). <b>Ces heures valent pour tous tes chantiers</b> : l’app les partage entre eux, le chantier le plus haut dans « Mes chantiers » d’abord. La semaine qui vient est planifiée avec ces heures ; au-delà, l’app les ajuste selon ce que chacun fait réellement.</p>
     <div class="dtab"><table><thead><tr><th style="text-align:left">Personne</th><th>lun</th><th>mar</th><th>mer</th><th>jeu</th><th>ven</th><th>sam</th><th>dim</th><th></th></tr></thead><tbody id="dRows"></tbody></table>
       <button type="button" class="addr" id="dAddP">+ Personne</button></div>
@@ -554,14 +552,32 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
     <p class="hint" id="dMsg"></p>
     <div class="acts"><button type="button" id="dCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les personnes</button></div>
   </form>
+  <form id="sFrm" class="frm regf">
+    <h2><span class="num">2</span>Le chantier</h2>
+    <label class="full">Nom du chantier<input id="sNom" required maxlength="60"></label>
+    <label>Plafond de budget (€, facultatif)<input id="sPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
+    <label>Marge pour les imprévus (%)<input id="sMarge" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="10"></label>
+    <label class="chk full"><input type="checkbox" id="sArch"> Chantier terminé (le ranger dans les archives)</label>
+    <p class="hint" id="sHint"></p>
+    <div class="acts"><button type="button" class="del" id="sDel">Supprimer le chantier</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le chantier</button></div>
+  </form>
+  <details class="regav" id="regAv"><summary>Réglages avancés <small>Ordre et noms des pièces, étapes du chantier. Les valeurs proposées conviennent dans la plupart des cas.</small></summary>
+  <form id="rFrm" class="frm regf">
+    <h2><span class="num">3</span>Les pièces</h2>
+    <p class="hint">Une pièce apparaît dès qu’une tâche y est rattachée (champ « Pièce » d’une tâche). Ici, tu peux la renommer et changer l’ordre avec les flèches : le planning suit cet ordre. Donner à une pièce le nom d’une autre les fusionne.</p>
+    <div class="full rlist" id="rList"></div>
+    <p class="hint" id="rMsg"></p>
+    <div class="acts"><button type="button" id="rCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les pièces</button></div>
+  </form>
   <form id="eFrm" class="frm regf">
     <h2><span class="num">4</span>Les étapes du chantier</h2>
-    <p class="hint">Dans chaque pièce, les étapes se suivent dans cet ordre : une tâche commence après la fin des étapes du dessus. L’étape d’une tâche vient de sa catégorie. Renomme, change l’ordre, ajoute une étape, ou range une catégorie dans une autre étape.</p>
+    <p class="hint">Dans chaque pièce, les étapes se suivent dans cet ordre : une tâche commence après la fin des étapes du dessus. Chaque étape regroupe des types de travaux, que l’app reconnaît dans le titre des tâches. Renomme, change l’ordre, ajoute une étape, ou range un type de travaux dans une autre étape.</p>
     <div class="elist" id="eList"></div>
     <div class="eorph" id="eOrph"></div>
     <p class="hint" id="eMsg"></p>
     <div class="acts"><button type="button" id="eAdd">+ Étape</button><button type="button" id="eReset">Revenir aux étapes proposées</button><button type="button" id="eCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les étapes</button></div>
   </form>
+  </details>
 </section>
 
 <style>
@@ -661,7 +677,8 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <label class="full">Ce qu’il faut faire<input id="fTitre" required placeholder="ex. Peindre le plafond"></label>
     <label>Pièce<input id="fPiece" list="dlPieces" required placeholder="ex. Salon"></label>
     <label>Personne<select id="fQui"></select></label>
-    <label class="full">Catégorie<input id="fCat" list="dlCats" placeholder="ex. Carrelage" autocomplete="off"></label>
+    <input type="hidden" id="fCat">
+    <details class="full aided" id="fAide" hidden><summary>Comment s’y prendre ? <small>conseils pour débutant</small></summary><div class="aide" id="fAideT"></div></details>
     <p class="hint full etph" id="fEtp"></p>
     <div class="full four" id="fFour"><span class="flbl">Fournitures <small>(ce qu’il faut acheter pour cette tâche)</small></span>
       <div class="fourl" id="fFourL"></div>
@@ -672,7 +689,8 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
       <label>Au plus<input id="fMax" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex. 5"></label>
       <p class="hint full">Pas d’idée ? Laisse vide : l’app compte 2 h en attendant. Si tu sais exactement, mets deux fois le même chiffre.</p>
     </fieldset>
-    <details class="full more" id="fMoreD"><summary>Plus de détails <small>(jour fixé, achat, prix, note…)</small></summary><div class="moreg">
+    <details class="full more" id="fMoreD"><summary>Plus d’options <small>(étape, jour fixé, prix, note…)</small></summary><div class="moreg">
+    <label class="full">Étape<select id="fEtpS"></select></label>
     <label>Le jour où ça doit être fait <small>(facultatif : toute la tâche ce jour-là)</small><input id="fDate" type="date"></label>
     <label>Pas avant le <small>(facultatif)</small><input id="fDebut" type="date"></label>
     <label class="full">Temps réellement passé (h) <small>(une fois faite)</small><input id="fHr" type="number" min="0" step="0.5" inputmode="decimal"></label>
@@ -753,8 +771,10 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <h2>Nouvelle pièce</h2>
     <label class="full">Nom de la pièce<input id="rmNom" required maxlength="40" placeholder="ex. Salle de bain de l’étage"></label>
     <label class="full">Partir d’une liste toute prête<select id="rmTpl"></select></label>
+    <div class="full rmq" id="rmQ" hidden></div>
+    <p class="full rmsum" id="rmSum"></p>
     <div class="full tplv" id="rmPrev"></div>
-    <p class="hint full">Les durées sont des estimations moyennes : tu pourras tout modifier, supprimer ou compléter ensuite.</p>
+    <p class="hint full">Durées comptées pour un débutant, prix indicatifs moyens : tu pourras tout modifier, supprimer ou compléter ensuite.</p>
     <div class="acts"><button type="button" id="rmCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Créer la pièce</button></div>
   </form>
 </dialog>
@@ -823,6 +843,7 @@ const etpC=new Map();
    (« Finition », « Gyproc / finition »…) et on prend l'étape où se trouve la catégorie proposée correspondante. */
 const etapeOf=t=>{if(!t||!t.cat||t.cat==='Achat')return -1;const pid=t.projet||cur,k=pid+'|'+t.cat;
   if(!etpC.has(k)){const E=etapes(pid),find=c=>E.findIndex(e=>e.cats.some(x=>catKey(x)===catKey(c)));let i=find(t.cat);
+    if(i<0)i=E.findIndex(e=>catKey(e.n)===catKey(t.cat));
     if(i<0){const m=catMatch(t.cat);if(m)i=find(m.c)}etpC.set(k,i)}return etpC.get(k)};
 const guessCat=titre=>{const m=catMatch(titre);return m&&m!==null?m.c:''};
 const rooms=()=>{const m=new Map();for(const t of tasks){const r=m.get(t.piece)||{n:t.piece,o:num(t.pieceOrdre),list:[]};r.o=Math.min(r.o,num(t.pieceOrdre));r.list.push(t);m.set(t.piece,r)}return[...m.values()].sort((a,b)=>a.o-b.o||String(a.n).localeCompare(b.n))};
@@ -1062,31 +1083,155 @@ function render(){
   if(qaFocus){const i=[...$('list').querySelectorAll('.qadd')].find(x=>x.dataset.qadd===qaFocus);qaFocus='';if(i)i.focus()}
 }
 /* ---------- Modèles de pièces ---------- */
-/* [titre, catégorie, min h, max h, achat attendu (titre)] ; une ligne « Achat » crée un achat. */
+/* Chaque modèle pose quelques questions et en déduit les tâches (durées pour un débutant), les fournitures
+   (quantités, prix indicatifs) et ce qui est confié à un artisan. Une ligne : {k:clé d'aide, t:titre, c:catégorie,
+   h:[min,max] heures, a:[clés des fournitures attendues], pe:prix estimé, art:artisan}. Les prix sont des moyennes
+   indicatives (milieu de gamme), à corriger avec les vrais devis. */
+const rH=x=>x<4?Math.max(.5,Math.round(x*2)/2):Math.round(x);
+const H=(a,b)=>[rH(a),rH(Math.max(a,b))];
+const eu=x=>Math.round(x/10)*10;
+const geo=s=>{const per=4*Math.sqrt(s);return{per,murs:Math.max(0,per*2.5-2)}}; /* pièce à peu près carrée, 2,5 m sous plafond, une porte */
+const qte=s=>Math.max(1,Math.ceil(s));
 const TPL={
-  sdb:{n:'Salle de bain',t:[['Démolir l’existant','Démolition',4,8],['Carrelage et colle','Achat'],['Meuble vasque et robinetterie','Achat'],['Douche (receveur, paroi, mitigeur)','Achat'],['Plomberie : arrivées et évacuations','Plomberie',6,10],['Électricité : prises et éclairage','Électricité',3,5],['Ragréage du sol','Sols',3,5],['Étanchéité sous carrelage','Carrelage',2,3],['Poser le carrelage','Carrelage',8,14,'Carrelage et colle'],['Faire les joints','Carrelage',2,4],['Installer la douche','Sanitaires',3,5,'Douche (receveur, paroi, mitigeur)'],['Installer le meuble vasque','Sanitaires',2,4,'Meuble vasque et robinetterie'],['Peinture','Peinture',4,6]]},
-  cuis:{n:'Cuisine',t:[['Démonter l’ancienne cuisine','Démolition',3,6],['Électricité : prises et éclairage','Électricité',4,8],['Plomberie : eau et évacuation','Plomberie',2,4],['Meubles de cuisine','Achat'],['Plan de travail','Achat'],['Électroménager','Achat'],['Monter les meubles','Menuiserie',8,12,'Meubles de cuisine'],['Poser le plan de travail','Menuiserie',3,5,'Plan de travail'],['Installer l’électroménager','Équipements',2,3,'Électroménager'],['Poser la crédence','Équipements',3,5],['Peinture','Peinture',4,6]]},
-  ch:{n:'Chambre ou salon',t:[['Préparer les murs : reboucher, poncer','Peinture',4,8],['Peinture','Achat'],['Peindre le plafond','Peinture',3,5,'Peinture'],['Peindre les murs','Peinture',6,10,'Peinture'],['Revêtement de sol','Achat'],['Poser le sol','Sols',6,10,'Revêtement de sol'],['Poser les plinthes','Menuiserie',2,4],['Électricité : prises et interrupteurs','Électricité',2,4]]},
-  wc:{n:'WC',t:[['Démonter l’ancien WC','Démolition',1,2],['WC suspendu et bâti','Achat'],['Plomberie','Plomberie',2,4],['Installer le bâti et le WC','Sanitaires',3,5,'WC suspendu et bâti'],['Carrelage ou peinture','Peinture',4,6]]},
-  peint:{n:'Peinture seule',t:[['Peinture','Achat'],['Protéger et préparer','Peinture',2,4],['Peindre le plafond','Peinture',3,5,'Peinture'],['Peindre les murs','Peinture',5,8,'Peinture']]}
+  sdb:{n:'Salle de bain',q:[['s','Surface au sol','n',5,'m²'],['eq','Ce que tu installes','c','douche',[['douche','Une douche (receveur + paroi)'],['bain','Une baignoire'],['garde','Je garde l’existant']]],
+      ['mur','Carrelage aux murs','c','zone',[['zone','Autour de la douche ou de la baignoire'],['tout','Tous les murs, jusqu’au plafond'],['non','Aucun : murs peints']]],
+      ['art','Ce que tu confies à un artisan','c','rien',[['rien','Rien, je fais tout'],['plomb','La plomberie'],['plca','La plomberie et le carrelage']]]],
+    t:a=>{const s=a.s,g=geo(s),mz=a.mur==='tout'?g.murs:a.mur==='zone'&&a.eq!=='garde'?5:a.mur==='zone'?4:0,T=s+mz,pt=Math.max(0,g.murs-mz)+s,
+      pl=a.art!=='rien',ca=a.art==='plca',neuf=a.eq!=='garde';
+      return[{k:'demol',t:'Démolir l’existant',c:'Démolition',h:H(Math.max(3,s*.8),Math.max(6,s*1.5))},
+        {k:'a_carr',t:`Carrelage ${qte(T*1.1)} m² (chute comprise), colle et joints`,c:'Achat',pe:eu(T*1.1*38)},
+        {k:'a_vasque',t:'Meuble vasque et robinetterie',c:'Achat',pe:400},
+        ...(neuf?[{k:a.eq==='bain'?'a_bain':'a_douche',t:a.eq==='bain'?'Baignoire, tablier et mitigeur':'Douche : receveur, paroi et mitigeur',c:'Achat',pe:a.eq==='bain'?450:600}]:[]),
+        {k:'a_plomb',t:'Tuyaux, raccords et évacuations',c:'Achat',pe:150},
+        {k:'a_elec',t:'Prises, interrupteurs et éclairage étanche',c:'Achat',pe:120},
+        {k:'plomb',t:'Plomberie : arrivées et évacuations',c:'Plomberie',h:pl?[6,10]:neuf?[6,10]:[2,4],a:['a_plomb'],art:pl,pe:pl?(neuf?1200:500):0},
+        {k:'elec',t:'Électricité : prises et éclairage',c:'Électricité',h:[3,5],a:['a_elec']},
+        {k:'ragr',t:'Ragréage du sol',c:'Sols',h:H(Math.max(2,s*.3),Math.max(3,s*.5))},
+        {k:'etanch',t:'Étanchéité sous carrelage',c:'Carrelage',h:H(2,Math.max(3,mz*.3)),a:['a_carr']},
+        {k:'carr',t:'Poser le carrelage',c:'Carrelage',h:H(T*.8,T*1.3),a:['a_carr'],art:ca,pe:ca?eu(T*45):0},
+        {k:'joints',t:'Faire les joints',c:'Carrelage',h:H(Math.max(2,T*.15),Math.max(3,T*.25)),art:ca},
+        ...(neuf?[{k:a.eq==='bain'?'bain':'douche',t:a.eq==='bain'?'Installer la baignoire':'Installer la douche',c:'Sanitaires',h:a.eq==='bain'?[4,6]:[3,5],a:[a.eq==='bain'?'a_bain':'a_douche'],art:pl}]:[]),
+        {k:'vasque',t:'Installer le meuble vasque',c:'Sanitaires',h:[2,4],a:['a_vasque']},
+        ...(pt>1?[{k:'a_peint',t:`Peinture pièce humide ${qte(pt*2/10)} L (sous-couche comprise)`,c:'Achat',pe:eu(Math.max(40,pt*2/10*14))},
+          {k:'peint',t:'Peinture',c:'Peinture',h:H(Math.max(3,pt*.12),Math.max(4,pt*.2)),a:['a_peint']}]:[]),
+        {k:'silic',t:'Joints silicone et finitions',c:'Finitions',h:[1,2]}]}},
+  cuis:{n:'Cuisine',q:[['ml','Longueur des meubles bas','n',3,'m'],['em','Électroménager neuf','c','oui',[['oui','Oui (four, plaque, hotte, frigo, lave-vaisselle)'],['non','Non, je garde le mien']]],
+      ['mont','Qui monte les meubles','c','moi',[['moi','Moi'],['art','Un cuisiniste ou un artisan']]]],
+    t:a=>{const m=a.ml,ar=a.mont==='art';
+      return[{k:'demont',t:'Démonter l’ancienne cuisine',c:'Démolition',h:H(Math.max(2,m),Math.max(4,m*2))},
+        {k:'a_elec',t:'Prises, câbles et éclairage',c:'Achat',pe:100},
+        {k:'elec',t:'Électricité : prises et éclairage',c:'Électricité',h:[4,8],a:['a_elec']},
+        {k:'plomb',t:'Plomberie : eau et évacuation',c:'Plomberie',h:[2,4]},
+        {k:'a_meubles',t:`Meubles de cuisine (${m} m)`,c:'Achat',pe:eu(m*450)},
+        {k:'a_plan',t:`Plan de travail ${qte(m)} m`,c:'Achat',pe:eu(qte(m)*120)},
+        ...(a.em==='oui'?[{k:'a_em',t:'Électroménager',c:'Achat',pe:1500}]:[]),
+        {k:'a_cred',t:`Crédence ${qte(m)} m`,c:'Achat',pe:eu(qte(m)*60)},
+        {k:'meubles',t:'Monter les meubles',c:'Menuiserie',h:H(m*2.5,m*4),a:['a_meubles'],art:ar,pe:ar?eu(m*250):0},
+        {k:'plan',t:'Poser le plan de travail',c:'Menuiserie',h:H(3+m*.3,5+m*.5),a:['a_plan'],art:ar},
+        ...(a.em==='oui'?[{k:'em',t:'Installer l’électroménager',c:'Équipements',h:[2,4],a:['a_em']}]:[]),
+        {k:'cred',t:'Poser la crédence',c:'Équipements',h:H(Math.max(2,m),Math.max(3,m*1.5)),a:['a_cred']},
+        {k:'peint',t:'Peinture',c:'Peinture',h:[4,6]}]}},
+  ch:{n:'Chambre ou salon',q:[['s','Surface au sol','n',12,'m²'],['etat','État des murs','c','bon',[['bon','Bon : quelques trous à reboucher'],['abime','Abîmé : fissures, vieux papier peint']]],
+      ['sol','Le sol','c','neuf',[['neuf','Nouveau sol (stratifié ou vinyle à clipser)'],['garde','Je garde le sol']]],['plaf','Peindre le plafond','c','oui',[['oui','Oui'],['non','Non']]]],
+    t:a=>{const s=a.s,g=geo(s),ab=a.etat==='abime',pa=g.murs+(a.plaf==='oui'?s:0);
+      return[{k:'prep',t:'Préparer les murs : reboucher, poncer',c:'Peinture',h:H(g.murs*(ab?.15:.07),g.murs*(ab?.3:.12)),a:ab?['a_enduit']:[]},
+        ...(ab?[{k:'a_enduit',t:'Enduit de rebouchage et de lissage, abrasifs',c:'Achat',pe:60}]:[]),
+        {k:'a_peint',t:`Peinture ${qte(pa*2/10)} L et sous-couche`,c:'Achat',pe:eu(Math.max(40,pa*2/10*12))},
+        ...(a.plaf==='oui'?[{k:'plaf',t:'Peindre le plafond',c:'Peinture',h:H(s*.25,s*.4),a:['a_peint']}]:[]),
+        {k:'murs',t:'Peindre les murs',c:'Peinture',h:H(g.murs*.12,g.murs*.2),a:['a_peint']},
+        ...(a.sol==='neuf'?[{k:'a_sol',t:`Sol ${qte(s*1.1)} m² (chute comprise) et sous-couche`,c:'Achat',pe:eu(s*1.1*28)},
+          {k:'a_plinthes',t:`Plinthes ${qte(g.per)} m`,c:'Achat',pe:eu(qte(g.per)*5)},
+          {k:'sol',t:'Poser le sol',c:'Sols',h:H(s*.5,s*.8),a:['a_sol']},
+          {k:'plinthes',t:'Poser les plinthes',c:'Menuiserie',h:H(g.per*.15,g.per*.25),a:['a_plinthes']}]:[]),
+        {k:'elec',t:'Électricité : prises et interrupteurs',c:'Électricité',h:[2,4]}]}},
+  wc:{n:'WC',q:[['type','Type de WC','c','susp',[['susp','Suspendu (avec bâti)'],['pose','Posé au sol']]],['mur','Les murs','c','peint',[['peint','Peinture'],['carr','Carrelage']]]],
+    t:a=>{const su=a.type==='susp',ca=a.mur==='carr';
+      return[{k:'demwc',t:'Démonter l’ancien WC',c:'Démolition',h:[1,2]},
+        {k:'a_wc',t:su?'WC suspendu et bâti':'WC à poser',c:'Achat',pe:su?350:180},
+        ...(su?[{k:'a_habil',t:'Plaques hydrofuges pour habiller le bâti',c:'Achat',pe:40}]:[]),
+        {k:'plomb',t:'Plomberie',c:'Plomberie',h:su?[2,4]:[1,2]},
+        {k:su?'bati':'wcpose',t:su?'Installer le bâti et le WC':'Poser le WC',c:'Sanitaires',h:su?[5,8]:[2,3],a:su?['a_wc','a_habil']:['a_wc']},
+        ca?{k:'a_carr',t:'Carrelage 7 m², colle et joints',c:'Achat',pe:eu(7*38)}:{k:'a_peint',t:'Peinture pièce humide 2 L',c:'Achat',pe:40},
+        ca?{k:'carr',t:'Poser le carrelage',c:'Carrelage',h:[6,10],a:['a_carr']}:{k:'peint',t:'Peinture',c:'Peinture',h:[3,5],a:['a_peint']}]}},
+  peint:{n:'Peinture seule',q:[['s','Surface au sol de la pièce','n',12,'m²'],['etat','État des murs','c','bon',[['bon','Bon : quelques trous à reboucher'],['abime','Abîmé : fissures, vieux papier peint']]],['plaf','Peindre le plafond','c','oui',[['oui','Oui'],['non','Non']]]],
+    t:a=>{const s=a.s,g=geo(s),ab=a.etat==='abime',pa=g.murs+(a.plaf==='oui'?s:0);
+      return[{k:'a_peint',t:`Peinture ${qte(pa*2/10)} L et sous-couche`,c:'Achat',pe:eu(Math.max(40,pa*2/10*12))},
+        {k:'prot',t:'Protéger et préparer',c:'Peinture',h:H(Math.max(2,g.murs*(ab?.15:.05)),Math.max(3,g.murs*(ab?.3:.1)))},
+        ...(a.plaf==='oui'?[{k:'plaf',t:'Peindre le plafond',c:'Peinture',h:H(s*.25,s*.4),a:['a_peint']}]:[]),
+        {k:'murs',t:'Peindre les murs',c:'Peinture',h:H(g.murs*.12,g.murs*.2),a:['a_peint']}]}}
 };
+/* Réponses aux questions du modèle choisi */
+function tplAns(x){const a={};for(const[k,,ty,def]of x.q){const e=document.querySelector(`#rmQ [data-q="${k}"]`);a[k]=ty==='n'?(num(e&&e.value)>0?Math.min(200,num(e.value)):def):(e&&e.value)||def}return a}
 function openRoomDlg(){if(!canWrite)return;$('rmNom').value='';
-  $('rmTpl').innerHTML='<option value="">Pièce vide (je liste moi-même)</option>'+Object.entries(TPL).map(([k,x])=>`<option value="${k}">${esc(x.n)} — ${x.t.filter(r=>r[1]!=='Achat').length} tâches, ${x.t.filter(r=>r[1]==='Achat').length} achats</option>`).join('');
-  drawTpl();$('roomDlg').showModal();$('rmNom').focus()}
-function drawTpl(){const x=TPL[$('rmTpl').value];$('rmPrev').innerHTML=x?'<ul>'+x.t.map(r=>`<li>${r[1]==='Achat'?'<span class="ach">Achat</span> ':''}${esc(r[0])}${r[2]?` <small>${fmtH(r[2],r[3])}</small>`:''}</li>`).join('')+'</ul>':''}
-$('rmTpl').addEventListener('change',()=>{drawTpl();const x=TPL[$('rmTpl').value];if(x&&!$('rmNom').value.trim())$('rmNom').value=x.n.replace(' ou salon','')});
+  $('rmTpl').innerHTML='<option value="">Pièce vide (je liste moi-même)</option>'+Object.entries(TPL).map(([k,x])=>`<option value="${k}">${esc(x.n)}</option>`).join('');
+  drawQ();$('roomDlg').showModal();$('rmNom').focus()}
+function drawQ(){const x=TPL[$('rmTpl').value];
+  $('rmQ').innerHTML=x?x.q.map(([k,l,ty,def,o])=>`<label>${esc(l)}${ty==='n'?`<span class="qn"><input data-q="${k}" type="number" min="1" step="1" inputmode="decimal" value="${def}"> ${o}</span>`
+    :`<select data-q="${k}">${o.map(([v,t])=>`<option value="${v}" ${v===def?'selected':''}>${esc(t)}</option>`).join('')}</select>`}</label>`).join(''):'';
+  $('rmQ').hidden=!x;drawTpl()}
+function drawTpl(){const x=TPL[$('rmTpl').value];if(!x){$('rmPrev').innerHTML='';$('rmSum').textContent='';return}
+  const r=x.t(tplAns(x)),w=r.filter(l=>l.c!=='Achat'),mn=w.filter(l=>!l.art).reduce((s,l)=>s+l.h[0],0),mx=w.filter(l=>!l.art).reduce((s,l)=>s+l.h[1],0),
+    eur0=r.reduce((s,l)=>s+num(l.pe),0),art=w.filter(l=>l.art).length;
+  $('rmPrev').innerHTML='<ul>'+r.map(l=>`<li>${l.c==='Achat'?'<span class="ach">Achat</span> ':''}${esc(l.t)}${l.art?' <span class="ach">Artisan</span>':''}${l.c!=='Achat'&&!l.art?` <small>${fmtH(l.h[0],l.h[1])}</small>`:''}${l.pe?` <small>≈ ${eur(l.pe)}</small>`:''}</li>`).join('')+'</ul>';
+  $('rmSum').innerHTML=`<b>${w.length} tâches</b>${mx?`, ${fmtH(mn,mx)} de travail pour toi`:''}${art?` (+ ${art} chez un artisan)`:''} · <b>budget indicatif ≈ ${eur(eur0)}</b>`}
+$('rmTpl').addEventListener('change',()=>{drawQ();const x=TPL[$('rmTpl').value];if(x&&!$('rmNom').value.trim())$('rmNom').value=x.n.replace(' ou salon','')});
+$('rmQ').addEventListener('input',drawTpl);$('rmQ').addEventListener('change',drawTpl);
 $('rmCancel').addEventListener('click',()=>$('roomDlg').close());
 $('roomFrm').addEventListener('submit',async e=>{e.preventDefault();const nom=$('rmNom').value.trim();if(!nom)return;
   if(rooms().some(x=>norm(x.n)===norm(nom))){alertMsg('Cette pièce existe déjà.');return}
   const x=TPL[$('rmTpl').value],po=Math.max(0,...tasks.map(t=>num(t.pieceOrdre)))+1;
   $('roomDlg').close();
   if(!x){pieceOpen=nom;render();openDlg(null,{piece:nom});return}
-  const ids={},list=[];x.t.forEach((r,i)=>{if(r[1]==='Achat')ids[r[0]]=newId('t')});
-  x.t.forEach((r,i)=>{const ach=r[1]==='Achat',id=ach?ids[r[0]]:newId('t');
-    list.push({id,projet:cur,piece:nom,pieceOrdre:po,titre:r[0],cat:r[1],min:ach?0:r[2],max:ach?0:r[3],qui:'',date:'',debut:'',note:'',hr:0,attend:r[4]?ids[r[4]]||'':'',attends:r[4]&&ids[r[4]]?[ids[r[4]]]:[],mag:'',sa:'',pe:0,pp:0,liv:'',fait:false,faitLe:'',ordre:i+1})});
+  const r=x.t(tplAns(x)),ids={},list=[];for(const l of r)ids[l.k]=newId('t');
+  r.forEach((l,i)=>{const ach=l.c==='Achat',att=(l.a||[]).map(k=>ids[k]).filter(Boolean);
+    list.push({id:ids[l.k],projet:cur,piece:nom,pieceOrdre:po,titre:l.t,cat:l.c,min:ach?0:l.h[0],max:ach?0:l.h[1],qui:'',art:!!l.art,aide:l.k,date:'',debut:'',note:'',hr:0,attend:att[0]||'',attends:att,mag:'',sa:'',pe:num(l.pe),pp:0,liv:'',fait:false,faitLe:'',ordre:i+1})});
   all.push(...list);pieceOpen=nom;render();
-  if(await writeMany(list))toast(`« ${nom} » créée avec ${list.length} lignes — ajuste ce qui ne te correspond pas`,async()=>{all=all.filter(t=>!list.includes(t));render();for(const t of list)await write(t.id,null,true)});
+  if(await writeMany(list))toast(`« ${nom} » créée : ${list.filter(t=>t.cat!=='Achat').length} tâches et ${list.filter(t=>t.cat==='Achat').length} achats avec des prix indicatifs — ajuste ce qui ne te correspond pas`,async()=>{all=all.filter(t=>!list.includes(t));render();for(const t of list)await write(t.id,null,true)});
   else{all=all.filter(t=>!list.includes(t));render()}});
+/* ---------- Aide pour débutant : comment s'y prendre, piège classique ---------- */
+/* Clé : t.aide (tâches créées par un modèle) ; sinon le titre exact d'une tâche de modèle. */
+const AIDE={
+  demol:['Coupe l’eau et l’électricité de la pièce avant de commencer. Gants, lunettes, masque, et des sacs à gravats solides : prévois une benne ou des allers-retours à la déchetterie.','Casser un tuyau ou une gaine cachés dans le mur : repère leur passage avant de taper.'],
+  demont:['Coupe l’eau et l’électricité, vide les meubles, puis démonte du haut vers le bas : meubles hauts, plan de travail, meubles bas.','Laisser un tuyau ouvert : bouche les arrivées et l’évacuation dès que l’évier est enlevé.'],
+  demwc:['Coupe l’eau, vide la chasse et la cuvette (éponge), dévisse, puis bouche l’évacuation avec un chiffon pour bloquer les odeurs.','Oublier les seaux et la serpillière : il reste toujours de l’eau.'],
+  plomb:['Fais un plan de ce qui va où (arrivées, évacuations, hauteurs) avant d’acheter. Le multicouche à sertir ou à visser est le plus simple pour un débutant.','Une pente d’évacuation trop faible : vise environ 1 à 3 cm par mètre. Teste l’étanchéité avant de refermer quoi que ce soit.'],
+  elec:['Coupe le disjoncteur et vérifie l’absence de courant avec un testeur. Dans une salle de bain, les zones autour de la douche ont des règles strictes (protection, distances).','Travailler sans couper au tableau. Si tu doutes, fais vérifier par un électricien : c’est aussi une question d’assurance.'],
+  ragr:['Primaire d’accrochage la veille, puis ragréage versé d’un coup et étalé à la lisseuse. Compte un jour de séchage avant de marcher dessus, plus avant de carreler.','Préparer trop de mélange : il prend en 20 à 30 minutes. Travaille par sacs.'],
+  etanch:['Applique le kit d’étanchéité (souvent deux couches avec une bande d’angle) au sol et sur les murs de la zone de douche, en remontant d’au moins 10 cm.','Oublier les angles et les traversées de tuyaux : c’est là que l’eau passe.'],
+  carr:['Commence par tracer un axe au milieu de la pièce et pose à sec une rangée pour voir les coupes. Colle étalée au peigne, sur le sol et au dos des grands carreaux. Débutant : compte environ 1 m² par heure.','Vérifie le niveau à chaque rang. Une erreur se rattrape tout de suite, pas le lendemain.'],
+  joints:['Attends au moins 24 h après la pose. Mélange le joint, remplis en diagonale avec une raclette, puis nettoie à l’éponge humide bien essorée, par petites zones.','Laisser sécher le voile de joint sur les carreaux : nettoie dans l’heure.'],
+  douche:['Pose le receveur de niveau sur un lit de mortier ou des pieds réglables, raccorde la bonde, teste à l’eau avant de fixer la paroi.','Une bonde mal serrée : la fuite ne se voit qu’une fois tout refermé. Teste longtemps.'],
+  bain:['Mets la baignoire de niveau sur ses pieds, raccorde vidage et trop-plein, remplis-la pour tester, puis fais le joint silicone baignoire pleine.','Faire le silicone baignoire vide : il se déchire dès qu’on la remplit.'],
+  vasque:['Fixe le meuble au mur (chevilles adaptées au mur), puis la vasque, le robinet et le siphon. Joint silicone en dernier.','Percer sans vérifier les tuyaux et câbles dans le mur.'],
+  peint:['Protège le sol, scotche les bords, une sous-couche puis deux couches. Dans une pièce humide, prends une peinture spéciale pièces humides.','Repeindre trop tôt : respecte le temps de séchage écrit sur le pot.'],
+  silic:['Nettoie et sèche bien, scotche de chaque côté, pose le cordon d’un geste, lisse au doigt mouillé d’eau savonneuse, retire le scotch tout de suite.','Silicone sur un support humide ou poussiéreux : il moisit ou se décolle.'],
+  meubles:['Monte d’abord tous les caissons, puis trace une ligne de niveau au mur. Pose les meubles bas d’un coin vers l’autre, en réglant les pieds, puis les meubles hauts.','Fixer les meubles hauts sur un mur creux sans chevilles adaptées.'],
+  plan:['Mesure deux fois, découpe la vasque et la plaque au gabarit fourni, protège les découpes avec du silicone ou du vernis.','Couper du mauvais côté : avec une scie sauteuse, on coupe le plan à l’envers pour ne pas faire éclater le dessus.'],
+  em:['Lis la notice d’encastrement de chaque appareil (aérations, prises). La plaque et le four ont souvent besoin d’une ligne électrique dédiée.','Brancher un four et une plaque sur la même prise.'],
+  cred:['Panneau ou carrelage, pose de bas en haut en partant du plan de travail, avec un petit jeu (cale) au-dessus du plan.','Oublier de découper la place des prises avant de coller.'],
+  prep:['Lessive les murs, rebouche les trous à l’enduit, laisse sécher, ponce, dépoussière. Un mur bien préparé, c’est la moitié du résultat.','Peindre sur un enduit pas sec ou pas poncé : chaque défaut se verra.'],
+  plaf:['Toujours le plafond avant les murs. Rouleau sur perche, bandes parallèles à la fenêtre, croisées puis lissées dans le sens de la lumière.','Peindre en plein soleil ou avec un rouleau qui sèche : traces garanties.'],
+  murs:['Commence par les angles et les bords au pinceau, puis le rouleau par bandes verticales, sans attendre que les bords sèchent.','Trop étirer la peinture pour économiser : deux couches bien chargées valent mieux.'],
+  sol:['Laisse les lames 48 h dans la pièce avant la pose. Sous-couche, première rangée contre le mur le plus droit, avec des cales de dilatation tout autour.','Coller les lames contre les murs : le sol gonfle et se soulève.'],
+  plinthes:['Coupe les angles à 45° avec une boîte à onglets, colle ou visse au mur, pas au sol.','Fixer la plinthe au sol flottant : il ne peut plus bouger.'],
+  bati:['Fixe le bâti au sol et au mur, de niveau et à la bonne hauteur, raccorde et teste la chasse avant d’habiller avec les plaques hydrofuges.','Habiller avant d’avoir testé : une fuite oblige à tout redémonter.'],
+  wcpose:['Raccorde l’évacuation avec une pipe adaptée, fixe la cuvette au sol, puis le réservoir et l’arrivée d’eau. Joint silicone autour du pied.','Serrer trop fort les vis de la cuvette : la céramique casse.'],
+  prot:['Vide la pièce ou regroupe les meubles au centre sous une bâche. Protège le sol, démonte les caches des prises, scotche les bords.','Un scotch bas de gamme qui arrache la peinture ou laisse passer.'],
+  a_carr:['Prends tout le carrelage du même lot (même numéro sur les cartons) et garde un carton de côté pour les réparations.','Acheter juste la surface : il faut 10 % de plus pour les coupes et la casse.'],
+  a_peint:['Une sous-couche, puis la peinture de finition. Mat pour les plafonds, velours ou satiné pour les murs qu’on lave.','Comparer au prix du pot plutôt qu’au rendement (m² par litre) écrit dessus.'],
+  a_sol:['Prends la surface plus 10 %, une sous-couche adaptée, et vérifie que tout vient du même lot.','Oublier les barres de seuil et les plinthes assorties.'],
+  a_meubles:['Fais un plan coté avec les arrivées d’eau, les prises et la fenêtre. Beaucoup de magasins le font gratuitement en ligne ou au comptoir.','Commander sans vérifier les délais : une cuisine peut mettre plusieurs semaines.'],
+  a_douche:['Vérifie la place de l’évacuation existante avant de choisir le receveur. Un receveur extra-plat demande souvent de rehausser ou d’encastrer.','Une paroi trop courte : l’eau finit par terre.'],
+  a_wc:['Mesure l’entraxe de l’évacuation et la place disponible. Un pack bâti complet évite les mauvaises surprises.','Oublier la plaque de commande, souvent vendue à part.']
+};
+const AIDE_T=(()=>{const m={[norm('Carrelage ou peinture')]:'peint'};
+  for(const x of Object.values(TPL)){const d={};for(const q of x.q)d[q[0]]=q[3];
+    const vs=[d,...x.q.filter(q=>q[2]==='c').flatMap(q=>q[4].map(o=>({...d,[q[0]]:o[0]})))];
+    for(const a of vs)for(const l of x.t(a))if(l.c!=='Achat'&&!m[norm(l.t)])m[norm(l.t)]=l.k}
+  return m})();
+const aideOf=t=>{const k=t&&(t.aide||AIDE_T[norm(t.titre||'')]);return k&&AIDE[k]?AIDE[k]:null};
+const aideHTML=a=>`<p><b>La méthode</b> ${esc(a[0])}</p><p><b>Piège classique</b> ${esc(a[1])}</p>`;
+function drawAide(t){const a=t&&t.id?aideOf(t):null;$('fAide').hidden=!a;$('fAide').open=false;$('fAideT').innerHTML=a?aideHTML(a):''}
 const alertMsg=m=>toast(m);
 
 /* ---------- Pièces ---------- */
@@ -1326,7 +1471,7 @@ function weekHTML(pl,f,W){
   $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}`+(n0?`
     <div class="nx"><div class="cps">${chipP(n0.t.piece)}<span class="chp mt">${ic('cal')}${dl(n0.d)}</span><span class="chp mt">${ic('clock')}${r0&&r0.est?'≈ 2 h (à estimer)':hh(r0?r0.h:mid(n0.t))}</span>${me?'':chipW(n0.who)}</div>
       <h3><button type="button" class="nxt" data-ed="${esc(n0.t.id)}" title="Ouvrir la tâche">${esc(n0.t.titre)}</button></h3>
-      <div class="nxb">${canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}" title="La tâche passe au jour suivant, le planning se recale">Pas maintenant</button><button type="button" data-bloque="${esc(n0.t.id)}">C’est bloqué</button>`:''}</div></div>
+      <div class="nxb">${canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}" title="La tâche passe au jour suivant, le planning se recale">Pas maintenant</button><button type="button" data-bloque="${esc(n0.t.id)}">C’est bloqué</button>`:''}</div>${(a=>a?`<details class="nxa"><summary>Comment s’y prendre ?</summary><div class="aide">${aideHTML(a)}</div></details>`:'')(aideOf(n0.t))}</div>
     ${nexts.length>1?`<p class="nxs">Ensuite : ${nexts.slice(1).map(n=>`<button type="button" class="lk" data-ed="${esc(n.t.id)}">${esc(n.t.titre)}</button> <small>(${dl(n.d)})</small>`).join(' · ')}</p>`:''}`
     :`<p class="empty" style="padding:12px 0">${W.some(t=>!t.fait)?'Rien de prévu prochainement. Vérifie les heures de chacun dans Réglages.':'Tout est fait. Bravo !'}</p>`);
   /* 2. La date de fin, qui se recale toute seule */
@@ -1474,6 +1619,7 @@ function ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,gauge,capP}){
 function renderAchats(rs){
   /* achats + travaux confiés à un artisan (leur coût fait partie du budget) */
   const items=tasks.filter(t=>isAchat(t)||t.art),td=today(),isDone=t=>t.art?!!t.fait:t.sa==='recu';
+  $('vAchats').classList.toggle('vide',!items.length);
   const B=budgetOf(cur),paid=B.paid,aPayer=B.prob-paid;
   const plafond=num((curProj()||{}).plafond);
   if(document.activeElement!==$('plafond'))$('plafond').value=plafond||'';
@@ -1685,7 +1831,8 @@ function openDlg(id,pre){
   set('fMag',t.mag);set('fSt',t.sa||'');set('fPe',num(t.pe)||'');set('fPp',num(t.pp)||'');set('fLiv',t.liv);set('fDel',num(t.del)||'');
   $('fMoreD').open=view()==='achats'||!!(t.date||t.debut||t.note||num(t.hr)||t.mag||t.sa||num(t.pe)||num(t.pp)||t.liv||t.cat==='Achat');
   $('fCtx').hidden=!id;if(id)$('fCtx').innerHTML=ctxHTML(t);
-  catAuto=!t.cat;etpHint(false);
+  catAuto=!t.cat;$('fEtpS').innerHTML='<option value="">Aucune : garde sa place dans la pièce</option>'+etapes(t.projet||cur).map((e,i)=>`<option value="e${i}">${i+1}. ${esc(e.n)}</option>`).join('')+'<option value="achat">C’est un achat (pas de temps de travail)</option>';
+  etpHint(false);drawAide(t);
   $('dlg').showModal();$('fTitre').focus();
 }
 /* Fournitures dans la fiche : liste à l'écran, enregistrée avec la tâche (les nouvelles deviennent des achats). */
@@ -1699,12 +1846,18 @@ $('fFourIn').addEventListener('change',addFour);
 $('fFourL').addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(b){fourD.splice(+b.dataset.fx,1);drawFour()}});
 /* Catégorie devinée pendant qu'on tape le titre, tant qu'on ne l'a pas choisie soi-même. */
 let catAuto=false;
-function etpHint(g){const c=$('fCat').value.trim(),e=c==='Achat'?-2:etapeOf({cat:c});
-  $('fEtp').innerHTML=!c?'Pas de catégorie : la tâche garde sa place dans l’ordre de la pièce.':e===-2?`${ic('achat')} C’est un achat : il ne prend pas de temps dans le planning.`
-    :e<0?'Pas d’étape reconnue pour cette catégorie : la tâche garde sa place dans l’ordre de la pièce.'
-    :`${g?'Devinée d’après le titre · ':''}Étape <b>${esc(etapeNom(e))}</b> : ${e?'après '+esc(etapeNom(e-1).toLowerCase()):'en premier'}${e<etapes().length-1?', avant '+esc(etapeNom(e+1).toLowerCase()):''}, dans la même pièce.`}
+function etpHint(g){const c=$('fCat').value.trim(),e=c==='Achat'?-2:etapeOf({cat:c}),ch=' <button type="button" class="lk" data-chetp>changer</button>';
+  $('fEtpS').value=e===-2?'achat':e>=0?'e'+e:'';
+  $('fEtp').innerHTML=e===-2?`${ic('achat')} C’est un achat : il ne prend pas de temps dans le planning.`+ch
+    :e<0?'Pas d’étape : la tâche garde sa place dans l’ordre de la pièce.'+ch
+    :`Étape <b>${esc(etapeNom(e))}</b>${g?' (devinée d’après le titre)':''} : ${e?'après '+esc(etapeNom(e-1).toLowerCase()):'en premier'}${e<etapes().length-1?', avant '+esc(etapeNom(e+1).toLowerCase()):''}, dans la même pièce.`+ch}
+/* L'étape choisie donne la catégorie enregistrée : on garde l'actuelle si elle est déjà dans cette étape, sinon celle devinée
+   d'après le titre si elle y est, sinon la première de l'étape (ou son nom). */
+function catPour(k){const c=$('fCat').value.trim();if(c&&c!=='Achat'&&etapeOf({cat:c})===k)return c;
+  const g=guessCat($('fTitre').value);if(g&&etapeOf({cat:g})===k)return g;const E=etapes()[k]||{};return(E.cats||[])[0]||E.n||''}
+$('fEtpS').addEventListener('change',()=>{const v=$('fEtpS').value;catAuto=false;$('fCat').value=v==='achat'?'Achat':v?catPour(+v.slice(1)):'';etpHint(false);drawFour()});
+$('fEtp').addEventListener('click',e=>{if(e.target.closest('[data-chetp]')){$('fMoreD').open=true;$('fEtpS').focus()}});
 $('fTitre').addEventListener('input',()=>{if(!catAuto)return;const g=guessCat($('fTitre').value);$('fCat').value=g;etpHint(!!g)});
-$('fCat').addEventListener('input',()=>{catAuto=!$('fCat').value.trim();etpHint(false);drawFour()});
 /* Où se trouve la tâche : chemin, ce qu'elle attend, quand elle est prévue, ce qu'elle débloque. */
 function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=[];
   L.push(`<div class="fpath">${esc(pr.nom||'')} › ${chipP(t.piece)}</div>`);
@@ -1762,7 +1915,7 @@ function drawEtapes(){const used=new Set(eDraft.flatMap(e=>e.cats.map(catKey)));
     return`<div class="erow"><div class="ehd"><span class="etn">${i+1}</span><input data-en="${i}" value="${esc(e.n)}" aria-label="Nom de l’étape ${i+1}" required>
       <button type="button" data-eup="${i}" ${i?'':'disabled'} aria-label="Monter">↑</button><button type="button" data-edn="${i}" ${i<eDraft.length-1?'':'disabled'} aria-label="Descendre">↓</button><button type="button" class="x" data-edel="${i}" aria-label="Supprimer l’étape ${esc(e.n)}">✕</button></div>
       <div class="ecats">${e.cats.map((c,j)=>`<span class="ecat">${esc(c)}<button type="button" data-ecx="${i}-${j}" aria-label="Retirer ${esc(c)}">×</button></span>`).join('')}
-      <input class="eadd" data-eadd="${i}" list="dlECats" placeholder="+ catégorie (Entrée)" aria-label="Ajouter une catégorie à ${esc(e.n)}">
+      <input class="eadd" data-eadd="${i}" list="dlECats" placeholder="+ type de travaux (Entrée)" aria-label="Ajouter un type de travaux à ${esc(e.n)}">
       <small>${nt?`${nt} tâche${nt>1?'s':''} à faire`:''}</small></div></div>`}).join('')
     +`<datalist id="dlECats">${all2.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
   const orph=[...new Set(tasks.filter(t=>t.cat&&t.cat!=='Achat'&&etapeOfDraft(t)<0).map(t=>t.cat))];

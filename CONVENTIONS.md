@@ -88,3 +88,8 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 ## Fournitures
 - Les fournitures d'une tâche se notent dans la tâche (bloc « Fournitures » de la fiche). Données : `t.attends[]` (l'ancien `t.attend` reste lu, jamais migré automatiquement). Lire via `besoins(t)` / `needs(t,aid)`.
 - Dans une pièce, elles s'affichent en pastilles sur la ligne de la tâche ; les achats reliés à aucune tâche vont dans « Autres achats ».
+
+## Débutant d'abord
+- Ce qu'un débutant n'a pas besoin de régler va sous « Plus d'options » (fiche) ou « Réglages avancés ». Un écran vide affiche une phrase et un bouton, jamais des tableaux vides.
+- À l'écran on parle d'**étape**, jamais de catégorie. La catégorie (`t.cat`) reste interne : choisir une étape enregistre une catégorie de cette étape (`catPour`).
+- Modèles de pièce (`TPL`) : questions → lignes `{k,t,c,h,a,pe,art}`. Durées pour un débutant, prix indicatifs. `t.aide` = clé dans `AIDE` (« la méthode » / « piège classique ») ; les anciennes tâches retrouvent leur aide par leur titre (`AIDE_T`).
