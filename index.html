@@ -34,13 +34,17 @@ button{cursor:pointer}
 .links button{height:36px;border:1px solid #ffffff30;background:none;color:#f3f1ea;border-radius:6px;padding:0 12px;font-size:14px}
 .links button:hover{background:#ffffff14}
 .hd{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
-.tabs{display:flex;gap:4px;background:#ffffff14;border-radius:8px;padding:4px}
+.brand{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#projSel{height:40px;max-width:min(320px,80vw);border:1px solid #ffffff40;background:#ffffff14;color:#f3f1ea;border-radius:6px;padding:0 10px;font-size:17px;font-weight:600}
+#projSel option{color:#1b1d1c;background:#fff}
+.tabs{display:flex;gap:4px;background:#ffffff14;border-radius:8px;padding:4px;overflow-x:auto;max-width:100%}
 .tabs a{color:#f3f1ea;text-decoration:none;padding:0 14px;height:40px;display:flex;align-items:center;border-radius:6px;font-weight:500;white-space:nowrap}
 .tabs a[aria-current=page]{background:var(--yel);color:#1b1d1c;font-weight:600}
 .rule i.over{background:repeating-linear-gradient(-45deg,#e5534b 0 14px,#c6392f 14px 28px)}
 
 /* écran de connexion */
-body.out .tabs,body.out .stats,body.out .rule,body.out .ticks,body.out .foot,body.out .tools,body.out main,body.out #vAchats{display:none!important}
+body.out .tabs,body.out #projSel,body.out .stats,body.out .rule,body.out .ticks,body.out .foot,body.out .tools,body.out main,body.out #vAchats,body.out #vProj{display:none!important}
+#login .lnk{height:auto;background:none;border:0;padding:0;margin-top:14px;color:var(--mute);text-decoration:underline;font-weight:400;font-size:15px}
 #login{padding:40px 0 80px}
 #login .box{max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px}
 #login h2{font-size:28px;margin-bottom:6px}
@@ -57,8 +61,8 @@ body.out .tabs,body.out .stats,body.out .rule,body.out .ticks,body.out .foot,bod
 
 <header class="top">
   <div class="wrap">
-    <div class="hd"><h1>HomeSoon</h1>
-    <nav class="tabs" aria-label="Vues"><a href="#taches" id="tabT">Tâches</a><a href="#achats" id="tabA">Achats &amp; budget</a></nav></div>
+    <div class="hd"><div class="brand"><h1>HomeSoon</h1><select id="projSel" aria-label="Projet affiché"></select></div>
+    <nav class="tabs" aria-label="Vues"><a href="#taches" id="tabT">Tâches</a><a href="#achats" id="tabA">Achats &amp; budget</a><a href="#projets" id="tabP">Projets</a></nav></div>
     <div class="stats">
       <div class="stat"><span class="big" id="pct">0 %</span><small id="l1">du travail estimé terminé</small></div>
       <div class="stat"><b id="rest">–</b><small id="l2">restant à faire</small></div>
@@ -66,18 +70,20 @@ body.out .tabs,body.out .stats,body.out .rule,body.out .ticks,body.out .foot,bod
     </div>
     <div class="rule" aria-hidden="true"><i id="bar" style="width:0"></i></div>
     <div class="ticks"><span>0</span><span>25 %</span><span>50 %</span><span>75 %</span><span>100 %</span></div>
-    <div class="foot"><div id="sync">Chargement…</div><div class="links"><button id="bExport">Exporter (CSV)</button><button id="bOut">Se déconnecter</button></div></div>
+    <div class="foot"><div id="sync">Chargement…</div><div class="links"><button id="bExport">Exporter (CSV)</button><button id="bPw">Mot de passe</button><button id="bOut">Se déconnecter</button></div></div>
   </div>
 </header>
 
 <section class="wrap" id="login" hidden>
   <div class="box">
     <h2>Connexion</h2>
-    <p>Saisis ton adresse e-mail. Tu recevras un lien de connexion, sans mot de passe.</p>
+    <p>Saisis ton adresse e-mail et ton mot de passe.</p>
     <form id="loginFrm">
       <input id="lEmail" type="email" required autocomplete="email" placeholder="prenom@exemple.be" aria-label="Adresse e-mail">
-      <button id="lBtn" type="submit">Recevoir le lien</button>
+      <input id="lPw" type="password" required autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe">
+      <button id="lBtn" type="submit">Se connecter</button>
     </form>
+    <button id="lLink" class="lnk" type="button">Recevoir plutôt un lien par e-mail</button>
     <div id="loginMsg" role="status"></div>
   </div>
 </section>
@@ -183,14 +189,43 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 </section>
 
 <style>
+#vProj{padding-top:22px;padding-bottom:80px}
+.ph{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.ph .h3{margin:0;border:0;padding:0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:14px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.pc.cur{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel)}
+.pch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pch h3{font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;margin:0;line-height:1.1}
+.pc .mini{max-width:none;flex:none}
+.pcs{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--mute)}
+.pcs b{color:var(--ink)}
+.pcs .late{color:var(--red);font-weight:600}
+.pcs .neg{color:var(--red);font-weight:600}
+.pc .open{height:42px;border:1px solid var(--line);border-radius:6px;background:none;font-weight:600}
+.pc.cur .open{background:var(--yel);color:#1b1d1c;border-color:var(--yel)}
+#vProj details{margin-top:28px}
+#vProj summary{cursor:pointer;font-weight:600;color:var(--mute);min-height:44px;display:flex;align-items:center}
+.frm .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;min-height:44px}
+.frm .chk input{width:22px;height:22px}
+.frm .hint{grid-column:1/-1;margin:0;color:var(--mute);font-size:14px;min-height:0}
+.frm .hint.err{color:var(--red)}
+</style>
+<section class="wrap" id="vProj" hidden>
+  <div class="ph"><div class="h3">Projets en cours</div><button class="add" id="addProj">+ Projet</button></div>
+  <div class="pgrid" id="pList"></div>
+  <details id="pArchWrap" hidden><summary>Projets terminés (<span id="pArchN">0</span>)</summary><div class="pgrid" id="pArch"></div></details>
+</section>
+
+<style>
 dialog{border:0;border-radius:10px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
-#frm{padding:20px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
-#frm h2{grid-column:1/-1;font-size:26px}
-#frm label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-#frm label.full{grid-column:1/-1}
-#frm input,#frm textarea,#frm select{height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px;font-size:16px;color:var(--ink)}
-#frm textarea{height:72px;padding:8px 10px;resize:vertical}
+.frm{padding:20px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.frm h2{grid-column:1/-1;font-size:26px}
+.frm label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.frm label.full{grid-column:1/-1}
+.frm input,.frm textarea,.frm select{height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px;font-size:16px;color:var(--ink)}
+.frm textarea{height:72px;padding:8px 10px;resize:vertical}
 .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .acts button{height:44px;border-radius:6px;padding:0 16px;border:1px solid var(--line);background:none}
 .acts .pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
@@ -198,13 +233,13 @@ dialog::backdrop{background:#0008}
 fieldset.fs{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 fieldset.fs legend{padding:0 6px;font-weight:600;font-size:14px}
 fieldset .full{grid-column:1/-1}
-@media(max-width:600px){#frm,fieldset.fs{grid-template-columns:1fr}}
+@media(max-width:600px){.frm,fieldset.fs{grid-template-columns:1fr}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 16px;display:none;gap:12px;align-items:center;z-index:20;max-width:92vw}
 .toast.on{display:flex}
 .toast button{height:40px;border:0;border-radius:6px;background:var(--yel);color:#1b1d1c;font-weight:600;padding:0 14px}
 </style>
 <dialog id="dlg">
-  <form id="frm">
+  <form id="frm" class="frm">
     <h2 id="dlgT">Tâche</h2>
     <label class="full">Tâche<input id="fTitre" required></label>
     <label>Pièce<input id="fPiece" list="dlPieces" required></label>
@@ -224,6 +259,25 @@ fieldset .full{grid-column:1/-1}
     <div class="acts"><button type="button" class="del" id="bDel">Supprimer</button><button type="button" id="bCancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
+<dialog id="pDlg">
+  <form id="pFrm" class="frm">
+    <h2 id="pDlgT">Projet</h2>
+    <label class="full">Nom du projet<input id="pNom" required maxlength="60" placeholder="ex. Salle de bain, Appartement Liège…"></label>
+    <label class="full">Plafond de budget (€, facultatif)<input id="pPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
+    <label class="chk full" id="pArchL"><input type="checkbox" id="pArchC"> Projet terminé (le ranger dans les archives)</label>
+    <p class="hint" id="pHint"></p>
+    <div class="acts"><button type="button" class="del" id="pDel">Supprimer</button><button type="button" id="pCancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
+<dialog id="pwDlg">
+  <form id="pwFrm" class="frm">
+    <h2>Changer mon mot de passe</h2>
+    <label class="full">Nouveau mot de passe<input id="pw1" type="password" minlength="6" required autocomplete="new-password"></label>
+    <label class="full">Confirme le mot de passe<input id="pw2" type="password" minlength="6" required autocomplete="new-password"></label>
+    <p class="hint" id="pwMsg" role="status"></p>
+    <div class="acts"><button type="button" id="pwCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
 <datalist id="dlPieces"></datalist><datalist id="dlCats"></datalist><datalist id="dlQui"></datalist><datalist id="dlMag"></datalist>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastB">Annuler</button></div>
 
@@ -238,7 +292,10 @@ const SUPABASE_KEY = 'sb_publishable_NEzMMKexYmIFF1j0--XcVQ_CxjOcXB0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?n:0};
-let tasks=[],sb=null,started=false,canWrite=false,plafond=0,st={s:'todo',room:'',cat:'',q:'',a:'open',g:'mag',aq:''},editId=null,undo=null,tmr=null,reloadT=null;
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const DEF='p1';
+let all=[],tasks=[],projects=[],cur=LS.get('hs_projet')||'',pEdit=null;
+let sb=null,started=false,canWrite=false,st={s:'todo',room:'',cat:'',q:'',a:'open',g:'mag',aq:''},editId=null,undo=null,tmr=null,reloadT=null;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtH=(a,b)=>{a=Math.round(a);b=Math.round(b);return a===b?a+' h':a+'–'+b+' h'};
 const fmtD=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'/'+m};
@@ -249,14 +306,35 @@ const mid=t=>(num(t.min)+num(t.max))/2;
 const isAchat=t=>t.cat==='Achat'||num(t.pe)>0||num(t.pp)>0;
 const prevu=t=>num(t.pp)>0?num(t.pp):num(t.pe);
 const ST={'':'À acheter',commande:'Commandé',recu:'Reçu'};
-const view=()=>location.hash==='#achats'?'achats':'taches';
+const view=()=>location.hash==='#achats'?'achats':location.hash==='#projets'?'projets':'taches';
+const byOrd=(a,b)=>num(a.ordre)-num(b.ordre)||String(a.nom).localeCompare(String(b.nom));
+const actives=()=>projects.filter(p=>!p.archive).sort(byOrd);
+const curProj=()=>projects.find(p=>p.id===cur);
+const newId=pre=>pre+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function pickCur(){
+  if(projects.length&&!projects.some(p=>p.id===cur)){const a=actives();cur=(a[0]||[...projects].sort(byOrd)[0]).id}
+  if(cur)LS.set('hs_projet',cur);
+  tasks=all.filter(t=>t.projet===cur);
+}
+function setCur(id){if(id===cur)return;cur=id;st.room='';st.cat='';LS.set('hs_projet',id)}
+function stats(list){
+  const done=list.filter(t=>t.fait),r=list.filter(t=>!t.fait),ach=list.filter(isAchat),td=today();
+  const tot=list.reduce((s,t)=>s+mid(t),0),dn=done.reduce((s,t)=>s+mid(t),0);
+  return{n:list.length,done:done.length,p:tot?Math.round(dn/tot*100):list.length?Math.round(done.length/list.length*100):0,
+    min:r.reduce((s,t)=>s+num(t.min),0),max:r.reduce((s,t)=>s+num(t.max),0),late:r.filter(t=>t.date&&t.date<td).length,
+    proj:ach.reduce((s,t)=>s+prevu(t),0),paid:ach.reduce((s,t)=>s+num(t.pp),0)};
+}
 
 function render(){
+  pickCur();
   const v=view();
-  $('tabT').toggleAttribute('aria-current',v==='taches');if(v==='taches')$('tabT').setAttribute('aria-current','page');
-  $('tabA').toggleAttribute('aria-current',v==='achats');if(v==='achats')$('tabA').setAttribute('aria-current','page');
-  $('list').hidden=v!=='taches';document.querySelector('.tools').hidden=v!=='taches';$('vAchats').hidden=v!=='achats';
-  $('addBtn').hidden=!canWrite;$('plafond').disabled=!canWrite;
+  for(const[id,k]of[['tabT','taches'],['tabA','achats'],['tabP','projets']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
+  $('list').hidden=v!=='taches';document.querySelector('.tools').hidden=v!=='taches';$('vAchats').hidden=v!=='achats';$('vProj').hidden=v!=='projets';
+  $('addBtn').hidden=!canWrite;$('plafond').disabled=!canWrite;$('addProj').hidden=!canWrite;
+  const ps=actives(),cp=curProj();if(cp&&cp.archive)ps.push(cp);
+  $('projSel').innerHTML=ps.map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc(p.nom)}${p.archive?' (terminé)':''}</option>`).join('');
+  $('projSel').hidden=!ps.length||v==='projets';
+  if(v==='projets'){renderProjets();return}
   const rs=rooms(),all=tasks;
   const cats=[...new Set(all.map(t=>t.cat).filter(Boolean))].sort();
   $('dlCats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
@@ -284,13 +362,31 @@ function render(){
       const px=num(t.pp)?'payé '+eur(num(t.pp)):num(t.pe)?'≈ '+eur(num(t.pe)):'';
       const ach=isAchat(t)&&t.sa==='commande'?'commandé'+(t.liv?' · livraison '+fmtD(t.liv):''):'';
       return`<div class="task${t.fait?' done':''}"><button class="ck" data-ck="${esc(t.id)}" aria-pressed="${!!t.fait}" aria-label="${t.fait?'Marquer à faire':'Marquer fait'} : ${esc(t.titre)}"><span></span></button><div><div class="tt">${esc(t.titre)}</div><div class="meta">${t.cat?`<span class="tag">${esc(t.cat)}</span>`:''}${dur?`<span>${esc(dur)}</span>`:''}${px?`<span>${esc(px)}</span>`:''}${t.mag?`<span>${esc(t.mag)}</span>`:''}${ach?`<span>${esc(ach)}</span>`:''}${t.qui?`<span>${esc(t.qui)}</span>`:''}${t.date?`<span class="${late?'late':''}">${late?'en retard · ':'prévu '}${esc(fmtD(t.date))}</span>`:''}${t.note?`<span class="note">${esc(t.note)}</span>`:''}</div></div><button class="ed" data-ed="${esc(t.id)}" aria-label="Modifier : ${esc(t.titre)}" ${canWrite?'':'hidden'}>✎</button></div>`}).join('')+`</section>`}).join('');
-  $('list').innerHTML=out||`<p class="empty">${tasks.length?'Aucune tâche ne correspond à ces filtres.':'Aucune tâche pour l’instant. Ajoute la première avec « + Tâche ».'}</p>`;
+  $('list').innerHTML=out||`<p class="empty">${tasks.length?'Aucune tâche ne correspond à ces filtres.':'Aucune tâche dans ce projet pour l’instant. Ajoute la première avec « + Tâche ».'}</p>`;
+}
+
+function renderProjets(){
+  const act=actives(),arch=projects.filter(p=>p.archive).sort(byOrd);
+  const inAct=all.filter(t=>act.some(p=>p.id===t.projet)),g=stats(inAct);
+  $('pct').textContent=act.length;$('l1').textContent=act.length>1?'projets en cours':'projet en cours';
+  $('bar').style.width=g.p+'%';$('bar').classList.remove('over');
+  $('rest').textContent=eur(g.proj);$('l2').textContent='budget prévu, tous projets';
+  $('cnt').textContent=(g.n-g.done)+' / '+g.n;$('l3').textContent='tâches restantes';
+  const card=p=>{const s=stats(all.filter(t=>t.projet===p.id)),pl=num(p.plafond),c=p.id===cur;
+    return`<article class="pc${c?' cur':''}"><div class="pch"><h3>${esc(p.nom)}</h3><button class="ed" data-pedit="${esc(p.id)}" aria-label="Modifier le projet ${esc(p.nom)}" ${canWrite?'':'hidden'}>✎</button></div>
+      <div class="mini"><i style="width:${s.p}%"></i></div>
+      <div class="pcs"><span><b>${s.p} %</b> fait</span><span>${s.done} / ${s.n} tâches</span>${s.n-s.done?`<span>reste ${fmtH(s.min,s.max)}</span>`:''}${s.late?`<span class="late">${s.late} en retard</span>`:''}</div>
+      <div class="pcs"><span>Budget prévu <b>${eur(s.proj)}</b>${pl?` / ${eur(pl)}`:''}</span>${pl&&s.proj>pl?`<span class="neg">dépassement ${eur(s.proj-pl)}</span>`:''}<span>payé ${eur(s.paid)}</span></div>
+      <button class="open" data-popen="${esc(p.id)}">${c?'Projet affiché · ouvrir':'Ouvrir'}</button></article>`};
+  $('pList').innerHTML=act.map(card).join('')||`<p class="empty">Aucun projet en cours. Crée-en un avec « + Projet ».</p>`;
+  $('pArchWrap').hidden=!arch.length;$('pArchN').textContent=arch.length;$('pArch').innerHTML=arch.map(card).join('');
 }
 
 function renderAchats(rs){
   const items=tasks.filter(isAchat),td=today();
   const est=items.reduce((s,t)=>s+num(t.pe),0),paid=items.reduce((s,t)=>s+num(t.pp),0),proj=items.reduce((s,t)=>s+prevu(t),0),aPayer=proj-paid;
   const recus=items.filter(t=>t.sa==='recu').length;
+  const plafond=num((curProj()||{}).plafond);
   if(document.activeElement!==$('plafond'))$('plafond').value=plafond||'';
   $('kEst').textContent=eur(est);$('kPay').textContent=eur(paid);
   if(plafond){const m=plafond-proj;$('kMargeL').textContent=m>=0?'Marge restante (prévu)':'Dépassement prévu';$('kMarge').textContent=eur(Math.abs(m));$('kMarge').className=m>=0?'pos':'neg'}
@@ -333,10 +429,21 @@ const write=(id,data,del)=>save('tasks',id,data,del);
 async function loadAll(){
   const {data,error}=await sb.from('docs').select('collection,id,data');
   if(error){console.error(error);$('sync').textContent='Impossible de lire les données ('+error.message+').';return}
-  tasks=data.filter(r=>r.collection==='tasks').map(r=>({...r.data,id:r.id}));
-  const b=data.find(r=>r.collection==='reglages'&&r.id==='budget');plafond=b?num(b.data.plafond):0;
+  all=data.filter(r=>r.collection==='tasks').map(r=>({...r.data,id:r.id}));
+  projects=data.filter(r=>r.collection==='projets').map(r=>({...r.data,id:r.id}));
+  /* Première ouverture après la mise à jour : on crée le projet « Maison »
+     et on y range toutes les tâches qui n'ont pas encore de projet. */
+  const fix=[],now=new Date().toISOString();
+  if(!projects.length){
+    const b=data.find(r=>r.collection==='reglages'&&r.id==='budget');
+    const p={nom:'Maison',ordre:1,archive:false,plafond:b?num(b.data.plafond):0,cree:today()};
+    projects.push({id:DEF,...p});fix.push({collection:'projets',id:DEF,data:p,updated_at:now});
+  }
+  const home=projects.some(p=>p.id===DEF)?DEF:[...projects].sort(byOrd)[0].id;
+  for(const t of all)if(!t.projet){t.projet=home;fix.push({collection:'tasks',id:t.id,data:clean(t),updated_at:now})}
   $('sync').textContent='Enregistré en ligne · partagé avec les membres invités';
   render();
+  if(fix.length&&canWrite){const {error}=await sb.from('docs').upsert(fix);if(error){console.error(error);toast('Mise à jour des projets incomplète, recharge la page.')}}
 }
 const scheduleReload=()=>{clearTimeout(reloadT);reloadT=setTimeout(loadAll,300)};
 
@@ -356,8 +463,11 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.sa!==undefined){if(!canWrite)return;const t=tasks.find(x=>x.id===b.dataset.id);if(!t||(t.sa||'')===b.dataset.sa)return;const nx={sa:b.dataset.sa};
     if(t.cat==='Achat'){nx.fait=b.dataset.sa==='recu';nx.faitLe=nx.fait?today():''}
     change(t,nx,'« '+t.titre+' » : '+ST[b.dataset.sa].toLowerCase())}
+  else if(b.dataset.popen){setCur(b.dataset.popen);location.hash='#taches'}
+  else if(b.dataset.pedit)openPDlg(b.dataset.pedit);
   else if(b.dataset.ed)openDlg(b.dataset.ed);
 });
+$('projSel').addEventListener('change',e=>{setCur(e.target.value);$('q').value='';st.q='';render();scrollTo(0,0)});
 $('q').addEventListener('input',e=>{st.q=e.target.value;render()});
 $('aq').addEventListener('input',e=>{st.aq=e.target.value;render()});
 $('cat').addEventListener('change',e=>{st.cat=e.target.value;render()});
@@ -366,8 +476,40 @@ $('toastB').addEventListener('click',()=>{$('toast').classList.remove('on');cons
 $('bCancel').addEventListener('click',()=>$('dlg').close());
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 $('plafond').addEventListener('change',async e=>{
-  const v=num(e.target.value);if(v===plafond)return;plafond=v;render();
-  if(await save('reglages','budget',{plafond:v}))toast('Plafond enregistré');
+  const p=curProj();if(!p)return;
+  const v=num(e.target.value);if(v===num(p.plafond))return;p.plafond=v;render();
+  if(await save('projets',p.id,clean(p)))toast('Plafond enregistré');
+});
+
+/* ---------- Projets ---------- */
+function openPDlg(id){
+  if(!canWrite)return;pEdit=id;const p=projects.find(x=>x.id===id)||{};
+  const n=id?all.filter(t=>t.projet===id).length:0,last=projects.length<=1;
+  $('pDlgT').textContent=id?'Modifier le projet':'Nouveau projet';
+  $('pNom').value=p.nom||'';$('pPlaf').value=num(p.plafond)||'';$('pArchC').checked=!!p.archive;
+  $('pArchL').hidden=!id;$('pDel').hidden=!id;$('pDel').disabled=!!n||last;
+  $('pHint').textContent=!id?'Le projet démarre vide. Tu y ajouteras ses pièces et ses tâches avec « + Tâche ».'
+    :n?`Ce projet contient ${n} tâche${n>1?'s':''}. Pour le supprimer, supprime d’abord ses tâches. Sinon, coche « Projet terminé » pour le ranger.`
+    :last?'C’est le seul projet : il ne peut pas être supprimé.':'';
+  $('pDlg').showModal();$('pNom').focus();
+}
+$('addProj').addEventListener('click',()=>openPDlg(null));
+$('pCancel').addEventListener('click',()=>$('pDlg').close());
+$('pFrm').addEventListener('submit',async e=>{
+  e.preventDefault();const nom=$('pNom').value.trim();if(!nom)return;
+  const old=projects.find(x=>x.id===pEdit);
+  const d={nom,plafond:num($('pPlaf').value),archive:old?$('pArchC').checked:false,
+    ordre:old?num(old.ordre):Math.max(0,...projects.map(x=>num(x.ordre)))+1,cree:old?old.cree||'':today()};
+  const id=old?old.id:newId('p');
+  $('pDlg').close();
+  if(old){Object.assign(old,d);render()}
+  else{projects.push({id,...d});setCur(id);if(location.hash!=='#taches')location.hash='#taches';else render()}
+  if(await save('projets',id,d))toast(old?'Projet enregistré':'Projet « '+nom+' » créé');
+});
+$('pDel').addEventListener('click',async()=>{
+  const p=projects.find(x=>x.id===pEdit);if(!p||projects.length<=1||all.some(t=>t.projet===p.id))return;
+  $('pDlg').close();projects=projects.filter(x=>x!==p);render();const keep=clean(p);
+  if(await save('projets',p.id,null,true))toast('Projet supprimé',async()=>{projects.push(p);render();await save('projets',p.id,keep)});
 });
 
 function openDlg(id){
@@ -387,41 +529,64 @@ $('frm').addEventListener('submit',async e=>{
   const cat=$('fCat').value.trim(),sa=$('fSt').value;
   let fait=old?!!old.fait:false;
   if(cat==='Achat'&&(!old||sa!==(old.sa||'')))fait=sa==='recu';
-  const d={piece,pieceOrdre:old&&old.piece===piece?num(old.pieceOrdre):po,titre,cat,min:mn,max:mx,qui:$('fQui').value.trim(),date:$('fDate').value,note:$('fNote').value.trim(),
+  const d={projet:old&&old.projet||cur,piece,pieceOrdre:old&&old.piece===piece?num(old.pieceOrdre):po,titre,cat,min:mn,max:mx,qui:$('fQui').value.trim(),date:$('fDate').value,note:$('fNote').value.trim(),
     mag:$('fMag').value.trim(),sa,pe:num($('fPe').value),pp:num($('fPp').value),liv:$('fLiv').value,
     fait,faitLe:fait?(old&&old.fait?old.faitLe||today():today()):'',ordre:old&&old.piece===piece?num(old.ordre):Math.max(0,...same.map(x=>num(x.ordre)))+1};
   if(old&&old.txt&&mn===num(old.min)&&mx===num(old.max))d.txt=old.txt;
   const id=editId||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   $('dlg').close();
-  if(old){for(const k of Object.keys(old))if(k!=='id')delete old[k];Object.assign(old,d)}else tasks.push({id,...d});render();
+  if(old){for(const k of Object.keys(old))if(k!=='id')delete old[k];Object.assign(old,d)}else all.push({id,...d});render();
   if(await write(id,d))toast(old?'Modification enregistrée':'Ajouté');
 });
 $('bDel').addEventListener('click',async()=>{
   const t=tasks.find(x=>x.id===editId);if(!t)return;$('dlg').close();
-  tasks=tasks.filter(x=>x!==t);render();const keep=clean(t);
-  if(await write(t.id,null,true))toast('Supprimé',async()=>{tasks.push(t);render();await write(t.id,keep)});
+  all=all.filter(x=>x!==t);render();const keep=clean(t);
+  if(await write(t.id,null,true))toast('Supprimé',async()=>{all.push(t);render();await write(t.id,keep)});
 });
 
 /* ---------- Export CSV (sauvegarde) ---------- */
 $('bExport').addEventListener('click',()=>{
-  const cols=[['piece','Pièce'],['titre','Tâche'],['cat','Catégorie'],['min','Durée min (h)'],['max','Durée max (h)'],['fait','Fait'],['faitLe','Fait le'],['qui','Qui'],['date','Date prévue'],['mag','Magasin'],['sa','Statut achat'],['pe','Prix estimé'],['pp','Prix payé'],['liv','Livraison'],['note','Note']];
+  const tous=view()==='projets',src=tous?all:tasks,pn=id=>(projects.find(p=>p.id===id)||{}).nom||'',po=id=>num((projects.find(p=>p.id===id)||{}).ordre);
+  const cols=[['projet','Projet'],['piece','Pièce'],['titre','Tâche'],['cat','Catégorie'],['min','Durée min (h)'],['max','Durée max (h)'],['fait','Fait'],['faitLe','Fait le'],['qui','Qui'],['date','Date prévue'],['mag','Magasin'],['sa','Statut achat'],['pe','Prix estimé'],['pp','Prix payé'],['liv','Livraison'],['note','Note']];
   const cell=v=>{v=v===true?'oui':v===false?'non':String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const rows=[...tasks].sort((a,b)=>num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre)).map(t=>cols.map(([k])=>cell(k==='sa'?ST[t.sa||'']:t[k])).join(';'));
+  const rows=[...src].sort((a,b)=>po(a.projet)-po(b.projet)||num(a.pieceOrdre)-num(b.pieceOrdre)||num(a.ordre)-num(b.ordre)).map(t=>cols.map(([k])=>cell(k==='sa'?ST[t.sa||'']:k==='projet'?pn(t.projet):t[k])).join(';'));
   const csv='﻿'+[cols.map(c=>c[1]).join(';'),...rows].join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='chantier-maison-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'projet';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='homesoon-'+(tous?'tous-les-projets':slug(pn(cur)))+'-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 });
 
 /* ---------- Connexion ---------- */
 function showLogin(msg,err){document.body.classList.add('out');$('login').hidden=false;if(msg!==undefined){$('loginMsg').textContent=msg;$('loginMsg').className=err?'err':''}}
+const authErr=m=>/invalid login|invalid credentials/i.test(m)?'E-mail ou mot de passe incorrect.'
+  :/not confirmed/i.test(m)?'Ce compte n’est pas encore confirmé. Demande à Evri de le valider dans Supabase.'
+  :/rate|security purposes|seconds|too many/i.test(m)?'Trop d’essais d’affilée : réessaie dans quelques minutes.'
+  :/signups? not allowed|not found|otp_disabled/i.test(m)?'Cette adresse n’a pas été invitée. Demande à Evri de t’ajouter.'
+  :'Connexion impossible : '+m;
 $('loginFrm').addEventListener('submit',async e=>{
-  e.preventDefault();const email=$('lEmail').value.trim();if(!email)return;
-  $('lBtn').disabled=true;$('loginMsg').className='';$('loginMsg').textContent='Envoi en cours…';
-  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+  e.preventDefault();const email=$('lEmail').value.trim(),password=$('lPw').value;if(!email||!password)return;
+  $('lBtn').disabled=true;$('loginMsg').className='';$('loginMsg').textContent='Connexion…';
+  const {error}=await sb.auth.signInWithPassword({email,password});
   $('lBtn').disabled=false;
-  if(error){
-    const m=error.message||'';
-    showLogin(/signups? not allowed|not found|otp_disabled/i.test(m)?'Cette adresse n’a pas été invitée. Demande à Evri de t’ajouter.':/rate|security purposes|seconds/i.test(m)?'Trop de demandes d’affilée : réessaie dans quelques minutes.':'Envoi impossible : '+m,true);
-  }else showLogin('C’est envoyé. Ouvre l’e-mail sur cet appareil et clique sur le lien.');
+  if(error)showLogin(authErr(error.message||''),true);
+});
+$('lLink').addEventListener('click',async()=>{
+  const email=$('lEmail').value.trim();if(!email){showLogin('Saisis d’abord ton adresse e-mail.',true);$('lEmail').focus();return}
+  $('lLink').disabled=true;$('loginMsg').className='';$('loginMsg').textContent='Envoi en cours…';
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+  $('lLink').disabled=false;
+  if(error)showLogin(authErr(error.message||''),true);
+  else showLogin('C’est envoyé. Ouvre l’e-mail sur cet appareil et clique sur le lien.');
+});
+$('bPw').addEventListener('click',()=>{$('pw1').value='';$('pw2').value='';$('pwMsg').textContent='';$('pwMsg').className='hint';$('pwDlg').showModal();$('pw1').focus()});
+$('pwCancel').addEventListener('click',()=>$('pwDlg').close());
+$('pwFrm').addEventListener('submit',async e=>{
+  e.preventDefault();const a=$('pw1').value,b=$('pw2').value,msg=(t,err)=>{$('pwMsg').textContent=t;$('pwMsg').className='hint'+(err?' err':'')};
+  if(a.length<6)return msg('Au moins 6 caractères.',true);
+  if(a!==b)return msg('Les deux mots de passe ne sont pas identiques.',true);
+  msg('Enregistrement…');
+  const {error}=await sb.auth.updateUser({password:a});
+  if(error){const m=error.message||'';return msg(/different|same/i.test(m)?'C’est déjà ton mot de passe actuel.':/weak|short|characters/i.test(m)?'Mot de passe trop faible, choisis-en un plus long.':'Modification impossible : '+m,true)}
+  $('pwDlg').close();toast('Mot de passe changé');
 });
 $('bOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
 
@@ -436,7 +601,7 @@ function start(){
 render();
 if(!window.supabase||SUPABASE_KEY.startsWith('COLLE_ICI')){
   showLogin(!window.supabase?'La bibliothèque Supabase n’a pas pu se charger. Vérifie ta connexion.':'Configuration incomplète : colle la clé Supabase en haut du fichier index.html.',true);
-  $('lBtn').disabled=true;
+  $('lBtn').disabled=true;$('lLink').disabled=true;
 }else{
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   sb.auth.onAuthStateChange((ev,session)=>{if(session)start();else if(ev==='SIGNED_OUT')showLogin('')});
