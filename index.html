@@ -549,6 +549,14 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
     <p class="hint" id="dMsg"></p>
     <div class="acts"><button type="button" id="dCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les personnes</button></div>
   </form>
+  <form id="eFrm" class="frm regf">
+    <h2><span class="num">4</span>Les étapes du chantier</h2>
+    <p class="hint">Dans chaque pièce, les étapes se suivent dans cet ordre : une tâche commence après la fin des étapes du dessus. L’étape d’une tâche vient de sa catégorie. Renomme, change l’ordre, ajoute une étape, ou range une catégorie dans une autre étape.</p>
+    <div class="elist" id="eList"></div>
+    <div class="eorph" id="eOrph"></div>
+    <p class="hint" id="eMsg"></p>
+    <div class="acts"><button type="button" id="eAdd">+ Étape</button><button type="button" id="eReset">Revenir aux étapes proposées</button><button type="button" id="eCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les étapes</button></div>
+  </form>
 </section>
 
 <style>
@@ -620,6 +628,16 @@ button.chp{cursor:pointer}button.chp:hover{border-color:var(--ink)}
 .welcome h2{margin:0 0 8px;font-size:24px}.welcome ol{padding-left:22px;display:grid;gap:8px;margin:12px 0}.welcome .add{margin-top:6px}
 ol.start{padding-left:22px;display:grid;gap:14px;margin:12px 0 4px}ol.start li{line-height:1.45}ol.start li.ok::marker{color:var(--ok)}
 ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--card)}ol.start .add{border:0;background:var(--yel);color:var(--onacc);font-weight:600}
+.elist{grid-column:1/-1;display:grid;gap:8px}
+.erow{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:6px}
+.ehd{display:grid;grid-template-columns:26px minmax(0,1fr) 40px 40px 40px;gap:6px;align-items:center}
+.frm .ehd input{height:40px}.ehd button{width:40px;height:40px;border:1px solid var(--line);border-radius:6px;background:none}.ehd button:disabled{opacity:.3}.ehd .x{color:var(--red);border:0}
+.ecats{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-left:32px}
+.ecat{display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 4px 0 10px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:14px;color:var(--ink)}
+.ecat button{border:0;background:none;width:22px;height:22px;font-size:16px;color:var(--mute);cursor:pointer}
+.frm .ecats .eadd{height:30px;width:190px;font-size:14px;padding:0 8px}.ecats small{color:var(--mute);font-size:13px;margin-left:auto}
+.eorph{grid-column:1/-1}
+@media(max-width:600px){.ehd input{grid-column:2/-1}.ehd button[data-eup]{grid-column:3}.ecats{padding-left:0}}
 .why{display:flex;gap:6px;align-items:flex-start;color:var(--mute);font-size:14px;margin:4px 0 8px}
 </style>
 <dialog id="dlg">
@@ -776,8 +794,19 @@ const CATK=[
 const CATG=[['Menuiserie',5,['installer','monter','montage','poser']]]; /* mots trop généraux : seulement si rien d'autre */
 function catMatch(x){const s=' '+norm(x).replace(/[^a-z0-9]+/g,' ')+' ';
   for(const L of[CATK,CATG]){let b=null;for(const[c,e,ks]of L)for(const k of ks){const i=s.indexOf(' '+k);if(i>=0&&(!b||i<b.i||(i===b.i&&k.length>b.l)))b={c,e,i,l:k.length}}if(b)return b}return null}
+/* Étapes du projet (Réglages › Les étapes du chantier) : [{n:nom, cats:[catégories]}], dans l'ordre.
+   Par défaut : les 8 étapes ci-dessus avec leurs catégories. Enregistrées dans reglages/etapes_<projet>. */
+let etapesBy={};
+const defEtapes=()=>ETAPES.map((n,i)=>({n,cats:CATK.filter(x=>x[1]===i).map(x=>x[0])}));
+const etapes=(pid=cur)=>etapesBy[pid]||defEtapes();
+const etapeNom=(k,pid)=>(etapes(pid)[k]||{}).n||'';
+const catKey=c=>norm(c).replace(/s$/,'');
 const etpC=new Map();
-const etapeOf=t=>{if(!t||!t.cat||t.cat==='Achat')return -1;if(!etpC.has(t.cat)){const m=catMatch(t.cat);etpC.set(t.cat,m?m.e:-1)}return etpC.get(t.cat)};
+/* Étape d'une tâche : la catégorie est cherchée dans les étapes du projet ; sinon, on reconnaît sa famille
+   (« Finition », « Gyproc / finition »…) et on prend l'étape où se trouve la catégorie proposée correspondante. */
+const etapeOf=t=>{if(!t||!t.cat||t.cat==='Achat')return -1;const pid=t.projet||cur,k=pid+'|'+t.cat;
+  if(!etpC.has(k)){const E=etapes(pid),find=c=>E.findIndex(e=>e.cats.some(x=>catKey(x)===catKey(c)));let i=find(t.cat);
+    if(i<0){const m=catMatch(t.cat);if(m)i=find(m.c)}etpC.set(k,i)}return etpC.get(k)};
 const guessCat=titre=>{const m=catMatch(titre);return m&&m!==null?m.c:''};
 const rooms=()=>{const m=new Map();for(const t of tasks){const r=m.get(t.piece)||{n:t.piece,o:num(t.pieceOrdre),list:[]};r.o=Math.min(r.o,num(t.pieceOrdre));r.list.push(t);m.set(t.piece,r)}return[...m.values()].sort((a,b)=>a.o-b.o||String(a.n).localeCompare(b.n))};
 const mid=t=>(num(t.min)+num(t.max))/2;
@@ -969,7 +998,7 @@ function render(){
   const rs=rooms(),all=tasks;
   const cats=[...new Set(all.map(t=>t.cat).filter(Boolean))].sort();
   /* catégories proposées : la liste standard, puis celles des tâches qui n'en sont pas une variante (casse, accents, pluriel) */
-  {const key=c=>norm(c).replace(/s$/,''),seen=new Set(),l=[];for(const c of[...CATK.map(x=>x[0]),...cats]){const k=key(c);if(!seen.has(k)){seen.add(k);l.push(c)}}
+  {const key=c=>norm(c).replace(/s$/,''),seen=new Set(),l=[];for(const c of[...etapes().flatMap(e=>e.cats),...cats]){const k=key(c);if(!seen.has(k)){seen.add(k);l.push(c)}}
    $('dlCats').innerHTML=l.map(c=>`<option value="${esc(c)}">`).join('')}
   $('dlPieces').innerHTML=rs.map(x=>`<option value="${esc(x.n)}">`).join('');
   $('dlMag').innerHTML=[...new Set(all.map(t=>t.mag).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
@@ -1061,7 +1090,7 @@ function listHTML(room){
     const qa=canWrite?`<div class="lr qa"><span></span><span></span><span></span><input class="qadd" data-qadd="${esc(JSON.stringify({piece:room,qui:'',cat:''}))}" placeholder="+ Ajouter une tâche dans ${esc(room)}… (l’étape est devinée d’après le titre)"></div>`:'';
     return ks.map(k=>{const l=groups.get(k),w=l.filter(t=>t.cat!=='Achat'),rem=w.filter(t=>!t.fait);let end='';for(const t of rem){const r=pl.res.get(t.id);if(r&&r.end>end)end=r.end}
       const info=w.length?(rem.length?`${rem.length} à faire${rem.some(t=>num(t.max))?' · '+fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0)):''}${rem.some(t=>!num(t.max))?` · ${rem.filter(t=>!num(t.max)).length} à estimer`:''}${end?' · finie vers le '+fmtJ(end):''}`:'terminée'):'';
-      return`<div class="rh2 etp">${k>=0?`<span class="etn">${++n}</span>`:''}<h3>${k>=0?esc(ETAPES[k]):'Sans étape'}</h3><span>${k<0?'gardent leur place dans l’ordre · ':''}${info}</span></div><div class="lgrp">${l.sort(cmp).map(line).join('')}</div>`}).join('')+qa
+      return`<div class="rh2 etp">${k>=0?`<span class="etn">${++n}</span>`:''}<h3>${k>=0?esc(etapeNom(k)):'Sans étape'}</h3><span>${k<0?'gardent leur place dans l’ordre · ':''}${info}</span></div><div class="lgrp">${l.sort(cmp).map(line).join('')}</div>`}).join('')+qa
 }
 /* menu « Qui » sous la case cliquée */
 function quiMenu(btn,ids,done){closeMenus();const m=document.createElement('div');m.className='lmenu';m.id='lMenu';
@@ -1088,7 +1117,7 @@ $('list').addEventListener('keydown',e=>{const i=e.target;
     const same=tasks.filter(x=>x.piece===P.piece),po=same.length?num(same[0].pieceOrdre):Math.max(0,...tasks.map(x=>num(x.pieceOrdre)))+1;
     const gc=P.cat||guessCat(titre),ge=etapeOf({cat:gc});
     const d={projet:cur,piece:P.piece,pieceOrdre:po,titre,cat:gc,min:0,max:0,qui:P.qui||'',date:'',debut:'',note:'',hr:0,attend:'',mag:'',sa:'',pe:0,pp:0,liv:'',fait:false,faitLe:'',ordre:Math.max(0,...same.map(x=>num(x.ordre)))+1};
-    const id=newId('t');all.push({id,...d});qaFocus=i.dataset.qadd;render();write(id,d).then(ok=>{if(ok)toast(`« ${titre} » ajoutée${ge>=0?` à l’étape ${ETAPES[ge]}`:''} — clique sur « + durée » pour la planifier`)})}});
+    const id=newId('t');all.push({id,...d});qaFocus=i.dataset.qadd;render();write(id,d).then(ok=>{if(ok)toast(`« ${titre} » ajoutée${ge>=0?` à l’étape ${etapeNom(ge)}`:''} — clique sur « + durée » pour la planifier`)})}});
 $('list').addEventListener('focusout',e=>{if(e.target.classList.contains('ldin')&&lEdit)saveDur(e.target)});
 /* glisser la poignée ⋮⋮ pour changer l'ordre dans une pièce */
 let lDrag=null;
@@ -1450,6 +1479,7 @@ async function loadAll(){
   all=data.filter(r=>r.collection==='tasks').map(r=>({...r.data,id:r.id}));
   projects=data.filter(r=>r.collection==='projets').map(r=>({...r.data,id:r.id}));
   const dz=data.find(r=>r.collection==='reglages'&&r.id==='dispo');dispo=dz&&dz.data&&Array.isArray(dz.data.personnes)?{exc:[],...dz.data}:null;
+  etapesBy={};etpC.clear();for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('etapes_')&&r.data&&Array.isArray(r.data.etapes))etapesBy[r.id.slice(7)]=r.data.etapes;
   dispoBy={};for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('dispo_')&&r.data&&Array.isArray(r.data.personnes))dispoBy[r.id.slice(6)]={exc:[],...r.data};
   /* Première ouverture après la mise à jour : on crée le projet « Maison »
      et on y range toutes les tâches qui n'ont pas encore de projet. */
@@ -1599,14 +1629,14 @@ let catAuto=false;
 function etpHint(g){const c=$('fCat').value.trim(),e=c==='Achat'?-2:etapeOf({cat:c});
   $('fEtp').innerHTML=!c?'Pas de catégorie : la tâche garde sa place dans l’ordre de la pièce.':e===-2?`${ic('achat')} C’est un achat : il ne prend pas de temps dans le planning.`
     :e<0?'Pas d’étape reconnue pour cette catégorie : la tâche garde sa place dans l’ordre de la pièce.'
-    :`${g?'Devinée d’après le titre · ':''}Étape <b>${esc(ETAPES[e])}</b> : ${e?'après '+esc(ETAPES[e-1].toLowerCase()):'en premier'}${e<ETAPES.length-1?', avant '+esc(ETAPES[e+1].toLowerCase()):''}, dans la même pièce.`}
+    :`${g?'Devinée d’après le titre · ':''}Étape <b>${esc(etapeNom(e))}</b> : ${e?'après '+esc(etapeNom(e-1).toLowerCase()):'en premier'}${e<etapes().length-1?', avant '+esc(etapeNom(e+1).toLowerCase()):''}, dans la même pièce.`}
 $('fTitre').addEventListener('input',()=>{if(!catAuto)return;const g=guessCat($('fTitre').value);$('fCat').value=g;etpHint(!!g)});
 $('fCat').addEventListener('input',()=>{catAuto=!$('fCat').value.trim();etpHint(false)});
 /* Où se trouve la tâche : chemin, ce qu'elle attend, quand elle est prévue, ce qu'elle débloque. */
 function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=[];
   L.push(`<div class="fpath">${esc(pr.nom||'')} › ${chipP(t.piece)}</div>`);
   const a=t.attend&&all.find(x=>x.id===t.attend);
-  {const r=!t.fait&&plan(t.projet||cur).res.get(t.id);if(r&&r.apres)L.push(`<div class="lnkl">${ic('clock')}Commence le ${fmtJ(r.apres.d)}, après l’étape « ${esc(ETAPES[r.apres.e])} » de la pièce</div>`)}
+  {const r=!t.fait&&plan(t.projet||cur).res.get(t.id);if(r&&r.apres)L.push(`<div class="lnkl">${ic('clock')}Commence le ${fmtJ(r.apres.d)}, après l’étape « ${esc(etapeNom(r.apres.e,t.projet))} » de la pièce</div>`)}
   if(a)L.push(`<div class="lnkl${a.fait||a.sa==='recu'?'':' lock'}">${ic(a.fait||a.sa==='recu'?'unlock':'lock')}${a.fait||a.sa==='recu'?'Débloquée par':'Attend'} ${chipA(a,1)}</div>`);
   if(t.fait)L.push(`<div class="lnkl">${ic('cal')}${t.cat==='Achat'?'Reçu':'Faite'}${t.faitLe?' le '+fmtJ(t.faitLe):''}</div>`);
   else if(t.cat==='Achat'){L.push(`<div class="lnkl">${ic('cal')}${esc(achSt(t).replace(/^./,c=>c.toUpperCase()))}</div>`)}
@@ -1643,7 +1673,45 @@ $('bDel').addEventListener('click',async()=>{
 
 /* ---------- Page Réglages ---------- */
 /* On ne remet pas à zéro une section en cours de modification (les mises à jour en direct appellent render). */
-function renderReg(){if(regFor!==cur){regFor=cur;dDirty=rDirty=sDirty=false}if(!dDirty)openDispo();if(!rDirty)openRooms();if(!sDirty)fillProj()}
+function renderReg(){if(regFor!==cur){regFor=cur;dDirty=rDirty=sDirty=eDirty=false}if(!dDirty)openDispo();if(!rDirty)openRooms();if(!sDirty)fillProj();if(!eDirty)openEtapes()}
+/* ---------- Étapes du chantier ---------- */
+let eDraft=[],eDirty=false;
+function openEtapes(){eDraft=JSON.parse(JSON.stringify(etapes()));eDirty=false;$('eMsg').textContent=etapesBy[cur]?'':'Étapes proposées par l’app (pas encore personnalisées pour ce projet).';drawEtapes()}
+function drawEtapes(){const used=new Set(eDraft.flatMap(e=>e.cats.map(catKey)));
+  const all2=[...new Set([...CATK.map(x=>x[0]),...tasks.map(t=>t.cat).filter(c=>c&&c!=='Achat')])].filter(c=>!used.has(catKey(c)));
+  $('eList').innerHTML=eDraft.map((e,i)=>{const nt=tasks.filter(t=>!t.fait&&etapeOfDraft(t)===i).length;
+    return`<div class="erow"><div class="ehd"><span class="etn">${i+1}</span><input data-en="${i}" value="${esc(e.n)}" aria-label="Nom de l’étape ${i+1}" required>
+      <button type="button" data-eup="${i}" ${i?'':'disabled'} aria-label="Monter">↑</button><button type="button" data-edn="${i}" ${i<eDraft.length-1?'':'disabled'} aria-label="Descendre">↓</button><button type="button" class="x" data-edel="${i}" aria-label="Supprimer l’étape ${esc(e.n)}">✕</button></div>
+      <div class="ecats">${e.cats.map((c,j)=>`<span class="ecat">${esc(c)}<button type="button" data-ecx="${i}-${j}" aria-label="Retirer ${esc(c)}">×</button></span>`).join('')}
+      <input class="eadd" data-eadd="${i}" list="dlECats" placeholder="+ catégorie (Entrée)" aria-label="Ajouter une catégorie à ${esc(e.n)}">
+      <small>${nt?`${nt} tâche${nt>1?'s':''} à faire`:''}</small></div></div>`}).join('')
+    +`<datalist id="dlECats">${all2.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+  const orph=[...new Set(tasks.filter(t=>t.cat&&t.cat!=='Achat'&&etapeOfDraft(t)<0).map(t=>t.cat))];
+  $('eOrph').innerHTML=orph.length?`<p class="hint">Catégories de tes tâches rangées dans aucune étape (elles gardent leur place dans l’ordre) : ${orph.map(c=>`<b>${esc(c)}</b>`).join(', ')}. Ajoute-les à une étape si tu veux.</p>`:''}
+/* étape d'une tâche selon le brouillon (même règle que etapeOf) */
+function etapeOfDraft(t){const find=c=>eDraft.findIndex(e=>e.cats.some(x=>catKey(x)===catKey(c)));let i=find(t.cat);if(i<0){const m=catMatch(t.cat);if(m)i=find(m.c)}return i}
+$('eFrm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  const sw=(i,j)=>{[eDraft[i],eDraft[j]]=[eDraft[j],eDraft[i]]};
+  if(d.eup!==undefined)sw(+d.eup,+d.eup-1);else if(d.edn!==undefined)sw(+d.edn,+d.edn+1);
+  else if(d.edel!==undefined)eDraft.splice(+d.edel,1);
+  else if(d.ecx!==undefined){const[i,j]=d.ecx.split('-').map(Number);eDraft[i].cats.splice(j,1)}
+  else if(b.id==='eAdd'){eDraft.push({n:'Nouvelle étape',cats:[]});eDirty=true;drawEtapes();const l=$('eList').querySelectorAll('[data-en]');l[l.length-1].select();return}
+  else if(b.id==='eReset'){eDraft=defEtapes()}
+  else if(b.id==='eCancel'){openEtapes();return}
+  else return;eDirty=true;drawEtapes()});
+$('eFrm').addEventListener('input',e=>{const i=e.target.dataset.en;if(i!==undefined){eDraft[i].n=e.target.value;eDirty=true}});
+function eAddCat(inp){const i=+inp.dataset.eadd,c=inp.value.trim();if(!c)return;
+  for(const x of eDraft)x.cats=x.cats.filter(y=>catKey(y)!==catKey(c)); /* une catégorie n'est que dans une étape */
+  eDraft[i].cats.push(c);eDirty=true;drawEtapes();const n=$('eList').querySelector(`[data-eadd="${i}"]`);if(n)n.focus()}
+$('eFrm').addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.eadd!==undefined&&e.key==='Enter'){e.preventDefault();eAddCat(e.target)}});
+$('eFrm').addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.eadd!==undefined)eAddCat(e.target)});
+$('eFrm').addEventListener('submit',async e=>{e.preventDefault();
+  if(eDraft.some(x=>!x.n.trim())){$('eMsg').textContent='Chaque étape doit avoir un nom.';$('eMsg').className='hint err';return}
+  const pid=cur,prev=etapesBy[pid],nx=eDraft.map(x=>({n:x.n.trim(),cats:x.cats}));
+  etapesBy[pid]=nx;etpC.clear();eDirty=false;render();
+  if(await save('reglages','etapes_'+pid,{etapes:nx}))toast('Étapes enregistrées — le planning a été recalculé',async()=>{if(prev)etapesBy[pid]=prev;else delete etapesBy[pid];etpC.clear();openEtapes();render();
+    await save('reglages','etapes_'+pid,prev?{etapes:prev}:null,!prev)});
+  else{if(prev)etapesBy[pid]=prev;else delete etapesBy[pid];etpC.clear();render()}});
 function fillProj(){const p=curProj()||{},n=tasks.length,last=projects.length<=1;sDirty=false;
   $('sNom').value=p.nom||'';$('sPlaf').value=num(p.plafond)||'';$('sArch').checked=!!p.archive;$('sDel').disabled=!!n||last;
   $('sHint').textContent=n?`Pour supprimer ce projet, il faut d’abord supprimer ses ${n} tâche${n>1?'s':''}. Sinon, coche « Projet terminé » pour le ranger.`:last?'C’est le seul projet : il ne peut pas être supprimé.':''}
