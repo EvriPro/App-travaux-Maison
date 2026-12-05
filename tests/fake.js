@@ -1,0 +1,27 @@
+const T=(id,piece,po,titre,cat,min,max,qui,ordre,extra)=>({collection:'tasks',id,data:{projet:'p1',piece,pieceOrdre:po,titre,cat,min,max,qui,ordre,fait:false,...(extra||{})}});
+const DATA=[
+ {collection:'projets',id:'p1',data:{nom:'Maison',ordre:1,archive:false}},
+ {collection:'projets',id:'p2',data:{nom:'Garage',ordre:2,archive:false}},
+ {collection:'tasks',id:'z1',data:{projet:'p2',piece:'Garage',pieceOrdre:1,titre:'Isoler le garage',cat:'Isolation',min:10,max:10,qui:'Marc',ordre:1}},
+ {collection:'reglages',id:'dispo',data:{personnes:[{nom:'Evri',h:[2,2,2,2,2,3,6]},{nom:'Cassandra',h:[2,2,2,2,2,6,6]}],exc:[]}},
+ T('a','Cuisine',1,'Poser les plinthes','Menuiserie',1,1,'Evri',1),
+ T('b','Cuisine',1,'Poser les finitions autour du monolithe','Finitions',3,3,'Cassandra',2),
+ T('c','Cuisine',1,'Installer la porte','Menuiserie',4,4,'',3,{attend:'ach1'}),
+ T('d','Salon',2,'Installer les appuis de fenêtre','Menuiserie',3,3,'Cassandra',1),
+ T('e','Salon',2,'Monter et installer le mobilier','Mobilier',2,2,'Evri',2),
+ T('f','Entrée',3,'Fabriquer les plinthes en carrelage','Carrelage',3,3,'Evri',1),
+ T('g','Entrée',3,'Poser les plinthes en carrelage','Carrelage',4,4,'',2),
+ T('h','Entrée',3,'Joints','Carrelage',6,10,'',3),
+ T('i','Salon',2,'Peinture plafond','Peinture',8,12,'',3,{attend:'ach2'}),
+ T('ach2','Salon',2,'Pots de peinture','Achat',0,0,'',2.8,{sa:'commande',liv:'2026-12-09',pe:120}),
+ T('k','Salon',2,'Poncer le parquet','Sols',0,0,'',4),
+ T('l','Entrée',3,'Peindre la porte','Peinture',0,0,'',4),
+ T('ach1','Cuisine',1,'Acheter la porte','Achat',1,1,'',2.5),
+ T('h1','Cuisine',1,'Vieux 1','Menuiserie',2,2,'Evri',0,{fait:true,faitLe:'2026-11-22'}),
+ T('h2','Salon',2,'Vieux 2','Peinture',4,4,'Cassandra',0,{fait:true,faitLe:'2026-11-28'}),
+ T('h3','Salon',2,'Vieux 3','Peinture',6,6,'Cassandra',0,{fait:true,faitLe:'2026-12-01'}),
+ T('j','Cuisine',1,'Nettoyage','Finitions',1,1,'Evri',0,{fait:true,faitLe:'2026-12-05'}),
+];
+window.W=[];const q={select:async()=>({data:DATA,error:null}),upsert:async(r)=>{W.push(r);return{error:null}},delete(){return{match:async()=>({error:null})}}};
+window.supabase={createClient:()=>({from:()=>q,channel:()=>({on(){return this},subscribe(){}}),
+ auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{}}}),getUser:async()=>({data:{user:{email:'evri@exemple.be'}}})}})};
