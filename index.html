@@ -521,6 +521,7 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 .ghd{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px}.ghd .x{margin-left:auto;height:36px;width:36px;border:0;background:none;font-size:22px;color:var(--mute)}
 .gdots{display:flex;gap:6px}.gdots i{width:28px;height:4px;border-radius:2px;background:var(--line)}.gdots i.on{background:var(--yel)}.gdots i.ok{background:var(--ink)}
 .gs h2{margin:4px 0 6px}.gs .hint{margin:0 0 10px}.gs[hidden]{display:none}
+.gdeja{margin:0 0 8px;line-height:1.5}#gPpDeja .lk{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;font:inherit;cursor:pointer}
 .gpp{display:grid;gap:8px;margin-bottom:8px}.gp{display:grid;grid-template-columns:1fr auto auto 36px;gap:10px;align-items:end}.gp label{font-size:13px;color:var(--mute)}.gp label span{display:flex;align-items:center;gap:4px;color:var(--ink)}.gp label input{width:70px}
 .gp .x{height:36px;width:36px;border:0;background:none;font-size:20px;color:var(--mute)}
 @media(max-width:600px){.gp{grid-template-columns:1fr 1fr 36px}.gp>input{grid-column:1/-1}}
@@ -765,10 +766,11 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     </section>
     <section data-g="2" class="full gs" hidden>
       <h2>Qui travaille, et combien de temps ?</h2>
-      <p class="hint">Compte le temps que chacun passera <b>vraiment</b> sur les travaux, pas tout son temps libre. Ces heures valent pour tous tes chantiers ; l’app ajuste ensuite selon ce que vous faites réellement.</p>
+      <div id="gPpDeja"><p class="gdeja" id="gPpTxt"></p><button type="button" class="lk" id="gPpMod">Modifier les heures</button></div>
+      <div id="gPpForm"><p class="hint">Compte le temps que chacun passera <b>vraiment</b> sur les travaux, pas tout son temps libre. Ces heures valent pour tous tes chantiers ; l’app ajuste ensuite selon ce que vous faites réellement.</p>
       <div class="gpp" id="gPp"></div>
       <button type="button" class="gadd" id="gAddP">+ Une personne</button>
-      <p class="hint">Un artisan ne se met pas ici : tu le choisiras dans les tâches qu’il fera.</p>
+      <p class="hint">Un artisan ne se met pas ici : tu le choisiras dans les tâches qu’il fera.</p></div>
     </section>
     <section data-g="3" class="full gs" hidden>
       <h2>Tes pièces</h2>
@@ -1479,15 +1481,20 @@ $('aiBtn').addEventListener('click',openAI);
 /* ---------- Nouveau chantier : guide pas à pas ----------
    1 nom (le chantier est créé en passant à l'étape 2) · 2 personnes et heures (communes à tous les chantiers ; enregistrées
    seulement si on les change) · 3 pièces (fenêtre « Nouvelle pièce » habituelle) · 4 budget (enregistré sur le chantier) · 5 mode d'emploi. */
-let gS=1,gP=null,gPp=null,gPpDirty=false;
+let gS=1,gP=null,gPp=null,gPpDirty=false,gPpOpen=false;
 const G_N=5;
-function openGuide(){if(!canWrite)return;gS=1;gP=null;gPpDirty=false;$('gNom').value='';gDraw();$('gDlg').showModal();$('gNom').focus()}
+function openGuide(){if(!canWrite)return;gS=1;gP=null;gPpDirty=false;gPpOpen=false;gPp=null;$('gNom').value='';gDraw();$('gDlg').showModal();$('gNom').focus()}
 function gPeople(){const d=dsp();gPp=d.personnes.filter(p=>p.nom).map(p=>{const h=p.h.map(num),sem=h.slice(0,5),we=h.slice(5);
   const same=a=>a.every(x=>x===a[0]);return{nom:p.nom,orig:p.nom,h,sem:same(sem)?sem[0]:'',we:same(we)?we[0]:'',det:!same(sem)||!same(we)}})}
 function gDraw(){$('gStep').textContent=`Étape ${gS} sur ${G_N}`;$('gDots').innerHTML=Array.from({length:G_N},(_,i)=>`<i class="${i+1<gS?'ok':i+1===gS?'on':''}"></i>`).join('');
   for(const s of document.querySelectorAll('#gFrm .gs'))s.hidden=+s.dataset.g!==gS;
   $('gMsg').textContent='';$('gBack').hidden=gS===1;$('gSkip').hidden=gS===1||gS===G_N;$('gNext').textContent=gS===G_N?'C’est parti':gS===3&&!rooms().length?'Plus tard':'Suivant';
   if(gS===2){if(!gPp)gPeople();
+    /* Heures déjà réglées : une phrase, sans champs ; « Modifier les heures » ouvre les champs. Premier chantier : les champs. */
+    const deja=!dsp().defaut&&!gPpOpen;$('gPpDeja').hidden=!deja;$('gPpForm').hidden=deja;
+    if(deja){const P=people(),qui=P.map(p=>{const h=p.h.map(num),se=h.slice(0,5),we=h.slice(5),same=a=>a.every(x=>x===a[0]);
+        return`<b>${esc(p.nom)}</b> (${same(se)&&same(we)?`${hh(se[0])} en semaine, ${hh(we[0])} le week-end`:`${hh(h.reduce((a,b)=>a+b,0))} par semaine`})`});
+      $('gPpTxt').innerHTML=`${qui.length>1?qui.slice(0,-1).join(', ')+' et '+qui[qui.length-1]:qui[0]||''} travaill${P.length>1?'ent':'e'} déjà sur tes chantiers. Leurs heures valent aussi pour celui-ci : l’app les partage entre tes chantiers, le plus prioritaire d’abord.`}
     $('gPp').innerHTML=gPp.map((p,i)=>`<div class="gp"><input data-gpn="${i}" value="${esc(p.nom)}" placeholder="Prénom" aria-label="Prénom" maxlength="30">
       <label>en semaine<span><input data-gps="${i}" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${p.sem}" placeholder="${p.det?'varie':'0'}"> h/jour</span></label>
       <label>le week-end<span><input data-gpw="${i}" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${p.we}" placeholder="${p.det?'varie':'0'}"> h/jour</span></label>
@@ -1500,6 +1507,7 @@ function gDraw(){$('gStep').textContent=`Étape ${gS} sur ${G_N}`;$('gDots').inn
 $('gPp').addEventListener('input',e=>{const t=e.target,d=t.dataset;gPpDirty=true;
   if(d.gpn!==undefined)gPp[d.gpn].nom=t.value.trim();else if(d.gps!==undefined){gPp[d.gps].sem=t.value===''?'':Math.min(24,num(t.value));gPp[d.gps].det=false}
   else if(d.gpw!==undefined){gPp[d.gpw].we=t.value===''?'':Math.min(24,num(t.value));gPp[d.gpw].det=false}});
+$('gPpMod').addEventListener('click',()=>{gPpOpen=true;gDraw();const f=document.querySelector('#gPp [data-gps]');if(f)f.focus()});
 $('gAddP').addEventListener('click',()=>{gPp.push({nom:'',h:[0,0,0,0,0,0,0],sem:2,we:4,det:false});gPpDirty=true;gDraw();const l=document.querySelectorAll('#gPp [data-gpn]');l[l.length-1].focus()});
 $('gPp').addEventListener('click',e=>{const b=e.target.closest('[data-gpx]');if(!b)return;gPp.splice(+b.dataset.gpx,1);gPpDirty=true;gDraw()});
 async function gSave(){
