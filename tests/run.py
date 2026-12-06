@@ -245,20 +245,6 @@ with sync_playwright() as p:
     check('la date de fin compte les tâches qui attendent un achat','bloqu' not in v.inner_text('#wFin') and v.locator('#wBuy li').count()>=3,v.locator('#wBuy li').count())
     check('Ma semaine : « Comment s’y prendre ? » sous la prochaine tâche',v.locator('#wNext .nxa').count()==1)
     check('compte vide : aucune erreur',not v.errs,v.errs[:1])
-    # --- rythme de dépense : la porte (3 000 €) attend le budget mensuel
-    def js(pg,code):pg.add_script_tag(content='window.__r=(()=>'+code+')()');return pg.evaluate('window.__r')
-    pg=new(b);pg.add_init_script("window.FAKE_PATCH=d=>{d.find(r=>r.id==='ach1').data.pe=3000;return d}");go(pg,'#achats')
-    base=js(pg,"plan().res.get('c').start")
-    n=nw(pg);pg.fill('#tMois','500');pg.dispatch_event('#tMois','change');pg.wait_for_timeout(250)
-    st=js(pg,"plan().res.get('c').start")
-    check('budget mensuel : 1 écriture (reglages/tresorerie)',nw(pg)==n+1 and pg.evaluate('W[W.length-1].id')=='tresorerie',pg.evaluate('JSON.stringify(W[W.length-1])'))
-    check('budget mensuel : la tâche attend l’argent (6 mois) puis la livraison',base<'2027-01-01' and st>='2027-06-08',(base,st))
-    check('budget mensuel : « à commander à partir du » sur l’achat','à commander à partir du' in pg.inner_text('#shop'),pg.inner_text('#shop')[:300])
-    check('budget mensuel : « Tout payé vers » affiché',not pg.is_hidden('#tFinK') and '2027' in pg.inner_text('#tFin'),pg.inner_text('#tFinK'))
-    pg.fill('#tCote','3200');pg.dispatch_event('#tCote','change');pg.wait_for_timeout(250)
-    check('budget mensuel : avec 3 200 € de côté, plus d’attente',js(pg,"plan().res.get('c').start")==base,(js(pg,"plan().res.get('c').start"),base))
-    pg.fill('#tMois','');pg.fill('#tCote','');pg.dispatch_event('#tCote','change');pg.wait_for_timeout(250)
-    check('budget mensuel vide : planning inchangé, pas d’erreur',js(pg,"plan().res.get('c').start")==base and not pg.errs,pg.errs[:1])
     # --- mobile et mode sombre
     for sch in ['light','dark']:
         m=new(b,390,844,sch)

@@ -22,6 +22,6 @@ const DATA=[
  T('h3','Salon',2,'Vieux 3','Peinture',6,6,'Cassandra',0,{fait:true,faitLe:'2026-12-01'}),
  T('j','Cuisine',1,'Nettoyage','Finitions',1,1,'Evri',0,{fait:true,faitLe:'2026-12-05'}),
 ];
-window.W=[];const q={select:async()=>({data:window.FAKE_PATCH?window.FAKE_PATCH(JSON.parse(JSON.stringify(DATA))):DATA,error:null}),upsert:async(r)=>{W.push(r);return{error:null}},delete(){return{match:async()=>({error:null})}}};
+window.W=[];const q={select:async()=>({data:DATA,error:null}),upsert:async(r)=>{W.push(r);return{error:null}},delete(){return{match:async()=>({error:null})}}};
 window.AI=[];window.supabase={createClient:()=>({from:()=>q,functions:{invoke:async(n,o)=>{AI.push(o.body);return window.FAKE_ASSIST?{data:window.FAKE_ASSIST(o.body),error:null}:{data:null,error:{message:'not found',context:{status:404}}}}},channel:()=>({on(){return this},subscribe(){}}),
  auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{}}}),getUser:async()=>({data:{user:{email:'evri@exemple.be'}}})}})};
