@@ -131,7 +131,7 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
 <header class="top">
   <div class="wrap">
     <div class="hd"><div class="brand"><h1><a href="#accueil" id="home" class="logo" title="Revenir à mes chantiers"><svg class="lgm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56.4 23.1A26 26 0 1 1 51.3 14.6"/><path d="M53.7 9.8 53.3 16.8 46.3 16.4"/><path d="M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z"/></svg><span>Home<b>Soon</b></span></a></h1></div>
-      <nav class="tabs" id="tabs" aria-label="Pages du chantier"><a href="#bord" id="tabB">Ma semaine</a><a href="#taches" id="tabT">Pièces</a><a href="#achats" id="tabA">Budget</a><a href="#reglages" id="tabR">Réglages</a></nav>
+      <nav class="tabs" id="tabs" aria-label="Pages du chantier"><a href="#bord" id="tabB"><i data-ti="cal"></i><span>Ma semaine</span></a><a href="#taches" id="tabT"><i data-ti="piece"></i><span>Pièces</span></a><a href="#achats" id="tabA"><i data-ti="eur"></i><span>Budget</span></a><a href="#reglages" id="tabR"><i data-ti="gear"></i><span>Réglages</span></a></nav>
       <details class="acct" id="acct"><summary title="Exporter, mot de passe, déconnexion"><span id="acctI">?</span>Mon compte</summary>
         <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bOut">Se déconnecter</button></div></details></div>
   </div>
@@ -517,6 +517,42 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 .aiact{display:flex;gap:8px;justify-content:flex-end}.aiact button{height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:none}
 .aifrm{display:flex;gap:8px;align-items:flex-end}.aifrm textarea{flex:1;resize:none;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px}.aifrm .pri,.aiact .pri{height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
 .why.warn{color:var(--red)}
+/* Choix visibles */
+select.selx{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;margin:0;padding:0;border:0}
+label:has(>select.selx){position:relative}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;line-height:1.25;text-align:left}
+.pills button:hover{border-color:var(--mute)}
+.pills button.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+.pills button:disabled{opacity:.5;cursor:default}
+.pickb button{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font:inherit;font-size:16px;color:var(--ink);text-align:left}
+.pickb i{width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);flex:none}
+.frm select,.gbar select,.crumbs select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px!important;cursor:pointer}
+.pkdlg .pkin{padding:18px 16px 14px;display:grid;gap:10px}.pkdlg h2{margin:0;font-size:18px}
+.pkl{display:grid;gap:4px;max-height:60vh;overflow:auto}.pkl button{min-height:52px;text-align:left;padding:0 14px;border:0;border-radius:10px;background:none;font:inherit;font-size:17px;color:var(--ink)}
+.pkl button.on{background:var(--bg);font-weight:600}.pkl button.on::after{content:'✓';float:right;color:var(--yel)}
+.pkx{min-height:48px;border:1px solid var(--line);border-radius:10px;background:none;font:inherit;font-size:16px}
+/* Onglets : icônes ; sur téléphone, barre fixe en bas, et les fenêtres montent du bas */
+.top .tabs a .svi{display:none}
+@media(max-width:600px){
+  .top .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);width:auto;background:var(--card);border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom);gap:0;overflow:visible;box-shadow:0 -4px 16px #0000000d}
+  .top .tabs a{height:60px;flex-direction:column;justify-content:center;gap:3px;font-size:11.5px;padding:0;box-shadow:none!important}
+  .top .tabs a .svi{display:block;width:22px;height:22px}
+  .top .tabs a[aria-current=page]{color:var(--yel)}
+  body:has(.top .tabs:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  body:has(.top .tabs:not([hidden])) .aifab{bottom:calc(140px + env(safe-area-inset-bottom))}
+  .cp .add:not([hidden]){position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:26;width:56px;height:56px;border-radius:50%;padding:0;font-size:0;box-shadow:0 6px 18px #0003}
+  .cp .add:not([hidden])::before{content:'+';font-size:30px;font-weight:400;line-height:1}
+  body:has(.top .tabs:not([hidden])) .toast{bottom:calc(72px + env(safe-area-inset-bottom))!important}
+  .aidlg{z-index:35}
+  .rmdlg .rbq label{grid-template-columns:1fr;gap:4px}
+  dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:16px 16px 0 0;max-height:92dvh;padding-top:14px;overflow:auto}
+  dialog[open]{animation:sheetUp .22s ease-out}
+  dialog::before{content:'';display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px}
+  dialog .frm{max-height:none}
+}
+@keyframes sheetUp{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+
 .gdlg{width:min(600px,96vw)}.gdlg .frm{max-height:88vh;overflow:auto}
 .ghd{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px}.ghd .x{margin-left:auto;height:36px;width:36px;border:0;background:none;font-size:22px;color:var(--mute)}
 .gdots{display:flex;gap:6px}.gdots i{width:28px;height:4px;border-radius:2px;background:var(--line)}.gdots i.on{background:var(--yel)}.gdots i.ok{background:var(--ink)}
@@ -801,6 +837,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <div class="acts full"><button type="button" id="gBack">Retour</button><button type="button" class="lk" id="gSkip">Passer cette étape</button><button class="pri" type="submit" id="gNext">Suivant</button></div>
   </form>
 </dialog>
+<dialog id="pkDlg" class="pkdlg" aria-labelledby="pkT"><div class="pkin"><h2 id="pkT"></h2><div class="pkl" id="pkL"></div><button type="button" class="pkx" onclick="this.closest('dialog').close()">Annuler</button></div></dialog>
 <dialog id="pDlg">
   <form id="pFrm" class="frm">
     <h2 id="pDlgT">Chantier</h2>
@@ -1010,6 +1047,7 @@ const IC={piece:'<path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/><path d="M6.5 13V9.5h3V
   cal:'<rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/>',lock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
   unlock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/>',clock:'<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>',
   tool:'<path d="M10.5 2.5a3 3 0 0 0-2.8 4L2.5 11.7a1.3 1.3 0 0 0 1.8 1.8l5.2-5.2a3 3 0 0 0 4-2.8l-1.8 1.8-1.8-.4-.4-1.8z"/>'};
+IC.gear='<circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v1.8M8 12.7v1.8M14.5 8h-1.8M3.3 8H1.5M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3M12.6 12.6l-1.3-1.3M4.7 4.7 3.4 3.4"/>';IC.eur='<path d="M12 4.2A5 5 0 1 0 12 11.8"/><path d="M2.5 6.8h6.5M2.5 9.2h6.5"/>';
 const ic=k=>`<svg class="svi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 /* Pastilles : Pièce (maison), Achat (chariot, pointillés), Personne (sa couleur), Tâche. Un clic mène à ce qu'elles désignent. */
 const chipP=n=>`<button type="button" class="chp pc" data-goroom="${esc(n)}" title="Ouvrir la pièce « ${esc(n)} »">${ic('piece')}${esc(n)}</button>`;
@@ -1532,6 +1570,46 @@ $('gSkip').addEventListener('click',()=>{if(gS===2){gPp=null;gPpDirty=false}gS++
 $('gClose').addEventListener('click',()=>$('gDlg').close());
 $('gAddR').addEventListener('click',()=>openRoomDlg());
 $('roomDlg').addEventListener('close',()=>{if($('gDlg').open)setTimeout(gDraw,50)});
+/* ---------- Choix visibles ----------
+   Un menu de 2 à 4 choix courts devient une rangée de pastilles (le <select> reste dans la page, invisible, et garde la valeur :
+   le code et les tests continuent de s'en servir). Sur téléphone, un menu plus long devient un bouton qui ouvre un panneau
+   de choix depuis le bas de l'écran. Sur ordinateur, un menu long reste un menu, en plus soigné. */
+const PILL_LEN=64,mobile=matchMedia('(max-width:600px)');
+const selLbl=s=>{const l=s.closest('label');if(l){const t=[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim();if(t)return t}return s.getAttribute('aria-label')||'Choisir'};
+const optT=o=>o.dataset.short||o.text;
+const pillOk=s=>{const o=[...s.options];return o.length>=2&&o.length<=5&&o.reduce((a,x)=>a+optT(x).length,0)<=PILL_LEN};
+function enh(s){if(s.multiple||s.dataset.native!==undefined)return;
+  const mode=pillOk(s)?'pill':mobile.matches?'pick':'';const key=mode+'|'+[...s.options].map(o=>o.value+'='+optT(o)).join('¦');
+  if(s._k===key){syncSel(s);return}s._k=key;
+  if(s._ui){s._ui.remove();s._ui=null}s.classList.toggle('selx',!!mode);if(!mode)return;
+  const ui=document.createElement('div');
+  if(mode==='pill'){ui.className='pills';ui.setAttribute('role','radiogroup');ui.setAttribute('aria-label',selLbl(s));
+    ui.innerHTML=[...s.options].map(o=>`<button type="button" role="radio" data-v="${esc(o.value)}" title="${esc(o.text)}">${esc(optT(o))}</button>`).join('')}
+  else{ui.className='pickb';ui.innerHTML='<button type="button" aria-haspopup="dialog"><span></span><i aria-hidden="true"></i></button>'}
+  ui._sel=s;s._ui=ui;s.after(ui);syncSel(s)}
+function syncSel(s){const ui=s._ui;if(!ui)return;
+  if(ui.className==='pills')for(const b of ui.children){const on=b.dataset.v===s.value;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}if(b.disabled!==s.disabled)b.disabled=s.disabled}
+  else{const o=s.options[s.selectedIndex],t=o?o.text:'',sp=ui.querySelector('span'),bt=ui.firstChild;if(sp.textContent!==t){sp.textContent=t;bt.setAttribute('aria-label',selLbl(s)+' : '+t)}if(bt.disabled!==s.disabled)bt.disabled=s.disabled}}
+const setSel=(s,v)=>{if(s.value===v)return;s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))};
+{const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  Object.defineProperty(HTMLSelectElement.prototype,'value',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v);if(this._ui)syncSel(this)}})}
+let enhQ=false;const enhAll=()=>{if(enhQ)return;enhQ=true;queueMicrotask(()=>{enhQ=false;for(const s of document.querySelectorAll('select'))enh(s)})};
+new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(t.closest&&t.closest('.pills,.pickb'))continue;if(m.type==='childList'||m.attributeName==='disabled'){enhAll();return}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target._ui)syncSel(e.target)},true);
+mobile.addEventListener('change',()=>{for(const s of document.querySelectorAll('select'))s._k='';enhAll()});
+document.addEventListener('click',e=>{const p=e.target.closest('.pills>button');if(p){setSel(p.parentNode._sel,p.dataset.v);return}
+  const k=e.target.closest('.pickb>button');if(k){const s=k.parentNode._sel;pkSel=s;$('pkT').textContent=selLbl(s);
+    $('pkL').innerHTML=[...s.options].map(o=>`<button type="button" data-pk="${esc(o.value)}" class="${o.value===s.value?'on':''}">${esc(o.text)}</button>`).join('');$('pkDlg').showModal()}});
+let pkSel=null;
+$('pkL').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||!pkSel)return;setSel(pkSel,b.dataset.pk);$('pkDlg').close()});
+/* ---------- Sur téléphone, une fenêtre se ferme en la glissant vers le bas par sa poignée ---------- */
+{let d=null,y0=0,dy=0;
+  document.addEventListener('touchstart',e=>{const dl=e.target.closest('dialog[open]');if(!dl||!mobile.matches)return;const r=dl.getBoundingClientRect(),t=e.touches[0];
+    if(t.clientY-r.top>36)return;d=dl;y0=t.clientY;dy=0;d.style.transition='none'},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!d)return;dy=Math.max(0,e.touches[0].clientY-y0);d.style.transform=`translateY(${dy}px)`},{passive:true});
+  document.addEventListener('touchend',()=>{if(!d)return;const dl=d;d=null;dl.style.transition='transform .18s ease-out';
+    if(dy>90){dl.style.transform='translateY(100%)';setTimeout(()=>{dl.close();dl.style.transform='';dl.style.transition=''},170)}else dl.style.transform=''})}
+for(const i of document.querySelectorAll('[data-ti]'))i.outerHTML=ic(i.dataset.ti);
 const alertMsg=m=>toast(m);
 
 /* ---------- Pièces ---------- */
@@ -2127,7 +2205,7 @@ function openDlg(id,pre){
   const set=(k,v)=>{$(k).value=v??''};
   set('fTitre',t.titre);set('fPiece',t.piece);set('fCat',t.cat);set('fMin',id?t.min:'');set('fMax',id?t.max:'');{const q=String(t.qui||'').trim(),P=people(),known=!q||P.some(p=>norm(p.nom)===norm(q));
     const art=!!t.art||q==='Artisan';
-    $('fQui').innerHTML='<option value="">N’importe qui (HomeSoon répartit)</option>'+P.map(p=>`<option value="${esc(p.nom)}" ${!art&&norm(p.nom)===norm(q)?'selected':''}>${esc(p.nom)}</option>`).join('')+`<option value="__art" ${art?'selected':''}>Un artisan (ne prend pas vos heures)</option>`+(known||art?'':`<option value="${esc(q)}" selected>${esc(q)} (non reconnu)</option>`)}set('fDate',t.date);set('fDebut',t.debut);set('fNote',t.note);
+    $('fQui').innerHTML='<option value="" data-short="N’importe qui">N’importe qui (HomeSoon répartit)</option>'+P.map(p=>`<option value="${esc(p.nom)}" ${!art&&norm(p.nom)===norm(q)?'selected':''}>${esc(p.nom)}</option>`).join('')+`<option value="__art" data-short="Un artisan" ${art?'selected':''}>Un artisan (ne prend pas vos heures)</option>`+(known||art?'':`<option value="${esc(q)}" selected>${esc(q)} (non reconnu)</option>`)}set('fDate',t.date);set('fDebut',t.debut);set('fNote',t.note);
   set('fHr',num(t.hr)||'');
   fourD=besoins(t).map(x=>all.find(y=>y.id===x)).filter(Boolean).map(a=>({id:a.id,titre:a.titre}));drawFour();$('fFourIn').value='';
   $('dlFour').innerHTML=tasks.filter(x=>x.cat==='Achat').map(a=>`<option value="${esc(a.titre)}">`).join('');

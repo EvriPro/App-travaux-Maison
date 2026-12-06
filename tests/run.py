@@ -289,6 +289,22 @@ with sync_playwright() as p:
     h=new(b);h.goto(U+'#accueil');h.wait_for_timeout(500);h.click('#addProj');h.wait_for_timeout(150);h.fill('#gNom','Atelier');h.click('#gNext');h.wait_for_timeout(300)
     t=h.inner_text('#gPpTxt')
     check('guide : heures déjà réglées, partagées et expliquées, champs préremplis','partagées entre tous tes chantiers' in t and 'Evri' in t and h.input_value('#gPp [data-gpn="0"]')=='Evri',t)
+    # --- choix visibles et téléphone
+    c=new(b);c.goto(U+'#bord');c.wait_for_timeout(500);c.evaluate("openDlg('c')");c.wait_for_timeout(200)
+    pl=c.locator('#fQui + .pills button')
+    check('fiche : la personne se choisit en pastilles',pl.count()==4 and pl.nth(0).inner_text()=='N’importe qui',pl.all_inner_texts())
+    c.click('#fQui + .pills button >> text=Evri');check('pastille : la valeur suit',c.input_value('#fQui')=='Evri' and 'on' in pl.nth(1).get_attribute('class'))
+    c.select_option('#fQui','__art');c.wait_for_timeout(50);check('menu changé par le code : la pastille suit','on' in pl.nth(3).get_attribute('class'))
+    m=new(b,390,844);m.goto(U+'#bord');m.wait_for_timeout(500)
+    bb=m.locator('#tabT').bounding_box()
+    check('téléphone : onglets en bas de l’écran',bb and bb['y']>760,bb)
+    check('téléphone : « + » rond flottant',m.locator('#addBtn').bounding_box()['width']<70)
+    m.evaluate("openDlg('c')");m.wait_for_timeout(200);m.evaluate("document.getElementById('fMoreD').open=true")
+    m.click('#fEtpS + .pickb button');m.wait_for_timeout(200)
+    check('téléphone : menu long = panneau de choix',m.evaluate("document.getElementById('pkDlg').open") and m.locator('#pkL button').count()>=9)
+    m.click('#pkL button >> text=7. Peinture');m.wait_for_timeout(150)
+    check('panneau de choix : la valeur suit',not m.evaluate("document.getElementById('pkDlg').open") and m.input_value('#fEtpS')=='e6' and 'Peinture' in m.inner_text('#fEtpS + .pickb'))
+    check('choix visibles : aucune erreur',not c.errs and not m.errs,(c.errs+m.errs)[:1])
     # --- mobile et mode sombre
     for sch in ['light','dark']:
         m=new(b,390,844,sch)
