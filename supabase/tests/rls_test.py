@@ -1,0 +1,46 @@
+"""Vérifie l'isolation des foyers sur un Postgres local qui imite Supabase."""
+import subprocess,sys
+A='00000000-0000-0000-0000-00000000000a';B='00000000-0000-0000-0000-00000000000b';C='00000000-0000-0000-0000-00000000000c'
+def q(sql,user=None,role='authenticated'):
+    pre="" if user is None and role is None else f"select set_config('request.jwt.claim.sub','{user or ''}',false); set role {role};"
+    p=subprocess.run(['psql','-h','/tmp','-p','5499','-U','postgres','-qtA','-v','ON_ERROR_STOP=1','-c',pre+sql],capture_output=True,text=True)
+    return p.returncode==0,(p.stdout.strip().splitlines() or [''])[-1],p.stderr.strip()
+res=[]
+def check(n,c,info=''):res.append(c);print(('  ok  ' if c else 'FAIL  ')+n+('' if c else f'  [{info}]'))
+def su(sql):return q(sql,None,None)
+su(f"truncate public.foyers cascade; delete from auth.users; insert into auth.users(id,email) values ('{A}','a@test.be'),('{B}','b@test.be')")
+ok,fa,_=q("select foyer_id from membres",A);ok,fb,_=q("select foyer_id from membres",B)
+check('chaque compte a reçu son propre foyer',fa and fb and fa!=fb,(fa,fb))
+check('A est propriétaire',q("select role from membres",A)[1]=='proprio')
+check('A écrit dans son foyer',q(f"insert into docs(foyer_id,collection,id,data) values ('{fa}','tasks','t1','{{\"titre\":\"secret A\"}}')",A)[0])
+q(f"insert into docs(foyer_id,collection,id,data) values ('{fa}','reglages','dispo','{{}}')",A)
+check('B ne voit aucune donnée de A',q("select count(*) from docs",B)[1]=='0')
+check('B ne voit pas le foyer de A',q("select count(*) from foyers",B)[1]=='1')
+check('B ne voit pas les membres de A',q("select count(*) from membres",B)[1]=='1')
+check('B peut avoir sa propre fiche « dispo » (même id que A)',q(f"insert into docs(foyer_id,collection,id,data) values ('{fb}','reglages','dispo','{{}}')",B)[0])
+check('B ne peut pas écrire dans le foyer de A',not q(f"insert into docs(foyer_id,collection,id,data) values ('{fa}','tasks','x','{{}}')",B)[0])
+q("update docs set data='{\"pirate\":1}' where collection='tasks'",B);q("delete from docs where collection='tasks'",B)
+check('B ne peut ni modifier ni effacer les tâches de A',su("select data->>'titre' from docs where id='t1'")[1]=='secret A')
+check('B ne peut pas déplacer sa ligne vers le foyer de A',not q(f"update docs set foyer_id='{fa}' where foyer_id='{fb}'",B)[0])
+check('B ne peut pas s’ajouter comme membre du foyer de A',not q(f"insert into membres(foyer_id,user_id) values ('{fa}','{B}')",B)[0])
+q(f"update foyers set nom='pirate' where id='{fa}'",B)
+check('B ne peut pas renommer le foyer de A',su(f"select nom from foyers where id='{fa}'")[1]=='Mon foyer',su(f"select nom from foyers where id='{fa}'"))
+check('un visiteur non connecté ne voit rien',not q("select count(*) from docs",None,'anon')[0])
+check('un visiteur non connecté ne peut pas inviter',not q("select inviter('x@test.be')",None,'anon')[0])
+# invitation
+check('A invite c@test.be',q("select inviter('C@Test.be')",A)[1]=='invite')
+check('B ne voit pas cette invitation',q("select count(*) from invitations",B)[1]=='0')
+su(f"insert into auth.users(id,email) values ('{C}','c@test.be')")
+check('C rejoint le foyer de A en s’inscrivant',q("select foyer_id from membres",C)[1]==fa)
+check('C voit les données de A',q("select count(*) from docs",C)[1]=='2')
+check('C (simple membre) ne peut pas inviter',not q("select inviter('d@test.be')",C)[0])
+check('inviter une adresse invalide est refusé',not q("select inviter('pas-un-mail')",A)[0])
+check('inviter quelqu’un qui a déjà un compte est refusé',not q("select inviter('b@test.be')",A)[0])
+# suppression
+ok,_,e=q("select supprimer_mon_compte()",A)
+check('A supprime son compte',ok,e)
+check('C devient propriétaire et garde les chantiers',su(f"select role from membres where user_id='{C}'")[1]=='proprio' and q("select count(*) from docs",C)[1]=='2')
+ok,_,e=q("select supprimer_mon_compte()",C)
+check('le dernier membre supprime son compte : foyer et données effacés',ok and su(f"select count(*) from docs where foyer_id='{fa}'")[1]=='0' and su(f"select count(*) from foyers where id='{fa}'")[1]=='0',e)
+check('le foyer de B est intact',su(f"select count(*) from docs where foyer_id='{fb}'")[1]=='1')
+print(f"\n{sum(res)}/{len(res)} tests réussis");sys.exit(0 if all(res) else 1)
