@@ -126,7 +126,7 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
 #login input{height:48px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px}
 #login button{height:48px;border:0;border-radius:6px;background:var(--yel);color:var(--onacc);font-weight:600;font-size:16px}
 #login button:disabled{opacity:.6;cursor:default}
-#loginMsg,#newMsg{min-height:1.5em;margin-top:12px;color:var(--ink)}#newMsg.err{color:var(--red)}#newMsg.ok{color:var(--ok)}
+#loginMsg,#newMsg{min-height:1.5em;margin-top:12px;color:var(--ink)}#newMsg.err{color:var(--red)}#newMsg.ok{color:var(--ok)}#newMsg .spam{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--ambbg);color:var(--ink);font-size:14px;line-height:1.45;border:1px solid color-mix(in srgb,var(--amb) 35%,transparent)}
 #login .nck{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);line-height:1.4;margin:4px 0}#login .nck input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--yel)}
 #loginMsg.err{color:var(--red)}
 </style>
@@ -171,7 +171,7 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
   </div>
   <div class="box" id="newBox" hidden>
     <h2>Créer mon compte</h2>
-    <p>C’est gratuit. Tu recevras un e-mail pour activer ton compte.</p>
+    <p>C’est gratuit. Tu recevras un e-mail pour activer ton compte : <b>pense à regarder dans tes courriers indésirables (spam)</b>.</p>
     <form id="newFrm">
       <input id="nEmail" type="email" required autocomplete="email" placeholder="prenom@exemple.be" aria-label="Adresse e-mail">
       <input id="nPw" type="password" required autocomplete="new-password" placeholder="Mot de passe (8 caractères minimum)" aria-label="Mot de passe">
@@ -2715,7 +2715,7 @@ $('lLink').addEventListener('click',async()=>{
   const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname+(ENV==='test'?'?env=test':'')}});
   $('lLink').disabled=false;
   if(error)showLogin(authErr(error.message||''),true);
-  else showLogin('C’est envoyé. Ouvre l’e-mail sur cet appareil et clique sur le lien.');
+  else showLogin('C’est envoyé. Ouvre l’e-mail sur cet appareil et clique sur le lien. Tu ne le vois pas ? Regarde dans tes courriers indésirables (spam).');
 });
 $('bInv').addEventListener('click',()=>{$('invMail').value='';$('invMsg').textContent='';$('invMsg').className='hint';$('invDlg').showModal();$('invMail').focus()});
 $('invCancel').addEventListener('click',()=>$('invDlg').close());
@@ -2757,7 +2757,7 @@ $('newFrm').addEventListener('submit',async e=>{e.preventDefault();
   $('nBtn').disabled=false;
   if(error){m.className='err';m.textContent=/signups? not allowed|disabled/i.test(error.message)?'Les inscriptions ne sont pas encore ouvertes. Reviens bientôt !':/registered|exists/i.test(error.message)?'Un compte existe déjà avec cette adresse : connecte-toi.':/rate|seconds|too many/i.test(error.message)?'Trop d’essais d’affilée : réessaie dans quelques minutes.':/password/i.test(error.message)?'Ce mot de passe est trop simple : choisis-en un plus long.':'Le compte n’a pas pu être créé. Réessaie.';return}
   if(data&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){m.className='err';m.textContent='Un compte existe déjà avec cette adresse : connecte-toi.';return}
-  if(!data.session){$('newFrm').reset();m.className='ok';m.innerHTML='<b>Presque fini !</b> Ouvre l’e-mail que HomeSoon vient d’envoyer à <b>'+esc(email)+'</b> et clique sur « Activer mon compte ». Pense à regarder dans les indésirables.'}
+  if(!data.session){$('newFrm').reset();m.className='ok';m.innerHTML='<b>Presque fini !</b> Ouvre l’e-mail que HomeSoon vient d’envoyer à <b>'+esc(email)+'</b> et clique sur « Activer mon compte ».<div class="spam"><b>📬 Tu ne le trouves pas ?</b> Regarde dans tes <b>courriers indésirables (spam)</b> : notre e-mail y arrive souvent. Marque-le comme « Courrier légitime » pour recevoir les suivants normalement. L’expéditeur est <b>HomeSoon</b> (confirmationappsoon@gmail.com).</div>'}
 });
 $('bOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
 

@@ -367,6 +367,7 @@ with sync_playwright() as p:
     check('mot de passe trop court : refusé','8 caractères' in pg.inner_text('#newMsg') and not pg.evaluate('!!window.SIGNUP'))
     pg.fill('#nPw','motdepasse1');pg.fill('#nPw2','motdepasse1');pg.click('#nBtn');pg.wait_for_timeout(250)
     check('compte créé : message « ouvre l’e-mail »',pg.evaluate('window.SIGNUP&&SIGNUP.email')=='neuf@exemple.be' and 'Activer mon compte' in pg.inner_text('#newMsg'))
+    check('compte créé : encadré « regarde dans tes spams »',pg.locator('#newMsg .spam').count()==1 and 'spam' in pg.inner_text('#newMsg .spam'))
     pg.click('#nBack');check('« J’ai déjà un compte » revient à la connexion',pg.is_visible('#loginFrm') and not pg.is_visible('#newBox'))
     b.close()
 os.remove(page_path);os.remove(vide_path)
