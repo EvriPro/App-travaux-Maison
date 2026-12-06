@@ -2676,7 +2676,7 @@ $('sDel').addEventListener('click',async()=>{const p=curProj();if(!p||projects.l
 
 /* ---------- Pièces du projet ---------- */
 let rDraft=[];
-function openRooms(){if(!canWrite)return;rDraft=rooms().map(x=>({orig:x.n,nom:x.n,n:x.list.length}));rDirty=false;
+function openRooms(){if(!canWrite)return;rDraft=rooms().map(x=>({orig:x.n,nom:x.n,n:x.list.length,o:x.o}));rDirty=false;
   $('rMsg').textContent=rDraft.length?'':'Pas encore de pièce : ajoute une tâche (onglet Tâches) et indique sa pièce.';$('rMsg').className='hint';drawRooms()}
 function drawRooms(){$('rList').innerHTML=rDraft.map((r,i)=>`<div class="rrow"><button type="button" data-rup="${i}" aria-label="Monter ${esc(r.nom)}" ${i?'':'disabled'}>↑</button><button type="button" data-rdn="${i}" aria-label="Descendre ${esc(r.nom)}" ${i<rDraft.length-1?'':'disabled'}>↓</button><input data-rn="${i}" value="${esc(r.nom)}" aria-label="Nom de la pièce" required><small>${r.n} tâche${r.n>1?'s':''}</small></div>`).join('')}
 $('rFrm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const sw=(i,j)=>{rDirty=true;[rDraft[i],rDraft[j]]=[rDraft[j],rDraft[i]];drawRooms();$('rList').querySelector(`[data-r${j<i?'up':'dn'}="${j}"]`)?.focus()};
@@ -2688,8 +2688,11 @@ $('rFrm').addEventListener('submit',async e=>{e.preventDefault();
   /* Ordre final : première apparition de chaque nom ; deux noms identiques = fusion. */
   const order=[],to=new Map();
   for(const r of rDraft){const k=norm(r.nom);let g=order.find(o=>o.k===k);if(!g){g={k,nom:r.nom.trim()};order.push(g)}to.set(r.orig,g)}
+  /* On garde les numéros d'ordre existants tant que l'ordre des pièces ne change pas : seules les tâches des pièces renommées (ou fusionnées) sont réécrites. */
+  for(const r of rDraft){const g=to.get(r.orig);if(g.o===undefined)g.o=r.o}
+  const garde=order.every((g,i)=>i===0||g.o>order[i-1].o);
   const pid=cur,chg=[];
-  for(const t of all){if(t.projet!==pid)continue;const g=to.get(t.piece);if(!g)continue;const po=order.indexOf(g)+1;
+  for(const t of all){if(t.projet!==pid)continue;const g=to.get(t.piece);if(!g)continue;const po=garde?g.o:order.indexOf(g)+1;
     if(t.piece!==g.nom||num(t.pieceOrdre)!==po)chg.push([t,g.nom,po])}
   if(!chg.length){rDirty=false;openRooms();return}
   {const fus=order.length<rDraft.length,ren=rDraft.filter(r=>norm(r.nom)!==norm(r.orig)).length,pl=chg.length>1;

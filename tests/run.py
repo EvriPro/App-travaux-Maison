@@ -182,6 +182,7 @@ with sync_playwright() as p:
     pg.fill('[data-rn="0"]','Cuisine ouverte');n=nw(pg);pg.click('#rFrm .pri');pg.wait_for_timeout(200)
     check('renommer une pièce demande confirmation',pg.evaluate("document.getElementById('cDlg').open") and nw(pg)==n)
     pg.click('#cOk');pg.wait_for_timeout(300);check('renommage écrit après confirmation',nw(pg)==n+1)
+    check('renommage : seules les tâches de la pièce renommée sont réécrites',pg.evaluate("(x=>(Array.isArray(x)?x:[x]).every(r=>r.data.piece==='Cuisine ouverte'))(W[W.length-1])"))
     pg.click('#vReg [data-homies]');pg.wait_for_timeout(150);pg.fill('[data-ph="0-5"]','8');n=nw(pg);pg.click('#dFrm .pri');pg.wait_for_timeout(300)
     check('heures enregistrées, communes à tous les chantiers',nw(pg)==n+1 and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).id')=='dispo')
     # --- étapes configurables
