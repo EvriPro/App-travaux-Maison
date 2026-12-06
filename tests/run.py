@@ -285,11 +285,10 @@ with sync_playwright() as p:
     g.fill('#gRent','500');n=g.evaluate('W.length');g.click('#gNext');g.wait_for_timeout(300)
     check('guide : budget enregistré sur le chantier',g.evaluate('W.length')==n+1 and g.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).data.rentree')==500)
     g.click('#gNext');g.wait_for_timeout(400);check('guide complet : aucune erreur',not g.errs and not g.evaluate("document.getElementById('gDlg').open"),g.errs[:1])
-    # --- guide sur un compte qui a déjà ses heures : une phrase, sans champs
+    # --- guide sur un compte qui a déjà ses heures : explication du partage
     h=new(b);h.goto(U+'#accueil');h.wait_for_timeout(500);h.click('#addProj');h.wait_for_timeout(150);h.fill('#gNom','Atelier');h.click('#gNext');h.wait_for_timeout(300)
     t=h.inner_text('#gPpTxt')
-    check('guide : heures déjà réglées, une phrase sans champs','Evri' in t and 'Cassandra' in t and 'déjà' in t and not h.is_visible('#gPp [data-gpn]'),t)
-    h.click('#gPpMod');h.wait_for_timeout(100);check('guide : « Modifier les heures » ouvre les champs',h.is_visible('#gPp [data-gpn="0"]'))
+    check('guide : heures déjà réglées, partagées et expliquées, champs préremplis','partagées entre tous tes chantiers' in t and 'Evri' in t and h.input_value('#gPp [data-gpn="0"]')=='Evri',t)
     # --- mobile et mode sombre
     for sch in ['light','dark']:
         m=new(b,390,844,sch)
