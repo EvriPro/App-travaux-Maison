@@ -342,6 +342,7 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
   <div class="ph"><div class="h3">Mes chantiers</div></div>
   <p class="hint phint" id="pHint" hidden>Vos heures sont partagées entre les chantiers : celui de priorité 1 passe en premier, le suivant prend le temps qui reste (par exemple quand le premier attend une livraison).</p>
   <div class="pgrid" id="pList"></div>
+  <div class="hmcard" id="hHm"></div>
   <div class="hgrid" id="hGrid">
     <div><div class="h3">Les 7 prochains jours, tous chantiers</div><div id="hWeek"></div></div>
     <div><div class="h3">À surveiller</div><div id="hAlerts"></div></div>
@@ -517,6 +518,12 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 .aiact{display:flex;gap:8px;justify-content:flex-end}.aiact button{height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:none}
 .aifrm{display:flex;gap:8px;align-items:flex-end}.aifrm textarea{flex:1;resize:none;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px}.aifrm .pri,.aiact .pri{height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
 .why.warn{color:var(--red)}
+.hmcard{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 16px;margin:18px 0 6px}
+.hmhd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.hmhd .h3{margin:0;border:0}.hmhd .h3 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.hmb{display:flex;gap:6px}.hmb button,.hmreg .acts button:not(.pri){min-height:38px;border:1px solid var(--line);border-radius:8px;background:none;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
+.hmlist{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}.hm{display:flex;align-items:center;gap:8px}.hm small{color:var(--mute)}
+.hmabs{margin:8px 0 0;font-size:14px;color:var(--mute)}.hmdlg{width:min(720px,96vw)}.hmdlg .frm{max-height:88vh;overflow:auto;grid-template-columns:1fr}.hmdlg .addr{justify-self:start;border:1px dashed var(--line);background:none;border-radius:6px;min-height:40px;padding:0 14px;font:inherit;cursor:pointer}
+.hmreg .hmsum{margin:6px 0 4px}
 .frm [hidden],fieldset [hidden]{display:none!important}
 .dps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:8px}
 .dp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px;background:var(--card)}
@@ -649,18 +656,10 @@ label:has(>select.selx){position:relative}
 <section class="wrap" id="vReg" hidden>
   <h2 class="h3" style="margin-top:0">Réglages du chantier</h2>
   <p class="intro">Ce qu’on règle une fois au début, et qu’on revient changer quand ça bouge. Le tableau de bord et le planning s’en servent.</p>
-  <form id="dFrm" class="frm regf">
-    <h2><span class="num">1</span>Tes Homies et leurs heures</h2>
-    <p class="hint">Tes <b>Homies</b>, ce sont les personnes qui travaillent sur tes chantiers, toi compris, avec les heures que chacun compte <b>vraiment</b> y passer, pour une semaine normale (pas tout son temps libre). <b>Ces heures valent pour tous tes chantiers</b> : HomeSoon les partage entre eux, le chantier le plus haut dans « Mes chantiers » d’abord. La semaine qui vient est planifiée avec ces heures ; au-delà, HomeSoon les ajuste selon ce que chacun fait réellement.</p>
-    <div class="dps" id="dRows"></div>
-    <button type="button" class="addr" id="dAddP">+ Un Homie</button>
-    <h3>Exceptions</h3>
-    <p class="hint">Vacances, week-end sans chantier, journée de congé posée pour le chantier… Pendant la période, ces heures remplacent la semaine normale : mets <b>0</b> pour une absence.</p>
-    <div class="dtab"><table><thead><tr><th style="text-align:left">Du</th><th style="text-align:left">Au</th><th style="text-align:left">Homie</th><th>h / jour</th><th></th></tr></thead><tbody id="dExc"></tbody></table>
-      <button type="button" class="addr" id="dAddE">+ Exception</button></div>
-    <p class="hint" id="dMsg"></p>
-    <div class="acts"><button type="button" id="dCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les personnes</button></div>
-  </form>
+  <div class="regf hmreg"><h2><span class="num">1</span>Tes Homies et leurs heures</h2>
+    <p class="hint">Tes Homies et leurs heures valent pour <b>tous tes chantiers</b> : ils se règlent depuis Mes chantiers, ou d’ici.</p>
+    <div class="hmsum" id="rHm"></div>
+    <div class="acts"><button type="button" data-absence>Une absence ?</button><button type="button" class="pri" data-homies>Régler tes Homies</button></div></div>
   <form id="sFrm" class="frm regf">
     <h2><span class="num">2</span>Le chantier</h2>
     <label class="full">Nom du chantier<input id="sNom" required maxlength="60"></label>
@@ -869,6 +868,20 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     </section>
     <p class="hint err full" id="gMsg"></p>
     <div class="acts full"><button type="button" id="gBack">Retour</button><button type="button" class="lk" id="gSkip">Passer cette étape</button><button class="pri" type="submit" id="gNext">Suivant</button></div>
+  </form>
+</dialog>
+<dialog id="hmDlg" class="hmdlg">
+  <form id="dFrm" class="frm">
+    <h2>Tes Homies et leurs heures</h2>
+    <p class="hint">Tes <b>Homies</b>, ce sont les personnes qui travaillent sur tes chantiers, toi compris, avec les heures que chacun compte <b>vraiment</b> y passer, pour une semaine normale (pas tout son temps libre). <b>Ces heures valent pour tous tes chantiers</b> : HomeSoon les partage entre eux, le chantier le plus haut dans « Mes chantiers » d’abord. La semaine qui vient est planifiée avec ces heures ; au-delà, HomeSoon les ajuste selon ce que chacun fait réellement.</p>
+    <div class="dps" id="dRows"></div>
+    <button type="button" class="addr" id="dAddP">+ Un Homie</button>
+    <h3 id="dExcH">Absences et exceptions</h3>
+    <p class="hint">Vacances, week-end sans chantier, journée de congé posée pour le chantier… Pendant la période, ces heures remplacent la semaine normale : mets <b>0</b> pour une absence.</p>
+    <div class="dtab"><table><thead><tr><th style="text-align:left">Du</th><th style="text-align:left">Au</th><th style="text-align:left">Homie</th><th>h / jour</th><th></th></tr></thead><tbody id="dExc"></tbody></table>
+      <button type="button" class="addr" id="dAddE">+ Exception</button></div>
+    <p class="hint" id="dMsg"></p>
+    <div class="acts"><button type="button" id="dCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
 <dialog id="pkDlg" class="pkdlg" aria-labelledby="pkT"><div class="pkin"><h2 id="pkT"></h2><div class="pkl" id="pkL"></div><button type="button" class="pkx" onclick="this.closest('dialog').close()">Annuler</button></div></dialog>
@@ -1671,6 +1684,16 @@ $('fWhen').addEventListener('click',e=>{const b=e.target.closest('[data-when]');
 $('fPieceC').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;$('fPiece').value=b.dataset.pc;fMode()});
 for(const id of['fMin','fMax','fPiece'])$(id).addEventListener('input',fMode);
 for(const id of['fQui','fSt','fEtpS'])$(id).addEventListener('change',fMode);
+
+/* ---------- Tes Homies : communs à tous les chantiers, réglés depuis Mes chantiers (ou Réglages) ---------- */
+function hmSum(){const P=people(),td=today(),abs=(dsp().exc||[]).filter(x=>(x.au||x.du)>=td).slice(0,3);
+  return`<div class="hmlist">${P.map(p=>`<span class="hm">${badge(p.nom)}<b>${esc(p.nom)}</b><small>${hh(p.h.reduce((a,b)=>a+num(b),0))}/sem.</small></span>`).join('')}</div>`
+    +(abs.length?`<p class="hmabs">${abs.map(x=>`${x.qui?esc(x.qui):'Tout le monde'} : ${num(x.h)?hh(num(x.h))+'/jour':'absent'} ${x.au&&x.au!==x.du?`du ${fmtJ(x.du)} au ${fmtJ(x.au)}`:`le ${fmtJ(x.du)}`}`).join(' · ')}</p>`:'')}
+function openHomies(o){if(!canWrite)return;openDispo();
+  if(o&&o.exc){dDraft.exc.push(o.exc);dDirty=true;drawDispo();if(o.msg){$('dMsg').textContent=o.msg;$('dMsg').className='hint'}}
+  $('hmDlg').showModal();if(o&&o.exc)setTimeout(()=>{$('dExcH').scrollIntoView({block:'start'});const f=$('dExc').querySelector('tr:last-child input');if(f)f.focus()},60)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-homies],[data-absence]');if(!b)return;
+  if(b.dataset.homies!==undefined)openHomies();else{const t=today();openHomies({exc:{du:t,au:t,qui:'',h:0},msg:'Choisis les dates et la personne. 0 h = absent ce jour-là.'})}});
 const alertMsg=m=>toast(m);
 
 /* ---------- Pièces ---------- */
@@ -1803,6 +1826,7 @@ function dispoBanner(){
   return'';
 }
 function renderHome(pl){
+  $('hHm').hidden=!canWrite||!projects.length;$('hHm').innerHTML=`<div class="hmhd"><div class="h3">Tes Homies <small>leurs heures valent pour tous tes chantiers</small></div><div class="hmb"><button type="button" data-absence>Une absence ?</button><button type="button" data-homies>Modifier</button></div></div>${hmSum()}`;
   const act=actives(),arch=projects.filter(p=>p.archive).sort(byOrd),td=pl.td;
   $('kpis').hidden=!all.length;$('hGrid').hidden=!all.some(t=>act.some(p=>p.id===t.projet));
   const inAct=all.filter(t=>act.some(p=>p.id===t.projet)),g=stats(inAct.filter(t=>t.cat!=='Achat'));
@@ -2173,7 +2197,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.newroom2!==undefined){location.hash='#taches';pieceOpen='';setTimeout(openRoomDlg,80)}
   else if(b.dataset.etpok!==undefined){LS.set('hs_etp','1');render()}
   else if(b.dataset.ryok!==undefined){LS.set('hs_ryok_'+cur,b.dataset.ryok);render()}
-  else if(b.dataset.rattrape!==undefined){location.hash='#reglages';setTimeout(()=>{const t=today(),sat=addD(t,(5-wd(t)+7)%7||7);if(dDraft){dDraft.exc.push({du:sat,au:sat,qui:'',h:6});dDirty=true;drawDispo();$('dMsg').textContent='Une journée de rattrapage a été ajoutée samedi prochain : ajuste-la puis enregistre.';$('dMsg').className='hint'}goTo('dFrm')},80)}
+  else if(b.dataset.rattrape!==undefined){const t=today(),sat=addD(t,(5-wd(t)+7)%7||7);openHomies({exc:{du:sat,au:sat,qui:'',h:6},msg:'Une journée de rattrapage a été ajoutée samedi prochain : ajuste-la puis enregistre.'})}
   else if(b.dataset.later!==undefined){const t=all.find(x=>x.id===b.dataset.later);if(!t)return;const r=plan(cur).res.get(t.id),st=(r&&r.start)||today(),nd=addD(st>today()?st:today(),1);
     change(t,t.date?{date:nd}:{debut:nd},`« ${t.titre} » repoussée au ${fmtJ(nd)} — le planning s’est recalé`)}
   else if(b.dataset.bloque!==undefined||b.dataset.addf!==undefined){openDlg(b.dataset.bloque||b.dataset.addf);$('fFourIn').focus()}
@@ -2185,8 +2209,8 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.newtask!==undefined)openDlg(null);
   else if(b.dataset.allal!==undefined){alAll=true;render()}
   else if(b.dataset.goroom!==undefined){pieceOpen=b.dataset.goroom;if(location.hash==='#taches'){render();scrollTo(0,0)}else location.hash='#taches'}
-  else if(b.dataset.gopers!==undefined){const n=b.dataset.gopers;if(!canWrite)return;if(location.hash!=='#reglages')location.hash='#reglages';
-    setTimeout(()=>{goTo('dFrm');const i=[...document.querySelectorAll('[data-pn]')].find(x=>norm(x.value)===norm(n));if(i){i.focus({preventScroll:true});const tr=i.closest('tr');tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}},80)}
+  else if(b.dataset.gopers!==undefined){const n=b.dataset.gopers;if(!canWrite)return;openHomies();
+    setTimeout(()=>{const i=[...document.querySelectorAll('#dRows [data-pn]')].find(x=>norm(x.value)===norm(n));if(i){i.focus();const c=i.closest('.dp');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}},80)}
   else if(b.dataset.day!==undefined){selD=b.dataset.day===selD?'':b.dataset.day;render();if(selD)goTo('dSec')}
   else if(b.dataset.gnav!==undefined){gOff=b.dataset.gnav==='0'?0:gOff+Number(b.dataset.gnav);render()}
   else if(b.dataset.popen){setCur(b.dataset.popen);location.hash='#bord'}
@@ -2350,7 +2374,7 @@ $('bDel').addEventListener('click',async()=>{
 
 /* ---------- Page Réglages ---------- */
 /* On ne remet pas à zéro une section en cours de modification (les mises à jour en direct appellent render). */
-function renderReg(){if(regFor!==cur){regFor=cur;dDirty=rDirty=sDirty=eDirty=false}if(!dDirty)openDispo();if(!rDirty)openRooms();if(!sDirty)fillProj();if(!eDirty)openEtapes()}
+function renderReg(){if(regFor!==cur){regFor=cur;rDirty=sDirty=eDirty=false}$('rHm').innerHTML=hmSum();if(!rDirty)openRooms();if(!sDirty)fillProj();if(!eDirty)openEtapes()}
 /* ---------- Étapes du chantier ---------- */
 let eDraft=[],eDirty=false;
 function openEtapes(){eDraft=JSON.parse(JSON.stringify(etapes()));eDirty=false;$('eMsg').textContent=etapesBy[cur]?'':'Étapes proposées par HomeSoon (pas encore personnalisées pour ce chantier).';drawEtapes()}
@@ -2529,7 +2553,7 @@ $('dFrm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   else if(b.dataset.edel!==undefined){dDraft.exc.splice(b.dataset.edel,1);drawDispo()}
   else if(b.id==='dAddP'){dDraft.personnes.push({nom:'',h:[0,0,0,0,0,0,0]});drawDispo();$('dRows').querySelector('.dp:last-child input').focus()}
   else if(b.id==='dAddE'){const t=today();dDraft.exc.push({du:t,au:t,qui:'',h:0});drawDispo()}});
-$('dCancel').addEventListener('click',()=>openDispo());
+$('dCancel').addEventListener('click',()=>{dDirty=false;$('hmDlg').close()});
 for(const ev of['input','change'])$('dFrm').addEventListener(ev,()=>{dDirty=true});
 $('dFrm').addEventListener('submit',async e=>{e.preventDefault();
   const ps=dDraft.personnes.filter(p=>p.nom),noms=ps.map(p=>norm(p.nom));
@@ -2546,7 +2570,7 @@ $('dFrm').addEventListener('submit',async e=>{e.preventDefault();
   const prevD=dispo;dispo={...d,g:true};
   const prev=moved.map(t=>[t,clean(t)]);
   for(const t of moved){const r=rn.find(r=>norm(t.qui)===norm(r.orig));t.qui=r.nom}
-  dDirty=false;render();
+  dDirty=false;$('hmDlg').close();render();
   if(!await save('reglages','dispo',dispo)){dispo=prevD;render();return}
   if(moved.length){if(await writeMany(moved))toast(`Disponibilités enregistrées · ${moved.length} tâche${moved.length>1?'s':''} mise${moved.length>1?'s':''} à jour`);else{for(const[t,o]of prev)Object.assign(t,o);render()}}
   else toast('Disponibilités enregistrées, planning recalculé');

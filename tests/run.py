@@ -159,7 +159,7 @@ with sync_playwright() as p:
     go(pg,'#bord')
     if pg.query_selector('[data-rattrape]'):
         pg.click('[data-rattrape]');pg.wait_for_timeout(500)
-        check('« je rattrape » propose une journée en Réglages',pg.evaluate('location.hash')=='#reglages' and pg.locator('#dExc tr').count()>=1)
+        check('« je rattrape » ouvre Tes Homies avec une journée proposée',pg.evaluate("document.getElementById('hmDlg').open") and pg.locator('#dExc tr').count()>=1);pg.click('#dCancel')
     else:check('« je rattrape » visible quand le rythme est bas',False)
     # --- achats et budget pour débutant
     go(pg,'#bord');check('achats : date limite de commande','à commander aujourd’hui' in pg.inner_text('#wBuy') or 'à commander avant le' in pg.inner_text('#wBuy'))
@@ -171,13 +171,13 @@ with sync_playwright() as p:
     n=nw(pg);pg.fill('input[data-env="Cuisine"]','2500');pg.press('input[data-env="Cuisine"]','Tab');pg.wait_for_timeout(300)
     check('enveloppe d’une pièce enregistrée et comptée',nw(pg)==n+1 and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).collection')=='projets' and '2 882' in pg.inner_text('#kEst').replace('\u202f',' ').replace('\xa0',' '),pg.inner_text('#kEst'))
     # --- réglages
-    go(pg,'#reglages');check('réglages : personnes en premier, pièces et étapes dans « Réglages avancés » fermé',pg.is_visible('#sFrm') and pg.is_visible('#dFrm') and not pg.is_visible('#rFrm') and not pg.is_visible('#eFrm')
-      and pg.evaluate("[...document.querySelectorAll('#vReg form')].map(f=>f.id).slice(0,2).join()")=='dFrm,sFrm')
+    go(pg,'#reglages');check('réglages : Homies résumés en premier, pièces et étapes dans « Réglages avancés » fermé',pg.is_visible('#sFrm') and 'Evri' in pg.inner_text('#rHm') and not pg.is_visible('#rFrm') and not pg.is_visible('#eFrm')
+      and pg.evaluate("[...document.querySelectorAll('#vReg form')].map(f=>f.id)[0]")=='sFrm')
     pg.click('#regAv>summary')
     pg.fill('[data-rn="0"]','Cuisine ouverte');n=nw(pg);pg.click('#rFrm .pri');pg.wait_for_timeout(200)
     check('renommer une pièce demande confirmation',pg.evaluate("document.getElementById('cDlg').open") and nw(pg)==n)
     pg.click('#cOk');pg.wait_for_timeout(300);check('renommage écrit après confirmation',nw(pg)==n+1)
-    pg.fill('[data-ph="0-5"]','8');n=nw(pg);pg.click('#dFrm .pri');pg.wait_for_timeout(300)
+    pg.click('#vReg [data-homies]');pg.wait_for_timeout(150);pg.fill('[data-ph="0-5"]','8');n=nw(pg);pg.click('#dFrm .pri');pg.wait_for_timeout(300)
     check('heures enregistrées, communes à tous les chantiers',nw(pg)==n+1 and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).id')=='dispo')
     # --- étapes configurables
     go(pg,'#reglages');pg.click('#regAv>summary');check('réglages : 8 étapes proposées',pg.locator('#eList .erow').count()==8)
@@ -289,6 +289,13 @@ with sync_playwright() as p:
     h=new(b);h.goto(U+'#accueil');h.wait_for_timeout(500);h.click('#addProj');h.wait_for_timeout(150);h.fill('#gNom','Atelier');h.click('#gNext');h.wait_for_timeout(300)
     t=h.inner_text('#gPpTxt')
     check('guide : heures déjà réglées, partagées et expliquées, champs préremplis','partagées entre tous tes chantiers' in t and 'Evri' in t and h.input_value('#gPp [data-gpn="0"]')=='Evri',t)
+    # --- Tes Homies depuis Mes chantiers
+    k=new(b);k.goto(U+'#accueil');k.wait_for_timeout(500)
+    check('accueil : carte Tes Homies',k.is_visible('#hHm') and 'Evri' in k.inner_text('#hHm') and 'Cassandra' in k.inner_text('#hHm'))
+    k.click('#hHm [data-absence]');k.wait_for_timeout(200)
+    check('« Une absence ? » : fenêtre ouverte, une ligne préparée à 0 h',k.evaluate("document.getElementById('hmDlg').open") and k.locator('#dExc tr').count()==1 and k.input_value('#dExc [data-eh="0"]')=='0')
+    n=k.evaluate('W.length');k.click('#dFrm .pri');k.wait_for_timeout(300)
+    check('absence enregistrée et affichée sur l’accueil',k.evaluate('W.length')==n+1 and not k.evaluate("document.getElementById('hmDlg').open") and 'absent' in k.inner_text('#hHm'),k.inner_text('#hHm'))
     # --- choix visibles et téléphone
     c=new(b);c.goto(U+'#bord');c.wait_for_timeout(500);c.evaluate("openDlg('c')");c.wait_for_timeout(200)
     pl=c.locator('#fQui + .pills button')
