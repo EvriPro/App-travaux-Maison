@@ -134,7 +134,7 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
 <!-- Panneau de contrôle (comme Odoo) : bouton Nouveau + fil d'Ariane à gauche, recherche avec filtres à droite -->
 <div class="cp" id="cp"><div class="wrap cprow">
   <div class="cpl">
-    <button class="add" id="addBtn" data-only2="bord taches">+ Nouvelle tâche</button><button class="aibtn" id="aiBtn" data-only2="bord taches achats" title="Demander à l’assistant">✦ Assistant</button><button class="add" id="addAch" data-only2="achats">+ Nouvel achat</button><button class="add" id="addProj" data-only2="accueil">+ Nouveau chantier</button>
+    <button class="add" id="addBtn" data-only2="bord taches">+ Nouvelle tâche</button><button class="add" id="addAch" data-only2="achats">+ Nouvel achat</button><button class="add" id="addProj" data-only2="accueil">+ Nouveau chantier</button>
     <nav class="crumbs" aria-label="Où je suis"><a href="#accueil" id="crHome">Mes chantiers</a><span class="sep" id="crumb" aria-hidden="true">/</span><select id="projSel" aria-label="Changer de chantier"></select></nav>
   </div>
 </div></div>
@@ -484,8 +484,16 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .rmq .qn{display:flex;align-items:center;gap:6px}.rmq .qn input{width:90px}.rmq select,.rmq input{min-width:0}
 @media(max-width:600px){.rmq label{grid-template-columns:1fr}}.etph .lk{text-decoration:underline}.rmsum{margin:0;font-size:15px}.rmsum:empty{display:none}
 #vAchats:not(.vide)>#bVide,#vAchats.vide>:not(#bVide){display:none}
-.aibtn{height:44px;border:1px solid var(--yel);border-radius:6px;background:none;color:var(--yel);font-weight:600;padding:0 14px;margin-left:8px}
-.aidlg{width:min(560px,96vw);max-height:90vh;padding:16px 20px;box-sizing:border-box;display:none;flex-direction:column;gap:10px}.aidlg[open]{display:flex}
+.aifab{position:fixed;right:20px;bottom:20px;z-index:25;width:56px;height:56px;border-radius:50%;border:0;background:var(--yel);color:var(--onacc);font-size:24px;box-shadow:0 6px 18px #0003;cursor:pointer}
+.aifab:hover{filter:brightness(1.08)}
+.aidlg{position:fixed;right:20px;bottom:20px;z-index:25;width:380px;height:min(580px,calc(100vh - 100px));background:var(--card,var(--bg));border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0003;padding:12px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
+.aidlg[hidden]{display:none}
+.aidlg .aiintro{margin:0;font-size:13px}
+.aidlg .aihd h2{font-size:17px}
+body:has(.aifab:not([hidden])) .toast{right:88px}
+@media(min-width:900px){body.aiopen .toast{right:416px}}
+@media(max-width:600px){.aidlg{right:0;left:0;bottom:0;width:auto;height:min(85vh,640px);border-radius:14px 14px 0 0}.aifab{right:14px;bottom:14px}
+  body:has(.aifab:not([hidden])) .toast{right:10px;bottom:80px}body.aiopen .toast{top:10px;bottom:auto}}
 .aihd{display:flex;align-items:center;justify-content:space-between}.aihd h2{margin:0}.aihd .x{height:40px;width:40px;border:0;background:none;font-size:24px;color:var(--mute)}
 .aiex{display:flex;flex-wrap:wrap;gap:6px}.aiex button{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:6px 12px;font-size:14px;text-align:left}
 .ailog{overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
@@ -776,13 +784,14 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <div class="acts"><button value="no" id="cNo" style="margin-left:auto">Annuler</button><button value="ok" class="pri" id="cOk">Confirmer</button></div>
   </form>
 </dialog>
-<dialog id="aiDlg" class="aidlg" aria-label="Assistant">
-  <div class="aihd"><h2>Assistant</h2><button type="button" class="x" id="aiClose" aria-label="Fermer">×</button></div>
-  <p class="hint">Raconte ce qui se passe sur ton chantier ou pose une question. L’assistant propose des changements ; rien n’est modifié tant que tu ne cliques pas sur « Appliquer ».</p>
+<button type="button" class="aifab" id="aiBtn" data-only2="bord taches achats reglages" aria-label="Ouvrir l’assistant" title="Assistant">✦</button>
+<section id="aiDlg" class="aidlg" role="dialog" aria-label="Assistant" hidden>
+  <div class="aihd"><h2>✦ Assistant</h2><button type="button" class="x" id="aiClose" aria-label="Réduire">–</button></div>
+  <p class="hint aiintro">Raconte ce qui se passe sur ton chantier ou pose une question. Rien n’est modifié tant que tu ne cliques pas sur « Appliquer ».</p>
   <div class="aiex" id="aiEx"><button type="button" data-aiex>On a pris du retard, qu’est-ce que je peux faire ?</button><button type="button" data-aiex>Qu’est-ce que j’oublie dans cette pièce ?</button><button type="button" data-aiex>Je ne serai pas là le week-end prochain</button><button type="button" data-aiex>Qu’est-ce que je dois commander cette semaine ?</button></div>
   <div class="ailog" id="aiLog" aria-live="polite"></div>
   <form id="aiFrm" class="aifrm"><textarea id="aiIn" rows="2" placeholder="Ex. On a trouvé une fuite sous la baignoire" aria-label="Ton message"></textarea><button type="submit" class="pri">Envoyer</button></form>
-</dialog>
+</section>
 <dialog id="roomDlg">
   <form id="roomFrm" class="frm">
     <h2>Nouvelle pièce</h2>
@@ -1074,6 +1083,7 @@ function render(){
   for(const[id,k]of[['tabB','bord'],['tabT','taches'],['tabA','achats'],['tabR','reglages']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
   $('list').hidden=v!=='taches';$('vAchats').hidden=v!=='achats';$('vProj').hidden=v!=='accueil';$('vBord').hidden=v!=='bord';$('vReg').hidden=v!=='reglages';
   for(const el of document.querySelectorAll('[data-only2]'))el.hidden=!el.dataset.only2.split(' ').includes(v);
+  $('aiBtn').hidden=$('aiBtn').hidden||!canWrite||!$('aiDlg').hidden;if(!['bord','taches','achats','reglages'].includes(v)&&!$('aiDlg').hidden)closeAI();
   $('kpis').hidden=v!=='accueil'; /* sur l'accueil, renderHome le cache s'il n'y a encore aucune tâche */
 
   $('plafond').disabled=!canWrite;$('tabR').hidden=!canWrite;if(!canWrite)for(const id of['addBtn','addProj','addAch'])$(id).hidden=true;
@@ -1297,7 +1307,9 @@ function aiDraw(){const L=$('aiLog');
     +(aiProps.length?`<div class="aiprops"><p class="hint">Propositions : rien n’est changé tant que tu n’appliques pas.</p>${aiProps.map((p,i)=>`<label class="aip"><input type="checkbox" data-aip="${i}" ${p.on?'checked':''}><span><b>${esc(p.lbl)}</b>${p.why?`<small>${esc(p.why)}</small>`:''}</span></label>`).join('')}
       <div class="aiact"><button type="button" class="pri" id="aiApply">Appliquer (${aiProps.filter(p=>p.on).length})</button><button type="button" id="aiDrop">Ignorer</button></div></div>`:'');
   $('aiEx').hidden=aiLog.length>0;L.scrollTop=L.scrollHeight}
-function openAI(){if(!canWrite)return;aiDraw();$('aiDlg').showModal();$('aiIn').focus()}
+function openAI(){if(!canWrite)return;aiDraw();$('aiDlg').hidden=false;$('aiBtn').hidden=true;document.body.classList.add('aiopen');$('aiIn').focus()}
+function closeAI(){$('aiDlg').hidden=true;document.body.classList.remove('aiopen');render()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aiDlg').hidden&&!document.querySelector('dialog[open]'))closeAI()});
 async function aiSend(msg){msg=msg.trim();if(!msg||aiBusy)return;aiLog.push({r:'u',t:msg});aiProps=[];aiBusy=true;$('aiIn').value='';aiDraw();
   let res=null,err='';
   try{const body={message:msg,historique:aiLog.slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t})),contexte:aiCtx()};
@@ -1333,14 +1345,14 @@ async function aiApply(){const ps=aiProps.filter(p=>p.on);if(!ps.length)return;
   const back=async()=>{all=all.filter(t=>!made.includes(t));for(const[t,o]of touched){for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)}if(excs.length)dispo=prevD;render();
     if(touched.size)await writeMany([...touched.keys()]);for(const t of made)await write(t.id,null,true);if(excs.length&&prevD)await save('reglages','dispo',prevD)};
   if(!okT||!okD){await back();return}
-  aiLog.push({r:'a',t:`C’est appliqué : ${ps.length} changement${ps.length>1?'s':''}. Le planning est recalculé.`});aiDraw();$('aiDlg').close();
+  aiLog.push({r:'a',t:`C’est appliqué : ${ps.length} changement${ps.length>1?'s':''}. Le planning est recalculé.`});aiDraw();
   toast(`Assistant : ${ps.length} changement${ps.length>1?'s':''} appliqué${ps.length>1?'s':''}`,back)}
 $('aiFrm').addEventListener('submit',e=>{e.preventDefault();aiSend($('aiIn').value)});
 $('aiIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSend($('aiIn').value)}});
 $('aiDlg').addEventListener('click',e=>{const b=e.target.closest('button,input[data-aip]');if(!b)return;
   if(b.dataset.aip!==undefined){aiProps[b.dataset.aip].on=b.checked;$('aiApply').textContent=`Appliquer (${aiProps.filter(p=>p.on).length})`}
   else if(b.dataset.aiex!==undefined)aiSend(b.textContent);
-  else if(b.id==='aiApply')aiApply();else if(b.id==='aiDrop'){aiProps=[];aiDraw()}else if(b.id==='aiClose')$('aiDlg').close()});
+  else if(b.id==='aiApply')aiApply();else if(b.id==='aiDrop'){aiProps=[];aiDraw()}else if(b.id==='aiClose')closeAI()});
 $('aiBtn').addEventListener('click',openAI);
 const alertMsg=m=>toast(m);
 

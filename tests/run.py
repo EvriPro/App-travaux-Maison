@@ -204,6 +204,7 @@ with sync_playwright() as p:
     # --- assistant : propose, l'utilisateur applique
     go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)
     check('assistant : fenêtre ouverte avec exemples',pg.is_visible('#aiDlg') and pg.locator('#aiEx button').count()==4)
+    check('assistant : fenêtre en bas à droite, la page reste utilisable',not pg.is_visible('#aiBtn') and pg.evaluate("(r=>r.right>innerWidth-40&&r.bottom>innerHeight-40)(document.getElementById('aiDlg').getBoundingClientRect())") and pg.locator('dialog[open]').count()==0)
     pg.fill('#aiIn','test');pg.press('#aiIn','Enter');pg.wait_for_timeout(300)
     check('assistant pas déployé : message clair, aucune écriture','pas encore branché' in pg.inner_text('#aiLog'),pg.inner_text('#aiLog'))
     pg.evaluate("""window.FAKE_ASSIST=b=>({texte:'Je décale la porte et je note la poignée.',propositions:[
@@ -221,7 +222,7 @@ with sync_playwright() as p:
     pg.click('#aiApply');pg.wait_for_timeout(300)
     L=pg.evaluate('W[W.length-1]');ids=[x['id'] for x in L]
     c=[x['data'] for x in L if x['id']=='c'][0]
-    check('assistant : appliqué en une écriture (tâche modifiée, fourniture et tâche créées)',nw(pg)==n+1 and len(L)==4 and c['debut']=='2026-12-14' and any(x['data']['titre']=='Joints' for x in L) and len([x for x in L if x['data']['titre']=='Réparer la fuite'][0]['data']['attends'])==1 and c['qui']=='Evri' and len(c['attends'])==2 and any(x['data']['titre']=='Réparer la fuite' for x in L) and not pg.is_visible('#aiDlg'),L)
+    check('assistant : appliqué en une écriture (tâche modifiée, fourniture et tâche créées)',nw(pg)==n+1 and len(L)==4 and c['debut']=='2026-12-14' and any(x['data']['titre']=='Joints' for x in L) and len([x for x in L if x['data']['titre']=='Réparer la fuite'][0]['data']['attends'])==1 and c['qui']=='Evri' and len(c['attends'])==2 and any(x['data']['titre']=='Réparer la fuite' for x in L) and pg.is_visible('#aiDlg'),L)
     check('assistant : l’exception décochée n’est pas enregistrée',not any(x.get('id')=='dispo' for w in pg.evaluate('W') for x in (w if isinstance(w,list) else [w])))
     check('assistant : bandeau Annuler','Assistant' in pg.inner_text('#toast') and pg.is_visible('#toastB'))
     pg.click('#toastB');pg.wait_for_timeout(400)
