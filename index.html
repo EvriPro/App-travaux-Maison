@@ -502,6 +502,7 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 .aip{display:flex;gap:10px;align-items:flex-start;padding:6px 4px;cursor:pointer}.aip input{margin-top:4px;width:18px;height:18px;flex-shrink:0}.aip b{display:block;font-weight:500}.aip small{color:var(--mute)}
 .aiact{display:flex;gap:8px;justify-content:flex-end}.aiact button{height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:none}
 .aifrm{display:flex;gap:8px;align-items:flex-end}.aifrm textarea{flex:1;resize:none;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px}.aifrm .pri,.aiact .pri{height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.why.warn{color:var(--red)}
 .regav{margin-top:18px}.regav>summary{min-height:52px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;cursor:pointer;font-weight:600;font-size:18px}.regav>summary small{font-weight:400;font-size:14px;color:var(--mute)}
 .aide{background:var(--bg);border-left:3px solid var(--yel);border-radius:6px;padding:8px 12px;font-size:14px;line-height:1.45}.aide p{margin:0}.aide p+p{margin-top:6px}.aide b{display:block;font-size:13px}
 .aided summary::before,.nxa summary::before,.regav>summary::before{content:'▸';display:inline-block;transition:transform .15s;color:var(--mute)}
@@ -575,6 +576,9 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
     <label class="full">Nom du chantier<input id="sNom" required maxlength="60"></label>
     <label>Plafond de budget (€, facultatif)<input id="sPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
     <label>Marge pour les imprévus (%)<input id="sMarge" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="10"></label>
+    <label>Argent disponible maintenant (€, facultatif)<input id="sArg" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 5000"></label>
+    <label>Rentrées par mois pour le chantier (€, facultatif)<input id="sRent" type="number" min="0" step="50" inputmode="decimal" placeholder="ex. 1500"></label>
+    <p class="hint full">Si tu remplis l’un des deux, le planning ne fait commander les fournitures et venir les artisans que quand l’argent est là (les rentrées arrivent le 1er du mois), et la date de fin en tient compte. Laisse vide pour ne pas en tenir compte.</p>
     <label class="chk full"><input type="checkbox" id="sArch"> Chantier terminé (le ranger dans les archives)</label>
     <p class="hint" id="sHint"></p>
     <div class="acts"><button type="button" class="del" id="sDel">Supprimer le chantier</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le chantier</button></div>
@@ -977,7 +981,30 @@ function rythme(td){
    le temps libre va au suivant). plan(pid) renvoie ce planning commun (mémorisé jusqu'au prochain affichage).
    opt.prevu : calcul « si chacun tient 100 % de ses heures », pour comparer. */
 const planMemo=new Map();
-function plan(pid,opt){const k=opt&&opt.prevu?'p':opt&&opt.dispo?'d':'n';if(!planMemo.has(k))planMemo.set(k,planCore(opt));return planMemo.get(k)}
+function plan(pid,opt){const k=opt&&opt.prevu?'p':opt&&opt.dispo?'d':'n';if(!planMemo.has(k)){const f=fonds();planMemo.set(k,planCore({...(opt||{}),fonds:f&&f.map}))}return planMemo.get(k)}
+/* ---------- Argent disponible (par chantier, facultatif) ----------
+   Réglages › Le chantier : argent disponible maintenant + rentrées par mois. Les fournitures pas encore commandées et les artisans
+   chiffrés sont financés dans l'ordre où le planning en a besoin ; ce qui dépasse l'argent du moment attend le 1er du mois où il
+   sera là. Ce qui est déjà commandé, reçu ou fait et pas encore payé passe en premier. Rien n'est enregistré : c'est un calcul. */
+const argentOn=p=>!!p&&(num(p.argent)>0||num(p.rentree)>0);
+function fonds(){if(planMemo.has('f'))return planMemo.get('f');let out=null;
+  const ps=projects.filter(p=>!p.archive&&argentOn(p));
+  if(ps.length){const base=planCore({}),td=today(),map=new Map(),by={};
+    const need=t=>{const r=base.res.get(t.id);return r&&r.start||''};
+    for(const p of ps){const dep=num(p.argent),mo=num(p.rentree),T=all.filter(t=>t.projet===p.id),paye=t=>num(t.pp)>0;
+      let cum=0;const mv=[];
+      for(const t of T){if(paye(t)||!(num(t.pe)>0))continue;
+        if(t.cat==='Achat'){if(t.fait||t.sa==='recu'||t.sa==='commande')cum+=num(t.pe);
+          else{const ns=T.filter(x=>!x.fait&&needs(x,t.id)).map(need).filter(Boolean).sort();mv.push({t,n:ns[0]||'9999-12-31'})}}
+        else if(t.art){if(t.fait)cum+=num(t.pe);else mv.push({t,n:need(t)||'9999-12-31'})}}
+      mv.sort((a,b)=>a.n.localeCompare(b.n)||num(a.t.ordre)-num(b.t.ordre));
+      const quand=c=>{if(c<=dep)return td;if(mo<=0)return'';const k=Math.ceil((c-dep)/mo-1e-9),d=new Date(td+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()+k);return d.toISOString().slice(0,10)};
+      let manque=0;
+      for(const x of mv){cum+=num(x.t.pe);const d=quand(cum);if(d)map.set(x.t.id,{d,dep:cum<=dep});else{manque=cum-dep;map.set(x.t.id,{d:'',manque:true})}}
+      by[p.id]={manque:Math.max(0,manque),total:cum}}
+    out={map,by,base}}
+  planMemo.set('f',out);return out}
+const fondsDe=id=>{const f=fonds();return f&&f.map.get(id)};
 const planAll=()=>plan();
 function planCore(opt){
   const pids=actives().map(p=>p.id);if(cur&&!pids.includes(cur))pids.push(cur); /* un projet terminé qu'on regarde : en dernier */
@@ -1004,9 +1031,11 @@ function planCore(opt){
        on suppose une livraison après le délai de l'achat (7 jours par défaut) à compter d'aujourd'hui :
        tant que rien n'est commandé, la tâche — et la date de fin — glissent chaque jour. */
     r.achats=besoins(t).map(id=>byId.get(id)).filter(a=>a&&!a.fait&&a.sa!=='recu');
+    const F=opt&&opt.fonds;
     for(const a of r.achats){const known=a.sa==='commande'&&a.liv;if(opt&&opt.dispo&&!known)continue;
-      const liv=known?a.liv:addD(td,delai(a));if(!r.liv||liv>r.liv){r.liv=liv;r.achat=a;r.suppose=!known}}
+      const f=!known&&F&&F.get(a.id),od=f&&f.d>td?f.d:td,liv=known?a.liv:addD(od,delai(a));if(!r.liv||liv>r.liv){r.liv=liv;r.achat=a;r.suppose=!known;r.fonds=od>td?od:''}}
     if(r.liv)r.from=r.liv>td?r.liv:td;
+    if(t.art&&F){const f=F.get(t.id);if(f&&f.d>td&&f.d>(r.from||td)){r.from=f.d;r.fondsArt=f.d}}
     /* opt.dispo : on fait comme si les achats sans date de livraison étaient déjà là, pour savoir quand on en aura besoin */
   }
   if(!P.length){for(const r of res.values())if(r.st==='ok')r.st='nodispo';return{res,days,td,ry,cal,P,capTot,capP}}
@@ -1052,8 +1081,10 @@ function planCore(opt){
 function cmdAvant(a){if(a.fait||a.sa==='recu'||(a.sa==='commande'&&a.liv))return'';const pl=plan(null,{dispo:true});let s='';
   for(const t of all)if(!t.fait&&needs(t,a.id)){const r=pl.res.get(t.id);if(r&&r.start&&(!s||r.start<s))s=r.start}
   return s?addD(s,-delai(a)):''}
-const cmdTxt=a=>{const c=cmdAvant(a),td=today();if(!c)return'';return c<=td?'à commander aujourd’hui':'à commander avant le '+fmtJ(c)};
-const cmdUrg=a=>{const c=cmdAvant(a);return c&&c<=addD(today(),3)};
+const cmdTxt=a=>{const c=cmdAvant(a),td=today();if(!c)return'';const f=fondsDe(a.id);
+  if(f&&f.manque)return'pas encore financé';if(f&&f.d>td&&f.d>=c)return`à commander à partir du ${fmtJ(f.d)}, quand l’argent sera là`;
+  return c<=td?'à commander aujourd’hui':'à commander avant le '+fmtJ(c)};
+const cmdUrg=a=>{const c=cmdAvant(a),f=fondsDe(a.id);if(f&&(f.manque||f.d>today()))return false;return c&&c<=addD(today(),3)};
 /* Budget d'un chantier : les achats et artisans chiffrés, ou l'enveloppe de la pièce si elle est plus grande,
    plus une marge pour les imprévus (10 % par défaut, réglable dans Réglages › Le chantier). */
 const margeOf=p=>p&&p.marge!==undefined&&p.marge!==''?num(p.marge):10;
@@ -1066,7 +1097,7 @@ function budgetOf(pid=cur){const p=projects.find(x=>x.id===pid)||{},env=p.env||{
 function aSortir(pid=cur,jours=30){const td=today(),lim=addD(td,jours),pl=plan(),out=[];
   for(const t of all){if(t.projet!==pid||!(isAchat(t)||t.art)||num(t.pp)||!num(t.pe))continue;let d='';
     if(t.art){if(t.fait)continue;const r=pl.res.get(t.id);d=r&&r.start||''}
-    else{if(t.sa==='recu'||t.fait)continue;d=t.sa==='commande'?(t.liv||td):(cmdAvant(t)||td)}
+    else{if(t.sa==='recu'||t.fait)continue;const f=t.sa==='commande'?null:fondsDe(t.id);if(f&&f.manque)continue;d=t.sa==='commande'?(t.liv||td):[cmdAvant(t)||td,f?f.d:''].sort().pop()}
     if(d&&d<=lim)out.push({t,d:d<td?td:d,amt:num(t.pe)})}
   return out.sort((a,b)=>a.d.localeCompare(b.d))}
 /* À la réception d'un achat (ou à la fin du travail d'un artisan) : proposer de noter le prix payé. */
@@ -1605,6 +1636,9 @@ function weekHTML(pl,f,W){
     ${f.e?(()=>{const rem=W.filter(t=>!t.fait&&!t.art),hR=rem.reduce((s,t)=>{const r=pl.res.get(t.id);return s+(r&&r.st!=='bloque'&&r.st!=='nodispo'?r.h:0)},0),nP=new Set(rem.map(t=>t.piece)).size;
       let wk=0;for(let i=0;i<7;i++)for(const p of people())wk+=capOf(p,addD(td,i));const np=people().filter(p=>p.h.some(x=>num(x)>0)).length;
       return wk?`<p class="why">${ic('clock')}<span>Pourquoi cette date : environ ${hh(hR)} de travail dans ${nP} pièce${nP>1?'s':''}, à raison de ${hh(wk)} par semaine${np===2?' à vous deux':np>2?' à '+np:''}${(()=>{const o=actives().filter(p=>p.id!==cur&&all.some(t=>t.projet===p.id&&!t.fait&&t.cat!=='Achat'));return o.length?`, partagées avec ${o.map(p=>'« '+esc(p.nom)+' »').join(', ')}`:''})()}${ry.ok&&Math.abs(ry.r-1)>.05?` (vous en faites ${Math.round(ry.r*100)} % en ce moment)`:''}.</span></p>`:''})():''}
+    ${(()=>{const F=fonds(),p=curProj();if(!F||!argentOn(p)||!f.e)return'';const b=finOf(F.base,W.filter(t=>!t.fait)).e,j=b&&f.e>b?Math.round((new Date(f.e)-new Date(b))/864e5):0,m=(F.by[cur]||{}).manque;
+      return(j>=4?`<p class="why">${ic('clock')}<span>Dont environ ${j>=14?Math.round(j/7)+' semaines':j+' jours'} à attendre l’argent pour les commandes${num(p.rentree)?` (${eur(num(p.rentree))} par mois)`:''}.</span></p>`:'')
+        +(m?`<p class="why warn">${ic('achat')}<span>Il manque environ ${eur(m)} pour financer tout le chantier : les achats concernés sont marqués « pas encore financé ».</span></p>`:'')})()}
     ${late&&!ok?`<div class="moved"><p><b>La date a reculé.</b> Si vous teniez toutes vos heures, ce serait le ${fmtJ(fp.e)}. Ces dernières semaines, vous en avez fait ${Math.round(ry.r*100)} % : l’app en tient compte pour la suite. Pas de panique, c’est fait pour ça.</p>
       <div class="nxb"><button type="button" data-ryok="${esc(f.e)}">D’accord</button>${canWrite?'<button type="button" data-rattrape>Je rattrape : ajouter des heures</button>':''}</div></div>`
       :fast?`<p class="muted">Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p>`
@@ -1990,7 +2024,8 @@ function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=
   else if(t.cat==='Achat'){L.push(`<div class="lnkl">${ic('cal')}${esc(achSt(t).replace(/^./,c=>c.toUpperCase()))}</div>`)}
   else{const r=plan(t.projet||cur).res.get(t.id);
     if(r&&r.start){const who=[...new Set(r.parts.map(x=>x.who))];L.push(`<div class="lnkl">${ic('cal')}Prévue ${r.start===r.end?'le '+fmtJ(r.start):'du '+fmtJ(r.start)+' au '+fmtJ(r.end)}${who.map(chipW).join('')}</div>`)}
-    if(r&&r.suppose)L.push(`<div class="lnkl lock">${ic('achat')}${r.achat.sa==='commande'?'Date de livraison inconnue':'Achat pas encore commandé'} : le planning compte une livraison vers le ${fmtJ(r.liv)} (délai de ${delai(r.achat)} jours).</div>`)
+    if(r&&r.suppose)L.push(`<div class="lnkl lock">${ic('achat')}${r.achat.sa==='commande'?'Date de livraison inconnue':'Achat pas encore commandé'} : le planning compte une livraison vers le ${fmtJ(r.liv)} (délai de ${delai(r.achat)} jours${r.fonds?`, commande à partir du ${fmtJ(r.fonds)} quand l’argent sera là`:''}).</div>`)
+    if(r&&r.fondsArt)L.push(`<div class="lnkl lock">${ic('clock')}Artisan payé à partir du ${fmtJ(r.fondsArt)}, quand l’argent sera là.</div>`)
     else if(r&&r.st==='nodispo')L.push(`<div class="lnkl">${ic('cal')}Pas encore dans le planning : personne n’a d’heures dans ce chantier.</div>`)}
   const deb=t.cat==='Achat'?all.filter(x=>!x.fait&&needs(x,t.id)):[];
   if(deb.length)L.push(`<div class="lnkl">${ic('unlock')}Nécessaire pour ${deb.map(chipT).join('')}</div>`);
@@ -2067,12 +2102,12 @@ $('eFrm').addEventListener('submit',async e=>{e.preventDefault();
     await save('reglages','etapes_'+pid,prev?{etapes:prev}:null,!prev)});
   else{if(prev)etapesBy[pid]=prev;else delete etapesBy[pid];etpC.clear();render()}});
 function fillProj(){const p=curProj()||{},n=tasks.length,last=projects.length<=1;sDirty=false;
-  $('sNom').value=p.nom||'';$('sPlaf').value=num(p.plafond)||'';$('sMarge').value=margeOf(p);$('sArch').checked=!!p.archive;$('sDel').disabled=!!n||last;
+  $('sNom').value=p.nom||'';$('sPlaf').value=num(p.plafond)||'';$('sMarge').value=margeOf(p);$('sArg').value=num(p.argent)||'';$('sRent').value=num(p.rentree)||'';$('sArch').checked=!!p.archive;$('sDel').disabled=!!n||last;
   $('sHint').textContent=n?`Pour supprimer ce chantier, il faut d’abord supprimer ses ${n} tâche${n>1?'s':''}. Sinon, coche « Chantier terminé » pour le ranger.`:last?'C’est le seul chantier : il ne peut pas être supprimé.':''}
 $('sFrm').addEventListener('input',()=>{sDirty=true});
 $('sCancel').addEventListener('click',()=>fillProj());
 $('sFrm').addEventListener('submit',async e=>{e.preventDefault();const p=curProj(),nom=$('sNom').value.trim();if(!p||!nom)return;
-  Object.assign(p,{nom,plafond:num($('sPlaf').value),marge:$('sMarge').value===''?10:Math.min(100,num($('sMarge').value)),archive:$('sArch').checked});sDirty=false;render();
+  Object.assign(p,{nom,plafond:num($('sPlaf').value),marge:$('sMarge').value===''?10:Math.min(100,num($('sMarge').value)),archive:$('sArch').checked,argent:num($('sArg').value),rentree:num($('sRent').value)});sDirty=false;render();
   if(await save('projets',p.id,clean(p)))toast('Chantier enregistré')});
 $('sDel').addEventListener('click',async()=>{const p=curProj();if(!p||projects.length<=1||all.some(t=>t.projet===p.id))return;
   if(!await confirmer('Supprimer ce chantier ?',`« ${p.nom} » sera supprimé. Il ne contient aucune tâche.`,'Oui, supprimer'))return;
