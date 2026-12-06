@@ -508,6 +508,18 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 .aiact{display:flex;gap:8px;justify-content:flex-end}.aiact button{height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:none}
 .aifrm{display:flex;gap:8px;align-items:flex-end}.aifrm textarea{flex:1;resize:none;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px}.aifrm .pri,.aiact .pri{height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
 .why.warn{color:var(--red)}
+.gdlg{width:min(600px,96vw)}.gdlg .frm{max-height:88vh;overflow:auto}
+.ghd{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px}.ghd .x{margin-left:auto;height:36px;width:36px;border:0;background:none;font-size:22px;color:var(--mute)}
+.gdots{display:flex;gap:6px}.gdots i{width:28px;height:4px;border-radius:2px;background:var(--line)}.gdots i.on{background:var(--yel)}.gdots i.ok{background:var(--ink)}
+.gs h2{margin:4px 0 6px}.gs .hint{margin:0 0 10px}.gs[hidden]{display:none}
+.gpp{display:grid;gap:8px;margin-bottom:8px}.gp{display:grid;grid-template-columns:1fr auto auto 36px;gap:10px;align-items:end}.gp label{font-size:13px;color:var(--mute)}.gp label span{display:flex;align-items:center;gap:4px;color:var(--ink)}.gp label input{width:70px}
+.gp .x{height:36px;width:36px;border:0;background:none;font-size:20px;color:var(--mute)}
+@media(max-width:600px){.gp{grid-template-columns:1fr 1fr 36px}.gp>input{grid-column:1/-1}}
+.gadd{border:1px dashed var(--line);background:none;border-radius:6px;height:40px;padding:0 14px;margin-bottom:8px}
+.grooms{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px}.grooms li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}.grooms li span{color:var(--mute);font-size:14px}.grooms li.empty{color:var(--mute);border-style:dashed}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}@media(max-width:600px){.ggrid{grid-template-columns:1fr}}.gbud{margin:0 0 12px;font-size:15px}
+.gtour{padding-left:22px;display:grid;gap:10px;margin:0;line-height:1.45}
+.gdlg .acts .lk{background:none;border:0;color:var(--mute);text-decoration:underline;margin-right:auto}
 .regav{margin-top:18px}.regav>summary{min-height:52px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;cursor:pointer;font-weight:600;font-size:18px}.regav>summary small{font-weight:400;font-size:14px;color:var(--mute)}
 .aide{background:var(--bg);border-left:3px solid var(--yel);border-radius:6px;padding:8px 12px;font-size:14px;line-height:1.45}.aide p{margin:0}.aide p+p{margin-top:6px}.aide b{display:block;font-size:13px}
 .aided summary::before,.nxa summary::before,.regav>summary::before{content:'▸';display:inline-block;transition:transform .15s;color:var(--mute)}
@@ -732,6 +744,50 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <label class="full">Note<textarea id="fNote"></textarea></label>
     </div></details>
     <div class="acts"><button type="button" class="del" id="bDel">Supprimer</button><button type="button" id="bCancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
+<dialog id="gDlg" class="gdlg" aria-label="Nouveau chantier">
+  <form id="gFrm" class="frm" novalidate>
+    <div class="ghd"><span id="gStep">Étape 1 sur 5</span><div class="gdots" id="gDots"></div><button type="button" class="x" id="gClose" aria-label="Fermer">×</button></div>
+    <section data-g="1" class="full gs">
+      <h2>Ton chantier</h2>
+      <p class="hint">Un chantier, c’est un lieu de travaux : ta maison, un appartement, un garage… Tu pourras en créer d’autres plus tard.</p>
+      <label class="full">Comment l’appelles-tu ?<input id="gNom" maxlength="60" placeholder="ex. Ma maison, Appartement Liège"></label>
+    </section>
+    <section data-g="2" class="full gs" hidden>
+      <h2>Qui travaille, et combien de temps ?</h2>
+      <p class="hint">Compte le temps que chacun passera <b>vraiment</b> sur les travaux, pas tout son temps libre. Ces heures valent pour tous tes chantiers ; l’app ajuste ensuite selon ce que vous faites réellement.</p>
+      <div class="gpp" id="gPp"></div>
+      <button type="button" class="gadd" id="gAddP">+ Une personne</button>
+      <p class="hint">Un artisan ne se met pas ici : tu le choisiras dans les tâches qu’il fera.</p>
+    </section>
+    <section data-g="3" class="full gs" hidden>
+      <h2>Tes pièces</h2>
+      <p class="hint">Pour chaque pièce, choisis une liste toute prête : l’app pose deux ou trois questions et prépare les tâches, les fournitures et leur ordre.</p>
+      <ul class="grooms" id="gRooms"></ul>
+      <button type="button" class="add" id="gAddR">+ Ajouter une pièce</button>
+    </section>
+    <section data-g="4" class="full gs" hidden>
+      <h2>Ton budget</h2>
+      <p class="gbud" id="gBud"></p>
+      <div class="ggrid">
+        <label>Plafond à ne pas dépasser (€, facultatif)<input id="gPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
+        <label>Argent disponible maintenant (€, facultatif)<input id="gArg" type="number" min="0" step="100" inputmode="decimal"></label>
+        <label>Rentrées par mois pour le chantier (€, facultatif)<input id="gRent" type="number" min="0" step="50" inputmode="decimal"></label>
+      </div>
+      <p class="hint">Avec l’argent disponible et les rentrées, le planning ne fait commander les fournitures que quand l’argent est là. Laisse vide si ça ne te concerne pas : tout se change dans Réglages.</p>
+    </section>
+    <section data-g="5" class="full gs" hidden>
+      <h2>Comment ça marche, au quotidien</h2>
+      <ol class="gtour">
+        <li><b>Ma semaine</b> te dit quoi faire maintenant. Quand c’est fini : « C’est fait ». Pas le temps ? « Pas maintenant ». Il te manque quelque chose ? « C’est bloqué ».</li>
+        <li><b>Les fournitures se notent dans la tâche</b> qui en a besoin. L’onglet <b>Budget</b> te dit quoi commander et avant quand ; passe-les en « Commandé » puis « Reçu », et note ce que tu as payé.</li>
+        <li><b>Le planning se recalcule tout seul</b> : retard, absence, livraison en attente… la date de fin bouge, sans rien à refaire. Une semaine de congé ? Réglages › Exceptions.</li>
+        <li><b>Une question, un imprévu ?</b> La bulle <b>✦</b> en bas à droite : l’assistant propose des changements, tu choisis ce que tu appliques.</li>
+      </ol>
+    </section>
+    <p class="hint err full" id="gMsg"></p>
+    <div class="acts full"><button type="button" id="gBack">Retour</button><button type="button" class="lk" id="gSkip">Passer cette étape</button><button class="pri" type="submit" id="gNext">Suivant</button></div>
   </form>
 </dialog>
 <dialog id="pDlg">
@@ -1390,6 +1446,55 @@ $('aiDlg').addEventListener('click',e=>{const b=e.target.closest('button,input[d
   else if(b.dataset.aiex!==undefined)aiSend(b.textContent);
   else if(b.id==='aiApply')aiApply();else if(b.id==='aiDrop'){aiProps=[];aiDraw()}else if(b.id==='aiClose')closeAI()});
 $('aiBtn').addEventListener('click',openAI);
+/* ---------- Nouveau chantier : guide pas à pas ----------
+   1 nom (le chantier est créé en passant à l'étape 2) · 2 personnes et heures (communes à tous les chantiers ; enregistrées
+   seulement si on les change) · 3 pièces (fenêtre « Nouvelle pièce » habituelle) · 4 budget (enregistré sur le chantier) · 5 mode d'emploi. */
+let gS=1,gP=null,gPp=null,gPpDirty=false;
+const G_N=5;
+function openGuide(){if(!canWrite)return;gS=1;gP=null;gPpDirty=false;$('gNom').value='';gDraw();$('gDlg').showModal();$('gNom').focus()}
+function gPeople(){const d=dsp();gPp=d.personnes.filter(p=>p.nom).map(p=>{const h=p.h.map(num),sem=h.slice(0,5),we=h.slice(5);
+  const same=a=>a.every(x=>x===a[0]);return{nom:p.nom,orig:p.nom,h,sem:same(sem)?sem[0]:'',we:same(we)?we[0]:'',det:!same(sem)||!same(we)}})}
+function gDraw(){$('gStep').textContent=`Étape ${gS} sur ${G_N}`;$('gDots').innerHTML=Array.from({length:G_N},(_,i)=>`<i class="${i+1<gS?'ok':i+1===gS?'on':''}"></i>`).join('');
+  for(const s of document.querySelectorAll('#gFrm .gs'))s.hidden=+s.dataset.g!==gS;
+  $('gMsg').textContent='';$('gBack').hidden=gS===1;$('gSkip').hidden=gS===1||gS===G_N;$('gNext').textContent=gS===G_N?'C’est parti':gS===3&&!rooms().length?'Plus tard':'Suivant';
+  if(gS===2){if(!gPp)gPeople();
+    $('gPp').innerHTML=gPp.map((p,i)=>`<div class="gp"><input data-gpn="${i}" value="${esc(p.nom)}" placeholder="Prénom" aria-label="Prénom" maxlength="30">
+      <label>en semaine<span><input data-gps="${i}" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${p.sem}" placeholder="${p.det?'varie':'0'}"> h/jour</span></label>
+      <label>le week-end<span><input data-gpw="${i}" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${p.we}" placeholder="${p.det?'varie':'0'}"> h/jour</span></label>
+      ${gPp.length>1?`<button type="button" class="x" data-gpx="${i}" aria-label="Retirer ${esc(p.nom)}">×</button>`:''}</div>`).join('')}
+  if(gS===3){const R=rooms();$('gRooms').innerHTML=R.length?R.map(r=>{const w=r.list.filter(t=>t.cat!=='Achat'),a=r.list.length-w.length;
+      return`<li><b>${esc(r.n)}</b> <span>${w.length} tâche${w.length>1?'s':''}${a?` · ${a} achat${a>1?'s':''}`:''}</span></li>`}).join(''):'<li class="empty">Aucune pièce pour l’instant.</li>';
+    $('gAddR').textContent=R.length?'+ Ajouter une autre pièce':'+ Ajouter une pièce'}
+  if(gS===4){const p=curProj()||{},B=budgetOf(cur);$('gPlaf').value=num(p.plafond)||'';$('gArg').value=num(p.argent)||'';$('gRent').value=num(p.rentree)||'';
+    $('gBud').innerHTML=B.prob?`D’après tes pièces, compte <b>environ ${eur(B.prob)}</b>, dont ${eur(B.imp)} de marge pour les imprévus. Ce sont des prix indicatifs : tu les corrigeras avec les vrais.`:'Les prix arriveront avec tes pièces et tes fournitures. Tu peux déjà fixer un plafond.'}}
+$('gPp').addEventListener('input',e=>{const t=e.target,d=t.dataset;gPpDirty=true;
+  if(d.gpn!==undefined)gPp[d.gpn].nom=t.value.trim();else if(d.gps!==undefined){gPp[d.gps].sem=t.value===''?'':Math.min(24,num(t.value));gPp[d.gps].det=false}
+  else if(d.gpw!==undefined){gPp[d.gpw].we=t.value===''?'':Math.min(24,num(t.value));gPp[d.gpw].det=false}});
+$('gAddP').addEventListener('click',()=>{gPp.push({nom:'',h:[0,0,0,0,0,0,0],sem:2,we:4,det:false});gPpDirty=true;gDraw();const l=document.querySelectorAll('#gPp [data-gpn]');l[l.length-1].focus()});
+$('gPp').addEventListener('click',e=>{const b=e.target.closest('[data-gpx]');if(!b)return;gPp.splice(+b.dataset.gpx,1);gPpDirty=true;gDraw()});
+async function gSave(){
+  if(gS===1){const nom=$('gNom').value.trim();if(!nom){$('gMsg').textContent='Donne un nom à ton chantier.';$('gNom').focus();return false}
+    if(gP){if(gP.nom!==nom){gP.nom=nom;render();await save('projets',gP.id,clean(gP))}return true}
+    const d={nom,plafond:0,archive:false,ordre:Math.max(0,...projects.map(x=>num(x.ordre)))+1,cree:today()},id=newId('p');
+    gP={id,...d};projects.push(gP);setCur(id);pieceOpen='';render();if(!await save('projets',id,d)){projects=projects.filter(x=>x!==gP);gP=null;render();return false}return true}
+  if(gS===2&&gPpDirty){const ps=gPp.filter(p=>p.nom),noms=ps.map(p=>norm(p.nom));
+    if(!ps.length){$('gMsg').textContent='Ajoute au moins une personne.';return false}
+    if(new Set(noms).size!==noms.length){$('gMsg').textContent='Deux personnes ont le même nom.';return false}
+    const prev=dispo,d=dsp(),exc=(d.exc||[]).filter(x=>!x.qui||ps.some(p=>norm(p.orig||'')===norm(x.qui))).map(x=>{const p=ps.find(p=>p.orig&&norm(p.orig)===norm(x.qui));return p?{...x,qui:p.nom}:x});
+    dispo={personnes:ps.map(p=>({nom:p.nom,h:p.det?p.h:[0,1,2,3,4,5,6].map(j=>num(j<5?p.sem:p.we))})),exc,g:true};render();
+    if(!await save('reglages','dispo',dispo)){dispo=prev;render();return false}gPpDirty=false;gPp=null;return true}
+  if(gS===4){const p=curProj();if(!p)return true;const nx={plafond:num($('gPlaf').value),argent:num($('gArg').value),rentree:num($('gRent').value)};
+    if(nx.plafond===num(p.plafond)&&nx.argent===num(p.argent)&&nx.rentree===num(p.rentree))return true;
+    Object.assign(p,nx);render();return await save('projets',p.id,clean(p))}
+  return true}
+$('gFrm').addEventListener('submit',async e=>{e.preventDefault();if(!await gSave())return;
+  if(gS===G_N){$('gDlg').close();location.hash='#bord';render();toast(`« ${(curProj()||{}).nom||'Ton chantier'} » est prêt. Commence par « Ta prochaine étape ».`);return}
+  gS++;gDraw()});
+$('gBack').addEventListener('click',()=>{if(gS>1){gS--;gDraw()}});
+$('gSkip').addEventListener('click',()=>{if(gS===2){gPp=null;gPpDirty=false}gS++;gDraw()});
+$('gClose').addEventListener('click',()=>$('gDlg').close());
+$('gAddR').addEventListener('click',()=>openRoomDlg());
+$('roomDlg').addEventListener('close',()=>{if($('gDlg').open)setTimeout(gDraw,50)});
 const alertMsg=m=>toast(m);
 
 /* ---------- Pièces ---------- */
@@ -1884,7 +1989,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.buy!==undefined)goTo('wBuy');
   else if(b.dataset.moi!==undefined){LS.set('hs_moi_'+cur,b.dataset.moi);render()}
   else if(b.dataset.attrib!==undefined)openAttrib();
-  else if(b.dataset.newproj!==undefined)openPDlg(null);
+  else if(b.dataset.newproj!==undefined)openGuide();
   else if(b.dataset.pup||b.dataset.pdn){const act=actives(),i=act.findIndex(p=>p.id===(b.dataset.pup||b.dataset.pdn)),j=b.dataset.pup?i-1:i+1;if(i<0||j<0||j>=act.length)return;
     const a=act[i],c=act[j],oa=num(a.ordre),oc=num(c.ordre),na=oc===oa?oa+(j>i?1:-1):oc;a.ordre=na;c.ordre=oa;render();
     if(await save('projets',a.id,clean(a))&&await save('projets',c.id,clean(c)))toast(`« ${a.nom} » passe en priorité ${j+1} — planning recalculé`,async()=>{a.ordre=oa;c.ordre=oc;render();await save('projets',a.id,clean(a));await save('projets',c.id,clean(c))});
@@ -1960,7 +2065,7 @@ function openPDlg(id){
     :last?'C’est le seul chantier : il ne peut pas être supprimé.':'';
   $('pDlg').showModal();$('pNom').focus();
 }
-$('addProj').addEventListener('click',()=>openPDlg(null));
+$('addProj').addEventListener('click',()=>openGuide());
 $('pCancel').addEventListener('click',()=>$('pDlg').close());
 $('pFrm').addEventListener('submit',async e=>{
   e.preventDefault();const nom=$('pNom').value.trim();if(!nom)return;
