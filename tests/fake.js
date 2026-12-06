@@ -23,5 +23,5 @@ const DATA=[
  T('j','Cuisine',1,'Nettoyage','Finitions',1,1,'Evri',0,{fait:true,faitLe:'2026-12-05'}),
 ];
 window.W=[];const q={select:async()=>({data:DATA,error:null}),upsert:async(r)=>{W.push(r);return{error:null}},delete(){return{match:async()=>({error:null})}}};
-window.supabase={createClient:()=>({from:()=>q,channel:()=>({on(){return this},subscribe(){}}),
+window.AI=[];window.supabase={createClient:()=>({from:()=>q,functions:{invoke:async(n,o)=>{AI.push(o.body);return window.FAKE_ASSIST?{data:window.FAKE_ASSIST(o.body),error:null}:{data:null,error:{message:'not found',context:{status:404}}}}},channel:()=>({on(){return this},subscribe(){}}),
  auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{}}}),getUser:async()=>({data:{user:{email:'evri@exemple.be'}}})}})};

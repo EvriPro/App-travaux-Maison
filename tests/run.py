@@ -201,6 +201,33 @@ with sync_playwright() as p:
     pg.click('[data-prix="*sans"]');pg.wait_for_timeout(200);check('fenêtre des prix : l’artisan peut être chiffré',pg.locator('#prL .prart').count()==1)
     pg.fill('#prL .prr:has(.prart) [data-k=pe]','900');n=nw(pg);pg.click('#prFrm .pri');pg.wait_for_timeout(300)
     check('prix de l’artisan enregistré, « dont artisans » au total',nw(pg)==n+1 and 'dont artisans' in pg.inner_text('#tFoot'))
+    # --- assistant : propose, l'utilisateur applique
+    go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)
+    check('assistant : fenêtre ouverte avec exemples',pg.is_visible('#aiDlg') and pg.locator('#aiEx button').count()==4)
+    pg.fill('#aiIn','test');pg.press('#aiIn','Enter');pg.wait_for_timeout(300)
+    check('assistant pas déployé : message clair, aucune écriture','pas encore branché' in pg.inner_text('#aiLog'),pg.inner_text('#aiLog'))
+    pg.evaluate("""window.FAKE_ASSIST=b=>({texte:'Je décale la porte et je note la poignée.',propositions:[
+      {op:'modifier_tache',id:'c',pas_avant:'2026-12-14',qui:'Evri',pourquoi:'La porte arrive plus tard'},
+      {op:'ajouter_fourniture',tache_id:'c',titre:'Poignée de porte',prix:25,pourquoi:'Oubliée'},
+      {op:'ajouter_tache',piece:'Cuisine',titre:'Réparer la fuite',min:2,max:4,fournitures:[{titre:'Joints',prix:10}],pourquoi:'Urgent'},
+      {op:'exception_heures',du:'2026-12-12',au:'2026-12-13',qui:'Cassandra',h:0,pourquoi:'Absente'},
+      {op:'modifier_tache',id:'inconnu',min:3,pourquoi:'x'},
+      {op:'supprimer_tache',id:'a'}]})""")
+    n=nw(pg);pg.fill('#aiIn','On a pris du retard');pg.press('#aiIn','Enter');pg.wait_for_timeout(300)
+    body=pg.evaluate('AI[AI.length-1]')
+    check('assistant : le chantier est envoyé (tâches, achats, dates prévues)',body['contexte']['chantier']=='Maison' and any(t['id']=='c' and t['fournitures']==['ach1'] for t in body['contexte']['taches']) and any(a['id']=='ach2' for a in body['contexte']['achats']) and any(t['fin_prevue'] for t in body['contexte']['taches']))
+    check('assistant : 4 propositions valables, 2 écartées, rien d’écrit',pg.locator('.aip').count()==4 and '2 propositions écartées' in pg.inner_text('#aiLog') and nw(pg)==n,pg.inner_text('#aiLog'))
+    pg.uncheck('.aip >> nth=3');pg.wait_for_timeout(50);check('assistant : décocher une proposition',pg.inner_text('#aiApply')=='Appliquer (3)')
+    pg.click('#aiApply');pg.wait_for_timeout(300)
+    L=pg.evaluate('W[W.length-1]');ids=[x['id'] for x in L]
+    c=[x['data'] for x in L if x['id']=='c'][0]
+    check('assistant : appliqué en une écriture (tâche modifiée, fourniture et tâche créées)',nw(pg)==n+1 and len(L)==4 and c['debut']=='2026-12-14' and any(x['data']['titre']=='Joints' for x in L) and len([x for x in L if x['data']['titre']=='Réparer la fuite'][0]['data']['attends'])==1 and c['qui']=='Evri' and len(c['attends'])==2 and any(x['data']['titre']=='Réparer la fuite' for x in L) and not pg.is_visible('#aiDlg'),L)
+    check('assistant : l’exception décochée n’est pas enregistrée',not any(x.get('id')=='dispo' for w in pg.evaluate('W') for x in (w if isinstance(w,list) else [w])))
+    check('assistant : bandeau Annuler','Assistant' in pg.inner_text('#toast') and pg.is_visible('#toastB'))
+    pg.click('#toastB');pg.wait_for_timeout(400)
+    ws=pg.evaluate('W.slice(%d)'%(n+1));flat=[x for w in ws for x in (w if isinstance(w,list) else [w])]
+    cb=[x for x in flat if x.get('id')=='c']
+    check('assistant : annuler remet la tâche et retire les créations',cb and not cb[0]['data'].get('debut') and cb[0]['data']['qui']=='' and pg.locator('#list .tt >> text=Réparer la fuite').count()==0,flat)
     # --- compte vide : premier lancement
     v=new(b);v.goto(UV);v.wait_for_timeout(500)
     check('compte vide : message de bienvenue, aucun projet créé d’office',v.is_visible('.welcome') and v.evaluate('W.length')==0)

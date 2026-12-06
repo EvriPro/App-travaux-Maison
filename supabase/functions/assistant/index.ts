@@ -1,0 +1,69 @@
+// Assistant HomeSoon : reçoit le message de l'utilisateur et un résumé de son chantier (envoyé par l'app),
+// demande à Claude une réponse et des propositions de changements, et renvoie le tout à l'app.
+// Cette fonction n'écrit RIEN dans la base : l'app vérifie les propositions et ne les applique qu'au clic de l'utilisateur.
+//
+// Déploiement (une fois) :
+//   supabase secrets set ANTHROPIC_API_KEY=sk-ant-...      (et éventuellement ASSIST_MODEL=claude-sonnet-5-5)
+//   supabase functions deploy assistant
+// Supabase vérifie le jeton de connexion : seuls les utilisateurs connectés de l'app peuvent l'appeler.
+
+const MODEL = Deno.env.get("ASSIST_MODEL") ?? "claude-haiku-5-5";
+const KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const SYSTEM = `Tu es l'assistant de HomeSoon, une app qui aide des débutants à mener leurs travaux de rénovation.
+Tu reçois le chantier en JSON : pièces, tâches (avec dates prévues calculées par l'app), achats, personnes et leurs heures.
+Règles :
+- Réponds en français, tutoie, en 2 à 6 phrases simples, sans jargon. Va droit au but.
+- Quand un changement aiderait, propose-le avec les outils. Tes propositions ne sont appliquées que si l'utilisateur clique : explique en une ligne pourquoi (champ "pourquoi").
+- N'invente jamais d'identifiant : utilise ceux du JSON. Une nouvelle tâche va dans une pièce existante sauf si l'utilisateur en parle.
+- Durées en heures pour un débutant. Dates au format AAAA-MM-JJ, à partir de la date du jour fournie.
+- Tu ne calcules pas le planning : l'app le recalcule après chaque changement. Pour décaler une tâche, utilise pas_avant ou jour_fixe ; pour une absence, exception_heures.
+- Tu ne supprimes rien. Pour la sécurité (électricité, gaz, structure), conseille un professionnel quand c'est prudent.
+- Si la question n'a rien à voir avec le chantier, réponds brièvement sans proposer de changement.`;
+
+const S = (props: Record<string, unknown>, req: string[]) => ({ type: "object", properties: { ...props, pourquoi: { type: "string", description: "Une ligne pour l'utilisateur" } }, required: [...req, "pourquoi"] });
+const str = { type: "string" }, n = { type: "number" }, date = { type: "string", description: "AAAA-MM-JJ" };
+const TOOLS = [
+  { name: "ajouter_tache", description: "Ajouter une tâche dans une pièce", input_schema: S({ piece: str, titre: str, min: n, max: n, qui: { type: "string", description: "Nom d'une personne, 'Un artisan', ou vide" }, jour_fixe: date, pas_avant: date, fournitures: { type: "array", description: "Ce qu'il faut acheter pour cette nouvelle tâche", items: { type: "object", properties: { titre: str, prix: n }, required: ["titre"] } } }, ["piece", "titre", "min", "max"]) },
+  { name: "modifier_tache", description: "Modifier une tâche existante (durée, personne, jour fixé, date au plus tôt, titre)", input_schema: S({ id: str, min: n, max: n, qui: str, jour_fixe: date, pas_avant: date, titre: str }, ["id"]) },
+  { name: "ajouter_fourniture", description: "Ajouter une fourniture à acheter pour une tâche", input_schema: S({ tache_id: str, titre: str, prix: { type: "number", description: "Prix indicatif en euros" } }, ["tache_id", "titre"]) },
+  { name: "statut_achat", description: "Changer le statut d'un achat", input_schema: S({ id: str, statut: { type: "string", enum: ["a_acheter", "commande", "recu"] }, livraison: date }, ["id", "statut"]) },
+  { name: "marquer_fait", description: "Marquer une tâche comme faite", input_schema: S({ id: str }, ["id"]) },
+  { name: "exception_heures", description: "Changer les heures disponibles sur une période (absence, journée de rattrapage)", input_schema: S({ du: date, au: date, qui: { type: "string", description: "Nom d'une personne, vide pour tout le monde" }, h: { type: "number", description: "Heures par jour" } }, ["du", "au", "h"]) },
+];
+
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "POST uniquement" }, 405);
+  if (!KEY) return json({ error: "Clé API absente" }, 500);
+  let body: { message?: string; historique?: { role: string; content: string }[]; contexte?: unknown };
+  try { body = await req.json(); } catch { return json({ error: "Requête illisible" }, 400); }
+  const message = String(body.message ?? "").slice(0, 2000).trim();
+  const ctx = JSON.stringify(body.contexte ?? {});
+  if (!message) return json({ error: "Message vide" }, 400);
+  if (ctx.length > 150_000) return json({ error: "Chantier trop grand" }, 413);
+  const hist = (Array.isArray(body.historique) ? body.historique : []).slice(-8)
+    .filter((m) => (m.role === "user" || m.role === "assistant") && m.content)
+    .map((m) => ({ role: m.role, content: String(m.content).slice(0, 3000) }));
+  while (hist.length && hist[0].role !== "user") hist.shift();
+  const messages = [...hist, { role: "user", content: `Mon chantier :\n${ctx}\n\nMa demande : ${message}` }];
+
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: MODEL, max_tokens: 1500, system: SYSTEM, tools: TOOLS, messages }),
+  });
+  if (r.status === 429) return json({ error: "Trop de demandes" }, 429);
+  if (!r.ok) { console.error(r.status, await r.text()); return json({ error: "Assistant indisponible" }, 502); }
+  const out = await r.json();
+  const texte = (out.content ?? []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("\n").trim();
+  const propositions = (out.content ?? []).filter((c: { type: string }) => c.type === "tool_use").map((c: { name: string; input: Record<string, unknown> }) => ({ op: c.name, ...c.input }));
+  return json({ texte, propositions });
+});

@@ -134,7 +134,7 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
 <!-- Panneau de contrôle (comme Odoo) : bouton Nouveau + fil d'Ariane à gauche, recherche avec filtres à droite -->
 <div class="cp" id="cp"><div class="wrap cprow">
   <div class="cpl">
-    <button class="add" id="addBtn" data-only2="bord taches">+ Nouvelle tâche</button><button class="add" id="addAch" data-only2="achats">+ Nouvel achat</button><button class="add" id="addProj" data-only2="accueil">+ Nouveau chantier</button>
+    <button class="add" id="addBtn" data-only2="bord taches">+ Nouvelle tâche</button><button class="aibtn" id="aiBtn" data-only2="bord taches achats" title="Demander à l’assistant">✦ Assistant</button><button class="add" id="addAch" data-only2="achats">+ Nouvel achat</button><button class="add" id="addProj" data-only2="accueil">+ Nouveau chantier</button>
     <nav class="crumbs" aria-label="Où je suis"><a href="#accueil" id="crHome">Mes chantiers</a><span class="sep" id="crumb" aria-hidden="true">/</span><select id="projSel" aria-label="Changer de chantier"></select></nav>
   </div>
 </div></div>
@@ -484,6 +484,16 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .rmq .qn{display:flex;align-items:center;gap:6px}.rmq .qn input{width:90px}.rmq select,.rmq input{min-width:0}
 @media(max-width:600px){.rmq label{grid-template-columns:1fr}}.etph .lk{text-decoration:underline}.rmsum{margin:0;font-size:15px}.rmsum:empty{display:none}
 #vAchats:not(.vide)>#bVide,#vAchats.vide>:not(#bVide){display:none}
+.aibtn{height:44px;border:1px solid var(--yel);border-radius:6px;background:none;color:var(--yel);font-weight:600;padding:0 14px;margin-left:8px}
+.aidlg{width:min(560px,96vw);max-height:90vh;padding:16px 20px;box-sizing:border-box;display:none;flex-direction:column;gap:10px}.aidlg[open]{display:flex}
+.aihd{display:flex;align-items:center;justify-content:space-between}.aihd h2{margin:0}.aihd .x{height:40px;width:40px;border:0;background:none;font-size:24px;color:var(--mute)}
+.aiex{display:flex;flex-wrap:wrap;gap:6px}.aiex button{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:6px 12px;font-size:14px;text-align:left}
+.ailog{overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
+.aim{padding:8px 12px;border-radius:10px;max-width:88%;line-height:1.45;font-size:15px}.aim.u{align-self:flex-end;background:var(--yel);color:var(--onacc)}.aim.a{align-self:flex-start;background:var(--bg)}.aim.e{color:var(--red)}.aim.busy{color:var(--mute)}
+.aiprops{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px}.aiprops .hint{margin:0}
+.aip{display:flex;gap:10px;align-items:flex-start;padding:6px 4px;cursor:pointer}.aip input{margin-top:4px;width:18px;height:18px;flex-shrink:0}.aip b{display:block;font-weight:500}.aip small{color:var(--mute)}
+.aiact{display:flex;gap:8px;justify-content:flex-end}.aiact button{height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:none}
+.aifrm{display:flex;gap:8px;align-items:flex-end}.aifrm textarea{flex:1;resize:none;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px}.aifrm .pri,.aiact .pri{height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
 .regav{margin-top:18px}.regav>summary{min-height:52px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;cursor:pointer;font-weight:600;font-size:18px}.regav>summary small{font-weight:400;font-size:14px;color:var(--mute)}
 .aide{background:var(--bg);border-left:3px solid var(--yel);border-radius:6px;padding:8px 12px;font-size:14px;line-height:1.45}.aide p{margin:0}.aide p+p{margin-top:6px}.aide b{display:block;font-size:13px}
 .aided summary::before,.nxa summary::before,.regav>summary::before{content:'▸';display:inline-block;transition:transform .15s;color:var(--mute)}
@@ -765,6 +775,13 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <p class="hint full" id="cM" style="font-size:16px;color:var(--ink)"></p>
     <div class="acts"><button value="no" id="cNo" style="margin-left:auto">Annuler</button><button value="ok" class="pri" id="cOk">Confirmer</button></div>
   </form>
+</dialog>
+<dialog id="aiDlg" class="aidlg" aria-label="Assistant">
+  <div class="aihd"><h2>Assistant</h2><button type="button" class="x" id="aiClose" aria-label="Fermer">×</button></div>
+  <p class="hint">Raconte ce qui se passe sur ton chantier ou pose une question. L’assistant propose des changements ; rien n’est modifié tant que tu ne cliques pas sur « Appliquer ».</p>
+  <div class="aiex" id="aiEx"><button type="button" data-aiex>On a pris du retard, qu’est-ce que je peux faire ?</button><button type="button" data-aiex>Qu’est-ce que j’oublie dans cette pièce ?</button><button type="button" data-aiex>Je ne serai pas là le week-end prochain</button><button type="button" data-aiex>Qu’est-ce que je dois commander cette semaine ?</button></div>
+  <div class="ailog" id="aiLog" aria-live="polite"></div>
+  <form id="aiFrm" class="aifrm"><textarea id="aiIn" rows="2" placeholder="Ex. On a trouvé une fuite sous la baignoire" aria-label="Ton message"></textarea><button type="submit" class="pri">Envoyer</button></form>
 </dialog>
 <dialog id="roomDlg">
   <form id="roomFrm" class="frm">
@@ -1232,6 +1249,92 @@ const AIDE_T=(()=>{const m={[norm('Carrelage ou peinture')]:'peint'};
 const aideOf=t=>{const k=t&&(t.aide||AIDE_T[norm(t.titre||'')]);return k&&AIDE[k]?AIDE[k]:null};
 const aideHTML=a=>`<p><b>La méthode</b> ${esc(a[0])}</p><p><b>Piège classique</b> ${esc(a[1])}</p>`;
 function drawAide(t){const a=t&&t.id?aideOf(t):null;$('fAide').hidden=!a;$('fAide').open=false;$('fAideT').innerHTML=a?aideHTML(a):''}
+/* ---------- Assistant ---------- */
+/* L'assistant ne modifie rien lui-même : la fonction serveur « assistant » (supabase/functions/assistant) renvoie un texte et
+   des propositions ; l'app les vérifie, les montre en cartes, et ne les écrit qu'au clic sur « Appliquer » (annulable). */
+let aiLog=[],aiProps=[],aiBusy=false;
+const aiAchStat=a=>a.sa==='recu'||a.fait?'reçu':a.sa==='commande'?'commandé':'à acheter';
+function aiCtx(){const P=plan(cur).res,p=curProj()||{},fin=[...tasks].filter(t=>!t.fait).map(t=>(P.get(t.id)||{}).end||'').sort().pop()||'';
+  const tk=tasks.filter(t=>t.cat!=='Achat'),ac=tasks.filter(t=>t.cat==='Achat');
+  return{aujourdhui:today(),chantier:p.nom||'',piece_ouverte:pieceOpen||'',fin_estimee:fin,
+    personnes:people().map(x=>({nom:x.nom,heures_lun_dim:x.h})),exceptions_heures:dsp().exc||[],
+    etapes:etapes(cur).map(e=>e.n),pieces:rooms().map(r=>r.n),
+    taches:tk.map(t=>{const r=P.get(t.id)||{},e=etapeOf(t);return{id:t.id,piece:t.piece,titre:t.titre,etape:e>=0?etapeNom(e):'',heures:[num(t.min),num(t.max)],qui:t.art?'Un artisan':t.qui||'',
+      fait:!!t.fait,jour_fixe:t.date||'',pas_avant:t.debut||'',fournitures:besoins(t),debut_prevu:t.fait?'':r.start||'',fin_prevue:t.fait?'':r.end||'',note:t.note||''}}),
+    achats:ac.map(a=>({id:a.id,piece:a.piece,titre:a.titre,statut:aiAchStat(a),livraison:a.liv||'',prix_estime:num(a.pe),paye:num(a.pp),pour:tk.filter(t=>needs(t,a.id)).map(t=>t.id)}))}}
+/* Vérifie une proposition et prépare son application. Renvoie null si elle n'est pas valable. */
+function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||''),H=x=>{const v=num(x);return v>0&&v<=200?v:0},
+  why=o.pourquoi?String(o.pourquoi).slice(0,200):'',noms=people().map(p=>p.nom);
+  const qui=q=>!q?'':norm(q)==='un artisan'?'art':noms.find(n=>norm(n)===norm(q))||null;
+  switch(o.op){
+  case'ajouter_tache':{const titre=String(o.titre||'').trim().slice(0,120),piece=String(o.piece||'').trim().slice(0,60);if(!titre||!piece)return null;
+    const mn=H(o.min)||1,mx=Math.max(mn,H(o.max)||mn),q=qui(o.qui);if(q===null)return null;
+    const fs=(Array.isArray(o.fournitures)?o.fournitures:[]).slice(0,8).map(f=>({titre:String(f&&f.titre||'').trim().slice(0,120),pe:Math.max(0,Math.min(100000,num(f&&f.prix)))})).filter(f=>f.titre);
+    return{why,fs,lbl:`Ajouter « ${titre} » dans ${piece} (${fmtH(mn,mx)}${q&&q!=='art'?', '+q:q==='art'?', artisan':''}${isD(o.jour_fixe)?', le '+fmtD(o.jour_fixe):''})${fs.length?' avec '+fs.map(f=>f.titre+(f.pe?' (≈ '+eur(f.pe)+')':'')).join(', '):''}`,
+      mk:()=>{const r=rooms().find(x=>norm(x.n)===norm(piece)),n=tasks.filter(t=>norm(t.piece)===norm(piece));
+        return{id:newId('t'),projet:cur,piece:r?r.n:piece,pieceOrdre:r?r.o:Math.max(0,...tasks.map(t=>num(t.pieceOrdre)))+1,titre,cat:guessCat(titre),min:mn,max:mx,qui:q&&q!=='art'?q:'',art:q==='art',
+          date:isD(o.jour_fixe)?o.jour_fixe:'',debut:isD(o.pas_avant)?o.pas_avant:'',note:'',hr:0,attend:'',attends:[],mag:'',sa:'',pe:0,pp:0,liv:'',fait:false,faitLe:'',ordre:Math.max(0,...n.map(t=>num(t.ordre)))+1}}}}
+  case'modifier_tache':{const t=T(o.id);if(!t||t.cat==='Achat')return null;const nx={},d=[];
+    if(H(o.min)||H(o.max)){nx.min=H(o.min)||num(t.min);nx.max=Math.max(nx.min,H(o.max)||num(t.max));d.push(fmtH(nx.min,nx.max))}
+    if(o.qui!==undefined){const q=qui(o.qui);if(q===null)return null;nx.qui=q==='art'?'':q;nx.art=q==='art';d.push(q==='art'?'confiée à un artisan':q?'pour '+q:'n’importe qui')}
+    if(o.jour_fixe!==undefined){nx.date=isD(o.jour_fixe)?o.jour_fixe:'';d.push(nx.date?'le '+fmtD(nx.date):'sans jour fixé')}
+    if(o.pas_avant!==undefined){nx.debut=isD(o.pas_avant)?o.pas_avant:'';d.push(nx.debut?'pas avant le '+fmtD(nx.debut):'sans date de début')}
+    if(o.titre){nx.titre=String(o.titre).trim().slice(0,120);d.push(`renommée « ${nx.titre} »`)}
+    if(!d.length)return null;return{why,t,nx,lbl:`« ${t.titre} » : ${d.join(', ')}`}}
+  case'ajouter_fourniture':{const t=T(o.tache_id),titre=String(o.titre||'').trim().slice(0,120);if(!t||t.cat==='Achat'||!titre)return null;const pe=Math.max(0,Math.min(100000,num(o.prix)));
+    return{why,t,lbl:`Fourniture pour « ${t.titre} » : ${titre}${pe?' (≈ '+eur(pe)+')':''}`,
+      mk:()=>({id:newId('t'),projet:cur,piece:t.piece,pieceOrdre:t.pieceOrdre,titre,cat:'Achat',min:0,max:0,qui:'',art:false,date:'',debut:'',note:'',hr:0,attend:'',attends:[],mag:'',sa:'',pe,pp:0,liv:'',fait:false,faitLe:'',ordre:num(t.ordre)-.5})}}
+  case'statut_achat':{const a=T(o.id);if(!a||a.cat!=='Achat')return null;const s={commande:'commande',recu:'recu',a_acheter:''}[o.statut];if(s===undefined)return null;
+    const nx={sa:s,fait:s==='recu',faitLe:s==='recu'?today():''};if(s==='commande')nx.liv=isD(o.livraison)?o.livraison:a.liv||'';
+    return{why,t:a,nx,lbl:`« ${a.titre} » : ${s==='recu'?'reçu':s==='commande'?'commandé'+(nx.liv?', livraison le '+fmtD(nx.liv):''):'à acheter'}`}}
+  case'marquer_fait':{const t=T(o.id);if(!t||t.fait)return null;return{why,t,nx:{fait:true,faitLe:today()},lbl:`« ${t.titre} » : fait`}}
+  case'exception_heures':{if(!isD(o.du))return null;const au=isD(o.au)&&o.au>=o.du?o.au:o.du,q=qui(o.qui);if(q===null||q==='art')return null;const h=Math.max(0,Math.min(24,num(o.h)));
+    return{why,exc:{du:o.du,au,qui:q,h},lbl:`Heures ${au===o.du?'le '+fmtD(o.du):'du '+fmtD(o.du)+' au '+fmtD(au)} : ${h} h par jour pour ${q||'tout le monde'}`}}}
+  return null}
+function aiDraw(){const L=$('aiLog');
+  L.innerHTML=aiLog.map(m=>`<div class="aim ${m.r}">${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}</div>`).join('')+(aiBusy?'<div class="aim a busy">L’assistant réfléchit…</div>':'')
+    +(aiProps.length?`<div class="aiprops"><p class="hint">Propositions : rien n’est changé tant que tu n’appliques pas.</p>${aiProps.map((p,i)=>`<label class="aip"><input type="checkbox" data-aip="${i}" ${p.on?'checked':''}><span><b>${esc(p.lbl)}</b>${p.why?`<small>${esc(p.why)}</small>`:''}</span></label>`).join('')}
+      <div class="aiact"><button type="button" class="pri" id="aiApply">Appliquer (${aiProps.filter(p=>p.on).length})</button><button type="button" id="aiDrop">Ignorer</button></div></div>`:'');
+  $('aiEx').hidden=aiLog.length>0;L.scrollTop=L.scrollHeight}
+function openAI(){if(!canWrite)return;aiDraw();$('aiDlg').showModal();$('aiIn').focus()}
+async function aiSend(msg){msg=msg.trim();if(!msg||aiBusy)return;aiLog.push({r:'u',t:msg});aiProps=[];aiBusy=true;$('aiIn').value='';aiDraw();
+  let res=null,err='';
+  try{const body={message:msg,historique:aiLog.slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t})),contexte:aiCtx()};
+    const r=sb&&sb.functions?await sb.functions.invoke('assistant',{body}):{error:{message:'indisponible'}};
+    if(r.error){const s=r.error.context&&r.error.context.status;err=s===404||/not found|indisponible|Failed to send/i.test(r.error.message||'')?'L’assistant n’est pas encore branché sur ce site.':s===429?'Tu as beaucoup sollicité l’assistant aujourd’hui : réessaie demain.':'L’assistant n’a pas pu répondre. Réessaie dans un moment.'}
+    else res=r.data}catch(e){console.error(e);err='L’assistant n’a pas pu répondre. Vérifie ta connexion.'}
+  aiBusy=false;
+  if(res){aiLog.push({r:'a',t:String(res.texte||'').slice(0,3000)||'Voici ce que je propose.'});
+    const ps=(Array.isArray(res.propositions)?res.propositions:[]).slice(0,15).map(aiCheck).filter(Boolean);ps.forEach(p=>p.on=true);aiProps=ps;
+    const drop=(res.propositions||[]).length-ps.length;if(drop>0)aiLog.push({r:'a',t:`(${drop} proposition${drop>1?'s':''} écartée${drop>1?'s':''} car incohérente${drop>1?'s':''} avec ton chantier.)`})}
+  else aiLog.push({r:'a e',t:err});
+  aiDraw()}
+async function aiApply(){const ps=aiProps.filter(p=>p.on);if(!ps.length)return;
+  const made=[],touched=new Map(),excs=[];
+  for(const p of ps){
+    if(p.exc){excs.push(p.exc);continue}
+    if(p.mk){const o=p.mk();made.push(o);all.push(o);
+      if(p.fs&&p.fs.length){const fa=p.fs.map((f,i)=>({...o,id:newId('t'),titre:f.titre,cat:'Achat',min:0,max:0,qui:'',art:false,date:'',debut:'',pe:f.pe,ordre:num(o.ordre)-.5+i*.01}));
+        made.push(...fa);all.push(...fa);o.attends=fa.map(a=>a.id);o.attend=o.attends[0]}
+      if(p.t){if(!touched.has(p.t))touched.set(p.t,clean(p.t));const ids=[...besoins(p.t),o.id];p.t.attends=ids;p.t.attend=ids[0]}}
+    else if(p.t){if(!touched.has(p.t))touched.set(p.t,clean(p.t));Object.assign(p.t,p.nx)}}
+  const prevD=dispo;
+  if(excs.length){const d=JSON.parse(JSON.stringify(dsp()));delete d.defaut;delete d.ancien;d.exc=[...(d.exc||[]),...excs].sort((a,b)=>a.du.localeCompare(b.du));dispo={...d,g:true}}
+  aiProps=[];render();aiDraw();
+  const list=[...made,...touched.keys()];
+  const okT=list.length?await writeMany(list):true,okD=excs.length&&okT?await save('reglages','dispo',dispo):true;
+  const back=async()=>{all=all.filter(t=>!made.includes(t));for(const[t,o]of touched){for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)}if(excs.length)dispo=prevD;render();
+    if(touched.size)await writeMany([...touched.keys()]);for(const t of made)await write(t.id,null,true);if(excs.length&&prevD)await save('reglages','dispo',prevD)};
+  if(!okT||!okD){await back();return}
+  aiLog.push({r:'a',t:`C’est appliqué : ${ps.length} changement${ps.length>1?'s':''}. Le planning est recalculé.`});aiDraw();$('aiDlg').close();
+  toast(`Assistant : ${ps.length} changement${ps.length>1?'s':''} appliqué${ps.length>1?'s':''}`,back)}
+$('aiFrm').addEventListener('submit',e=>{e.preventDefault();aiSend($('aiIn').value)});
+$('aiIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSend($('aiIn').value)}});
+$('aiDlg').addEventListener('click',e=>{const b=e.target.closest('button,input[data-aip]');if(!b)return;
+  if(b.dataset.aip!==undefined){aiProps[b.dataset.aip].on=b.checked;$('aiApply').textContent=`Appliquer (${aiProps.filter(p=>p.on).length})`}
+  else if(b.dataset.aiex!==undefined)aiSend(b.textContent);
+  else if(b.id==='aiApply')aiApply();else if(b.id==='aiDrop'){aiProps=[];aiDraw()}else if(b.id==='aiClose')$('aiDlg').close()});
+$('aiBtn').addEventListener('click',openAI);
 const alertMsg=m=>toast(m);
 
 /* ---------- Pièces ---------- */
