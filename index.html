@@ -551,6 +551,21 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .mcard .mt{display:flex;flex-direction:column;align-items:flex-start!important}.mcard .mt small{font-size:12px;color:var(--mute)}.mcard li button .svi{flex:none;align-self:flex-start;margin-top:2px}
 @media(max-width:700px){.mset .masc{display:none}.mfl label{flex:1 1 40%}.mfl label span{display:flex}.mfl input{width:100%;box-sizing:border-box}.mfl .pri{width:100%}}
 .mcard p{margin:4px 0 0;font-size:13.5px;color:var(--mute)}.mnp{font-size:13.5px;color:var(--mute);margin:6px 0 0}
+.phstrip{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 0 10px;scrollbar-width:thin}.phsl{font-size:13px;color:var(--mute);white-space:nowrap;margin-right:4px}
+.phx{flex:none;width:64px;height:64px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--hov);cursor:pointer}.phx img{width:100%;height:100%;object-fit:cover;display:block}
+.fph{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.fphh{display:flex;align-items:center;gap:8px}.fphh small{color:var(--mute)}.fphh .lk{margin-left:auto;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);text-decoration:underline;cursor:pointer;padding:6px 0}
+.fph .phs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fph .phx{width:78px;height:78px}.fph .hint{margin:6px 0 0}
+.phn{border:0;background:var(--hov);border-radius:10px;padding:2px 7px;font:500 12px/1.4 Inter,sans-serif;color:var(--mute);cursor:pointer;white-space:nowrap;flex:none}
+.phdlg{padding:0;border:0;border-radius:14px;max-width:min(94vw,900px);background:var(--card);color:var(--ink)}.phdlg::backdrop{background:#000c}
+.phdlg img{display:block;max-width:100%;max-height:74vh;margin:0 auto;background:#111;min-width:200px;min-height:150px}
+.phdlg .phb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px}.phdlg .phb span{flex:1;min-width:160px;display:grid}.phdlg .phb small{color:var(--mute)}
+.phdlg .phb button{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.phdlg .phb .del{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.notreg h2{margin:0 0 4px}.notreg .nrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:8px}
+.notreg .nrow button{height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.notreg .nrow .pri{background:var(--yel);border-color:var(--yel);color:var(--onacc);font-weight:600}.notreg .nrow .lk{border:0;background:none;text-decoration:underline;color:var(--mute);padding:0 6px}
+.notreg .npers{display:grid;gap:4px;font-size:13px;color:var(--mute)}.notreg select{height:42px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;min-width:150px}
+.notreg .non{color:var(--ok);font-weight:600;margin:8px 0 0}.nsteps{margin:6px 0 0;padding-left:20px;line-height:1.6}
+.nnote .pri{background:var(--yel);border-color:var(--yel);color:var(--onacc);font-weight:600}
 .relie{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-2px 0 8px 62px;font-size:13.5px;color:var(--mute)}
 .relie button:not(.lk){min-height:32px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 12px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}.relie button:not(.lk):hover{background:var(--hov)}
 .relie .lk{border:0;background:none;padding:0;font:inherit;font-size:13.5px;color:var(--mute);text-decoration:underline;cursor:pointer}
@@ -789,6 +804,7 @@ label:has(>select.selx){position:relative}
     <p class="hint" id="sHint"></p>
     <div class="acts"><button type="button" class="del" id="sDel">Supprimer le chantier</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le chantier</button></div>
   </form>
+  <div class="regf notreg" id="notReg" hidden></div>
   <div class="regf aireg"><h2><span class="aim0" id="aiRegM"></span>Ce que SoonAi peut te proposer <button type="button" class="info" data-help="soonai" aria-label="Explication">i</button></h2>
     <p class="hint">Réglage <b>personnel</b> : il vaut pour ton compte, sur tous tes chantiers. SoonAi propose, tu valides d’un clic : rien ne change sans toi.</p>
     <div class="aisw" id="aiSw"></div></div>
@@ -944,6 +960,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <label class="full" id="fHrL">Temps réellement passé<span class="qn"><input id="fHr" type="number" min="0" step="0.5" inputmode="decimal"> h</span></label>
     <label class="full">Note<textarea id="fNote" placeholder="ex. référence, couleur, numéro de l’artisan…"></textarea></label>
     </div></details>
+    <div id="fPhotos" class="full fph" hidden></div>
     <div class="acts"><button type="button" class="del" id="bDel">Supprimer</button><button type="button" id="bCancel">Annuler</button><button class="pri" type="submit" id="bSave">Enregistrer</button></div>
   </form>
 </dialog>
@@ -1119,7 +1136,9 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
   </form>
 </dialog>
 <datalist id="dlPieces"></datalist><datalist id="dlCats"></datalist><datalist id="dlMag"></datalist>
-<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+<dialog id="phDlg" class="phdlg"><img id="phImg" alt=""><div class="phb"><span id="phT"></span><button type="button" id="phDel" class="del">Supprimer la photo</button><button type="button" id="phClose">Fermer</button></div></dialog>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastY" class="alt" hidden></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
 
 <script>
 /* ============ CONFIGURATION ============
@@ -1418,7 +1437,7 @@ function finOf(pl,list){let e='',far=false,bl=0;
   for(const t of list){const r=pl.res.get(t.id);if(!r)continue;if(r.st==='horizon')far=true;else if(r.st==='bloque'||r.st==='sansduree'||r.st==='nodispo')bl++;else if(r.end>e)e=r.end}
   return{e,far,bl}}
 
-function render(){if(started)introFor(view());
+function render(){if(started)introFor(view());queueMicrotask(()=>{phHydrate();prepRappels()});
   pickCur();planMemo.clear();
   const v=view(),inP=v!=='accueil';
   if(started)LS.set('hs_dans',inP?'1':'0');
@@ -1956,7 +1975,7 @@ function listHTML(room){
       <span></span>
       <button class="ck" data-ck="${esc(t.id)}" aria-pressed="${!!t.fait}" aria-label="${t.fait?'Marquer à faire':'Marquer fait'} : ${esc(t.titre)}" ${canWrite?'':'disabled'}><span></span></button>
       ${canWrite?`<span class="hdl" data-hdl="${esc(t.id)}" title="Glisser pour changer l’ordre (le planning suit cet ordre)" aria-hidden="true">⋮⋮</span>`:'<span></span>'}
-      <div class="lt"><div class="ltt">${t.cat==='Achat'?`<span class="ach">${ic('achat')}Achat</span>`:''}${ttl(t)}</div>${t.cat==='Achat'&&!t.fait?(()=>{const deb=all.filter(x=>!x.fait&&needs(x,t.id));return`<small class="lnkl">${t.sa==='commande'?'commandé'+(t.liv?', livré le '+esc(fmtJ(t.liv)):''):cmdTxt(t)||'à commander'}${deb.length?` · nécessaire pour ${deb.map(x=>chipT(x)+(x.piece!==room?' '+chipP(x.piece):'')).join(' ')}`:''}</small>`})():''}</div>
+      <div class="lt"><div class="ltt">${t.cat==='Achat'?`<span class="ach">${ic('achat')}Achat</span>`:''}${ttl(t)}${(t.photos||[]).length?`<button type="button" class="phn" data-phopen="${esc(t.id)}|${esc(t.photos[t.photos.length-1].p)}" title="Voir les photos">📷 ${t.photos.length}</button>`:''}</div>${t.cat==='Achat'&&!t.fait?(()=>{const deb=all.filter(x=>!x.fait&&needs(x,t.id));return`<small class="lnkl">${t.sa==='commande'?'commandé'+(t.liv?', livré le '+esc(fmtJ(t.liv)):''):cmdTxt(t)||'à commander'}${deb.length?` · nécessaire pour ${deb.map(x=>chipT(x)+(x.piece!==room?' '+chipP(x.piece):'')).join(' ')}`:''}</small>`})():''}</div>
       <button type="button" class="lq" data-lq="${esc(t.id)}" ${canWrite?'':'disabled'} title="Changer qui s’en occupe">${qui}</button>
       ${dCell}
       <span class="ldt${late?' late':''}">${late?'en retard · ':''}${t.date&&!t.fait?esc(fmtD(t.date)):''}</span></div>${wait?`<div class="kitw${t.fait?' done':''}">${wait}</div>`:''}`};
@@ -1964,10 +1983,12 @@ function listHTML(room){
   const relie=a=>{if(a.cat!=='Achat'||a.fait||a.sa==='recu'||!canWrite||!travaux.length)return'';const g=guessTache(a,travaux);
     return`<div class="relie">${ic('achat')}<span>Pour quel travail ?</span>${g?`<button type="button" data-relie="${esc(a.id)}|${esc(g.id)}">Pour « ${esc(g.titre)} »</button>`:''}<button type="button" class="lk" data-relmenu="${esc(a.id)}">${g?'Un autre…':'Choisir'}</button></div>`};
   const pl=plan(cur),groups=new Map();
+  const phs=vis.flatMap(t=>(t.photos||[]).map(p=>({t,p}))).sort((a,b)=>(b.p.d||'').localeCompare(a.p.d||'')||b.p.p.localeCompare(a.p.p));
+  const strip=phs.length?`<div class="phstrip"><span class="phsl">📷 ${phs.length} photo${phs.length>1?'s':''}</span>${phs.slice(0,10).map(({t,p})=>`<button type="button" class="phx" data-phopen="${esc(t.id)}|${esc(p.p)}" title="${esc(t.titre)} · ${esc(fmtJ(p.d))}"><img data-ph="${esc(p.p)}" alt="${esc(t.titre)}" loading="lazy"></button>`).join('')}</div>`:'';
     for(const t of vis){if(t.cat==='Achat'&&lie.has(t.id))continue;const k=gk(t);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)}
     const ks=[...groups.keys()].sort((a,b)=>(a<0)-(b<0)||(a===-2)-(b===-2)||a-b);let n=0;
     const qa=canWrite?`<div class="lr qa"><span></span><span></span><span></span><input class="qadd" data-qadd="${esc(JSON.stringify({piece:room,qui:'',cat:''}))}" placeholder="+ Ajouter une tâche dans ${esc(room)}… (l’étape est devinée d’après le titre)"></div>`:'';
-    return ks.map(k=>{const l=groups.get(k),w=l.filter(t=>t.cat!=='Achat'),rem=w.filter(t=>!t.fait);let end='';for(const t of rem){const r=pl.res.get(t.id);if(r&&r.end>end)end=r.end}
+    return strip+ks.map(k=>{const l=groups.get(k),w=l.filter(t=>t.cat!=='Achat'),rem=w.filter(t=>!t.fait);let end='';for(const t of rem){const r=pl.res.get(t.id);if(r&&r.end>end)end=r.end}
       const info=w.length?(rem.length?`${rem.length} à faire${rem.some(t=>num(t.max))?' · '+fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0)):''}${rem.some(t=>!num(t.max))?` · ${rem.filter(t=>!num(t.max)).length} à estimer`:''}${end?' · finie vers le '+fmtJ(end):''}`:'terminée'):'';
       return`<div class="rh2 etp">${k>=0?`<span class="etn">${++n}</span>`:''}<h3>${k>=0?esc(etapeNom(k)):k===-2?'À acheter pour la pièce':'Sans étape'}</h3><span>${k===-1?'gardent leur place dans l’ordre · ':k===-2?'dis pour quel travail : HomeSoon saura quand le commander · ':''}${info}</span></div><div class="lgrp">${l.sort(cmp).map(t=>line(t)+(k===-2?relie(t):'')).join('')}</div>`}).join('')+qa
 }
@@ -2157,7 +2178,7 @@ function weekHTML(pl,f,W){
   const quoi=a=>/^(acheter|achat)\s+/i.test(a.titre)?a.titre.replace(/^(acheter|achat)\s+/i,''):'« '+a.titre+' »';
   const avantH=avant.length&&canWrite?`<div class="avant">${avG.map(({t,l})=>{const r=pl.res.get(t.id),c=l.map(x=>x.c).filter(Boolean).sort()[0],auj=c&&c<=td;
     return`<div class="flow${auj?' urg':''}"><div class="flh">${ic('achat')}<span>${c&&c<td?'En retard · à commander dès que possible':auj?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander'}</span></div>${l.map(({a})=>`<div class="fli"><div class="flt"><b>${esc(quoi(a).replace(/^./,m=>m.toUpperCase()))}</b>${num(a.pe)?`<em>${eur(num(a.pe))}</em>`:''}</div><div class="flb"><button type="button" class="pri" data-acmd="${esc(a.id)}">C’est commandé</button><button type="button" class="lk" data-arecu="${esc(a.id)}">Je l’ai déjà</button></div></div>`).join('')}<div class="flp">${ic('lock')}<span>pour pouvoir <b>${esc(t.titre)}</b>${r&&r.start?` · vers le ${fmtJ(r.start).replace(/^\S+ /,'')}`:''}</span></div></div>`}).join('')}</div>`:'';
-  $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}${avantH}`+(n0?`
+  $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}${notifNote()}${avantH}`+(n0?`
     <div class="nx"><div class="cps">${chipP(n0.t.piece)}<span class="chp mt">${ic('cal')}${dl(n0.d)}</span><span class="chp mt">${ic('clock')}${r0&&r0.est?'≈ 2 h (à estimer)':hh(r0?r0.h:mid(n0.t))}</span>${me?'':chipW(n0.who)}</div>
       <h3><button type="button" class="nxt" data-ed="${esc(n0.t.id)}" title="Ouvrir la tâche">${esc(n0.t.titre)}</button></h3>
       <div class="nxb">${canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}" title="La tâche passe au jour suivant, le planning se recale">Pas maintenant</button><button type="button" data-bloque="${esc(n0.t.id)}">C’est bloqué</button>`:''}</div>${(a=>a?`<details class="nxa"><summary>Comment s’y prendre ?</summary><div class="aide">${aideHTML(a)}</div></details>`:'')(aideOf(n0.t))}</div>
@@ -2385,7 +2406,7 @@ let xact=null;
 /* Fenêtre de confirmation : renvoie true si on a cliqué sur le bouton principal. */
 function confirmer(titre,msg,ok){return new Promise(res=>{const d=$('cDlg');$('cT').textContent=titre;$('cM').textContent=msg;$('cOk').textContent=ok;
   d.returnValue='';d.addEventListener('close',()=>res(d.returnValue==='ok'),{once:true});d.showModal();$('cNo').focus()})}
-function toast(msg,fn,x){$('toastT').textContent=msg;undo=fn;$('toastB').hidden=!fn;xact=x?x.fn:null;$('toastX').hidden=!x;if(x)$('toastX').textContent=x.label;$('toast').classList.add('on');armToast()}
+function toast(msg,fn,x,y){$('toastT').textContent=msg;undo=fn;$('toastB').hidden=!fn;xact=x?x.fn:null;$('toastX').hidden=!x;if(x)$('toastX').textContent=x.label;yact=y?y.fn:null;$('toastY').hidden=!y;if(y)$('toastY').textContent=y.label;$('toast').classList.add('on');armToast()}
 const armToast=()=>{clearTimeout(tmr);tmr=setTimeout(()=>$('toast').classList.remove('on'),12000)};
 for(const ev of['pointerenter','focusin'])$('toast').addEventListener(ev,()=>clearTimeout(tmr));
 for(const ev of['pointerleave','focusout'])$('toast').addEventListener(ev,armToast);
@@ -2422,6 +2443,7 @@ async function loadAll(){
   projects=data.filter(r=>r.collection==='projets').map(r=>({...r.data,id:r.id}));
   const dz=data.find(r=>r.collection==='reglages'&&r.id==='dispo');dispo=dz&&dz.data&&Array.isArray(dz.data.personnes)?{exc:[],...dz.data}:null;
   etapesBy={};etpC.clear();for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('etapes_')&&r.data&&Array.isArray(r.data.etapes))etapesBy[r.id.slice(7)]=r.data.etapes;
+  notifsReg=(data.find(r=>r.collection==='reglages'&&r.id==='notifs')||{}).data||null;
   dispoBy={};for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('dispo_')&&r.data&&Array.isArray(r.data.personnes))dispoBy[r.id.slice(6)]={exc:[],...r.data};
   /* Anciennes données sans chantier : un chantier « Maison » est montré, et les tâches sans chantier y sont rangées,
      en mémoire seulement (rien n'est écrit en base sans action de l'utilisateur). */
@@ -2431,13 +2453,14 @@ async function loadAll(){
   }
   const home=projects.some(p=>p.id===DEF)?DEF:projects.length?[...projects].sort(byOrd)[0].id:'';
   for(const t of all)if(!t.projet&&home)t.projet=home; /* en mémoire seulement : rien n'est écrit en base sans action de l'utilisateur */
+  notifCheck();
   $('sync').textContent=(ENV==='test'?'BASE DE TEST · ':'')+(FOYER?'Enregistré en ligne · partagé avec ton foyer':'Enregistré en ligne · partagé avec les membres invités');
   render();
 }
 const scheduleReload=()=>{clearTimeout(reloadT);reloadT=setTimeout(loadAll,300)};
 
 const clean=t=>{const o={...t};delete o.id;return o};
-async function change(t,nx,msg,x){const prev=clean(t);Object.assign(t,nx);render();if(await write(t.id,clean(t)))toast(msg,async()=>{for(const k of Object.keys(nx))delete t[k];Object.assign(t,prev);render();await write(t.id,prev)},x)}
+async function change(t,nx,msg,x,y){const prev=clean(t);Object.assign(t,nx);render();if(await write(t.id,clean(t)))toast(msg,async()=>{for(const k of Object.keys(nx))delete t[k];Object.assign(t,prev);render();await write(t.id,prev)},x,y)}
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -2449,7 +2472,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.g){st.g=b.dataset.g;render()}
   else if(b.dataset.ck){if(!canWrite)return;const t=all.find(x=>x.id===b.dataset.ck);if(!t)return;const f=!t.fait;const nx={fait:f,faitLe:f?today():''};
     if(t.cat==='Achat'){if(f)nx.sa='recu';else if(t.sa==='recu')nx.sa=''}
-    change(t,nx,f?'« '+t.titre+' » '+(t.cat==='Achat'?'reçu':'fait'):'Remis à faire',f&&(t.cat==='Achat'||t.art)?payX(t):f&&isWork(t)?{label:'Noter le temps passé',fn:()=>openHr(t.id)}:null)}
+    change(t,nx,f?'« '+t.titre+' » '+(t.cat==='Achat'?'reçu':'fait'):'Remis à faire',f&&(t.cat==='Achat'||t.art)?payX(t):f&&isWork(t)?{label:'Noter le temps passé',fn:()=>openHr(t.id)}:null,f&&t.cat!=='Achat'&&photosOk()?{label:'📷 Photo',fn:()=>pickPhoto(t.id)}:null)}
   else if(b.dataset.sa!==undefined){if(!canWrite)return;const t=all.find(x=>x.id===b.dataset.id);if(!t||(t.sa||'')===b.dataset.sa)return;const nx={sa:b.dataset.sa};
     if(t.cat==='Achat'){nx.fait=b.dataset.sa==='recu';nx.faitLe=nx.fait?today():''}
     change(t,nx,'« '+t.titre+' » : '+ST[b.dataset.sa].toLowerCase(),b.dataset.sa==='recu'?payX(t):null)}
@@ -2522,6 +2545,7 @@ $('aq').addEventListener('input',e=>{st.aq=e.target.value;render()});
 $('addBtn').addEventListener('click',()=>{if(view()==='taches'&&!pieceOpen)openRoomDlg();else openDlg(null,view()==='taches'?{piece:pieceOpen}:null)});
 $('addAch').addEventListener('click',()=>openDlg(null));
 $('toastX').addEventListener('click',()=>{$('toast').classList.remove('on');const f=xact;xact=null;if(f)f()});
+$('toastY').addEventListener('click',()=>{$('toast').classList.remove('on');const f=yact;yact=null;if(f)f()});
 $('toastC').addEventListener('click',()=>$('toast').classList.remove('on'));
 $('toastB').addEventListener('click',()=>{$('toast').classList.remove('on');const f=undo;undo=null;if(f)f()});
 $('bCancel').addEventListener('click',()=>$('dlg').close());
@@ -2565,7 +2589,7 @@ $('pDel').addEventListener('click',async()=>{
 
 function openDlg(id,pre){
   if(!canWrite)return;editId=id;const t=tasks.find(x=>x.id===id)||{piece:'',cat:view()==='achats'?'Achat':'',...(pre||{})};
-  fT=t;$('dlgT').textContent=t.cat==='Achat'?(id?'Modifier l’achat':'Nouvel achat'):(id?'Modifier la tâche':'Nouvelle tâche');$('bDel').hidden=!id;
+  fT=t;drawPhotos(id?t:null);$('dlgT').textContent=t.cat==='Achat'?(id?'Modifier l’achat':'Nouvel achat'):(id?'Modifier la tâche':'Nouvelle tâche');$('bDel').hidden=!id;
   const set=(k,v)=>{$(k).value=v??''};
   set('fTitre',t.titre);set('fPiece',t.piece);set('fCat',t.cat);set('fMin',id?t.min:'');set('fMax',id?t.max:'');{const q=String(t.qui||'').trim(),P=people(),known=!q||P.some(p=>norm(p.nom)===norm(q));
     const art=!!t.art||q==='Artisan';
@@ -2650,6 +2674,110 @@ $('bDel').addEventListener('click',async()=>{
   all=all.filter(x=>x!==t);render();const keep=clean(t);
   if(await write(t.id,null,true))toast('Supprimé',async()=>{all.push(t);render();await write(t.id,keep)});
 });
+
+
+/* ---------- Photos des travaux ----------
+   Rangées dans le stockage privé de Supabase (photos/<foyer>/<tâche>/<horodatage>.jpg), visibles seulement par le foyer.
+   La tâche garde la liste : photos:[{p:chemin,d:date}]. Les photos sont réduites (1600 px) avant l'envoi. */
+const PH=new Map();let phFor='',yact=null,phCur=null;
+const photosOk=()=>!!(sb&&sb.storage&&FOYER&&canWrite);
+async function phUrls(paths){const need=paths.filter(p=>{const x=PH.get(p);return!x||x.exp<Date.now()});
+  if(need.length&&sb&&sb.storage){try{const {data}=await sb.storage.from('photos').createSignedUrls(need,3600);for(const d of data||[])if(d&&d.signedUrl)PH.set(d.path,{u:d.signedUrl,exp:Date.now()+3300e3})}catch(e){console.error(e)}}}
+async function phHydrate(root=document){const im=[...root.querySelectorAll('img[data-ph]:not([src])')];if(!im.length)return;await phUrls([...new Set(im.map(i=>i.dataset.ph))]);for(const i of im){const x=PH.get(i.dataset.ph);if(x)i.src=x.u}}
+function drawPhotos(t){const el=$('fPhotos');const l=t?(t.photos||[]):[];el.hidden=!t||t.cat==='Achat'||(!photosOk()&&!l.length);if(el.hidden){el.innerHTML='';return}
+  el.innerHTML=`<div class="fphh"><b>Photos</b>${l.length?`<small>${l.length}</small>`:''}${photosOk()?`<button type="button" class="lk" data-phadd="${esc(t.id)}">📷 Ajouter une photo</button>`:''}</div>${l.length?`<div class="phs">${[...l].reverse().map(p=>`<button type="button" class="phx" data-phopen="${esc(t.id)}|${esc(p.p)}" title="Photo du ${esc(fmtJ(p.d))}"><img data-ph="${esc(p.p)}" alt="Photo : ${esc(t.titre)}"></button>`).join('')}</div>`:'<p class="hint">Avant, pendant, après : garde une trace de ce qui est caché derrière les murs.</p>'}`;
+  phHydrate(el)}
+function pickPhoto(id){if(!photosOk()){toast('Les photos ne sont pas disponibles ici.');return}phFor=id;$('photoIn').value='';$('photoIn').click()}
+async function shrink(file){try{const bmp=await createImageBitmap(file),m=1600,k=Math.min(1,m/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.82))}catch(e){return file}}
+$('photoIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0],t=all.find(x=>x.id===phFor);if(!f||!t||!photosOk())return;
+  toast('Envoi de la photo…');const blob=await shrink(f),path=`${FOYER}/${t.id}/${Date.now()}.jpg`;
+  const {error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+  if(error){console.error(error);toast('La photo n’a pas pu être envoyée. Vérifie ta connexion et réessaie.');return}
+  try{PH.set(path,{u:URL.createObjectURL(blob),exp:Date.now()+3300e3})}catch(e){}
+  const old=t.photos;t.photos=[...(t.photos||[]),{p:path,d:today()}];render();if($('dlg').open&&editId===t.id)drawPhotos(t);
+  if(await write(t.id,clean(t)))toast('📷 Photo ajoutée à « '+t.titre+' »');else{t.photos=old;render()}});
+function openPhoto(tid,path){const t=all.find(x=>x.id===tid);if(!t)return;const p=(t.photos||[]).find(x=>x.p===path)||(t.photos||[])[0];if(!p)return;phCur={t,p};
+  $('phImg').removeAttribute('src');$('phImg').dataset.ph=p.p;$('phImg').alt=t.titre;$('phT').innerHTML=`<b>${esc(t.titre)}</b><small>${esc(t.piece||'')} · ${esc(fmtJ(p.d))}</small>`;$('phDel').hidden=!canWrite;
+  $('phDlg').showModal();phHydrate($('phDlg'))}
+$('phClose').addEventListener('click',()=>$('phDlg').close());
+$('phDlg').addEventListener('click',e=>{if(e.target===$('phDlg'))$('phDlg').close()});
+$('phDel').addEventListener('click',async()=>{if(!phCur||!canWrite)return;const {t,p}=phCur;
+  if(!await confirmer('Supprimer cette photo ?','Elle sera effacée pour tout le foyer.','Oui, supprimer'))return;
+  $('phDlg').close();const old=t.photos;t.photos=(t.photos||[]).filter(x=>x.p!==p.p);render();if($('dlg').open&&editId===t.id)drawPhotos(t);
+  if(await write(t.id,clean(t))){try{await sb.storage.from('photos').remove([p.p])}catch(e){}toast('Photo supprimée')}else{t.photos=old;render()}});
+
+/* ---------- Notifications du matin ----------
+   Chaque appareil s'abonne (table abonnements) pour un Homie. HomeSoon prépare les messages des 14 prochains jours
+   (table rappels) dès que quelqu'un du foyer l'ouvre ; la fonction « rappels » les envoie à 7 h 30. */
+const VAPID=ENV==='test'?'BNtDfdKAdh1JdY5qgfBTTHgyM9s85weei21n5hLY9mY7CPRvJBgb9WusAA2BAjDZfKFb1_gRm6Rpk6wKGzjN2BY':'BOKyBiWj_wWgVfFGJa211z9K8ydWCrAoTkh8uJGj0l97dkNz056vGFazydZKupc_7gzA6jCD6quC2OwEVYOwqWU',NOTIF_H='7 h 30';
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const notif={sub:null,checked:false,busy:false,msg:'',pers:null};
+const notifPersOf=()=>{const v=notif.pers!==null?notif.pers:LS.get('hs_notif_pers');return v!==null&&v!==undefined&&(v===''||people().some(p=>p.nom===v))?v:(moi()||'')};
+async function swReg(){if(!('serviceWorker' in navigator))return null;return(await navigator.serviceWorker.getRegistration())||await navigator.serviceWorker.register('sw.js')}
+async function notifCheck(){if(notif.checked)return;notif.checked=true;if(pushOk()&&FOYER){try{const r=await swReg();notif.sub=r&&await r.pushManager.getSubscription()}catch(e){}}drawNotif();if($('wNext'))render()}
+const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function notifOn(){if(!sb||!FOYER)return;if(isIOS&&!standalone()){location.hash='#reglages';setTimeout(()=>$('notReg').scrollIntoView({block:'center'}),150);return}
+  notif.busy=true;notif.msg='';drawNotif();
+  try{const perm=await Notification.requestPermission();
+    if(perm!=='granted'){notif.msg=perm==='denied'?'Les notifications sont bloquées pour HomeSoon sur cet appareil. Autorise-les dans les réglages du navigateur (le cadenas à côté de l’adresse, ou Réglages → Notifications sur iPhone), puis réessaie.':'Tu n’as pas encore autorisé les notifications.';return}
+    const r=await swReg();await navigator.serviceWorker.ready;
+    const s=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+    const j=s.toJSON(),pers=notifPersOf();
+    const {error}=await sb.from('abonnements').upsert({endpoint:j.endpoint,foyer_id:FOYER,personne:pers,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});
+    if(error)throw error;
+    if(!notifActif()){const d={actif:true,depuis:today()};if(await save('reglages','notifs',d))notifsReg=d}
+    notif.sub=s;LS.set('hs_notif_vu','1');prepRappels(true);
+    toast(`Notifications activées : ton programme arrivera chaque matin à ${NOTIF_H}.`,null,{label:'M’envoyer un essai',fn:notifEssai})}
+  catch(e){console.error(e);notif.msg='Les notifications n’ont pas pu être activées sur cet appareil. Réessaie, ou dis-le à SoonAi.'}
+  finally{notif.busy=false;drawNotif();render()}}
+async function notifOff(){const s=notif.sub;if(!s)return;notif.busy=true;drawNotif();
+  try{await sb.from('abonnements').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}catch(e){console.error(e)}
+  notif.sub=null;notif.busy=false;drawNotif();toast('Notifications désactivées sur cet appareil.')}
+async function notifSetPers(v){notif.pers=v;LS.set('hs_notif_pers',v);if(notif.sub&&sb){const {error}=await sb.from('abonnements').update({personne:v}).eq('endpoint',notif.sub.endpoint);if(!error)toast(v?`Les notifications de cet appareil suivent le programme de ${v}.`:'Les notifications de cet appareil montrent le programme de tout le monde.')}drawNotif()}
+async function notifEssai(){if(!sb)return;await doRappels();const {data,error}=await sb.functions.invoke('rappels',{body:{endpoint:notif.sub&&notif.sub.endpoint}});
+  toast(error?'L’essai n’a pas pu partir. Réessaie dans un moment.':data&&data.envoyes?'Essai envoyé : regarde tes notifications.':'Aucun appareil abonné trouvé pour ton compte.')}
+let notifsReg=null;const notifActif=()=>!!(notifsReg&&notifsReg.actif);
+function drawNotif(){const el=$('notReg');if(!el)return;el.hidden=!sb||!FOYER;if(el.hidden)return;
+  const pers=notifPersOf(),P=people().map(p=>p.nom),sel=`<label class="npers">Pour qui ?<select data-npers>${['',...P].map(n=>`<option value="${esc(n)}"${n===pers?' selected':''}>${n?esc(n):'Tout le monde'}</option>`).join('')}</select></label>`;
+  let body;
+  if(isIOS&&!standalone())body=`<p>Sur iPhone, les notifications ne marchent que si HomeSoon est sur l’écran d’accueil :</p><ol class="nsteps"><li>Dans Safari, touche <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre HomeSoon depuis la nouvelle icône, reviens ici et active les notifications.</li></ol>`;
+  else if(!pushOk())body=`<p>Ce navigateur ne gère pas les notifications. Sur Android, ouvre HomeSoon dans <b>Chrome</b> ; sur iPhone, ajoute-le à l’écran d’accueil depuis Safari.</p>`;
+  else if(notif.sub)body=`<p class="non">✓ Activées sur cet appareil : ton programme arrive chaque matin à ${NOTIF_H}.</p><div class="nrow">${P.length?sel:''}<button type="button" data-nessai ${notif.busy?'disabled':''}>M’envoyer un essai</button><button type="button" class="lk" data-noff ${notif.busy?'disabled':''}>Désactiver</button></div>`;
+  else body=`<div class="nrow">${P.length?sel:''}<button type="button" class="pri" data-non ${notif.busy?'disabled':''}>${notif.busy?'Activation…':'Activer les notifications'}</button></div>`;
+  el.innerHTML=`<h2>🔔 Ton programme chaque matin</h2><p class="hint">Une notification à ${NOTIF_H} avec les travaux prévus ce jour-là, les achats à commander et les livraisons attendues. Réglage pour <b>cet appareil</b> : chacun active le sien.</p>${body}${notif.msg?`<p class="hint err">${esc(notif.msg)}</p>`:''}`}
+function notifNote(){if(!sb||!FOYER||!canWrite||!notif.checked||notif.sub||LS.get('hs_notif_vu')||(!pushOk()&&!isIOS))return'';
+  return`<div class="sai nnote">${mascot('content',false)}<p><b>Reçois ton programme chaque matin à ${NOTIF_H}.</b> Ce que tu as à faire ce jour-là, et ce qu’il faut commander.</p><div class="sab"><button type="button" class="pri" data-non>${isIOS&&!standalone()?'Comment faire ?':'Activer'}</button><button type="button" class="lk" data-nlater>Plus tard</button></div></div>`}
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-npers]');if(s)notifSetPers(s.value)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-non],[data-noff],[data-nessai],[data-nlater],[data-phadd],[data-phopen]');if(!b)return;
+  if(b.dataset.non!==undefined)notifOn();else if(b.dataset.noff!==undefined)notifOff();else if(b.dataset.nessai!==undefined)notifEssai();
+  else if(b.dataset.nlater!==undefined){LS.set('hs_notif_vu','1');render()}
+  else if(b.dataset.phadd)pickPhoto(b.dataset.phadd);
+  else if(b.dataset.phopen){e.stopPropagation();const [tid,p]=b.dataset.phopen.split('|');openPhoto(tid,p)}},true);
+
+/* Les messages des 14 prochains jours, pour chaque Homie et pour « tout le monde ». Écrits seulement si quelqu'un
+   du foyer a activé les notifications, et seulement quand ils changent. */
+let rapT=0,rapSig='';
+const hTxt=h=>h<.95?Math.max(15,Math.round(h*4)*15)+' min':(Math.round(h*2)/2+' h').replace('.',',');
+const quoiA=a=>a.titre.replace(/^(acheter|achat)\s+/i,'');
+function prepRappels(now){if(!sb||!FOYER||!canWrite||!notifActif())return;clearTimeout(rapT);if(now)doRappels();else rapT=setTimeout(doRappels,4000)}
+function rappelsRows(){const td=today(),pl=plan(null),P=people().map(p=>p.nom),rows=[];
+  for(let i=0;i<14;i++){const d=addD(td,i),its=(pl.days.get(d)||[]).filter(x=>x.who!=='Artisan'&&!x.t.fait);
+    const cmd=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande').filter(a=>{const c=cmdAvant(a);if(!c)return false;const f=fondsDe(a.id);if(f&&(f.manque||f.d>d))return false;return i===0?c<=d:c===d});
+    const liv=tasks.filter(a=>isAchat(a)&&a.sa==='commande'&&a.liv===d);
+    for(const who of ['',...P]){const by=new Map();for(const x of its){if(who&&x.who!==who)continue;const o=by.get(x.t.id)||{t:x.t,h:0};o.h+=x.h;by.set(x.t.id,o)}
+      const l=[...by.values()],h=l.reduce((s,o)=>s+o.h,0),lines=[];
+      if(l.length)lines.push(l.slice(0,3).map(o=>`${o.t.titre} (${hTxt(o.h)})`).join(' · ')+(l.length>3?` et ${l.length-3} autre${l.length>4?'s':''}`:''));
+      if(cmd.length)lines.push('🛒 À commander : '+cmd.slice(0,3).map(quoiA).join(', ')+(cmd.length>3?'…':''));
+      if(liv.length)lines.push('📦 Livraison prévue : '+liv.map(quoiA).join(', '));
+      const titre=h?`${who?who+', aujourd’hui':'Aujourd’hui'} : ${hTxt(h)} de chantier`:cmd.length?`Aujourd’hui : ${cmd.length>1?cmd.length+' achats':'un achat'} à commander`:liv.length?'Aujourd’hui : une livraison est prévue':'';
+      rows.push({foyer_id:FOYER,personne:who,jour:d,titre,corps:titre?lines.join('\n'):''})}}
+  return rows}
+async function doRappels(){if(!sb||!FOYER||!canWrite||!notifActif())return;let rows;try{rows=rappelsRows()}catch(e){console.error(e);return}
+  const sig=JSON.stringify(rows);if(sig===rapSig)return;
+  const {error}=await sb.from('rappels').upsert(rows.map(r=>({...r,updated_at:new Date().toISOString()})),{onConflict:'foyer_id,personne,jour'});if(!error)rapSig=sig;else console.error(error)}
 
 /* ---------- Page Réglages ---------- */
 /* On ne remet pas à zéro une section en cours de modification (les mises à jour en direct appellent render). */
