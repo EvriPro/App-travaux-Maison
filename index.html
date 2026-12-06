@@ -634,7 +634,7 @@ label:has(>select.selx){position:relative}
         <li><b>Ajouter une tâche</b> : clique sur une case vide, le jour et la personne sont déjà remplis.</li>
         <li><b>Voir un jour en détail</b> : clique sur son en-tête, en haut de la colonne.</li>
         <li><b>Sous chaque jour</b>, « 3 h sur 4 h » : 3 h de travail prévues sur les 4 h dont vous disposez ce jour-là.</li>
-        <li>Le planning <b>se remplit tout seul</b>, dans l’ordre des pièces et des tâches, selon les heures de chacun (onglet <a href="#reglages">⚙ Réglages</a>).</li>
+        <li>Le planning <b>se remplit tout seul</b>, dans l’ordre des pièces et des tâches, selon les heures de tes Homies (carte « Tes Homies », dans Mes chantiers).</li>
       </ul>
     </details></div>
     <div class="dgrid">
@@ -862,7 +862,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
       <ol class="gtour">
         <li><b>Ma semaine</b> te dit quoi faire maintenant. Quand c’est fini : « C’est fait ». Pas le temps ? « Pas maintenant ». Il te manque quelque chose ? « C’est bloqué ».</li>
         <li><b>Les fournitures se notent dans la tâche</b> qui en a besoin. L’onglet <b>Budget</b> te dit quoi commander et avant quand ; passe-les en « Commandé » puis « Reçu », et note ce que tu as payé.</li>
-        <li><b>Le planning se recalcule tout seul</b> : retard, absence, livraison en attente… la date de fin bouge, sans rien à refaire. Une semaine de congé ? Réglages › Exceptions.</li>
+        <li><b>Le planning se recalcule tout seul</b> : retard, absence, livraison en attente… la date de fin bouge, sans rien à refaire. Une semaine de congé ? « Une absence ? », dans Mes chantiers.</li>
         <li><b>Une question, un imprévu ?</b> La bulle <b>✦</b> en bas à droite : l’assistant propose des changements, tu choisis ce que tu appliques.</li>
       </ol>
     </section>
@@ -1526,11 +1526,10 @@ async function aiSend(msg){msg=msg.trim();if(!msg||aiBusy)return;aiLog.push({r:'
     const r=sb&&sb.functions?await sb.functions.invoke(ASSIST_FN,{body}):{error:{message:'indisponible'}};
     if(r.error){const s=r.error.context&&r.error.context.status;let d='';try{d=s?((await r.error.context.json()).error||''):''}catch(e){}console.error('assistant',s,r.error.message,d);
       err=s===404||/indisponible/i.test(r.error.message||'')?'L’assistant n’est pas encore branché sur ce site (fonction introuvable).'
-        :!s?'L’assistant est injoignable : vérifie ta connexion. Si ça continue, la fonction ne démarre pas (voir ses Logs dans Supabase).'
+        :!s?'L’assistant est injoignable : vérifie ta connexion, puis réessaie.'
         :s===401?'L’assistant refuse la connexion : déconnecte-toi puis reconnecte-toi.'
         :s===429?'L’assistant est très sollicité : réessaie dans quelques minutes.'
-        :d==='Clé API absente'?'L’assistant n’a pas de clé API (secret ANTHROPIC_API_KEY dans Supabase).'
-        :`L’assistant n’a pas pu répondre (erreur ${s}${d?' : '+d:''}). Réessaie dans un moment.`}
+        :'L’assistant n’est pas disponible pour l’instant. Réessaie dans un moment.'}
     else res=r.data}catch(e){console.error(e);err='L’assistant n’a pas pu répondre. Vérifie ta connexion.'}
   aiBusy=false;
   if(res){aiLog.push({r:'a',t:String(res.texte||'').slice(0,3000)||'Voici ce que je propose.'});
@@ -1803,7 +1802,7 @@ function alertsOf(pl,list,achats,per,each){
     if(r.st==='bloque')out.push({k:'r',l:'Bloquée',t,txt:`attend « ${r.achat.titre} », ${r.why}`,o:1});
     else if(r.liv&&t.date&&t.date<r.liv)out.push({k:'r',l:'Conflit',t,txt:`prévue le ${fmtD(t.date)}, mais la livraison est prévue le ${fmtD(r.liv)}`,o:1});
     if(r.st==='horizon')out.push({k:'',l:'Pas planifiée',t,txt:'pas assez d’heures prévues dans les 2 ans à venir',o:4});
-    if(r.st==='nodispo')out.push({k:'',l:'Pas planifiée',t,txt:'personne n’a d’heures prévues sur ce chantier',o:4});}
+    if(r.st==='nodispo')out.push({k:'',l:'Pas planifiée',t,txt:'aucun Homie n’a d’heures pour l’instant',o:4});}
   const sd=list.filter(t=>(pl.res.get(t.id)||{}).est);
   if(each)for(const t of sd)out.push({k:'',l:'À estimer',t,txt:'comptée 2 h dans le planning en attendant',o:5});
   else if(sd.length)out.push({k:'',l:'À estimer',t:sd[0],txt:sd.length>1?`et ${sd.length-1} autre${sd.length>2?'s':''} : ajoute une durée pour les planifier`:'ajoute une durée pour la planifier',o:5});
@@ -1821,8 +1820,8 @@ function alertHTML(al,withProj,max,ed){
 function dispoBanner(){
   if(!canWrite)return'';
   if(!tasks.length)return''; /* projet vide : c'est le mode d'emploi qui en parle */
-  if(!people().length)return'<div class="banner"><span>Aucune disponibilité réglée pour ce chantier : le planning ne peut rien placer.</span><button data-dispo>Régler les disponibilités</button></div>';
-  if(dsp().defaut)return`<div class="banner"><span>Le planning utilise des heures par défaut (${esc(people().map(p=>p.nom).join(' et '))} : 2 h en semaine, 6 h le week-end).</span><button data-dispo>Les régler</button></div>`;
+  if(!people().length)return'<div class="banner"><span>Aucun Homie n’a d’heures : le planning ne peut rien placer.</span><button data-dispo>Régler tes Homies</button></div>';
+  if(dsp().defaut)return`<div class="banner"><span>HomeSoon utilise des heures par défaut (${esc(people().map(p=>p.nom).join(' et '))} : 2 h en semaine, 6 h le week-end).</span><button data-dispo>Les régler</button></div>`;
   return'';
 }
 function renderHome(pl){
@@ -1936,7 +1935,7 @@ function weekHTML(pl,f,W){
       <h3><button type="button" class="nxt" data-ed="${esc(n0.t.id)}" title="Ouvrir la tâche">${esc(n0.t.titre)}</button></h3>
       <div class="nxb">${canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}" title="La tâche passe au jour suivant, le planning se recale">Pas maintenant</button><button type="button" data-bloque="${esc(n0.t.id)}">C’est bloqué</button>`:''}</div>${(a=>a?`<details class="nxa"><summary>Comment s’y prendre ?</summary><div class="aide">${aideHTML(a)}</div></details>`:'')(aideOf(n0.t))}</div>
     ${nexts.length>1?`<p class="nxs">Ensuite : ${nexts.slice(1).map(n=>`<button type="button" class="lk" data-ed="${esc(n.t.id)}">${esc(n.t.titre)}</button> <small>(${dl(n.d)})</small>`).join(' · ')}</p>`:''}`
-    :`<p class="empty" style="padding:12px 0">${W.some(t=>!t.fait)?'Rien de prévu prochainement. Vérifie les heures de chacun dans Réglages.':'Tout est fait. Bravo !'}</p>`);
+    :`<p class="empty" style="padding:12px 0">${W.some(t=>!t.fait)?'Rien de prévu prochainement. Vérifie les heures de tes Homies (Mes chantiers).':'Tout est fait. Bravo !'}</p>`);
   /* 2. La date de fin, qui se recale toute seule */
   const ry=pl.ry,fp=finOf(plan(cur,{prevu:true}),W.filter(t=>!t.fait)),late=ry.ok&&ry.r<.95&&fp.e&&f.e&&f.e>fp.e,fast=ry.ok&&ry.r>1.05;
   const ok=LS.get('hs_ryok_'+cur)===f.e;
@@ -2153,19 +2152,16 @@ async function loadAll(){
   const dz=data.find(r=>r.collection==='reglages'&&r.id==='dispo');dispo=dz&&dz.data&&Array.isArray(dz.data.personnes)?{exc:[],...dz.data}:null;
   etapesBy={};etpC.clear();for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('etapes_')&&r.data&&Array.isArray(r.data.etapes))etapesBy[r.id.slice(7)]=r.data.etapes;
   dispoBy={};for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('dispo_')&&r.data&&Array.isArray(r.data.personnes))dispoBy[r.id.slice(6)]={exc:[],...r.data};
-  /* Première ouverture après la mise à jour : on crée le projet « Maison »
-     et on y range toutes les tâches qui n'ont pas encore de projet. */
-  const fix=[],now=new Date().toISOString();
-  if(!projects.length&&all.some(t=>!t.projet)){
+  /* Anciennes données sans chantier : un chantier « Maison » est montré, et les tâches sans chantier y sont rangées,
+     en mémoire seulement (rien n'est écrit en base sans action de l'utilisateur). */
+  if(!projects.length&&all.length){
     const b=data.find(r=>r.collection==='reglages'&&r.id==='budget');
-    const p={nom:'Maison',ordre:1,archive:false,plafond:b?num(b.data.plafond):0,cree:today()};
-    projects.push({id:DEF,...p});fix.push({collection:'projets',id:DEF,data:p,updated_at:now});
+    projects.push({id:DEF,nom:'Maison',ordre:1,archive:false,plafond:b?num(b.data.plafond):0,cree:today()}); /* en mémoire : enregistré au premier changement */
   }
   const home=projects.some(p=>p.id===DEF)?DEF:projects.length?[...projects].sort(byOrd)[0].id:'';
-  for(const t of all)if(!t.projet&&home){t.projet=home;fix.push({collection:'tasks',id:t.id,data:clean(t),updated_at:now})}
+  for(const t of all)if(!t.projet&&home)t.projet=home; /* en mémoire seulement : rien n'est écrit en base sans action de l'utilisateur */
   $('sync').textContent='Enregistré en ligne · partagé avec les membres invités';
   render();
-  if(fix.length&&canWrite){const {error}=await sb.from('docs').upsert(fix);if(error){console.error(error);toast('Mise à jour des chantiers incomplète, recharge la page.')}}
 }
 const scheduleReload=()=>{clearTimeout(reloadT);reloadT=setTimeout(loadAll,300)};
 
@@ -2214,7 +2210,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.day!==undefined){selD=b.dataset.day===selD?'':b.dataset.day;render();if(selD)goTo('dSec')}
   else if(b.dataset.gnav!==undefined){gOff=b.dataset.gnav==='0'?0:gOff+Number(b.dataset.gnav);render()}
   else if(b.dataset.popen){setCur(b.dataset.popen);location.hash='#bord'}
-  else if(b.dataset.dispo!==undefined)location.hash='#reglages';
+  else if(b.dataset.dispo!==undefined)openHomies();
   else if(b.dataset.free!==undefined){const t=all.find(x=>x.id===b.dataset.gt);if(!t)return;freeMenu(b,t)}
   else if(b.dataset.ed)openDlg(b.dataset.ed);
 });
@@ -2338,7 +2334,7 @@ function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=
     if(r&&r.start){const who=[...new Set(r.parts.map(x=>x.who))];L.push(`<div class="lnkl">${ic('cal')}Prévue ${r.start===r.end?'le '+fmtJ(r.start):'du '+fmtJ(r.start)+' au '+fmtJ(r.end)}${who.map(chipW).join('')}</div>`)}
     if(r&&r.suppose)L.push(`<div class="lnkl lock">${ic('achat')}${r.achat.sa==='commande'?'Date de livraison inconnue':'Achat pas encore commandé'} : le planning compte une livraison vers le ${fmtJ(r.liv)} (délai de ${delai(r.achat)} jours${r.fonds?`, commande à partir du ${fmtJ(r.fonds)} quand l’argent sera là`:''}).</div>`)
     if(r&&r.fondsArt)L.push(`<div class="lnkl lock">${ic('clock')}Artisan payé à partir du ${fmtJ(r.fondsArt)}, quand l’argent sera là.</div>`)
-    else if(r&&r.st==='nodispo')L.push(`<div class="lnkl">${ic('cal')}Pas encore dans le planning : personne n’a d’heures dans ce chantier.</div>`)}
+    else if(r&&r.st==='nodispo')L.push(`<div class="lnkl">${ic('cal')}Pas encore dans le planning : aucun Homie n’a d’heures pour l’instant.</div>`)}
   const deb=t.cat==='Achat'?all.filter(x=>!x.fait&&needs(x,t.id)):[];
   if(deb.length)L.push(`<div class="lnkl">${ic('unlock')}Nécessaire pour ${deb.map(chipT).join('')}</div>`);
   return L.join('')}
@@ -2572,8 +2568,8 @@ $('dFrm').addEventListener('submit',async e=>{e.preventDefault();
   for(const t of moved){const r=rn.find(r=>norm(t.qui)===norm(r.orig));t.qui=r.nom}
   dDirty=false;$('hmDlg').close();render();
   if(!await save('reglages','dispo',dispo)){dispo=prevD;render();return}
-  if(moved.length){if(await writeMany(moved))toast(`Disponibilités enregistrées · ${moved.length} tâche${moved.length>1?'s':''} mise${moved.length>1?'s':''} à jour`);else{for(const[t,o]of prev)Object.assign(t,o);render()}}
-  else toast('Disponibilités enregistrées, planning recalculé');
+  if(moved.length){if(await writeMany(moved))toast(`Heures des Homies enregistrées · ${moved.length} tâche${moved.length>1?'s':''} mise${moved.length>1?'s':''} à jour`);else{for(const[t,o]of prev)Object.assign(t,o);render()}}
+  else toast('Heures des Homies enregistrées, planning recalculé');
 });
 
 /* ---------- Export CSV (sauvegarde) ---------- */
@@ -2590,9 +2586,9 @@ $('bExport').addEventListener('click',()=>{
 /* ---------- Connexion ---------- */
 function showLogin(msg,err){document.body.classList.add('out');$('login').hidden=false;if(msg!==undefined){$('loginMsg').textContent=msg;$('loginMsg').className=err?'err':''}}
 const authErr=m=>/invalid login|invalid credentials/i.test(m)?'E-mail ou mot de passe incorrect.'
-  :/not confirmed/i.test(m)?'Ce compte n’est pas encore confirmé. Demande à Evri de le valider dans Supabase.'
+  :/not confirmed/i.test(m)?'Ce compte n’est pas encore confirmé. Demande à la personne qui t’a invité de le valider.'
   :/rate|security purposes|seconds|too many/i.test(m)?'Trop d’essais d’affilée : réessaie dans quelques minutes.'
-  :/signups? not allowed|not found|otp_disabled/i.test(m)?'Cette adresse n’a pas été invitée. Demande à Evri de t’ajouter.'
+  :/signups? not allowed|not found|otp_disabled/i.test(m)?'Cette adresse n’a pas été invitée. Demande à la personne qui gère HomeSoon de t’ajouter.'
   :/fetch|network|failed/i.test(m)?'Pas de connexion internet. Vérifie ton réseau et réessaie.'
   :'La connexion n’a pas marché. Réessaie dans un instant.';
 $('loginFrm').addEventListener('submit',async e=>{
