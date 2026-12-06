@@ -14,6 +14,10 @@ Pour que les menus restent cohérents, tout l'interface suit la même hiérarchi
 
 À l'écran (et dans les réponses de l'assistant), on dit toujours **HomeSoon**, jamais « l'app » ni « l'application ».
 
+Les personnes qui travaillent sur les chantiers (avec leurs heures) s'appellent les **Homies** : « Tes Homies », « + Un Homie ». « Personne » au sens de « nobody » reste tel quel (« personne n'est désigné »).
+
+**Piliers** : le *cadre* (chantiers, pièces, Homies et leurs heures, étapes) et le *contenu* (tâches, achats, lien tâche → fournitures). Tout le reste (planning, dates, budget probable…) est calculé, jamais stocké à part.
+
 ## Hiérarchie des objets (du général au particulier)
 
 1. **Chantier** — ex. « Maison »

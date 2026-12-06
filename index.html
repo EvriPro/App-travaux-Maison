@@ -650,13 +650,13 @@ label:has(>select.selx){position:relative}
   <h2 class="h3" style="margin-top:0">Réglages du chantier</h2>
   <p class="intro">Ce qu’on règle une fois au début, et qu’on revient changer quand ça bouge. Le tableau de bord et le planning s’en servent.</p>
   <form id="dFrm" class="frm regf">
-    <h2><span class="num">1</span>Les personnes et leurs heures</h2>
-    <p class="hint">Les personnes et les heures que chacune compte <b>vraiment</b> passer sur ses chantiers, pour une semaine normale (pas tout son temps libre). <b>Ces heures valent pour tous tes chantiers</b> : HomeSoon les partage entre eux, le chantier le plus haut dans « Mes chantiers » d’abord. La semaine qui vient est planifiée avec ces heures ; au-delà, HomeSoon les ajuste selon ce que chacun fait réellement.</p>
+    <h2><span class="num">1</span>Tes Homies et leurs heures</h2>
+    <p class="hint">Tes <b>Homies</b>, ce sont les personnes qui travaillent sur tes chantiers, toi compris, avec les heures que chacun compte <b>vraiment</b> y passer, pour une semaine normale (pas tout son temps libre). <b>Ces heures valent pour tous tes chantiers</b> : HomeSoon les partage entre eux, le chantier le plus haut dans « Mes chantiers » d’abord. La semaine qui vient est planifiée avec ces heures ; au-delà, HomeSoon les ajuste selon ce que chacun fait réellement.</p>
     <div class="dps" id="dRows"></div>
-    <button type="button" class="addr" id="dAddP">+ Une personne</button>
+    <button type="button" class="addr" id="dAddP">+ Un Homie</button>
     <h3>Exceptions</h3>
     <p class="hint">Vacances, week-end sans chantier, journée de congé posée pour le chantier… Pendant la période, ces heures remplacent la semaine normale : mets <b>0</b> pour une absence.</p>
-    <div class="dtab"><table><thead><tr><th style="text-align:left">Du</th><th style="text-align:left">Au</th><th style="text-align:left">Personne</th><th>h / jour</th><th></th></tr></thead><tbody id="dExc"></tbody></table>
+    <div class="dtab"><table><thead><tr><th style="text-align:left">Du</th><th style="text-align:left">Au</th><th style="text-align:left">Homie</th><th>h / jour</th><th></th></tr></thead><tbody id="dExc"></tbody></table>
       <button type="button" class="addr" id="dAddE">+ Exception</button></div>
     <p class="hint" id="dMsg"></p>
     <div class="acts"><button type="button" id="dCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les personnes</button></div>
@@ -835,11 +835,11 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
       <label class="full">Comment l’appelles-tu ?<input id="gNom" maxlength="60" placeholder="ex. Ma maison, Appartement Liège"></label>
     </section>
     <section data-g="2" class="full gs" hidden>
-      <h2>Qui travaille, et combien de temps ?</h2>
+      <h2>Tes Homies : qui travaille, et combien de temps ?</h2>
       <p class="gdeja" id="gPpTxt" hidden></p>
-      <div id="gPpForm"><p class="hint">Compte le temps que chacun passera <b>vraiment</b> sur les travaux, pas tout son temps libre. Ces heures valent pour tous tes chantiers ; HomeSoon ajuste ensuite selon ce que vous faites réellement.</p>
+      <div id="gPpForm"><p class="hint">Tes <b>Homies</b>, ce sont les personnes qui bossent sur tes chantiers, toi compris. Compte le temps que chacun passera <b>vraiment</b> sur les travaux, pas tout son temps libre. Ces heures valent pour tous tes chantiers ; HomeSoon ajuste ensuite selon ce que vous faites réellement.</p>
       <div class="gpp" id="gPp"></div>
-      <button type="button" class="gadd" id="gAddP">+ Une personne</button>
+      <button type="button" class="gadd" id="gAddP">+ Un Homie</button>
       <p class="hint">Un artisan ne se met pas ici : tu le choisiras dans les tâches qu’il fera.</p></div>
     </section>
     <section data-g="3" class="full gs" hidden>
@@ -1588,8 +1588,8 @@ async function gSave(){
     const d={nom,plafond:0,archive:false,ordre:Math.max(0,...projects.map(x=>num(x.ordre)))+1,cree:today()},id=newId('p');
     gP={id,...d};projects.push(gP);setCur(id);pieceOpen='';render();if(!await save('projets',id,d)){projects=projects.filter(x=>x!==gP);gP=null;render();return false}return true}
   if(gS===2&&gPpDirty){const ps=gPp.filter(p=>p.nom),noms=ps.map(p=>norm(p.nom));
-    if(!ps.length){$('gMsg').textContent='Ajoute au moins une personne.';return false}
-    if(new Set(noms).size!==noms.length){$('gMsg').textContent='Deux personnes ont le même nom.';return false}
+    if(!ps.length){$('gMsg').textContent='Ajoute au moins un Homie.';return false}
+    if(new Set(noms).size!==noms.length){$('gMsg').textContent='Deux Homies ont le même nom.';return false}
     const prev=dispo,d=dsp(),exc=(d.exc||[]).filter(x=>!x.qui||ps.some(p=>norm(p.orig||'')===norm(x.qui))).map(x=>{const p=ps.find(p=>p.orig&&norm(p.orig)===norm(x.qui));return p?{...x,qui:p.nom}:x});
     dispo={personnes:ps.map(p=>({nom:p.nom,h:p.det?p.h:[0,1,2,3,4,5,6].map(j=>num(j<5?p.sem:p.we))})),exc,g:true};render();
     if(!await save('reglages','dispo',dispo)){dispo=prev;render();return false}gPpDirty=false;gPp=null;return true}
@@ -1842,7 +1842,7 @@ let fb={per:'7'};
 try{const o=JSON.parse(LS.get(FK)||'{}');if(o.per)fb.per=o.per}catch(e){}
 const saveFb=()=>LS.set(FK,JSON.stringify({per:fb.per}));
 /* Regroupement des lignes du planning : par personne */
-const GBL={piece:'Pièce',qui:'Personne',cat:'Catégorie'};
+const GBL={piece:'Pièce',qui:'Homie',cat:'Catégorie'};
 const gKey=(t,l,who)=>l==='qui'?(who!==undefined?who:((personOf(t)||{}).nom||String(t.qui||'').trim())):l==='piece'?t.piece:(t.cat||'');
 const gLbl=(l,k)=>l==='qui'?(k?(people().some(p=>p.nom===k)?`<span class="wh">${badge(k)} ${esc(k)}</span>`:esc(k)):'Sans personne'):l==='cat'?esc(k||'Sans catégorie'):esc(k);
 const gOrd=(l,k)=>{if(l==='qui'){const i=people().findIndex(p=>p.nom===k);return i<0?(k?500:999):i}if(l==='piece'){const i=rooms().findIndex(x=>x.n===k);return i<0?999:i}return k?0:1};
@@ -2534,8 +2534,8 @@ for(const ev of['input','change'])$('dFrm').addEventListener(ev,()=>{dDirty=true
 $('dFrm').addEventListener('submit',async e=>{e.preventDefault();
   const ps=dDraft.personnes.filter(p=>p.nom),noms=ps.map(p=>norm(p.nom));
   const err=t=>{$('dMsg').textContent=t;$('dMsg').className='hint err'};
-  if(!ps.length)return err('Ajoute au moins une personne.');
-  if(new Set(noms).size!==noms.length)return err('Deux personnes ont le même nom.');
+  if(!ps.length)return err('Ajoute au moins un Homie.');
+  if(new Set(noms).size!==noms.length)return err('Deux Homies ont le même nom.');
   const exc=dDraft.exc.filter(x=>x.du).map(x=>({du:x.au&&x.au<x.du?x.au:x.du,au:x.au&&x.au<x.du?x.du:(x.au||x.du),qui:x.qui||'',h:num(x.h)})).sort((a,b)=>a.du.localeCompare(b.du));
   const d={personnes:ps.map(p=>({nom:p.nom,h:[0,1,2,3,4,5,6].map(j=>num(p.h[j]))})),exc};
   /* Une personne renommée : ses tâches suivent, dans tous les projets (après confirmation). */
