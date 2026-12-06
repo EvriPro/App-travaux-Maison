@@ -96,6 +96,8 @@ button{cursor:pointer}
 .acct .menu small{padding:6px 10px 8px;color:var(--mute);font-size:13px;overflow-wrap:anywhere;border-bottom:1px solid var(--line);margin-bottom:4px}
 .acct .menu button{height:44px;text-align:left;border:0;background:none;border-radius:6px;padding:0 10px}
 .acct .menu button:hover{background:var(--line)}
+.acct .menu .mlk{display:flex;align-items:center;min-height:44px;padding:0 10px;border-radius:6px;text-decoration:none;color:var(--ink)}.acct .menu .mlk:hover{background:var(--line)}.acct .menu #mSite{border-top:1px solid var(--line);border-radius:0 0 6px 6px;margin-top:4px}
+#login .lglegal{max-width:440px;text-align:center;font-size:13px;color:var(--mute);margin:16px 0 0}.lglegal a{color:var(--mute)}
 .acct .menu #bOut{color:var(--red)}
 .brand{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 #projSel{height:40px;max-width:min(320px,80vw);border:1px solid #ffffff40;background:#ffffff14;color:#fafaf8;border-radius:6px;padding:0 10px;font-size:17px;font-weight:600}
@@ -133,7 +135,7 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
     <div class="hd"><div class="brand"><h1><a href="#accueil" id="home" class="logo" title="Revenir à mes chantiers"><svg class="lgm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56.4 23.1A26 26 0 1 1 51.3 14.6"/><path d="M53.7 9.8 53.3 16.8 46.3 16.4"/><path d="M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z"/></svg><span>Home<b>Soon</b></span></a></h1></div>
       <nav class="tabs" id="tabs" aria-label="Pages du chantier"><a href="#bord" id="tabB"><i data-ti="cal"></i><span>Ma semaine</span></a><a href="#taches" id="tabT"><i data-ti="piece"></i><span>Pièces</span></a><a href="#achats" id="tabA"><i data-ti="eur"></i><span>Budget</span></a><a href="#reglages" id="tabR"><i data-ti="gear"></i><span>Réglages</span></a></nav>
       <details class="acct" id="acct"><summary title="Exporter, mot de passe, déconnexion"><span id="acctI">?</span>Mon compte</summary>
-        <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bOut">Se déconnecter</button></div></details></div>
+        <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><a class="mlk" id="mSite" href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">À propos de HomeSoon</a><a class="mlk" id="mLegal" href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a><button id="bOut">Se déconnecter</button></div></details></div>
   </div>
 </header>
 <!-- Panneau de contrôle (comme Odoo) : bouton Nouveau + fil d'Ariane à gauche, recherche avec filtres à droite -->
@@ -164,6 +166,7 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
     <button id="lLink" class="lnk" type="button">Recevoir plutôt un lien par e-mail</button>
     <div id="loginMsg" role="status"></div>
   </div>
+  <p class="lglegal"><a href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">Découvrir HomeSoon</a> · <a href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a></p>
 </section>
 
 <style>
@@ -2286,7 +2289,7 @@ function goTo(id){if(id==='taches'){location.hash='#taches';return}
   const f=el.matches('.dh')?el:el.querySelector('.dh')||el;f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}
 $('gPer').addEventListener('change',e=>{fb.per=e.target.value;gOff=0;saveFb();render()});
 /* Menu compte : se ferme après un choix, en cliquant ailleurs ou avec Échap. */
-$('acct').addEventListener('click',e=>{if(e.target.closest('.menu button'))$('acct').open=false});
+$('acct').addEventListener('click',e=>{if(e.target.closest('.menu button,.menu a'))$('acct').open=false});
 document.addEventListener('click',e=>{if($('acct').open&&!$('acct').contains(e.target))$('acct').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('acct').open){$('acct').open=false;$('acct').querySelector('summary').focus()}});
 $('projSel').addEventListener('change',e=>{setCur(e.target.value);render();scrollTo(0,0)});
