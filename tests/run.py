@@ -111,7 +111,7 @@ with sync_playwright() as p:
     n=nw(pg);pg.click('#list .ld[data-ld="a"]');pg.fill('.ldin','2-3');pg.press('.ldin','Enter');pg.wait_for_timeout(250)
     check('durée modifiée sur place',nw(pg)==n+1 and pg.evaluate('[(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).data.min,(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).data.max]')==[2,3])
     pg.click('#list .tt[data-ed="c"]');pg.wait_for_timeout(200)
-    check('fiche : « attend » l’achat',('Attend' in pg.inner_text('#fCtx')))
+    check('fiche : « il te faut avant » l’achat',('Il te faut avant' in pg.inner_text('#fCtx')))
     pg.click('#fCtx .chp.ac');pg.wait_for_timeout(200);check('pastille achat → fiche de l’achat',pg.input_value('#fTitre')=='Acheter la porte')
     pg.click('#fCtx .chp.pc');pg.wait_for_timeout(200);check('pastille pièce ferme la fiche et ouvre la pièce',not pg.evaluate("document.getElementById('dlg').open") and pg.inner_text('.rh h2')=='Cuisine')
     pg.click('#addBtn');pg.wait_for_timeout(150);pg.fill('#fTitre','Poser le parquet')
@@ -387,6 +387,14 @@ with sync_playwright() as p:
     n=nw(pg);pg.click('#aiApply');pg.wait_for_timeout(500)
     ws=pg.evaluate('JSON.stringify(W.slice(%d))'%n)
     check('SoonAi : argent et achat appliqués (chantier + achat enregistrés)','"rentree":800' in ws and '"argent":2000' in ws and '"del":14' in ws,ws[:200])
+    # --- achats et tâches : « il te faut avant », relier un achat à son travail, « commander avant »
+    pg=new(b);go(pg,'#taches');pg.click('.pcard[data-piece="Cuisine"]');pg.wait_for_timeout(300)
+    check('pièce : « Il te faut avant » sous la tâche qui attend un achat','Il te faut avant' in pg.inner_text('#list'))
+    pg=new(b);go(pg,'#bord')
+    check('Ma semaine : « Commander … pour pouvoir … » avec 2 boutons',pg.locator('#wNext .avant [data-acmd]').count()>=1 and 'pour pouvoir' in pg.inner_text('#wNext .avant'))
+    n=nw(pg);pg.locator('#wNext .avant [data-acmd]').first.click();pg.wait_for_timeout(300)
+    check('« C’est commandé » enregistre l’achat comme commandé',nw(pg)==n+1 and pg.evaluate('W[W.length-1].data.sa')=='commande')
+    check('vocabulaire : plus de « débloque »','débloque' not in pg.inner_text('body'))
     b.close()
 os.remove(page_path);os.remove(vide_path)
 ko=[r for r in res if not r[1]]

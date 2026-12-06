@@ -509,6 +509,11 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .fin{font-size:30px;font-weight:700;margin:10px 0 6px;letter-spacing:-.01em}
 .muted{color:var(--mute);font-size:14px;margin:4px 0}
 .moved{background:var(--ambbg);border:1px solid var(--amb);border-radius:8px;padding:12px 14px;margin:8px 0}
+.fourl .flb{font-size:13px;color:var(--mute);margin-right:4px;white-space:nowrap}.fourl .flb.ok{color:var(--ok)}
+.relie{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-2px 0 8px 62px;font-size:13.5px;color:var(--mute)}
+.relie button:not(.lk){min-height:32px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 12px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}.relie button:not(.lk):hover{background:var(--hov)}
+.relie .lk{border:0;background:none;padding:0;font:inherit;font-size:13.5px;color:var(--mute);text-decoration:underline;cursor:pointer}
+.avant{margin:10px 0 4px;display:grid;gap:8px}.avant .sai{margin:0}.avant .sai p small{display:block;color:var(--mute);font-size:13px}
 .sai{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--hov);border-radius:12px;padding:8px 12px;margin:12px 0 0}.sai .masc{width:38px;height:38px;flex:none}.sai p{flex:1;min-width:160px;margin:0;font-size:15px}.sai .lk{display:inline;padding:0;margin:0;font-size:inherit;height:auto;color:var(--mute);text-decoration:underline;text-decoration-color:currentColor}.sai .sab{display:flex;gap:6px;margin-left:auto}.sai .sab button{height:36px;padding:0 14px;font-size:14px}.moved p{margin:0 0 10px;font-size:15px}
 .goal{display:flex;align-items:center;gap:22px;margin:12px 0 16px}
 .ring{position:relative;width:112px;height:112px;flex:none;display:grid;place-items:center;align-content:center;text-align:center}
@@ -1085,7 +1090,7 @@ const SUPABASE_KEY = 'sb_publishable_NEzMMKexYmIFF1j0--XcVQ_CxjOcXB0';
 const TEST_URL = 'https://psyihndutbxjlunexcwc.supabase.co';
 const TEST_KEY = 'sb_publishable_7EOtAQuJ_TBBW55LJCtnoA_FKg9Wm6A';
 /* La base de test n'est utilisée que si l'adresse contient ?env=test : sans ce paramètre, toujours la prod. */
-const ENV=(()=>{try{localStorage.removeItem('hs_env');return new URLSearchParams(location.search).get('env')==='test'&&!TEST_KEY.startsWith('COLLE_ICI')?'test':'prod'}catch(e){return 'prod'}})();
+const ENV=(()=>{try{localStorage.removeItem('hs_env');return (new URLSearchParams(location.search).get('env')==='test'||/\/test\/(index\.html)?$/.test(location.pathname))&&!TEST_KEY.startsWith('COLLE_ICI')?'test':'prod'}catch(e){return 'prod'}})();
 const INSCRIPTION=true; /* inscription libre : chaque nouveau compte reçoit son propre foyer */
 let FOYER=null,ROLE=null; /* foyer du compte connecté (null = ancienne base sans foyers) */
 const R=o=>FOYER?{foyer_id:FOYER,...o}:o;
@@ -1881,6 +1886,10 @@ function piecesHTML(){
     +(canWrite?`<button type="button" class="pcard add2" data-newroom>+ Ajouter une pièce<small>avec une liste de tâches toute prête</small></button>`:'')+'</div>';
 }
 
+/* Devine pour quelle tâche est un achat : mots du titre en commun (« Acheter les plinthes » → « Poser les plinthes »). */
+const MOTS_VIDES=new Set(['acheter','achat','commander','les','le','la','l','des','de','du','d','un','une','et','pour','a','au','aux','en','sur','avec']);
+const motsDe=x=>norm(x).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!MOTS_VIDES.has(w)).map(w=>w.slice(0,6));
+function guessTache(a,list){const m=new Set(motsDe(a.titre));let best=null,bs=0;for(const t of list){const sc=motsDe(t.titre).filter(w=>m.has(w)).length;if(sc>bs){bs=sc;best=t}}return best}
 /* ---------- Tâches et achats d'une pièce, groupés par étape ---------- */
 let lEdit='',qaFocus='';
 const durTxt=t=>t.txt||(num(t.max)?fmtH(num(t.min),num(t.max)):'');
@@ -1896,7 +1905,8 @@ function listHTML(room){
     return`<button type="button" class="chp ac${ok?' recu':''}${!ok&&cmdUrg(a)?' urg':''}" data-ed="${esc(a.id)}" title="Ouvrir la fourniture">${ic('achat')}${esc(a.titre)} <small>· ${esc(st)}</small></button>`};
   const line=t=>{const late=!t.fait&&t.date&&t.date<td,p=personOf(t),dur=durTxt(t);
     const fs=t.cat==='Achat'?[]:besoins(t).map(id=>all.find(x=>x.id===id)).filter(Boolean);
-    const wait=fs.length?`<div class="fourl">${fs.map(four).join('')}${canWrite&&!t.fait?`<button type="button" class="addf" data-addf="${esc(t.id)}" title="Ajouter une fourniture à acheter pour cette tâche">+</button>`:''}</div>`:'';
+    const fok=fs.length&&fs.every(a=>a.fait||a.sa==='recu');
+    const wait=fs.length?`<div class="fourl"><span class="flb${fok?' ok':''}">${fok?'✓ Tout est là':'🛒 Il te faut avant :'}</span>${fs.map(four).join('')}${canWrite&&!t.fait?`<button type="button" class="addf" data-addf="${esc(t.id)}" title="Ajouter une fourniture à acheter pour cette tâche">+</button>`:''}</div>`:'';
     const qui=t.art?`${ic('tool')} Artisan`:p?`${badge(p.nom)} ${esc(p.nom)}`:t.qui?esc(t.qui):'<span class="ph">+ qui</span>';
     const dCell=lEdit===t.id?`<input class="ldin" data-ldin="${esc(t.id)}" value="${esc(num(t.max)?(num(t.min)===num(t.max)?num(t.min):num(t.min)+'-'+num(t.max)):'')}" placeholder="ex. 3 ou 2-4" aria-label="Durée en heures">`
       :`<button type="button" class="ld" data-ld="${esc(t.id)}" ${canWrite?'':'disabled'} title="Modifier la durée">${dur?esc(dur):'<span class="ph">+ durée</span>'}</button>`;
@@ -1908,13 +1918,16 @@ function listHTML(room){
       <button type="button" class="lq" data-lq="${esc(t.id)}" ${canWrite?'':'disabled'} title="Changer qui s’en occupe">${qui}</button>
       ${dCell}
       <span class="ldt${late?' late':''}">${late?'en retard · ':''}${t.date&&!t.fait?esc(fmtD(t.date)):''}</span></div>`};
+  const travaux=vis.filter(t=>t.cat!=='Achat'&&!t.fait);
+  const relie=a=>{if(a.cat!=='Achat'||a.fait||a.sa==='recu'||!canWrite||!travaux.length)return'';const g=guessTache(a,travaux);
+    return`<div class="relie">${ic('achat')}<span>Pour quel travail ?</span>${g?`<button type="button" data-relie="${esc(a.id)}|${esc(g.id)}">Pour « ${esc(g.titre)} »</button>`:''}<button type="button" class="lk" data-relmenu="${esc(a.id)}">${g?'Un autre…':'Choisir'}</button></div>`};
   const pl=plan(cur),groups=new Map();
     for(const t of vis){if(t.cat==='Achat'&&lie.has(t.id))continue;const k=gk(t);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)}
     const ks=[...groups.keys()].sort((a,b)=>(a<0)-(b<0)||(a===-2)-(b===-2)||a-b);let n=0;
     const qa=canWrite?`<div class="lr qa"><span></span><span></span><span></span><input class="qadd" data-qadd="${esc(JSON.stringify({piece:room,qui:'',cat:''}))}" placeholder="+ Ajouter une tâche dans ${esc(room)}… (l’étape est devinée d’après le titre)"></div>`:'';
     return ks.map(k=>{const l=groups.get(k),w=l.filter(t=>t.cat!=='Achat'),rem=w.filter(t=>!t.fait);let end='';for(const t of rem){const r=pl.res.get(t.id);if(r&&r.end>end)end=r.end}
       const info=w.length?(rem.length?`${rem.length} à faire${rem.some(t=>num(t.max))?' · '+fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0)):''}${rem.some(t=>!num(t.max))?` · ${rem.filter(t=>!num(t.max)).length} à estimer`:''}${end?' · finie vers le '+fmtJ(end):''}`:'terminée'):'';
-      return`<div class="rh2 etp">${k>=0?`<span class="etn">${++n}</span>`:''}<h3>${k>=0?esc(etapeNom(k)):k===-2?'Autres achats':'Sans étape'}</h3><span>${k===-1?'gardent leur place dans l’ordre · ':k===-2?'reliés à aucune tâche · ':''}${info}</span></div><div class="lgrp">${l.sort(cmp).map(line).join('')}</div>`}).join('')+qa
+      return`<div class="rh2 etp">${k>=0?`<span class="etn">${++n}</span>`:''}<h3>${k>=0?esc(etapeNom(k)):k===-2?'À acheter pour la pièce':'Sans étape'}</h3><span>${k===-1?'gardent leur place dans l’ordre · ':k===-2?'dis pour quel travail : HomeSoon saura quand le commander · ':''}${info}</span></div><div class="lgrp">${l.sort(cmp).map(t=>line(t)+(k===-2?relie(t):'')).join('')}</div>`}).join('')+qa
 }
 /* menu « Qui » sous la case cliquée */
 function quiMenu(btn,ids,done){closeMenus();const m=document.createElement('div');m.className='lmenu';m.id='lMenu';
@@ -1923,7 +1936,7 @@ function quiMenu(btn,ids,done){closeMenus();const m=document.createElement('div'
   m.addEventListener('click',e=>{const b=e.target.closest('[data-mq]');if(!b)return;closeMenus();done(b.dataset.mq)})}
 function closeMenus(){const m=$('lMenu');if(m)m.remove()}
 addEventListener('scroll',closeMenus,{passive:true});
-document.addEventListener('click',e=>{if(!e.target.closest('#lMenu,[data-lq],[data-free]'))closeMenus()});
+document.addEventListener('click',e=>{if(!e.target.closest('#lMenu,[data-lq],[data-free],[data-relmenu]'))closeMenus()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button,input');if(!b)return;
   if(b.dataset.lq){const t=all.find(x=>x.id===b.dataset.lq);if(t)quiMenu(b,[t.id],q=>{const art=q==='__art';if(art===!!t.art&&norm(art?'':q)===norm(t.qui))return;
     change(t,{qui:art?'':q,art},art?`« ${t.titre} » : confiée à un artisan`:q?`« ${t.titre} » : ${q}`:`« ${t.titre} » : n’importe qui`)})}
@@ -2096,7 +2109,10 @@ function weekHTML(pl,f,W){
   const dl=d=>d===td?'aujourd’hui':d===addD(td,1)?'demain':fmtJ(d);
   const chips=`<div class="wch" role="group" aria-label="Pour qui">${['',...P.map(p=>p.nom)].map(n=>`<button type="button" data-moi="${esc(n)}" aria-pressed="${me===n}">${n?badge(n)+' '+esc(n):'Tout le monde'}</button>`).join('')}</div>`;
   const n0=nexts[0],r0=n0&&pl.res.get(n0.t.id);
-  $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}`+(n0?`
+  /* Avant tout : un achat à commander maintenant pour ne pas bloquer un travail */
+  const avant=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande'&&(cmdUrg(a)||((x=>x&&x<=td)(cmdAvant(a))))).map(a=>({a,deb:tasks.filter(t=>!t.fait&&needs(t,a.id)),c:cmdAvant(a)})).filter(x=>x.deb.length).sort((x,y)=>(x.c||'').localeCompare(y.c||'')).slice(0,2);
+  const avantH=avant.length&&canWrite?`<div class="avant">${avant.map(({a,deb,c})=>{const r=pl.res.get(deb[0].id);return`<div class="sai">${mascot('inquiet',false)}<p><b>${esc(/^(acheter|achat)\s+/i.test(a.titre)?'Commander '+a.titre.replace(/^(acheter|achat)\s+/i,''):'Commander « '+a.titre+' »')}</b>${num(a.pe)?` · ${eur(num(a.pe))}`:''}<small>pour pouvoir « ${esc(deb[0].titre)} »${r&&r.start?' vers le '+fmtJ(r.start).replace(/^\S+ /,''):''}${c&&c<=td?' · à faire aujourd’hui':c?' · avant le '+fmtJ(c).replace(/^\S+ /,''):''}</small></p><div class="sab"><button type="button" data-acmd="${esc(a.id)}">C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">Je l’ai déjà</button></div></div>`}).join('')}</div>`:'';
+  $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}${avantH}`+(n0?`
     <div class="nx"><div class="cps">${chipP(n0.t.piece)}<span class="chp mt">${ic('cal')}${dl(n0.d)}</span><span class="chp mt">${ic('clock')}${r0&&r0.est?'≈ 2 h (à estimer)':hh(r0?r0.h:mid(n0.t))}</span>${me?'':chipW(n0.who)}</div>
       <h3><button type="button" class="nxt" data-ed="${esc(n0.t.id)}" title="Ouvrir la tâche">${esc(n0.t.titre)}</button></h3>
       <div class="nxb">${canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}" title="La tâche passe au jour suivant, le planning se recale">Pas maintenant</button><button type="button" data-bloque="${esc(n0.t.id)}">C’est bloqué</button>`:''}</div>${(a=>a?`<details class="nxa"><summary>Comment s’y prendre ?</summary><div class="aide">${aideHTML(a)}</div></details>`:'')(aideOf(n0.t))}</div>
@@ -2152,7 +2168,7 @@ function weekHTML(pl,f,W){
   $('wBuy').hidden=!items.length;
   $('wBuy').innerHTML=`<div class="dh"><h2>Achats à prévoir</h2><span>la date limite tient compte du délai de livraison</span></div><ul class="buy">`+items.slice(0,6).map(({a,deb})=>`<li>
     <button type="button" class="sach ${a.sa||'todo'}" data-sacyc="${esc(a.id)}" ${canWrite?'':'disabled'} title="Changer le statut">${a.sa==='commande'?'Commandé':'À commander'}</button>
-    <span class="cps">${chipA(a)}${chipP(a.piece)}${a.sa==='commande'&&a.liv?`<span class="chp mt">${ic('cal')}livré le ${fmtJ(a.liv)}</span>`:`${a.sa==='commande'?`<span class="chp mt">${ic('cal')}date de livraison à noter (comptée vers le ${fmtJ(addD(td,delai(a)))})</span>`:`<span class="chp mt${cmdUrg(a)?' urg':''}">${ic('cal')}${cmdTxt(a)||'à commander'}${cmdAvant(a)?'':` : livraison comptée vers le ${fmtJ(addD(td,delai(a)))}`}</span>`}`}<span class="lnkl lock" style="flex-basis:100%">${ic('lock')}débloque ${deb.map(chipT).join('')}</span></span></li>`).join('')+'</ul>';
+    <span class="cps">${chipA(a)}${chipP(a.piece)}${a.sa==='commande'&&a.liv?`<span class="chp mt">${ic('cal')}livré le ${fmtJ(a.liv)}</span>`:`${a.sa==='commande'?`<span class="chp mt">${ic('cal')}date de livraison à noter (comptée vers le ${fmtJ(addD(td,delai(a)))})</span>`:`<span class="chp mt${cmdUrg(a)?' urg':''}">${ic('cal')}${cmdTxt(a)||'à commander'}${cmdAvant(a)?'':` : livraison comptée vers le ${fmtJ(addD(td,delai(a)))}`}</span>`}`}<span class="lnkl lock" style="flex-basis:100%">pour ${deb.map(chipT).join('')}</span></span></li>`).join('')+'</ul>';
 }
 
 /* ---------- Planning façon Gantt ---------- */
@@ -2391,6 +2407,13 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.later!==undefined){const t=all.find(x=>x.id===b.dataset.later);if(!t)return;const r=plan(cur).res.get(t.id),st=(r&&r.start)||today(),nd=addD(st>today()?st:today(),1);
     change(t,t.date?{date:nd}:{debut:nd},`« ${t.titre} » repoussée au ${fmtJ(nd)} — le planning s’est recalé`)}
   else if(b.dataset.bloque!==undefined||b.dataset.addf!==undefined){openDlg(b.dataset.bloque||b.dataset.addf);$('fFourIn').focus()}
+  else if(b.dataset.relie){const [aid,tid]=b.dataset.relie.split('|'),a=all.find(x=>x.id===aid),t=all.find(x=>x.id===tid);if(!a||!t||!canWrite)return;
+    const ids=[...besoins(t).filter(x=>x!==aid),aid];change(t,{attends:ids,attend:ids[0]},`« ${a.titre} » : il faut l’avoir avant « ${t.titre} »`)}
+  else if(b.dataset.relmenu){const a=all.find(x=>x.id===b.dataset.relmenu);if(!a||!canWrite)return;closeMenus();const ts=all.filter(t=>t.projet===cur&&t.piece===a.piece&&t.cat!=='Achat'&&!t.fait);
+    const m=document.createElement('div');m.className='lmenu';m.id='lMenu';m.innerHTML=ts.map(t=>`<button type="button" data-relie="${esc(a.id)}|${esc(t.id)}">${esc(t.titre)}</button>`).join('')||'<span style="padding:8px">Aucun travail dans cette pièce</span>';
+    document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=(r.bottom+4)+'px'}
+  else if(b.dataset.acmd!==undefined){const a=all.find(x=>x.id===b.dataset.acmd);if(!a||!canWrite)return;change(a,{sa:'commande',fait:false,faitLe:''},`« ${a.titre} » : commandé`)}
+  else if(b.dataset.arecu!==undefined){const a=all.find(x=>x.id===b.dataset.arecu);if(!a||!canWrite)return;change(a,{sa:'recu',fait:true,faitLe:today()},`« ${a.titre} » : reçu`,payX(a))}
   else if(b.dataset.sacyc!==undefined){const t=all.find(x=>x.id===b.dataset.sacyc);if(!t||!canWrite)return;const nx={sa:{'':'commande',commande:'recu',recu:''}[t.sa||'']};
     if(nx.sa==='recu'){nx.fait=true;nx.faitLe=today()}else{nx.fait=false;nx.faitLe=''}change(t,nx,'« '+t.titre+' » : '+ST[nx.sa].toLowerCase(),nx.sa==='recu'?payX(t):null)}
   else if(b.dataset.piece!==undefined){pieceOpen=b.dataset.piece;render();scrollTo(0,0)}
@@ -2521,7 +2544,7 @@ function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=
   L.push(`<div class="fpath">${esc(pr.nom||'')} › ${chipP(t.piece)}</div>`);
   const fs=t.cat==='Achat'?[]:besoins(t).map(x=>all.find(y=>y.id===x)).filter(Boolean);
   {const r=!t.fait&&plan(t.projet||cur).res.get(t.id);if(r&&r.apres)L.push(`<div class="lnkl">${ic('clock')}Commence le ${fmtJ(r.apres.d)}, après l’étape « ${esc(etapeNom(r.apres.e,t.projet))} » de la pièce</div>`)}
-  if(fs.length){const ok=fs.every(a=>a.fait||a.sa==='recu');L.push(`<div class="lnkl${ok?'':' lock'}">${ic(ok?'unlock':'lock')}${ok?'Fournitures reçues :':'Attend'} ${fs.map(a=>chipA(a,1)).join('')}</div>`)}
+  if(fs.length){const ok=fs.every(a=>a.fait||a.sa==='recu');L.push(`<div class="lnkl${ok?'':' lock'}">${ic(ok?'unlock':'lock')}${ok?'Tout est là :':'Il te faut avant :'} ${fs.map(a=>chipA(a,1)).join('')}</div>`)}
   if(t.fait)L.push(`<div class="lnkl">${ic('cal')}${t.cat==='Achat'?'Reçu':'Faite'}${t.faitLe?' le '+fmtJ(t.faitLe):''}</div>`);
   else if(t.cat==='Achat'){L.push(`<div class="lnkl">${ic('cal')}${esc(achSt(t).replace(/^./,c=>c.toUpperCase()))}</div>`)}
   else{const r=plan(t.projet||cur).res.get(t.id);
@@ -2674,7 +2697,7 @@ function openPrix(scope){if(!canWrite)return;prScope=scope;
   let last='';
   $('prL').innerHTML=ach.length?ach.map(t=>{const g=scope&&scope!=='*sans'?'':t.piece!==last?(last=t.piece,`<div class="prg">${esc(t.piece)}</div>`):'';
     const deb=tasks.filter(x=>!x.fait&&needs(x,t.id));
-    return g+`<div class="prr${prevu(t)?'':' np'}" data-prid="${esc(t.id)}"><div class="prt"><b>${esc(t.titre)}</b><small>${[t.mag,deb.length?'débloque : '+deb.map(x=>x.titre).join(', '):''].filter(Boolean).map(esc).join(' · ')}</small></div>
+    return g+`<div class="prr${prevu(t)?'':' np'}" data-prid="${esc(t.id)}"><div class="prt"><b>${esc(t.titre)}</b><small>${[t.mag,deb.length?'pour : '+deb.map(x=>x.titre).join(', '):''].filter(Boolean).map(esc).join(' · ')}</small></div>
       ${t.art?`<p class="prs prart">${ic('tool')} Artisan · ${t.fait?'travail fait':'travail à faire'}</p>`:`<label class="prs">Statut<select data-k="sa">${Object.entries(ST).map(([v,l])=>`<option value="${v}" ${(t.sa||'')===v?'selected':''}>${l}</option>`).join('')}</select></label>`}
       <label>Estimé (€)<input data-k="pe" type="number" min="0" step="1" inputmode="decimal" value="${num(t.pe)||''}" placeholder="?"></label>
       <label>Payé (€)<input data-k="pp" type="number" min="0" step="1" inputmode="decimal" value="${num(t.pp)||''}"></label></div>`}).join('')
