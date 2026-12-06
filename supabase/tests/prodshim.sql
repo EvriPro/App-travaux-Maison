@@ -1,0 +1,15 @@
+create schema auth;
+create table auth.users(id uuid primary key default gen_random_uuid(), email text unique, created_at timestamptz default now());
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid $$;
+grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
+grant usage on schema public to anon, authenticated;
+create table public.docs(collection text not null, id text not null, data jsonb, updated_at timestamptz default now(), primary key(collection,id));
+alter table public.docs enable row level security;
+create policy "Membres connectés : ajout" on public.docs for insert to authenticated with check (true);
+create policy "Membres connectés : lecture" on public.docs for select to authenticated using (true);
+create policy "Membres connectés : modification" on public.docs for update to authenticated using (true) with check (true);
+create policy "Membres connectés : suppression" on public.docs for delete to authenticated using (true);
+grant all on public.docs to authenticated;
+insert into auth.users(id,email) values ('00000000-0000-0000-0000-0000000000e1','evri-profetta7@live.be'),('00000000-0000-0000-0000-0000000000c1','cass@x.be'),('00000000-0000-0000-0000-0000000000a1','vieux@x.be');
+insert into public.docs(collection,id,data) select 'tasks','t'||g,jsonb_build_object('titre','tâche '||g) from generate_series(1,50) g;
+insert into public.docs(collection,id,data) values ('reglages','dispo','{}'),('projets','p1','{"nom":"Maison"}');
