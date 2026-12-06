@@ -5,7 +5,8 @@
 // Déploiement (une fois) :
 //   supabase secrets set ANTHROPIC_API_KEY=sk-ant-...      (et éventuellement ASSIST_MODEL=claude-sonnet-5-5)
 //   supabase functions deploy assistant
-// Supabase vérifie le jeton de connexion : seuls les utilisateurs connectés de l'app peuvent l'appeler.
+// Réglage de la fonction : « Verify JWT with legacy secret » sur OFF. La fonction vérifie elle-même que l'appel vient
+// d'un utilisateur connecté de l'app (voir connecte()).
 
 const MODEL = Deno.env.get("ASSIST_MODEL") ?? "claude-haiku-5-5";
 const KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
@@ -37,11 +38,23 @@ const TOOLS = [
   { name: "exception_heures", description: "Changer les heures disponibles sur une période (absence, journée de rattrapage)", input_schema: S({ du: date, au: date, qui: { type: "string", description: "Nom d'une personne, vide pour tout le monde" }, h: { type: "number", description: "Heures par jour" } }, ["du", "au", "h"]) },
 ];
 
+/* Seuls les utilisateurs connectés de l'app : on demande à Supabase Auth à qui appartient le jeton reçu. */
+async function connecte(req: Request): Promise<boolean> {
+  const auth = req.headers.get("authorization") ?? "", apikey = req.headers.get("apikey") ?? "";
+  const url = Deno.env.get("SUPABASE_URL");
+  if (!url || !auth.startsWith("Bearer ") || !apikey) return false;
+  const r = await fetch(`${url}/auth/v1/user`, { headers: { authorization: auth, apikey } });
+  if (!r.ok) return false;
+  const u = await r.json().catch(() => null);
+  return !!(u && u.id);
+}
+
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "POST uniquement" }, 405);
+  if (!(await connecte(req))) return json({ error: "Connexion requise" }, 401);
   if (!KEY) return json({ error: "Clé API absente" }, 500);
   let body: { message?: string; historique?: { role: string; content: string }[]; contexte?: unknown };
   try { body = await req.json(); } catch { return json({ error: "Requête illisible" }, 400); }
