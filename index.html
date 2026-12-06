@@ -498,7 +498,8 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 @media(max-width:600px){.nxs li button{flex-wrap:wrap}.nxs .nxm{flex-basis:100%;padding-left:16px;white-space:normal}}
 .fin{font-size:30px;font-weight:700;margin:10px 0 6px;letter-spacing:-.01em}
 .muted{color:var(--mute);font-size:14px;margin:4px 0}
-.moved{background:var(--ambbg);border:1px solid var(--amb);border-radius:8px;padding:12px 14px;margin:8px 0}.moved p{margin:0 0 10px;font-size:15px}
+.moved{background:var(--ambbg);border:1px solid var(--amb);border-radius:8px;padding:12px 14px;margin:8px 0}
+.sai{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--hov);border-radius:12px;padding:8px 12px;margin:12px 0 0}.sai .masc{width:38px;height:38px;flex:none}.sai p{flex:1;min-width:160px;margin:0;font-size:15px}.sai .lk{display:inline;padding:0;margin:0;font-size:inherit;height:auto;color:var(--mute);text-decoration:underline;text-decoration-color:currentColor}.sai .sab{display:flex;gap:6px;margin-left:auto}.sai .sab button{height:36px;padding:0 14px;font-size:14px}.moved p{margin:0 0 10px;font-size:15px}
 .goal{display:flex;align-items:center;gap:22px;margin:12px 0 16px}
 .ring{position:relative;width:112px;height:112px;flex:none;display:grid;place-items:center;align-content:center;text-align:center}
 .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:9}.ring .rt{stroke:var(--line)}.ring .rv{stroke:var(--ok);stroke-linecap:round;transition:stroke-dasharray .6s}
@@ -1787,6 +1788,7 @@ const MFACE={content:'<path class="ms" d="M39 90q7-10 14 0M67 90q7-10 14 0M53 97
   bravo:'<path class="mf" d="M46 81l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6zM74 81l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6zM51 95h18q0 9-9 9t-9-9z"/>'};
 const mascot=(e='content',ant=true)=>`<svg class="masc" viewBox="0 0 120 120" aria-hidden="true">${ant?'<path d="M91 36l9-20" stroke="#5b5f66" stroke-width="3.5" stroke-linecap="round"/><circle cx="101" cy="13" r="4.5" fill="#f59e0b"/>':''}<path d="M20 61C20 31 41 15 60 15s40 16 40 46z" fill="#a98144"/><path d="M55 15.4q5-.8 10 0V58H55z" fill="#c9a063"/><path d="M33 56q-2-18 9-30" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="10" y="56" width="100" height="12" rx="6" fill="#7d5f30"/><rect x="25" y="68" width="70" height="40" rx="15" fill="#23262d" stroke="#7d5f30" stroke-width="3"/><g class="mface">${MFACE[e]||MFACE.content}</g></svg>`;
 const HELP={
+  etapesNew:'Dans chaque pièce, j’enchaîne les travaux dans le bon ordre : démolition → plomberie et électricité → murs → sols → carrelage → menuiserie → peinture → finitions. Une tâche commence après les étapes d’avant, et la date de fin en tient compte.',
   prio:'Tes Homies n’ont qu’un seul temps pour tous tes chantiers. Le chantier de priorité 1 passe en premier, le suivant prend le temps qui reste (par exemple quand le premier attend une livraison). Les flèches changent l’ordre.',
   reglages:'Ici, ce qu’on règle une fois au début et qu’on revient changer quand ça bouge : le nom du chantier, l’argent, l’ordre des pièces, les étapes. Ma semaine et le planning s’en servent.',
   homies:'Tes Homies, ce sont les personnes qui travaillent sur tes chantiers, toi compris. Compte les heures que chacun passera <b>vraiment</b> sur les travaux, pas tout son temps libre. Ces heures valent pour <b>tous tes chantiers</b> : je les partage, le plus prioritaire d’abord, et j’ajuste ensuite selon ce que vous faites réellement.',
@@ -2089,11 +2091,12 @@ function weekHTML(pl,f,W){
     </div>
     ${over?`<p class="why warn">${ic('achat')}<span>Le budget probable dépasse ton plafond de ${eur(bud-plaf)}.</span></p>`:''}
     ${argW.m?`<p class="why warn">${ic('achat')}<span>Il manque environ ${eur(argW.m)} pour financer tout le chantier : les achats concernés sont marqués « pas encore financé ».</span></p>`:''}
-    ${late&&!ok?`<div class="moved"><p><b>La date a reculé.</b> Si vous teniez toutes vos heures, ce serait le ${fmtJ(fp.e)}. Ces dernières semaines, vous en avez fait ${Math.round(ry.r*100)} % : HomeSoon en tient compte pour la suite. Pas de panique, c’est fait pour ça.</p>
-      <div class="nxb"><button type="button" data-ryok="${esc(f.e)}">D’accord</button>${canWrite?'<button type="button" data-rattrape>Je rattrape : ajouter des heures</button>':''}</div></div>`
-      :fast?`<p class="muted">Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p>`
+    ${late&&!ok?(()=>{const dj=Math.max(1,Math.round((new Date(f.e)-new Date(fp.e))/864e5));HELP.recul=`Si vous teniez toutes vos heures, ce serait le <b>${fmtJ(fp.e)}</b>. Ces dernières semaines, vous en avez fait <b>${Math.round(ry.r*100)} %</b> : j’en tiens compte pour la suite.<br><br>Pas de panique, c’est fait pour ça. Tu peux ajouter des heures avec « Je rattrape », ou simplement continuer à ton rythme.`;
+      return`<div class="sai">${mascot('inquiet',false)}<p><b>La date a reculé de ${dj>=14?Math.round(dj/7)+' semaines':dj+' jour'+(dj>1?'s':'')}.</b> <button type="button" class="lk" data-help="recul">Pourquoi ?</button></p><div class="sab">${canWrite?'<button type="button" data-rattrape>Je rattrape</button>':''}<button type="button" data-ryok="${esc(f.e)}">OK</button></div></div>`})()
+      :fast?`<div class="sai">${mascot('bravo',false)}<p><b>Bravo !</b> Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p></div>`
       :''}
-    ${LS.get('hs_etp')||!tasks.some(t=>t.fait)?'':`<div class="moved"><p><b>Nouveau : les étapes du chantier.</b> Dans chaque pièce, HomeSoon enchaîne démolition → plomberie et électricité → murs → sols → carrelage → menuiserie → peinture → finitions. Une tâche commence après les étapes d’avant, et la date de fin en tient compte.</p><div class="nxb"><button type="button" data-etpok>Compris</button></div></div>`}`;
+    ${LS.get('hs_etp')||!tasks.some(t=>t.fait)?'':`<div class="sai">${mascot('content',false)}<p><b>Nouveau : les étapes du chantier.</b> <button type="button" class="lk" data-help="etapesNew">C’est quoi ?</button></p><div class="sab"><button type="button" data-etpok>OK</button></div></div>`}`;
+
   /* Où en sont les pièces : une barre par pièce, cliquable */
   {const rs=rooms().map(x=>{const w=x.list.filter(t=>t.cat!=='Achat'),dn=w.filter(t=>t.fait),rem=w.filter(t=>!t.fait);
       const tot=w.reduce((a,t)=>a+(mid(t)||2),0),d=dn.reduce((a,t)=>a+(mid(t)||2),0),f=finOf(pl,rem);return{n:x.n,w,rem,p:tot?Math.round(d/tot*100):0,e:f.e}}).filter(x=>x.w.length);
