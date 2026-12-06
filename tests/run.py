@@ -167,7 +167,7 @@ with sync_playwright() as p:
         check('« je rattrape » ouvre Tes Homies avec une journée proposée',pg.evaluate("document.getElementById('hmDlg').open") and pg.locator('#dExc tr').count()>=1);pg.click('#dCancel')
     else:check('« je rattrape » visible quand le rythme est bas',False)
     # --- achats et budget pour débutant
-    go(pg,'#bord');check('achats : date limite de commande','à commander aujourd’hui' in pg.inner_text('#wBuy') or 'à commander avant le' in pg.inner_text('#wBuy'))
+    go(pg,'#bord');check('achats : date limite de commande','à commander aujourd’hui' in pg.inner_text('#wBuy') or 'en retard' in pg.inner_text('#wBuy') or 'à commander avant le' in pg.inner_text('#wBuy'))
     check('Ma semaine : budget payé sur budget probable','payés sur' in pg.inner_text('#wFin'))
     pg.click('#wBuy [data-sacyc] >> nth=0');pg.wait_for_timeout(200);pg.click('#wBuy [data-sacyc] >> nth=0');pg.wait_for_timeout(300)
     check('achat reçu : l’app propose de noter le prix payé','prix payé' in pg.inner_text('#toast') or 'Payé' in pg.inner_text('#toast'))

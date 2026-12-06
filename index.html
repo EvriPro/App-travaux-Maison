@@ -304,6 +304,7 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
     <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small id="kMargeL">Marge restante</small><b id="kMarge">–</b></div>
   </div>
   <div class="sortir" id="kSortir" hidden></div>
+  <div id="kMois"></div>
   <div class="h3">Par pièce <small class="h3s">clique sur une pièce pour mettre ses prix à jour ; l’enveloppe sert tant que les prix ne sont pas connus</small></div>
   <div class="scroll"><table class="rooms"><thead><tr><th>Pièce</th><th title="Ce que tu comptes dépenser pour la pièce, si tu ne connais pas encore les prix">Enveloppe</th><th>Estimé</th><th>Payé</th><th>Reste à payer</th></tr></thead><tbody id="tRooms"></tbody><tfoot id="tFoot"></tfoot></table></div>
   <div class="h3">Liste d'achats</div>
@@ -536,6 +537,19 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 @media(max-width:700px){.kit{padding:8px}.kitl{flex-direction:column}.pa{width:100%;box-sizing:border-box}.pst{display:none}.pai{width:26px;height:26px}.kbr{display:none}.kn{margin-left:auto}}
 .lr.attend{box-shadow:inset 3px 0 0 var(--amb)}
 
+.mset .mtx{flex:1;min-width:220px}.mset p{margin:0 0 8px}
+.mfl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.mfl label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.mfl label span{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.mfl input{width:110px;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;background:var(--card);color:var(--ink)}
+.mfl .pri{height:40px;padding:0 16px;border-radius:8px;border:0;background:var(--yel);color:var(--onacc);font-weight:600;cursor:pointer}
+.mois{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:8px 0 6px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mcard.now{box-shadow:inset 0 3px 0 var(--yel)}.mcard.manque{background:var(--ambbg);border-color:color-mix(in srgb,var(--amb) 35%,transparent)}
+.mcard .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.mcard .mh b{font-size:15px}.mcard .mh span{font-weight:600}
+.mcard ul{list-style:none;margin:0;padding:0}.mcard li button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:none;padding:5px 0;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;text-align:left;border-top:1px solid var(--line)}
+.mcard li button span{display:flex;gap:5px;align-items:center;min-width:0}.mcard li button em{font-style:normal;color:var(--mute);white-space:nowrap}.mcard li.more{font-size:13px;color:var(--mute);padding-top:4px}
+.mcard .mt{display:flex;flex-direction:column;align-items:flex-start!important}.mcard .mt small{font-size:12px;color:var(--mute)}.mcard li button .svi{flex:none;align-self:flex-start;margin-top:2px}
+@media(max-width:700px){.mset .masc{display:none}.mfl label{flex:1 1 40%}.mfl label span{display:flex}.mfl input{width:100%;box-sizing:border-box}.mfl .pri{width:100%}}
+.mcard p{margin:4px 0 0;font-size:13.5px;color:var(--mute)}.mnp{font-size:13.5px;color:var(--mute);margin:6px 0 0}
 .relie{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-2px 0 8px 62px;font-size:13.5px;color:var(--mute)}
 .relie button:not(.lk){min-height:32px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 12px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}.relie button:not(.lk):hover{background:var(--hov)}
 .relie .lk{border:0;background:none;padding:0;font:inherit;font-size:13.5px;color:var(--mute);text-decoration:underline;cursor:pointer}
@@ -1379,7 +1393,7 @@ function cmdAvant(a){if(a.fait||a.sa==='recu'||(a.sa==='commande'&&a.liv))return
   return s?addD(s,-delai(a)):''}
 const cmdTxt=a=>{const c=cmdAvant(a),td=today();if(!c)return'';const f=fondsDe(a.id);
   if(f&&f.manque)return'pas encore financé';if(f&&f.d>td&&f.d>=c)return`à commander à partir du ${fmtJ(f.d)}, quand l’argent sera là`;
-  return c<=td?'à commander aujourd’hui':'à commander avant le '+fmtJ(c)};
+  return c<td?'en retard : à commander dès que possible':c===td?'à commander aujourd’hui':'à commander avant le '+fmtJ(c)};
 const cmdUrg=a=>{const c=cmdAvant(a),f=fondsDe(a.id);if(f&&(f.manque||f.d>today()))return false;return c&&c<=addD(today(),3)};
 /* Budget d'un chantier : les achats et artisans chiffrés, ou l'enveloppe de la pièce si elle est plus grande,
    plus une marge pour les imprévus (10 % par défaut, réglable dans Réglages › Le chantier). */
@@ -2137,11 +2151,11 @@ function weekHTML(pl,f,W){
   const chips=`<div class="wch" role="group" aria-label="Pour qui">${['',...P.map(p=>p.nom)].map(n=>`<button type="button" data-moi="${esc(n)}" aria-pressed="${me===n}">${n?badge(n)+' '+esc(n):'Tout le monde'}</button>`).join('')}</div>`;
   const n0=nexts[0],r0=n0&&pl.res.get(n0.t.id);
   /* Avant tout : un achat à commander maintenant pour ne pas bloquer un travail */
-  const avant=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande'&&(cmdUrg(a)||((x=>x&&x<=td)(cmdAvant(a))))).map(a=>({a,deb:tasks.filter(t=>!t.fait&&needs(t,a.id)),c:cmdAvant(a)})).filter(x=>x.deb.length).sort((x,y)=>(x.c||'').localeCompare(y.c||'')).slice(0,4);
+  const avant=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande'&&!(f=>f&&(f.manque||f.d>td))(fondsDe(a.id))&&(cmdUrg(a)||((x=>x&&x<=td)(cmdAvant(a))))).map(a=>({a,deb:tasks.filter(t=>!t.fait&&needs(t,a.id)),c:cmdAvant(a)})).filter(x=>x.deb.length).sort((x,y)=>(x.c||'').localeCompare(y.c||'')).slice(0,4);
   const avG=[];for(const x of avant){const g=avG.find(y=>y.t.id===x.deb[0].id);if(g)g.l.push(x);else avG.push({t:x.deb[0],l:[x]})}
   const quoi=a=>/^(acheter|achat)\s+/i.test(a.titre)?a.titre.replace(/^(acheter|achat)\s+/i,''):'« '+a.titre+' »';
   const avantH=avant.length&&canWrite?`<div class="avant">${avG.map(({t,l})=>{const r=pl.res.get(t.id),c=l.map(x=>x.c).filter(Boolean).sort()[0],auj=c&&c<=td;
-    return`<div class="flow${auj?' urg':''}"><div class="flh">${ic('achat')}<span>${auj?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander'}</span></div>${l.map(({a})=>`<div class="fli"><div class="flt"><b>${esc(quoi(a).replace(/^./,m=>m.toUpperCase()))}</b>${num(a.pe)?`<em>${eur(num(a.pe))}</em>`:''}</div><div class="flb"><button type="button" class="pri" data-acmd="${esc(a.id)}">C’est commandé</button><button type="button" class="lk" data-arecu="${esc(a.id)}">Je l’ai déjà</button></div></div>`).join('')}<div class="flp">${ic('lock')}<span>pour pouvoir <b>${esc(t.titre)}</b>${r&&r.start?` · vers le ${fmtJ(r.start).replace(/^\S+ /,'')}`:''}</span></div></div>`}).join('')}</div>`:'';
+    return`<div class="flow${auj?' urg':''}"><div class="flh">${ic('achat')}<span>${c&&c<td?'En retard · à commander dès que possible':auj?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander'}</span></div>${l.map(({a})=>`<div class="fli"><div class="flt"><b>${esc(quoi(a).replace(/^./,m=>m.toUpperCase()))}</b>${num(a.pe)?`<em>${eur(num(a.pe))}</em>`:''}</div><div class="flb"><button type="button" class="pri" data-acmd="${esc(a.id)}">C’est commandé</button><button type="button" class="lk" data-arecu="${esc(a.id)}">Je l’ai déjà</button></div></div>`).join('')}<div class="flp">${ic('lock')}<span>pour pouvoir <b>${esc(t.titre)}</b>${r&&r.start?` · vers le ${fmtJ(r.start).replace(/^\S+ /,'')}`:''}</span></div></div>`}).join('')}</div>`:'';
   $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}${avantH}`+(n0?`
     <div class="nx"><div class="cps">${chipP(n0.t.piece)}<span class="chp mt">${ic('cal')}${dl(n0.d)}</span><span class="chp mt">${ic('clock')}${r0&&r0.est?'≈ 2 h (à estimer)':hh(r0?r0.h:mid(n0.t))}</span>${me?'':chipW(n0.who)}</div>
       <h3><button type="button" class="nxt" data-ed="${esc(n0.t.id)}" title="Ouvrir la tâche">${esc(n0.t.titre)}</button></h3>
@@ -2310,6 +2324,22 @@ function ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,gauge,capP}){
   return tot;
 }
 
+/* Budget mois par mois : quand chaque achat (et chaque artisan) sera payé, d'après l'argent de côté, les rentrées
+   mensuelles et le moment où les travaux en ont besoin. Rien n'est enregistré : c'est un calcul. */
+function moisHTML(){const p=curProj();if(!p)return'';const td=today(),T=tasks.filter(t=>(isAchat(t)||t.art)),sansPrix=T.filter(t=>!t.fait&&t.sa!=='recu'&&!(num(t.pe)>0)&&!(num(t.pp)>0)).length;
+  const np=sansPrix?`<p class="mnp">${sansPrix} achat${sansPrix>1?'s':''} sans prix ${sansPrix>1?'ne sont':'n’est'} pas compté${sansPrix>1?'s':''} : ${sansPrix>1?'ils ne seront':'il ne sera'} jamais décalé${sansPrix>1?'s':''} faute d’argent. ${canWrite?'<button type="button" class="lk" data-prix="*sans">Ajouter des prix ›</button>':''}</p>`:'';
+  if(!argentOn(p))return`<div class="h3">Mois par mois</div><div class="sai mset">${mascot('reflechit',false)}<div class="mtx"><p><b>Je ne sais pas encore combien vous pouvez dépenser.</b> Sans ça, je mets chaque achat au moment où les travaux en ont besoin, même si l’argent n’est pas là.</p>${canWrite?`<div class="mfl"><label>De côté aujourd’hui<span><input id="mArg" type="number" min="0" step="50" inputmode="decimal" placeholder="0"> €</span></label><label>Mis de côté chaque mois<span><input id="mRent" type="number" min="0" step="50" inputmode="decimal" placeholder="ex. 250"> €</span></label><button type="button" class="pri" data-msave>Étaler mes achats</button></div>`:''}</div></div>${np}`;
+  const F=fonds(),base=F&&F.base,need=t=>{const r=base&&base.res.get(t.id);return r&&r.start||''};
+  const L=[];for(const t of T){if(t.fait&&!t.art)continue;if(t.art&&t.fait)continue;if(t.sa==='recu'||num(t.pp)>0||!(num(t.pe)>0))continue;
+    const f=F&&F.map.get(t.id);let d;
+    if(t.sa==='commande')d=td;else if(f&&f.manque)d='';else{const n=t.art?need(t):cmdAvant(t);d=[f&&f.d||td,n||td].sort().pop();if(d<td)d=td}
+    L.push({t,d,amt:num(t.pe)})}
+  const mk=d=>d.slice(0,7),months=new Map();for(const x of L.filter(x=>x.d).sort((a,b)=>a.d.localeCompare(b.d))){const k=mk(x.d);if(!months.has(k))months.set(k,[]);months.get(k).push(x)}
+  const sans=L.filter(x=>!x.d),dep=num(p.argent),mo=num(p.rentree),mNom=k=>new Date(k+'-15T12:00:00').toLocaleDateString('fr-BE',{month:'long',year:k.slice(0,4)===td.slice(0,4)?undefined:'numeric'});
+  const card=(k,l)=>{const tot=l.reduce((s,x)=>s+x.amt,0);return`<div class="mcard${k===mk(td)?' now':''}"><div class="mh"><b>${esc(mNom(k).replace(/^./,m=>m.toUpperCase()))}</b><span>${eur(tot)}</span></div><ul>${l.slice(0,5).map(x=>`<li><button type="button" data-ed="${esc(x.t.id)}"><span>${x.t.art?ic('tool'):ic('achat')}<span class="mt">${esc(x.t.titre.replace(/^(acheter|achat)\s+/i,'').replace(/^./,m=>m.toUpperCase()))}${x.t.piece?`<small>${esc(x.t.piece)}</small>`:''}</span></span><em>${eur(x.amt)}</em></button></li>`).join('')}${l.length>5?`<li class="more">+ ${l.length-5} autre${l.length>6?'s':''}</li>`:''}</ul></div>`};
+  const ks=[...months.keys()],man=(F&&F.by[p.id]||{}).manque||0;
+  return`<div class="h3">Mois par mois <small class="h3s">${dep?eur(dep)+' de côté':'rien de côté'}${mo?' · + '+eur(mo)+' par mois':''} · ${canWrite?'<button type="button" class="lk" data-mchg>changer</button>':''}</small></div>
+  <div class="mois">${ks.slice(0,6).map(k=>card(k,months.get(k))).join('')}${ks.length>6?`<div class="mcard more"><div class="mh"><b>Ensuite</b><span>${eur(ks.slice(6).reduce((s,k)=>s+months.get(k).reduce((a,x)=>a+x.amt,0),0))}</span></div><p>jusqu’en ${esc(mNom(ks[ks.length-1]))}</p></div>`:''}${sans.length?`<div class="mcard manque"><div class="mh"><b>Pas encore financé</b><span>${eur(sans.reduce((s,x)=>s+x.amt,0))}</span></div><p>Il manque ${eur(man)} : sans rentrées chaque mois, ces achats attendent.</p></div>`:''}</div>${ks.length||sans.length?'':'<p class="mnp">Rien à payer pour l’instant.</p>'}${np}`}
 function renderAchats(rs){
   /* achats + travaux confiés à un artisan (leur coût fait partie du budget) */
   const items=tasks.filter(t=>isAchat(t)||t.art),td=today(),isDone=t=>t.art?!!t.fait:t.sa==='recu';
@@ -2321,10 +2351,11 @@ function renderAchats(rs){
   if(plafond){const m=plafond-B.prob;$('kMargeL').textContent=m>=0?'Marge sous le plafond':'Dépassement probable';$('kMarge').textContent=eur(Math.abs(m));$('kMarge').className=m>=0?'pos':'neg'}
   else{$('kMargeL').textContent='Reste à payer';$('kMarge').textContent=eur(aPayer);$('kMarge').className=''}
   {const so=aSortir(cur),tot=so.reduce((s,x)=>s+x.amt,0);$('kSortir').hidden=!so.length;
-   const quand=x=>x.t.art?'artisan · '+fmtJ(x.d).replace(/^\S+ /,''):x.t.sa==='commande'?'livré '+fmtJ(x.d).replace(/^\S+ /,''):x.d<=td?'à commander aujourd’hui':'à commander avant le '+fmtJ(x.d).replace(/^\S+ /,'');
+   const quand=x=>x.t.art?'artisan · '+fmtJ(x.d).replace(/^\S+ /,''):x.t.sa==='commande'?'livré '+fmtJ(x.d).replace(/^\S+ /,''):x.d<td?'en retard, dès que possible':x.d===td?'à commander aujourd’hui':'à commander avant le '+fmtJ(x.d).replace(/^\S+ /,'');
    const ouvert=$('kSortir').classList.contains('open');
    $('kSortir').innerHTML=`<div class="sai">${mascot('reflechit',false)}<p><b>${eur(tot)}</b> à dépenser ces 30 prochains jours, pour ${so.length} achat${so.length>1?'s':''}.</p><div class="sab"><button type="button" data-sortir>${ouvert?'Masquer':'Voir le détail'}</button></div></div>`
      +(ouvert?`<ul class="solist">${so.map(x=>`<li><button type="button" data-ed="${esc(x.t.id)}"><span class="st">${esc(x.t.titre)}<small>${x.t.piece?esc(x.t.piece):''}</small></span><span class="sw${x.d<=td&&!x.t.art&&x.t.sa!=='commande'?' now':''}">${quand(x)}</span><b>${eur(x.amt)}</b></button></li>`).join('')}</ul>`:'')}
+  $('kMois').innerHTML=moisHTML();
   const noPrice=items.filter(t=>!prevu(t)).length,rn=rs.map(x=>x.n),BR=[...B.rooms].sort((a,b)=>(rn.indexOf(a.n)+1||999)-(rn.indexOf(b.n)+1||999));
   $('tRooms').innerHTML=BR.map(r=>{const np=r.it.filter(t=>!prevu(t)).length;
     return`<tr data-prix="${esc(r.n)}" tabindex="${canWrite?0:-1}"><td>${esc(r.n)}${np?` <small class="np">${np} sans prix</small>`:''}<span class="edt">${canWrite?'Mettre à jour ›':''}</span></td>
@@ -2432,6 +2463,10 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.newroom2!==undefined){location.hash='#taches';pieceOpen='';setTimeout(openRoomDlg,80)}
   else if(b.dataset.etpok!==undefined){LS.set('hs_etp','1');render()}
   else if(b.dataset.sortir!==undefined){$('kSortir').classList.toggle('open');render()}
+  else if(b.dataset.msave!==undefined){const p=curProj();if(!p||!canWrite)return;const a=num($('mArg').value),r=num($('mRent').value);if(!a&&!r){$('mRent').focus();return}
+    const old={argent:p.argent,rentree:p.rentree};p.argent=a;p.rentree=r;render();
+    if(await save('projets',p.id,clean(p)))toast('Achats étalés selon votre argent',async()=>{Object.assign(p,old);render();await save('projets',p.id,clean(p))})}
+  else if(b.dataset.mchg!==undefined){location.hash='#reglages';setTimeout(()=>{const x=$('sArg');if(x){x.scrollIntoView({block:'center'});x.focus()}},120)}
   else if(b.dataset.ryok!==undefined){LS.set('hs_ryok_'+cur,b.dataset.ryok);render()}
   else if(b.dataset.rattrape!==undefined){const t=today(),sat=addD(t,(5-wd(t)+7)%7||7);openHomies({exc:{du:sat,au:sat,qui:'',h:6},msg:'Une journée de rattrapage a été ajoutée samedi prochain : ajuste-la puis enregistre.'})}
   else if(b.dataset.later!==undefined){const t=all.find(x=>x.id===b.dataset.later);if(!t)return;const r=plan(cur).res.get(t.id),st=(r&&r.start)||today(),nd=addD(st>today()?st:today(),1);
