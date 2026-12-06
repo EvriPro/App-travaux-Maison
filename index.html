@@ -284,6 +284,12 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
     <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small id="kMargeL">Marge restante</small><b id="kMarge">–</b></div>
   </div>
   <div class="sortir" id="kSortir" hidden></div>
+  <div class="h3">Mon rythme de dépense <small class="h3s">facultatif, pour tous tes chantiers : si tu le remplis, le planning n’achète que ce que tu peux payer et étale le reste</small></div>
+  <div class="bud">
+    <div class="kpi"><small>Je peux mettre par mois (€)</small><input id="tMois" type="number" min="0" step="50" inputmode="decimal" placeholder="ex. 800" aria-label="Montant que je peux mettre dans les travaux chaque mois, en euros"></div>
+    <div class="kpi"><small>Disponible aujourd’hui (€)</small><input id="tCote" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 3000" aria-label="Argent déjà disponible pour les travaux, en euros"></div>
+    <div class="kpi" id="tFinK" hidden><small>Tout payé vers</small><b id="tFin">–</b><small id="tFinS" class="ksub"></small></div>
+  </div>
   <div class="h3">Par pièce <small class="h3s">clique sur une pièce pour mettre ses prix à jour ; l’enveloppe sert tant que les prix ne sont pas connus</small></div>
   <div class="scroll"><table class="rooms"><thead><tr><th>Pièce</th><th title="Ce que tu comptes dépenser pour la pièce, si tu ne connais pas encore les prix">Enveloppe</th><th>Estimé</th><th>Payé</th><th>Reste à payer</th></tr></thead><tbody id="tRooms"></tbody><tfoot id="tFoot"></tfoot></table></div>
   <div class="h3">Liste d'achats</div>
@@ -988,7 +994,7 @@ function planCore(opt){
   const pids=actives().map(p=>p.id);if(cur&&!pids.includes(cur))pids.push(cur); /* un projet terminé qu'on regarde : en dernier */
   const prio=new Map(pids.map((id,i)=>[id,i])),inP=t=>prio.has(t.projet),pr=t=>prio.get(t.projet);
   const td=today(),P=people(),cal=calib(),ry=opt&&opt.prevu?{r:1,ok:false,by:{}}:rythme(td);
-  const byId=new Map(all.map(t=>[t.id,t]));
+  const byId=new Map(all.map(t=>[t.id,t])),BG=opt&&opt.dispo?null:tresor();
   /* Les 7 prochains jours : les heures déclarées, entières. Au-delà : multipliées par le rythme réel de chacun. */
   const lim=addD(td,7),capP=(p,d)=>capOf(p,d)*(d<lim?1:(ry.by&&ry.by[p.nom]!==undefined?ry.by[p.nom]:ry.r));
   const cap=new Map(),capD=d=>{if(!cap.has(d)){const o={};for(const p of P)o[p.nom]=capP(p,d);cap.set(d,o)}return cap.get(d)};
@@ -1010,7 +1016,8 @@ function planCore(opt){
        tant que rien n'est commandé, la tâche — et la date de fin — glissent chaque jour. */
     r.achats=besoins(t).map(id=>byId.get(id)).filter(a=>a&&!a.fait&&a.sa!=='recu');
     for(const a of r.achats){const known=a.sa==='commande'&&a.liv;if(opt&&opt.dispo&&!known)continue;
-      const liv=known?a.liv:addD(td,delai(a));if(!r.liv||liv>r.liv){r.liv=liv;r.achat=a;r.suppose=!known}}
+      const f=!known&&a.sa!=='commande'&&BG?BG.fd.get(a.id):null,base=f&&f.d>td?f.d:td; /* rythme de dépense : commandé quand l'argent est là */
+      const liv=known?a.liv:addD(base,delai(a));if(!r.liv||liv>r.liv){r.liv=liv;r.achat=a;r.suppose=!known;r.bud=f&&f.bind?f.d:''}}
     if(r.liv)r.from=r.liv>td?r.liv:td;
     /* opt.dispo : on fait comme si les achats sans date de livraison étaient déjà là, pour savoir quand on en aura besoin */
   }
@@ -1040,7 +1047,7 @@ function planCore(opt){
   for(const t of L){const r=res.get(t.id),p=personOf(t),af=after(t);let left=r.h,d0=[r.from||td,t.debut||td].sort().pop(),d=[d0,af.d||td,stepFrom(t)||td].sort().pop(),n=0;
     if(af.d&&af.d>d0)r.apres={e:af.n,d:af.d};
     /* Tâche confiée à un artisan : elle a sa place dans le planning mais ne prend pas vos heures (8 h par jour ouvré). */
-    if(t.art){let k=0;const nd=Math.max(1,Math.ceil(r.h/8));while(k<nd&&n<730){if(wd(d)<5){put(t,d,'Artisan',r.h/nd,false);k++}d=addD(d,1);n++}mark(t);stepMark(t);continue}
+    if(t.art){const f=BG&&BG.fd.get(t.id);if(f&&f.d>d){d=f.d;if(f.bind)r.bud=f.d}let k=0;const nd=Math.max(1,Math.ceil(r.h/8));while(k<nd&&n<730){if(wd(d)<5){put(t,d,'Artisan',r.h/nd,false);k++}d=addD(d,1);n++}mark(t);stepMark(t);continue}
     /* Chaque jour, une seule personne travaille sur la tâche (celle qui a le plus de temps libre, la même que la veille à égalité),
        et jamais moins d'une heure, sauf si c'est tout ce qui reste à faire ou toute sa journée. */
     let last='';
@@ -1056,9 +1063,39 @@ function planCore(opt){
    s'il était déjà là, moins son délai de livraison. '' si rien ne l'attend ou si sa livraison est connue. */
 function cmdAvant(a){if(a.fait||a.sa==='recu'||(a.sa==='commande'&&a.liv))return'';const pl=plan(null,{dispo:true});let s='';
   for(const t of all)if(!t.fait&&needs(t,a.id)){const r=pl.res.get(t.id);if(r&&r.start&&(!s||r.start<s))s=r.start}
-  return s?addD(s,-delai(a)):''}
-const cmdTxt=a=>{const c=cmdAvant(a),td=today();if(!c)return'';return c<=td?'à commander aujourd’hui':'à commander avant le '+fmtJ(c)};
+  let c=s?addD(s,-delai(a)):'';const b=budDe(a);if(b&&b>c)c=b;return c}
+const cmdTxt=a=>{const c=cmdAvant(a),td=today();if(!c)return'';return c<=td?'à commander aujourd’hui':budDe(a)===c?'à commander à partir du '+fmtJ(c)+' (budget)':'à commander avant le '+fmtJ(c)};
 const cmdUrg=a=>{const c=cmdAvant(a);return c&&c<=addD(today(),3)};
+/* ---------- Rythme de dépense (facultatif, pour tous les chantiers) ----------
+   tres = {mois, cote, le, paye0} : ce qu'on peut mettre par mois, ce qui était disponible le jour « le »,
+   et le total déjà payé ce jour-là. L'argent du mois arrive le 1er. Disponible aujourd'hui =
+   cote + mois × (1ers du mois passés depuis « le ») − ce qui a été payé depuis.
+   Les achats pas encore commandés et les artisans pas encore passés sont financés dans l'ordre où le planning
+   en a besoin ; ce qui est déjà commandé ou fait mais pas payé passe en premier. Un achat n'est commandé,
+   un artisan ne commence, qu'une fois l'argent disponible. */
+let tres=null;
+const tresOn=()=>!!tres&&num(tres.mois)>0;
+const payeTot=()=>all.reduce((s,t)=>s+(isAchat(t)||t.art?num(t.pp):0),0);
+const moisN=d=>+d.slice(0,4)*12+ +d.slice(5,7)-1,moisD=n=>`${Math.floor(n/12)}-${String(n%12+1).padStart(2,'0')}-01`;
+const dispoArgent=td=>{if(!tres)return 0;const l=tres.le||td;return num(tres.cote)+num(tres.mois)*Math.max(0,moisN(td)-moisN(l))-(payeTot()-num(tres.paye0))};
+function tresor(){
+  if(!tresOn())return null;if(planMemo.has('b'))return planMemo.get('b');
+  const td=today(),M=num(tres.mois),A0=dispoArgent(td),pl=plan(null,{dispo:true}),pids=actives().map(p=>p.id);if(cur&&!pids.includes(cur))pids.push(cur);
+  const prio=new Map(pids.map((id,i)=>[id,i])),du=t=>num(t.pp)?0:num(t.pe);
+  let engage=0;const q=[];
+  for(const t of all){if(!prio.has(t.projet)||!du(t))continue;
+    if(t.art){if(t.fait){engage+=du(t);continue}const r=pl.res.get(t.id);q.push({t,need:t.date||(r&&r.start)||'9999'});continue}
+    if(t.cat!=='Achat'&&!isAchat(t))continue;
+    if(t.fait||t.sa==='recu'||t.sa==='commande'){engage+=du(t);continue}
+    let s='';for(const x of all)if(!x.fait&&needs(x,t.id)){const r=pl.res.get(x.id);if(r&&r.start&&(!s||r.start<s))s=r.start}
+    q.push({t,need:s?addD(s,-delai(t)):'9999'})}
+  q.sort((a,b)=>a.need.localeCompare(b.need)||prio.get(a.t.projet)-prio.get(b.t.projet)||num(a.t.pieceOrdre)-num(b.t.pieceOrdre)||num(a.t.ordre)-num(b.t.ordre));
+  const quand=c=>c<=A0?td:moisD(moisN(td)+Math.ceil((c-A0)/M));
+  const fd=new Map();let cum=engage,fin=engage>0?quand(engage):'';
+  for(const x of q){cum+=du(x.t);const d=quand(cum);fd.set(x.t.id,{d,need:x.need,bind:d>td&&d>x.need});if(d>fin)fin=d}
+  const B={M,A0,fd,fin,total:cum};planMemo.set('b',B);return B;
+}
+const budDe=t=>{const B=tresor(),f=B&&B.fd.get(t.id);return f&&f.bind?f.d:''}; /* date à partir de laquelle le budget permet de le payer, si c'est ce qui le retarde */
 /* Budget d'un chantier : les achats et artisans chiffrés, ou l'enveloppe de la pièce si elle est plus grande,
    plus une marge pour les imprévus (10 % par défaut, réglable dans Réglages › Le chantier). */
 const margeOf=p=>p&&p.marge!==undefined&&p.marge!==''?num(p.marge):10;
@@ -1609,7 +1646,7 @@ function weekHTML(pl,f,W){
     <p class="fin">${f.far?'dans plus de 2 ans':f.e?fmtJ(f.e):W.some(t=>!t.fait)?'à estimer':'terminé'}</p>
     ${f.e?(()=>{const rem=W.filter(t=>!t.fait&&!t.art),hR=rem.reduce((s,t)=>{const r=pl.res.get(t.id);return s+(r&&r.st!=='bloque'&&r.st!=='nodispo'?r.h:0)},0),nP=new Set(rem.map(t=>t.piece)).size;
       let wk=0;for(let i=0;i<7;i++)for(const p of people())wk+=capOf(p,addD(td,i));const np=people().filter(p=>p.h.some(x=>num(x)>0)).length;
-      return wk?`<p class="why">${ic('clock')}<span>Pourquoi cette date : environ ${hh(hR)} de travail dans ${nP} pièce${nP>1?'s':''}, à raison de ${hh(wk)} par semaine${np===2?' à vous deux':np>2?' à '+np:''}${(()=>{const o=actives().filter(p=>p.id!==cur&&all.some(t=>t.projet===p.id&&!t.fait&&t.cat!=='Achat'));return o.length?`, partagées avec ${o.map(p=>'« '+esc(p.nom)+' »').join(', ')}`:''})()}${ry.ok&&Math.abs(ry.r-1)>.05?` (vous en faites ${Math.round(ry.r*100)} % en ce moment)`:''}.</span></p>`:''})():''}
+      return wk?`<p class="why">${ic('clock')}<span>Pourquoi cette date : environ ${hh(hR)} de travail dans ${nP} pièce${nP>1?'s':''}, à raison de ${hh(wk)} par semaine${np===2?' à vous deux':np>2?' à '+np:''}${(()=>{const o=actives().filter(p=>p.id!==cur&&all.some(t=>t.projet===p.id&&!t.fait&&t.cat!=='Achat'));return o.length?`, partagées avec ${o.map(p=>'« '+esc(p.nom)+' »').join(', ')}`:''})()}${ry.ok&&Math.abs(ry.r-1)>.05?` (vous en faites ${Math.round(ry.r*100)} % en ce moment)`:''}${W.some(t=>{const r=pl.res.get(t.id);return r&&r.bud})?`, et des achats étalés selon ton budget de ${eur(num(tres.mois))} par mois`:''}.</span></p>`:''})():''}
     ${late&&!ok?`<div class="moved"><p><b>La date a reculé.</b> Si vous teniez toutes vos heures, ce serait le ${fmtJ(fp.e)}. Ces dernières semaines, vous en avez fait ${Math.round(ry.r*100)} % : l’app en tient compte pour la suite. Pas de panique, c’est fait pour ça.</p>
       <div class="nxb"><button type="button" data-ryok="${esc(f.e)}">D’accord</button>${canWrite?'<button type="button" data-rattrape>Je rattrape : ajouter des heures</button>':''}</div></div>`
       :fast?`<p class="muted">Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p>`
@@ -1750,11 +1787,17 @@ function renderAchats(rs){
   const B=budgetOf(cur),paid=B.paid,aPayer=B.prob-paid;
   const plafond=num((curProj()||{}).plafond);
   if(document.activeElement!==$('plafond'))$('plafond').value=plafond||'';
+  $('tMois').disabled=$('tCote').disabled=!canWrite;
+  if(document.activeElement!==$('tMois'))$('tMois').value=tresOn()?num(tres.mois):'';
+  if(document.activeElement!==$('tCote'))$('tCote').value=tres&&(tresOn()||num(tres.cote))?Math.max(0,Math.round(dispoArgent(td))):'';
+  {const TB=tresor();$('tFinK').hidden=!TB||!TB.fin;if(TB&&TB.fin){const n=[...TB.fd.values()].filter(f=>f.bind).length;
+    $('tFin').textContent=TB.fin<=td?'aujourd’hui':new Date(TB.fin+'T12:00').toLocaleDateString('fr-BE',{month:'long',year:'numeric'});
+    $('tFinS').textContent=n?`${n} dépense${n>1?'s':''} attend${n>1?'ent':''} le budget`:'rien n’attend le budget'}}
   $('kEst').textContent=eur(B.prob);$('kEstS').textContent=B.imp?`dont ${eur(B.imp)} d’imprévus (${B.marge} %)`:'';$('kPay').textContent=eur(paid);
   if(plafond){const m=plafond-B.prob;$('kMargeL').textContent=m>=0?'Marge sous le plafond':'Dépassement probable';$('kMarge').textContent=eur(Math.abs(m));$('kMarge').className=m>=0?'pos':'neg'}
   else{$('kMargeL').textContent='Reste à payer';$('kMarge').textContent=eur(aPayer);$('kMarge').className=''}
   {const so=aSortir(cur),tot=so.reduce((s,x)=>s+x.amt,0);$('kSortir').hidden=!so.length;
-   $('kSortir').innerHTML=`${ic('cal')}<span><b>Ces 30 prochains jours : environ ${eur(tot)} à dépenser</b> — ${so.slice(0,4).map(x=>`${esc(x.t.titre)} <small>(${x.t.art?'artisan, vers le '+fmtJ(x.d):x.t.sa==='commande'?'livré vers le '+fmtJ(x.d):x.d<=td?'à commander aujourd’hui':'à commander avant le '+fmtJ(x.d)})</small>`).join(', ')}${so.length>4?` et ${so.length-4} autre${so.length>5?'s':''}`:''}</span>`}
+   $('kSortir').innerHTML=`${ic('cal')}<span><b>Ces 30 prochains jours : environ ${eur(tot)} à dépenser</b> — ${so.slice(0,4).map(x=>`${esc(x.t.titre)} <small>(${x.t.art?'artisan, vers le '+fmtJ(x.d):x.t.sa==='commande'?'livré vers le '+fmtJ(x.d):x.d<=td?'à commander aujourd’hui':(budDe(x.t)===x.d?'à commander à partir du ':'à commander avant le ')+fmtJ(x.d)})</small>`).join(', ')}${so.length>4?` et ${so.length-4} autre${so.length>5?'s':''}`:''}</span>`}
   const noPrice=items.filter(t=>!prevu(t)).length,rn=rs.map(x=>x.n),BR=[...B.rooms].sort((a,b)=>(rn.indexOf(a.n)+1||999)-(rn.indexOf(b.n)+1||999));
   $('tRooms').innerHTML=BR.map(r=>{const np=r.it.filter(t=>!prevu(t)).length;
     return`<tr data-prix="${esc(r.n)}" tabindex="${canWrite?0:-1}"><td>${esc(r.n)}${np?` <small class="np">${np} sans prix</small>`:''}<span class="edt">${canWrite?'Mettre à jour ›':''}</span></td>
@@ -1812,6 +1855,7 @@ async function loadAll(){
   all=data.filter(r=>r.collection==='tasks').map(r=>({...r.data,id:r.id}));
   projects=data.filter(r=>r.collection==='projets').map(r=>({...r.data,id:r.id}));
   const dz=data.find(r=>r.collection==='reglages'&&r.id==='dispo');dispo=dz&&dz.data&&Array.isArray(dz.data.personnes)?{exc:[],...dz.data}:null;
+  {const tz=data.find(r=>r.collection==='reglages'&&r.id==='tresorerie');tres=tz&&tz.data?tz.data:null}
   etapesBy={};etpC.clear();for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('etapes_')&&r.data&&Array.isArray(r.data.etapes))etapesBy[r.id.slice(7)]=r.data.etapes;
   dispoBy={};for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('dispo_')&&r.data&&Array.isArray(r.data.personnes))dispoBy[r.id.slice(6)]={exc:[],...r.data};
   /* Première ouverture après la mise à jour : on crée le projet « Maison »
@@ -1914,6 +1958,13 @@ $('plafond').addEventListener('change',async e=>{
   if(await save('projets',p.id,clean(p)))toast('Plafond enregistré');
 });
 
+async function saveTres(){
+  const td=today(),m=Math.max(0,num($('tMois').value)),c=Math.max(0,num($('tCote').value));
+  const prev=tres;tres={mois:m,cote:c,le:td,paye0:payeTot()};render();
+  if(await save('reglages','tresorerie',tres))toast(m?'Rythme de dépense enregistré : le planning en tient compte':'Rythme de dépense enregistré');else{tres=prev;render()}
+}
+$('tMois').addEventListener('change',saveTres);$('tCote').addEventListener('change',saveTres);
+
 /* ---------- Projets ---------- */
 function openPDlg(id){
   if(!canWrite)return;pEdit=id;const p=projects.find(x=>x.id===id)||{};
@@ -1995,8 +2046,9 @@ function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=
   else if(t.cat==='Achat'){L.push(`<div class="lnkl">${ic('cal')}${esc(achSt(t).replace(/^./,c=>c.toUpperCase()))}</div>`)}
   else{const r=plan(t.projet||cur).res.get(t.id);
     if(r&&r.start){const who=[...new Set(r.parts.map(x=>x.who))];L.push(`<div class="lnkl">${ic('cal')}Prévue ${r.start===r.end?'le '+fmtJ(r.start):'du '+fmtJ(r.start)+' au '+fmtJ(r.end)}${who.map(chipW).join('')}</div>`)}
-    if(r&&r.suppose)L.push(`<div class="lnkl lock">${ic('achat')}${r.achat.sa==='commande'?'Date de livraison inconnue':'Achat pas encore commandé'} : le planning compte une livraison vers le ${fmtJ(r.liv)} (délai de ${delai(r.achat)} jours).</div>`)
-    else if(r&&r.st==='nodispo')L.push(`<div class="lnkl">${ic('cal')}Pas encore dans le planning : personne n’a d’heures dans ce chantier.</div>`)}
+    if(r&&r.suppose)L.push(`<div class="lnkl lock">${ic('achat')}${r.achat.sa==='commande'?'Date de livraison inconnue':'Achat pas encore commandé'} : le planning compte une livraison vers le ${fmtJ(r.liv)} (délai de ${delai(r.achat)} jours)${r.bud?`, commandé à partir du ${fmtJ(r.bud)}, quand ton budget mensuel le permet`:''}.</div>`)
+    else if(r&&r.st==='nodispo')L.push(`<div class="lnkl">${ic('cal')}Pas encore dans le planning : personne n’a d’heures dans ce chantier.</div>`)
+    if(r&&t.art&&r.bud)L.push(`<div class="lnkl lock">${ic('clock')}L’artisan passe à partir du ${fmtJ(r.bud)}, quand ton budget mensuel permet de le payer.</div>`)}
   const deb=t.cat==='Achat'?all.filter(x=>!x.fait&&needs(x,t.id)):[];
   if(deb.length)L.push(`<div class="lnkl">${ic('unlock')}Nécessaire pour ${deb.map(chipT).join('')}</div>`);
   return L.join('')}
