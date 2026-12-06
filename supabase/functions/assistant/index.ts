@@ -26,6 +26,8 @@ Règles :
 - Durées en heures pour un débutant. Dates au format AAAA-MM-JJ, à partir de la date du jour fournie.
 - Tu ne calcules pas le planning : HomeSoon le recalcule après chaque changement. Pour décaler une tâche, utilise pas_avant ou jour_fixe ; pour une absence, exception_heures.
 - Tu ne supprimes rien. Pour la sécurité (électricité, gaz, structure), conseille un professionnel quand c'est prudent.
+- Écris TOUJOURS une réponse en texte, même courte, avant ou avec tes propositions.
+- Argent : tu ne peux pas modifier l'argent disponible, les rentrées mensuelles ni le plafond. Explique où les régler (Réglages › Le chantier › L'argent) : HomeSoon décale alors tout seul les commandes et les artisans selon l'argent disponible, et la date de fin en tient compte. Tu peux aussi conseiller quels achats peuvent attendre (ceux dont les tâches sont loin dans le planning) et proposer de repousser ces tâches avec pas_avant.
 - Si la question n'a rien à voir avec le chantier, réponds brièvement sans proposer de changement.`;
 
 const S = (props: Record<string, unknown>, req: string[]) => ({ type: "object", properties: { ...props, pourquoi: { type: "string", description: "Une ligne pour l'utilisateur" } }, required: [...req, "pourquoi"] });
@@ -69,15 +71,35 @@ Deno.serve(async (req) => {
   while (hist.length && hist[0].role !== "user") hist.shift();
   const messages = [...hist, { role: "user", content: `Mon chantier :\n${ctx}\n\nMa demande : ${message}` }];
 
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
+  const call = (msgs: unknown[], extra: Record<string, unknown> = {}) => fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 1500, system: SYSTEM, tools: TOOLS, messages }),
+    body: JSON.stringify({ model: MODEL, max_tokens: 3000, system: SYSTEM, tools: TOOLS, messages: msgs, ...extra }),
   });
+  type Block = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> };
+  const textOf = (c: Block[]) => c.filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n").trim();
+
+  const r = await call(messages);
   if (r.status === 429) return json({ error: "Trop de demandes" }, 429);
   if (!r.ok) { console.error(r.status, await r.text()); return json({ error: "Assistant indisponible" }, 502); }
   const out = await r.json();
-  const texte = (out.content ?? []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("\n").trim();
-  const propositions = (out.content ?? []).filter((c: { type: string }) => c.type === "tool_use").map((c: { name: string; input: Record<string, unknown> }) => ({ op: c.name, ...c.input }));
-  return json({ texte, propositions });
+  const content: Block[] = Array.isArray(out.content) ? out.content : [];
+  const uses = content.filter((b) => b.type === "tool_use");
+  let texte = textOf(content);
+  const propositions = uses.map((b) => ({ op: b.name, ...(b.input ?? {}) }));
+
+  // Sans texte (cas fréquent quand le modèle ne fait qu'appeler des outils, ou n'a rien trouvé à proposer),
+  // on lui redemande sa réponse en clair, sans outil, pour que l'utilisateur ait toujours une explication.
+  if (!texte) {
+    const suite = uses.length
+      ? [{ role: "assistant", content }, { role: "user", content: [
+          ...uses.map((b) => ({ type: "tool_result", tool_use_id: b.id, content: "Proposition montrée à l'utilisateur, en attente de sa validation." })),
+          { type: "text", text: "Écris maintenant ta réponse à l'utilisateur : 2 à 6 phrases simples qui expliquent tes propositions." }] }]
+      : [{ role: "assistant", content: content.length ? content : [{ type: "text", text: "…" }] }, { role: "user", content: "Réponds-moi en texte, en 2 à 6 phrases simples, même si tu n'as aucun changement à proposer." }];
+    const r2 = await call([...messages, ...suite], { tool_choice: { type: "none" } });
+    if (r2.ok) texte = textOf(((await r2.json()).content ?? []) as Block[]);
+    else console.error("relance", r2.status, await r2.text());
+  }
+  if (!texte && !propositions.length) console.error("réponse vide", out.stop_reason, JSON.stringify(content).slice(0, 500));
+  return json({ texte, propositions, fin: out.stop_reason ?? "" });
 });

@@ -1622,7 +1622,7 @@ async function aiSend(msg){msg=msg.trim();if(!msg||aiBusy)return;aiLog.push({r:'
         :'SoonAi n’est pas disponible pour l’instant. Réessaie dans un moment.'}
     else res=r.data}catch(e){console.error(e);err='SoonAi n’a pas pu répondre. Vérifie ta connexion.'}
   aiBusy=false;
-  if(res){aiLog.push({r:'a',t:String(res.texte||'').slice(0,3000)||'Voici ce que je propose.'});
+  if(res){const np=Array.isArray(res.propositions)&&res.propositions.length;aiLog.push({r:'a',t:String(res.texte||'').slice(0,3000)||(np?'Voici ce que je propose :':'Oups, je n’ai pas réussi à formuler ma réponse. Peux-tu reposer ta question autrement ?')});
     const ps=(Array.isArray(res.propositions)?res.propositions:[]).slice(0,15).map(aiCheck).filter(Boolean);ps.forEach(p=>p.on=true);aiProps=ps;
     const drop=(res.propositions||[]).length-ps.length;if(drop>0)aiLog.push({r:'a',t:`(${drop} proposition${drop>1?'s':''} écartée${drop>1?'s':''} car incohérente${drop>1?'s':''} avec ton chantier.)`})}
   else aiLog.push({r:'a e',t:err});
