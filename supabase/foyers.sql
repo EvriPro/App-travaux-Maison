@@ -108,6 +108,7 @@ end $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.nouveau_compte();
+revoke all on function public.nouveau_compte() from public, anon, authenticated;
 
 -- 5. Actions appelées depuis HomeSoon -------------------------------------------
 -- Inviter quelqu'un dans son foyer (réservé au proprio).

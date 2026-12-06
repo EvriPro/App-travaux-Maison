@@ -123,6 +123,7 @@ begin
 end $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute function public.nouveau_compte();
+revoke all on function public.nouveau_compte() from public, anon, authenticated;
 
 create or replace function public.inviter(adresse text) returns text
 language plpgsql security definer set search_path = public as $$
