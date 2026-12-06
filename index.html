@@ -517,6 +517,33 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 .aiact{display:flex;gap:8px;justify-content:flex-end}.aiact button{height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:none}
 .aifrm{display:flex;gap:8px;align-items:flex-end}.aifrm textarea{flex:1;resize:none;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px}.aifrm .pri,.aiact .pri{height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
 .why.warn{color:var(--red)}
+.frm [hidden],fieldset [hidden]{display:none!important}
+.dps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:8px}
+.dp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px;background:var(--card)}
+.dph{display:flex;gap:8px;align-items:center}.dph input{flex:1;font-weight:600}.dph .x{border:0;background:none;color:var(--mute);width:36px;height:36px}
+.dpq{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dpq .qn{white-space:nowrap}.dpq label{font-size:13px}.dpq .qn{font-size:13px;color:var(--mute)}.dpq input{width:70px!important}
+.dpd summary{cursor:pointer;color:var(--mute);font-size:13px}.dpj{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}.dpj label{font-size:12px;text-align:center}.dpj input{width:100%!important;padding:0 2px!important;text-align:center}
+.dpt{color:var(--mute);font-size:13px}
+@media(max-width:600px){#dExc tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}#dExc td{display:block;padding:0}#dExc td:last-child{text-align:right}
+  .dtab thead{display:none}#dExc td input,#dExc td select{width:100%}}
+.hrp{}
+@media(max-width:600px){
+  table.rooms thead{display:none}table.rooms,table.rooms tbody,table.rooms tfoot{display:block}
+  table.rooms tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:10px 2px;border-bottom:1px solid var(--line)}
+  table.rooms td{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0!important;border:0!important;text-align:right;font-size:15px}
+  table.rooms td:first-child{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap;font-weight:600;text-align:left}
+  table.rooms td:nth-child(2)::before{content:'Enveloppe'}table.rooms td:nth-child(3)::before{content:'Estimé'}table.rooms td:nth-child(4)::before{content:'Payé'}table.rooms td:nth-child(5)::before{content:'Reste'}
+  table.rooms td::before{color:var(--mute);font-size:13px;font-weight:400}
+  table.rooms td:empty{display:none}table.rooms .env{width:90px}
+  .scroll:has(>table.rooms){overflow:visible}
+}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pchips:empty{display:none}
+.pchips button{min-height:34px;padding:4px 12px;border:1px solid var(--line);border-radius:17px;background:var(--card);font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.pchips button.on{border-color:var(--ink);font-weight:600}
+.durx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:4px}
+.frm .durx label{display:flex;align-items:center;gap:6px}.durx .qn,.frm .qn{display:flex;align-items:center;gap:6px;color:var(--ink)}.durx input{width:80px!important}
+.frm .qn input{flex:1;min-width:0}#fAchFs .qn input,#fHrL .qn input{max-width:140px}
+
 /* Choix visibles */
 select.selx{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;margin:0;padding:0;border:0}
 label:has(>select.selx){position:relative}
@@ -625,10 +652,10 @@ label:has(>select.selx){position:relative}
   <form id="dFrm" class="frm regf">
     <h2><span class="num">1</span>Les personnes et leurs heures</h2>
     <p class="hint">Les personnes et les heures que chacune compte <b>vraiment</b> passer sur ses chantiers, pour une semaine normale (pas tout son temps libre). <b>Ces heures valent pour tous tes chantiers</b> : HomeSoon les partage entre eux, le chantier le plus haut dans « Mes chantiers » d’abord. La semaine qui vient est planifiée avec ces heures ; au-delà, HomeSoon les ajuste selon ce que chacun fait réellement.</p>
-    <div class="dtab"><table><thead><tr><th style="text-align:left">Personne</th><th>lun</th><th>mar</th><th>mer</th><th>jeu</th><th>ven</th><th>sam</th><th>dim</th><th></th></tr></thead><tbody id="dRows"></tbody></table>
-      <button type="button" class="addr" id="dAddP">+ Personne</button></div>
+    <div class="dps" id="dRows"></div>
+    <button type="button" class="addr" id="dAddP">+ Une personne</button>
     <h3>Exceptions</h3>
-    <p class="hint">Vacances, week-end sans chantier, journée de congé posée pour le chantier… Ces heures remplacent la semaine normale sur la période.</p>
+    <p class="hint">Vacances, week-end sans chantier, journée de congé posée pour le chantier… Pendant la période, ces heures remplacent la semaine normale : mets <b>0</b> pour une absence.</p>
     <div class="dtab"><table><thead><tr><th style="text-align:left">Du</th><th style="text-align:left">Au</th><th style="text-align:left">Personne</th><th>h / jour</th><th></th></tr></thead><tbody id="dExc"></tbody></table>
       <button type="button" class="addr" id="dAddE">+ Exception</button></div>
     <p class="hint" id="dMsg"></p>
@@ -637,11 +664,13 @@ label:has(>select.selx){position:relative}
   <form id="sFrm" class="frm regf">
     <h2><span class="num">2</span>Le chantier</h2>
     <label class="full">Nom du chantier<input id="sNom" required maxlength="60"></label>
-    <label>Plafond de budget (€, facultatif)<input id="sPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
-    <label>Marge pour les imprévus (%)<input id="sMarge" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="10"></label>
-    <label>Argent disponible maintenant (€, facultatif)<input id="sArg" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 5000"></label>
-    <label>Rentrées par mois pour le chantier (€, facultatif)<input id="sRent" type="number" min="0" step="50" inputmode="decimal" placeholder="ex. 1500"></label>
+    <fieldset class="full fs"><legend>L’argent</legend>
+    <label>Plafond à ne pas dépasser <small>(facultatif)</small><span class="qn"><input id="sPlaf" type="number" min="0" step="100" inputmode="decimal"> €</span></label>
+    <label>Marge pour les imprévus<span class="qn"><input id="sMarge" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="10"> %</span></label>
+    <label>Argent disponible maintenant <small>(facultatif)</small><span class="qn"><input id="sArg" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 5000"> €</span></label>
+    <label>Rentrées par mois <small>(facultatif)</small><span class="qn"><input id="sRent" type="number" min="0" step="50" inputmode="decimal" placeholder="ex. 1500"> €</span></label>
     <p class="hint full">Si tu remplis l’un des deux, le planning ne fait commander les fournitures et venir les artisans que quand l’argent est là (les rentrées arrivent le 1er du mois), et la date de fin en tient compte. Laisse vide pour ne pas en tenir compte.</p>
+    </fieldset>
     <label class="chk full"><input type="checkbox" id="sArch"> Chantier terminé (le ranger dans les archives)</label>
     <p class="hint" id="sHint"></p>
     <div class="acts"><button type="button" class="del" id="sDel">Supprimer le chantier</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le chantier</button></div>
@@ -759,37 +788,42 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
   <form id="frm" class="frm">
     <h2 id="dlgT">Tâche</h2>
     <div id="fCtx" class="full fctx" hidden></div>
-    <label class="full">Ce qu’il faut faire<input id="fTitre" required placeholder="ex. Peindre le plafond"></label>
-    <label>Pièce<input id="fPiece" list="dlPieces" required placeholder="ex. Salon"></label>
-    <label>Personne<select id="fQui"></select></label>
+    <label class="full"><span id="fTitreL">Ce qu’il faut faire</span><input id="fTitre" required placeholder="ex. Peindre le plafond"></label>
+    <div class="full"><label>Dans quelle pièce ?<input id="fPiece" list="dlPieces" required placeholder="ex. Salon"></label><div class="pchips" id="fPieceC"></div></div>
+    <label class="full" data-for="t">Qui le fait ?<select id="fQui"></select></label>
     <input type="hidden" id="fCat">
     <details class="full aided" id="fAide" hidden><summary>Comment s’y prendre ? <small>conseils pour débutant</small></summary><div class="aide" id="fAideT"></div></details>
     <p class="hint full etph" id="fEtp"></p>
-    <div class="full four" id="fFour"><span class="flbl">Fournitures <small>(ce qu’il faut acheter pour cette tâche)</small></span>
+    <div class="full four" id="fFour" data-for="t"><span class="flbl">Ce qu’il faut acheter pour la faire <small>(facultatif)</small></span>
       <div class="fourl" id="fFourL"></div>
       <input id="fFourIn" list="dlFour" autocomplete="off" placeholder="+ Ajouter une fourniture, ex. Carrelage 60×60 (Entrée)" aria-label="Ajouter une fourniture"><datalist id="dlFour"></datalist>
       <small class="muted">La tâche commence quand tout est livré. Les fournitures vont aussi dans la liste d’achats et le budget.</small></div>
-    <fieldset class="full fs dur"><legend>Combien de temps ça va prendre ? (en heures)</legend>
-      <label>Au moins<input id="fMin" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex. 3"></label>
-      <label>Au plus<input id="fMax" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex. 5"></label>
-      <p class="hint full">Pas d’idée ? Laisse vide : HomeSoon compte 2 h en attendant. Si tu sais exactement, mets deux fois le même chiffre.</p>
+    <fieldset class="full fs dur" data-for="t"><legend>Combien de temps ça va prendre ?</legend>
+      <div class="pills durp full" id="fDurP" role="radiogroup" aria-label="Durée"><button type="button" data-dur="">Je ne sais pas</button><button type="button" data-dur="1">1 h</button><button type="button" data-dur="2">2 h</button><button type="button" data-dur="4">Une demi-journée</button><button type="button" data-dur="8">Une journée</button><button type="button" data-dur="16">2 jours</button></div>
+      <div class="durx full"><span>ou plus précis :</span><label>au moins<span class="qn"><input id="fMin" type="number" min="0" step="0.5" inputmode="decimal" placeholder="3"> h</span></label><label>au plus<span class="qn"><input id="fMax" type="number" min="0" step="0.5" inputmode="decimal" placeholder="5"> h</span></label></div>
+      <p class="hint full">Pas d’idée ? « Je ne sais pas » : HomeSoon compte 2 h en attendant, et apprend ensuite de ce que vous faites.</p>
     </fieldset>
-    <details class="full more" id="fMoreD"><summary>Plus d’options <small>(étape, jour fixé, prix, note…)</small></summary><div class="moreg">
+    <fieldset class="full fs" data-for="t"><legend>Quand ?</legend>
+      <div class="pills full" id="fWhen" role="radiogroup" aria-label="Quand"><button type="button" data-when="">Dès que possible</button><button type="button" data-when="jour">Un jour précis</button><button type="button" data-when="avant">Pas avant une date</button></div>
+      <label id="fDateL" class="full">Le jour où ça doit être fait<input id="fDate" type="date"></label>
+      <label id="fDebutL" class="full">Pas avant le<input id="fDebut" type="date"></label>
+      <p class="hint full" id="fWhenH"></p>
+    </fieldset>
+    <fieldset class="full fs" id="fAchFs"><legend id="fAchLg">L’achat</legend>
+      <label class="full" id="fStL">Où en est-il ?<select id="fSt"><option value="">À acheter</option><option value="commande">Commandé</option><option value="recu">Reçu</option></select></label>
+      <label id="fPeL"><span id="fPeT">Prix estimé</span><span class="qn"><input id="fPe" type="number" min="0" step="1" inputmode="decimal"> €</span></label>
+      <label id="fPpL">Payé<span class="qn"><input id="fPp" type="number" min="0" step="1" inputmode="decimal"> €</span></label>
+      <label id="fLivL">Livraison prévue le<input id="fLiv" type="date"></label>
+      <label id="fDelL">Délai de livraison habituel<span class="qn"><input id="fDel" type="number" min="0" step="1" inputmode="numeric" placeholder="7"> jours</span></label>
+      <label id="fMagL" class="full">Magasin <small>(facultatif)</small><input id="fMag" list="dlMag" placeholder="ex. Brico, Gamma, en ligne…"></label>
+      <p class="hint full" id="fAchH"></p>
+    </fieldset>
+    <details class="full more" id="fMoreD"><summary>Plus d’options <small id="fMoreS">(étape, note…)</small></summary><div class="moreg">
     <label class="full">Étape<select id="fEtpS"></select></label>
-    <label>Le jour où ça doit être fait <small>(facultatif : toute la tâche ce jour-là)</small><input id="fDate" type="date"></label>
-    <label>Pas avant le <small>(facultatif)</small><input id="fDebut" type="date"></label>
-    <label class="full">Temps réellement passé (h) <small>(une fois faite)</small><input id="fHr" type="number" min="0" step="0.5" inputmode="decimal"></label>
-    <fieldset class="full fs"><legend>Achat &amp; budget</legend>
-      <label>Magasin<input id="fMag" list="dlMag"></label>
-      <label>Statut<select id="fSt"><option value="">À acheter</option><option value="commande">Commandé</option><option value="recu">Reçu</option></select></label>
-      <label>Prix estimé (€)<input id="fPe" type="number" min="0" step="1" inputmode="decimal"></label>
-      <label>Prix payé (€)<input id="fPp" type="number" min="0" step="1" inputmode="decimal"></label>
-      <label>Livraison prévue<input id="fLiv" type="date"></label>
-      <label>Délai de livraison (jours)<input id="fDel" type="number" min="0" step="1" inputmode="numeric" placeholder="7"></label>
-    </fieldset>
-    <label class="full">Note<textarea id="fNote"></textarea></label>
+    <label class="full" id="fHrL">Temps réellement passé<span class="qn"><input id="fHr" type="number" min="0" step="0.5" inputmode="decimal"> h</span></label>
+    <label class="full">Note<textarea id="fNote" placeholder="ex. référence, couleur, numéro de l’artisan…"></textarea></label>
     </div></details>
-    <div class="acts"><button type="button" class="del" id="bDel">Supprimer</button><button type="button" id="bCancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+    <div class="acts"><button type="button" class="del" id="bDel">Supprimer</button><button type="button" id="bCancel">Annuler</button><button class="pri" type="submit" id="bSave">Enregistrer</button></div>
   </form>
 </dialog>
 <dialog id="gDlg" class="gdlg" aria-label="Nouveau chantier">
@@ -869,7 +903,8 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
   <form id="hrFrm" class="frm">
     <h2>Combien de temps ça a pris ?</h2>
     <p class="hint" id="hrT"></p>
-    <label class="full">Heures passées<input id="hrV" type="number" min="0" step="0.5" inputmode="decimal" required></label>
+    <div class="pills full" id="hrP" role="group" aria-label="Choix rapides"></div>
+    <label class="full">Heures passées<span class="qn"><input id="hrV" type="number" min="0" step="0.5" inputmode="decimal" required> h</span></label>
     <div class="acts"><button type="button" id="hrCancel" style="margin-left:auto">Je ne sais pas</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
@@ -1597,7 +1632,7 @@ let enhQ=false;const enhAll=()=>{if(enhQ)return;enhQ=true;queueMicrotask(()=>{en
 new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(t.closest&&t.closest('.pills,.pickb'))continue;if(m.type==='childList'||m.attributeName==='disabled'){enhAll();return}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
 document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target._ui)syncSel(e.target)},true);
 mobile.addEventListener('change',()=>{for(const s of document.querySelectorAll('select'))s._k='';enhAll()});
-document.addEventListener('click',e=>{const p=e.target.closest('.pills>button');if(p){setSel(p.parentNode._sel,p.dataset.v);return}
+document.addEventListener('click',e=>{const p=e.target.closest('.pills>button');if(p&&p.parentNode._sel){setSel(p.parentNode._sel,p.dataset.v);return}
   const k=e.target.closest('.pickb>button');if(k){const s=k.parentNode._sel;pkSel=s;$('pkT').textContent=selLbl(s);
     $('pkL').innerHTML=[...s.options].map(o=>`<button type="button" data-pk="${esc(o.value)}" class="${o.value===s.value?'on':''}">${esc(o.text)}</button>`).join('');$('pkDlg').showModal()}});
 let pkSel=null;
@@ -1610,6 +1645,32 @@ $('pkL').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!
   document.addEventListener('touchend',()=>{if(!d)return;const dl=d;d=null;dl.style.transition='transform .18s ease-out';
     if(dy>90){dl.style.transform='translateY(100%)';setTimeout(()=>{dl.close();dl.style.transform='';dl.style.transition=''},170)}else dl.style.transform=''})}
 for(const i of document.querySelectorAll('[data-ti]'))i.outerHTML=ic(i.dataset.ti);
+
+/* ---------- Fiche : les champs suivent ce qu'on remplit ----------
+   Une tâche : qui, fournitures, durée (choix rapides), quand (dès que possible / un jour / pas avant). Un achat : où il en est,
+   prix, livraison, magasin. Le prix d'une tâche n'apparaît que si c'est un artisan. */
+let fT={},fWhen='';
+function fMode(){const a=$('fCat').value.trim()==='Achat',art=$('fQui').value==='__art',st=$('fSt').value,neu=!editId;
+  for(const el of $('frm').querySelectorAll('[data-for]'))el.hidden=el.dataset.for==='t'?a:!a;
+  $('fTitreL').textContent=a?'Ce qu’il faut acheter':'Ce qu’il faut faire';$('fTitre').placeholder=a?'ex. Carrelage 60×60, 12 m²':'ex. Peindre le plafond';
+  $('dlgT').textContent=a?(neu?'Nouvel achat':'Modifier l’achat'):(neu?'Nouvelle tâche':'Modifier la tâche');
+  $('bSave').textContent=neu?(a?'Ajouter l’achat':'Créer la tâche'):'Enregistrer';
+  $('fAchFs').hidden=!a&&!art;$('fAchLg').textContent=a?'L’achat':'L’artisan';$('fPeT').textContent=a?'Prix estimé':'Prix du devis';
+  $('fStL').hidden=$('fMagL').hidden=!a;$('fLivL').hidden=!(a&&st==='commande');$('fDelL').hidden=!(a&&st==='');$('fPpL').hidden=a?st==='':false;
+  $('fAchH').textContent=a?(st===''?'Pas encore commandé : HomeSoon compte une livraison après le délai habituel, et te dit avant quand commander.':st==='commande'?'Note la date de livraison annoncée : les tâches qui attendent cet achat se calent dessus.':'Reçu : les tâches qui l’attendaient peuvent commencer.')
+    :'Le prix du devis compte dans le budget. L’artisan ne prend pas vos heures.';
+  $('fHrL').hidden=a||!fT.fait;$('fMoreS').textContent=a?'(étape, note)':fT.fait?'(étape, temps passé, note)':'(étape, note)';
+  const d=$('fMin').value,x=$('fMax').value;for(const b of $('fDurP').children){const v=b.dataset.dur;b.classList.toggle('on',v===''?!d&&!x:d===v&&x===v)}
+  for(const b of $('fWhen').children)b.classList.toggle('on',b.dataset.when===fWhen);
+  $('fDateL').hidden=fWhen!=='jour';$('fDebutL').hidden=fWhen!=='avant';
+  $('fWhenH').textContent=fWhen==='jour'?'Toute la tâche sera faite ce jour-là, même si la journée déborde.':fWhen==='avant'?'HomeSoon ne la placera pas avant cette date.':'HomeSoon la place tout seul, selon vos heures et l’ordre des étapes.';
+  for(const b of $('fPieceC').children)b.classList.toggle('on',norm(b.dataset.pc)===norm($('fPiece').value))}
+$('fDurP').addEventListener('click',e=>{const b=e.target.closest('[data-dur]');if(!b)return;$('fMin').value=$('fMax').value=b.dataset.dur;fMode()});
+$('fWhen').addEventListener('click',e=>{const b=e.target.closest('[data-when]');if(!b)return;fWhen=b.dataset.when;if(fWhen!=='jour')$('fDate').value='';if(fWhen!=='avant')$('fDebut').value='';fMode();
+  const f=fWhen==='jour'?$('fDate'):fWhen==='avant'?$('fDebut'):null;if(f){if(!f.value)f.value=today();f.focus()}});
+$('fPieceC').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;$('fPiece').value=b.dataset.pc;fMode()});
+for(const id of['fMin','fMax','fPiece'])$(id).addEventListener('input',fMode);
+for(const id of['fQui','fSt','fEtpS'])$(id).addEventListener('change',fMode);
 const alertMsg=m=>toast(m);
 
 /* ---------- Pièces ---------- */
@@ -2201,7 +2262,7 @@ $('pDel').addEventListener('click',async()=>{
 
 function openDlg(id,pre){
   if(!canWrite)return;editId=id;const t=tasks.find(x=>x.id===id)||{piece:'',cat:view()==='achats'?'Achat':'',...(pre||{})};
-  $('dlgT').textContent=id?'Modifier la tâche':(view()==='achats'?'Nouvel achat':'Nouvelle tâche');$('bDel').hidden=!id;
+  fT=t;$('dlgT').textContent=t.cat==='Achat'?(id?'Modifier l’achat':'Nouvel achat'):(id?'Modifier la tâche':'Nouvelle tâche');$('bDel').hidden=!id;
   const set=(k,v)=>{$(k).value=v??''};
   set('fTitre',t.titre);set('fPiece',t.piece);set('fCat',t.cat);set('fMin',id?t.min:'');set('fMax',id?t.max:'');{const q=String(t.qui||'').trim(),P=people(),known=!q||P.some(p=>norm(p.nom)===norm(q));
     const art=!!t.art||q==='Artisan';
@@ -2210,10 +2271,12 @@ function openDlg(id,pre){
   fourD=besoins(t).map(x=>all.find(y=>y.id===x)).filter(Boolean).map(a=>({id:a.id,titre:a.titre}));drawFour();$('fFourIn').value='';
   $('dlFour').innerHTML=tasks.filter(x=>x.cat==='Achat').map(a=>`<option value="${esc(a.titre)}">`).join('');
   set('fMag',t.mag);set('fSt',t.sa||'');set('fPe',num(t.pe)||'');set('fPp',num(t.pp)||'');set('fLiv',t.liv);set('fDel',num(t.del)||'');
-  $('fMoreD').open=view()==='achats'||!!(t.date||t.debut||t.note||num(t.hr)||t.mag||t.sa||num(t.pe)||num(t.pp)||t.liv||t.cat==='Achat');
+  $('fMoreD').open=!!(t.note||(t.fait&&num(t.hr)));
+  $('fPieceC').innerHTML=rooms().slice(0,10).map(r=>`<button type="button" data-pc="${esc(r.n)}">${esc(r.n)}</button>`).join('');
+  fWhen=t.date?'jour':t.debut?'avant':'';
   $('fCtx').hidden=!id;if(id)$('fCtx').innerHTML=ctxHTML(t);
   catAuto=!t.cat;$('fEtpS').innerHTML='<option value="">Aucune : garde sa place dans la pièce</option>'+etapes(t.projet||cur).map((e,i)=>`<option value="e${i}">${i+1}. ${esc(e.n)}</option>`).join('')+'<option value="achat">C’est un achat (pas de temps de travail)</option>';
-  etpHint(false);drawAide(t);
+  etpHint(false);drawAide(t);fMode();
   $('dlg').showModal();$('fTitre').focus();
 }
 /* Fournitures dans la fiche : liste à l'écran, enregistrée avec la tâche (les nouvelles deviennent des achats). */
@@ -2426,7 +2489,10 @@ $('vAchats').addEventListener('keydown',e=>{const el=e.target.closest&&e.target.
 let hrId=null;
 function openHr(id){const t=all.find(x=>x.id===id);if(!t||!canWrite)return;hrId=id;
   $('hrT').textContent=`« ${t.titre} » était estimée à ${fmtH(num(t.min),num(t.max))}. Le planning s’en sert pour corriger les durées des tâches suivantes.`;
+  const mn=num(t.min),mx=num(t.max)||mn,v=[...new Set([mn,(mn+mx)/2,mx,mx*1.5,mx*2].map(x=>Math.round(x*2)/2).filter(x=>x>0))];
+  $('hrP').innerHTML=v.map(x=>`<button type="button" data-hr="${x}">${x===mn&&mn===mx?'Comme prévu, ':''}${hh(x)}</button>`).join('');
   $('hrV').value=num(t.hr)||'';$('hrDlg').showModal();$('hrV').focus()}
+$('hrP').addEventListener('click',e=>{const b=e.target.closest('[data-hr]');if(!b)return;$('hrV').value=b.dataset.hr;for(const x of $('hrP').children)x.classList.toggle('on',x===b)});
 $('hrCancel').addEventListener('click',()=>$('hrDlg').close());
 $('hrFrm').addEventListener('submit',async e=>{e.preventDefault();const t=all.find(x=>x.id===hrId);$('hrDlg').close();if(!t)return;
   t.hr=num($('hrV').value);render();if(await write(t.id,clean(t)))toast('Temps passé noté : '+hh(t.hr))});
@@ -2440,20 +2506,28 @@ function openDispo(){if(!canWrite)return;const src=dsp();dDraft=JSON.parse(JSON.
   $('dMsg').textContent=src.ancien?`Reprises des heures enregistrées pour « ${(projects.find(p=>p.id===src.ancien)||{}).nom||'un chantier'} ». Elles valent maintenant pour tous tes chantiers : vérifie-les, puis enregistre.`
     :src.defaut?'Valeurs par défaut, pas encore enregistrées.':old?'Les heures valent maintenant pour tous tes chantiers : vérifie-les, puis enregistre.':'';$('dMsg').className='hint'}
 function drawDispo(){
-  $('dRows').innerHTML=dDraft.personnes.map((p,i)=>`<tr><td><input data-pn="${i}" value="${esc(p.nom)}" aria-label="Nom" placeholder="Prénom"></td>${[0,1,2,3,4,5,6].map(j=>`<td><input class="h" data-ph="${i}-${j}" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${num(p.h[j])}" aria-label="${esc(p.nom)}, ${JOURS[j]}"></td>`).join('')}<td><button type="button" class="x" data-pdel="${i}" aria-label="Retirer ${esc(p.nom)}">✕</button></td></tr>`).join('');
+  /* Une carte par personne : en semaine / le week-end ; « jour par jour » pour un horaire qui varie (ouvert d'office dans ce cas). */
+  const same=a=>a.every(x=>num(x)===num(a[0]));
+  $('dRows').innerHTML=dDraft.personnes.map((p,i)=>{const se=p.h.slice(0,5),we=p.h.slice(5),vr=!same(se)||!same(we);
+    return`<div class="dp"><div class="dph"><input data-pn="${i}" value="${esc(p.nom)}" aria-label="Prénom" placeholder="Prénom"><button type="button" class="x" data-pdel="${i}" aria-label="Retirer ${esc(p.nom)}">✕</button></div>
+      <div class="dpq"><label>En semaine<span class="qn"><input data-pw="${i}-s" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${same(se)?num(se[0]):''}" placeholder="${same(se)?'0':'varie'}"> h/jour</span></label>
+        <label>Le week-end<span class="qn"><input data-pw="${i}-w" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${same(we)?num(we[0]):''}" placeholder="${same(we)?'0':'varie'}"> h/jour</span></label></div>
+      <details class="dpd"${vr?' open':''}><summary>Jour par jour</summary><div class="dpj">${[0,1,2,3,4,5,6].map(j=>`<label>${JOURS[j]}<input class="h" data-ph="${i}-${j}" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${num(p.h[j])}" aria-label="${esc(p.nom)}, ${JOURS[j]}"></label>`).join('')}</div></details>
+      <small class="dpt">${hh(p.h.reduce((a,b)=>a+num(b),0))} par semaine</small></div>`}).join('');
   $('dExc').innerHTML=dDraft.exc.map((x,i)=>`<tr><td><input type="date" data-e1="${i}" value="${esc(x.du)}" aria-label="Du"></td><td><input type="date" data-e2="${i}" value="${esc(x.au)}" aria-label="Au"></td><td><select data-eq="${i}" aria-label="Qui"><option value="">Tout le monde</option>${dDraft.personnes.filter(p=>p.nom).map(p=>`<option ${norm(p.nom)===norm(x.qui)?'selected':''}>${esc(p.nom)}</option>`).join('')}</select></td><td><input class="h" type="number" min="0" max="24" step="0.5" inputmode="decimal" data-eh="${i}" value="${num(x.h)}" aria-label="Heures par jour"></td><td><button type="button" class="x" data-edel="${i}" aria-label="Retirer l’exception">✕</button></td></tr>`).join('')
     ||'<tr><td colspan="5" style="color:var(--mute);padding:8px 4px">Aucune exception.</td></tr>';
 }
 $('dFrm').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(d.pn!==undefined){const p=dDraft.personnes[d.pn],old=p.nom;p.nom=t.value.trim();for(const x of dDraft.exc)if(old&&norm(x.qui)===norm(old))x.qui=p.nom;drawDispo()}
-  else if(d.ph){const[i,j]=d.ph.split('-');dDraft.personnes[i].h[j]=Math.min(24,num(t.value))}
+  else if(d.ph){const[i,j]=d.ph.split('-');dDraft.personnes[i].h[j]=Math.min(24,num(t.value));drawDispo()}
+  else if(d.pw){const[i,k]=d.pw.split('-'),v=Math.min(24,num(t.value)),h=dDraft.personnes[i].h;if(t.value!=='')for(const j of k==='s'?[0,1,2,3,4]:[5,6])h[j]=v;drawDispo()}
   else if(d.e1!==undefined)dDraft.exc[d.e1].du=t.value;else if(d.e2!==undefined)dDraft.exc[d.e2].au=t.value;
   else if(d.eq!==undefined)dDraft.exc[d.eq].qui=t.value;else if(d.eh!==undefined)dDraft.exc[d.eh].h=Math.min(24,num(t.value))});
 $('dFrm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pdel!==undefined||b.dataset.edel!==undefined||b.id==='dAddP'||b.id==='dAddE')dDirty=true;
   if(b.dataset.pdel!==undefined){dDraft.personnes.splice(b.dataset.pdel,1);drawDispo()}
   else if(b.dataset.edel!==undefined){dDraft.exc.splice(b.dataset.edel,1);drawDispo()}
-  else if(b.id==='dAddP'){dDraft.personnes.push({nom:'',h:[0,0,0,0,0,0,0]});drawDispo();$('dRows').querySelector('tr:last-child input').focus()}
+  else if(b.id==='dAddP'){dDraft.personnes.push({nom:'',h:[0,0,0,0,0,0,0]});drawDispo();$('dRows').querySelector('.dp:last-child input').focus()}
   else if(b.id==='dAddE'){const t=today();dDraft.exc.push({du:t,au:t,qui:'',h:0});drawDispo()}});
 $('dCancel').addEventListener('click',()=>openDispo());
 for(const ev of['input','change'])$('dFrm').addEventListener(ev,()=>{dDirty=true});
