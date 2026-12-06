@@ -1031,7 +1031,7 @@ const SUPABASE_URL = 'https://tqkeftptfuofnjrpknym.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_NEzMMKexYmIFF1j0--XcVQ_CxjOcXB0';
 /* Base de test (projet « HomeSoon Test ») : ?env=test pour l'utiliser, ?env=prod pour revenir. */
 const TEST_URL = 'https://psyihndutbxjlunexcwc.supabase.co';
-const TEST_KEY = 'COLLE_ICI_LA_CLE_TEST';
+const TEST_KEY = 'sb_publishable_7EOtAQuJ_TBBW55LJCtnoA_FKg9Wm6A';
 const ENV=(()=>{try{const v=new URLSearchParams(location.search).get('env');if(v==='test'||v==='prod')localStorage.setItem('hs_env',v);return localStorage.getItem('hs_env')==='test'&&!TEST_KEY.startsWith('COLLE_ICI')?'test':'prod'}catch(e){return 'prod'}})();
 const INSCRIPTION=ENV==='test'; /* l'inscription libre n'est ouverte que sur la base de test pour l'instant */
 let FOYER=null,ROLE=null; /* foyer du compte connecté (null = ancienne base sans foyers) */
