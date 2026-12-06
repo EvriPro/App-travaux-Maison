@@ -126,7 +126,8 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
 #login input{height:48px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px}
 #login button{height:48px;border:0;border-radius:6px;background:var(--yel);color:var(--onacc);font-weight:600;font-size:16px}
 #login button:disabled{opacity:.6;cursor:default}
-#loginMsg{min-height:1.5em;margin-top:12px;color:var(--ink)}
+#loginMsg,#newMsg{min-height:1.5em;margin-top:12px;color:var(--ink)}#newMsg.err{color:var(--red)}#newMsg.ok{color:var(--ok)}
+#login .nck{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);line-height:1.4;margin:4px 0}#login .nck input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--yel)}
 #loginMsg.err{color:var(--red)}
 </style>
 </head>
@@ -167,6 +168,19 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
     </form>
     <button id="lLink" class="lnk" type="button">Recevoir plutôt un lien par e-mail</button>
     <button id="lNew" class="lnk" type="button" hidden>Pas encore de compte ? Créer mon compte</button>
+  </div>
+  <div class="box" id="newBox" hidden>
+    <h2>Créer mon compte</h2>
+    <p>C’est gratuit. Tu recevras un e-mail pour activer ton compte.</p>
+    <form id="newFrm">
+      <input id="nEmail" type="email" required autocomplete="email" placeholder="prenom@exemple.be" aria-label="Adresse e-mail">
+      <input id="nPw" type="password" required autocomplete="new-password" placeholder="Mot de passe (8 caractères minimum)" aria-label="Mot de passe">
+      <input id="nPw2" type="password" required autocomplete="new-password" placeholder="Confirme le mot de passe" aria-label="Confirme le mot de passe">
+      <label class="nck"><input id="nOk" type="checkbox" required><span>J’accepte les <a href="https://evripro.github.io/homesoon/legal.html#conditions" target="_blank" rel="noopener">conditions d’utilisation</a> et la <a href="https://evripro.github.io/homesoon/legal.html#confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
+      <button id="nBtn" type="submit">Créer mon compte</button>
+    </form>
+    <button id="nBack" class="lnk" type="button">J’ai déjà un compte : me connecter</button>
+    <div id="newMsg" role="status"></div>
     <div id="loginMsg" role="status"></div>
   </div>
   <p class="lglegal"><a href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">Découvrir HomeSoon</a> · <a href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a></p>
@@ -2682,7 +2696,7 @@ $('bExport').addEventListener('click',()=>{
 /* ---------- Connexion ---------- */
 function showLogin(msg,err){document.body.classList.add('out');$('login').hidden=false;if(msg!==undefined){$('loginMsg').textContent=msg;$('loginMsg').className=err?'err':''}}
 const authErr=m=>/invalid login|invalid credentials/i.test(m)?'E-mail ou mot de passe incorrect.'
-  :/not confirmed/i.test(m)?'Ce compte n’est pas encore confirmé. Demande à la personne qui t’a invité de le valider.'
+  :/not confirmed/i.test(m)?(INSCRIPTION?'Ton compte n’est pas encore activé : clique sur le lien reçu par e-mail (regarde aussi dans les indésirables).':'Ce compte n’est pas encore confirmé. Demande à la personne qui t’a invité de le valider.')
   :/rate|security purposes|seconds|too many/i.test(m)?'Trop d’essais d’affilée : réessaie dans quelques minutes.'
   :/signups? not allowed|not found|otp_disabled/i.test(m)?'Cette adresse n’a pas été invitée. Demande à la personne qui gère HomeSoon de t’ajouter.'
   :/fetch|network|failed/i.test(m)?'Pas de connexion internet. Vérifie ton réseau et réessaie.'
@@ -2728,14 +2742,21 @@ $('pwFrm').addEventListener('submit',async e=>{
   $('pwDlg').close();toast('Mot de passe changé');
 });
 if(INSCRIPTION)$('lNew').hidden=false;
-$('lNew').addEventListener('click',async()=>{
-  const email=$('lEmail').value.trim(),password=$('lPw').value;
-  if(!email||password.length<6){$('loginMsg').className='err';$('loginMsg').textContent='Saisis ton adresse e-mail et un mot de passe d’au moins 6 caractères, puis clique ici.';return}
-  $('lNew').disabled=true;$('loginMsg').className='';$('loginMsg').textContent='Création du compte…';
+const loginBox=()=>$('login').querySelector('.box:not(#newBox)');
+function modeNew(on){loginBox().hidden=on;$('newBox').hidden=!on;$('newMsg').textContent='';(on?$('nEmail'):$('lEmail')).focus();if(on&&$('lEmail').value)$('nEmail').value=$('lEmail').value}
+$('lNew').addEventListener('click',()=>modeNew(true));
+$('nBack').addEventListener('click',()=>modeNew(false));
+$('newFrm').addEventListener('submit',async e=>{e.preventDefault();
+  const email=$('nEmail').value.trim(),password=$('nPw').value,m=$('newMsg');m.className='err';
+  if(password.length<8){m.textContent='Ton mot de passe doit faire au moins 8 caractères.';$('nPw').focus();return}
+  if(password!==$('nPw2').value){m.textContent='Les deux mots de passe ne sont pas identiques.';$('nPw2').focus();return}
+  if(!$('nOk').checked){m.textContent='Coche la case pour accepter les conditions.';return}
+  $('nBtn').disabled=true;m.className='';m.textContent='Création du compte…';
   const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
-  $('lNew').disabled=false;
-  if(error){$('loginMsg').className='err';$('loginMsg').textContent=/registered|exists/i.test(error.message)?'Un compte existe déjà avec cette adresse : connecte-toi.':'Le compte n’a pas pu être créé. Réessaie.';return}
-  if(!data.session){$('loginMsg').className='';$('loginMsg').textContent='Compte créé ! Ouvre le lien reçu par e-mail pour le confirmer, puis reviens te connecter.'}
+  $('nBtn').disabled=false;
+  if(error){m.className='err';m.textContent=/registered|exists/i.test(error.message)?'Un compte existe déjà avec cette adresse : connecte-toi.':/rate|seconds|too many/i.test(error.message)?'Trop d’essais d’affilée : réessaie dans quelques minutes.':/password/i.test(error.message)?'Ce mot de passe est trop simple : choisis-en un plus long.':'Le compte n’a pas pu être créé. Réessaie.';return}
+  if(data&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){m.className='err';m.textContent='Un compte existe déjà avec cette adresse : connecte-toi.';return}
+  if(!data.session){$('newFrm').reset();m.className='ok';m.innerHTML='<b>Presque fini !</b> Ouvre l’e-mail que HomeSoon vient d’envoyer à <b>'+esc(email)+'</b> et clique sur « Activer mon compte ». Pense à regarder dans les indésirables.'}
 });
 $('bOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
 
