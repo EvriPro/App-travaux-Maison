@@ -523,7 +523,7 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 .hlp>*{pointer-events:auto}body.hlpopen .aifab{visibility:hidden}.hlp[hidden]{display:none}
 .hlpm{width:84px;height:84px;flex:none}.hlpm svg{width:100%;height:100%}
 .hlpb{background:#23262d;color:#fff;border-radius:16px 16px 4px 16px;padding:12px 14px;font-size:14.5px;line-height:1.45;box-shadow:0 10px 30px #0003;margin-bottom:46px}
-.hlpb p{margin:0}.hlpb b{color:#fff}.hlpa{display:flex;justify-content:flex-end;gap:12px;margin-top:10px;align-items:center}
+.hlpb p{margin:0}.hlpn{display:block;color:#c9a063;font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}.hlpb b{color:#fff}.hlpa{display:flex;justify-content:flex-end;gap:12px;margin-top:10px;align-items:center}
 .hlpa .lk{background:none;border:0;color:#4ade80;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:0}
 #hlpOk{min-height:34px;padding:0 14px;border-radius:17px;border:0;background:#fff;color:#23262d;font:600 13px Inter,sans-serif;cursor:pointer}
 .hlp.in .hlpm{animation:mascIn .45s cubic-bezier(.3,1.5,.5,1) both}.hlp.in .hlpb{animation:bubIn .3s .18s ease-out both;transform-origin:100% 100%}
@@ -880,7 +880,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
         <li><b>Ma semaine</b> te dit quoi faire maintenant. Quand c’est fini : « C’est fait ». Pas le temps ? « Pas maintenant ». Il te manque quelque chose ? « C’est bloqué ».</li>
         <li><b>Les fournitures se notent dans la tâche</b> qui en a besoin. L’onglet <b>Budget</b> te dit quoi commander et avant quand ; passe-les en « Commandé » puis « Reçu », et note ce que tu as payé.</li>
         <li><b>Le planning se recalcule tout seul</b> : retard, absence, livraison en attente… la date de fin bouge, sans rien à refaire. Une semaine de congé ? « Une absence ? », dans Mes chantiers.</li>
-        <li><b>Une question, un imprévu ?</b> La bulle <b>✦</b> en bas à droite : l’assistant propose des changements, tu choisis ce que tu appliques.</li>
+        <li><b>Une question, un imprévu ?</b> <b>SoonAi</b>, le petit casque en bas à droite : il propose des changements, tu choisis ce que tu appliques.</li>
       </ol>
     </section>
     <p class="hint err full" id="gMsg"></p>
@@ -900,7 +900,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <div class="acts"><button type="button" id="dCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
-<div id="hlp" class="hlp" role="status" aria-live="polite" hidden><div class="hlpb"><p id="hlpT"></p><div class="hlpa"><button type="button" class="lk" id="hlpAi">Une autre question ?</button><button type="button" id="hlpOk">Compris</button></div></div><div class="hlpm" id="hlpM"></div></div>
+<div id="hlp" class="hlp" role="status" aria-live="polite" hidden><div class="hlpb"><b class="hlpn">SoonAi</b><p id="hlpT"></p><div class="hlpa"><button type="button" class="lk" id="hlpAi">Une autre question ?</button><button type="button" id="hlpOk">Compris</button></div></div><div class="hlpm" id="hlpM"></div></div>
 <dialog id="pkDlg" class="pkdlg" aria-labelledby="pkT"><div class="pkin"><h2 id="pkT"></h2><div class="pkl" id="pkL"></div><button type="button" class="pkx" onclick="this.closest('dialog').close()">Annuler</button></div></dialog>
 <dialog id="pDlg">
   <form id="pFrm" class="frm">
@@ -962,9 +962,9 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <div class="acts"><button value="no" id="cNo" style="margin-left:auto">Annuler</button><button value="ok" class="pri" id="cOk">Confirmer</button></div>
   </form>
 </dialog>
-<button type="button" class="aifab" id="aiBtn" data-only2="bord taches achats reglages" aria-label="Ouvrir l’assistant" title="Assistant"></button>
-<section id="aiDlg" class="aidlg" role="dialog" aria-label="Assistant" hidden>
-  <div class="aihd"><h2><span class="aimh" id="aiFace"></span>Assistant</h2><button type="button" class="x" id="aiClose" aria-label="Réduire">–</button></div>
+<button type="button" class="aifab" id="aiBtn" data-only2="bord taches achats reglages" aria-label="Parler à SoonAi" title="SoonAi"></button>
+<section id="aiDlg" class="aidlg" role="dialog" aria-label="SoonAi" hidden>
+  <div class="aihd"><h2><span class="aimh" id="aiFace"></span>SoonAi</h2><button type="button" class="x" id="aiClose" aria-label="Réduire">–</button></div>
   <p class="hint aiintro">Raconte ce qui se passe sur ton chantier ou pose une question. Rien n’est modifié tant que tu ne cliques pas sur « Appliquer ».</p>
   <div class="aiex" id="aiEx"><button type="button" data-aiex>On a pris du retard, qu’est-ce que je peux faire ?</button><button type="button" data-aiex>Qu’est-ce que j’oublie dans cette pièce ?</button><button type="button" data-aiex>Je ne serai pas là le week-end prochain</button><button type="button" data-aiex>Qu’est-ce que je dois commander cette semaine ?</button></div>
   <div class="ailog" id="aiLog" aria-live="polite"></div>
@@ -1529,7 +1529,7 @@ function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d
     return{why,exc:{du:o.du,au,qui:q,h},lbl:`Heures ${au===o.du?'le '+fmtD(o.du):'du '+fmtD(o.du)+' au '+fmtD(au)} : ${h} h par jour pour ${q||'tout le monde'}`}}}
   return null}
 function aiDraw(){const L=$('aiLog');$('aiFace').innerHTML=mascot(aiBusy?'reflechit':'content',false);
-  L.innerHTML=aiLog.map(m=>`<div class="aim ${m.r}">${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}</div>`).join('')+(aiBusy?'<div class="aim a busy">L’assistant réfléchit…</div>':'')
+  L.innerHTML=aiLog.map(m=>`<div class="aim ${m.r}">${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}</div>`).join('')+(aiBusy?'<div class="aim a busy">SoonAi réfléchit…</div>':'')
     +(aiProps.length?`<div class="aiprops"><p class="hint">Propositions : rien n’est changé tant que tu n’appliques pas.</p>${aiProps.map((p,i)=>`<label class="aip"><input type="checkbox" data-aip="${i}" ${p.on?'checked':''}><span><b>${esc(p.lbl)}</b>${p.why?`<small>${esc(p.why)}</small>`:''}</span></label>`).join('')}
       <div class="aiact"><button type="button" class="pri" id="aiApply">Appliquer (${aiProps.filter(p=>p.on).length})</button><button type="button" id="aiDrop">Ignorer</button></div></div>`:'');
   $('aiEx').hidden=aiLog.length>0;L.scrollTop=L.scrollHeight}
@@ -1541,12 +1541,12 @@ async function aiSend(msg){msg=msg.trim();if(!msg||aiBusy)return;aiLog.push({r:'
   try{const body={message:msg,historique:aiLog.slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t})),contexte:aiCtx()};
     const r=sb&&sb.functions?await sb.functions.invoke(ASSIST_FN,{body}):{error:{message:'indisponible'}};
     if(r.error){const s=r.error.context&&r.error.context.status;let d='';try{d=s?((await r.error.context.json()).error||''):''}catch(e){}console.error('assistant',s,r.error.message,d);
-      err=s===404||/indisponible/i.test(r.error.message||'')?'L’assistant n’est pas encore branché sur ce site (fonction introuvable).'
-        :!s?'L’assistant est injoignable : vérifie ta connexion, puis réessaie.'
-        :s===401?'L’assistant refuse la connexion : déconnecte-toi puis reconnecte-toi.'
-        :s===429?'L’assistant est très sollicité : réessaie dans quelques minutes.'
-        :'L’assistant n’est pas disponible pour l’instant. Réessaie dans un moment.'}
-    else res=r.data}catch(e){console.error(e);err='L’assistant n’a pas pu répondre. Vérifie ta connexion.'}
+      err=s===404||/indisponible/i.test(r.error.message||'')?'SoonAi n’est pas encore branché sur ce site.'
+        :!s?'SoonAi est injoignable : vérifie ta connexion, puis réessaie.'
+        :s===401?'SoonAi ne te reconnaît pas : déconnecte-toi puis reconnecte-toi.'
+        :s===429?'SoonAi est très sollicité : réessaie dans quelques minutes.'
+        :'SoonAi n’est pas disponible pour l’instant. Réessaie dans un moment.'}
+    else res=r.data}catch(e){console.error(e);err='SoonAi n’a pas pu répondre. Vérifie ta connexion.'}
   aiBusy=false;
   if(res){aiLog.push({r:'a',t:String(res.texte||'').slice(0,3000)||'Voici ce que je propose.'});
     const ps=(Array.isArray(res.propositions)?res.propositions:[]).slice(0,15).map(aiCheck).filter(Boolean);ps.forEach(p=>p.on=true);aiProps=ps;
@@ -1571,7 +1571,7 @@ async function aiApply(){const ps=aiProps.filter(p=>p.on);if(!ps.length)return;
     if(touched.size)await writeMany([...touched.keys()]);for(const t of made)await write(t.id,null,true);if(excs.length&&prevD)await save('reglages','dispo',prevD)};
   if(!okT||!okD){await back();return}
   aiLog.push({r:'a',t:`C’est appliqué : ${ps.length} changement${ps.length>1?'s':''}. Le planning est recalculé.`});aiDraw();
-  toast(`Assistant : ${ps.length} changement${ps.length>1?'s':''} appliqué${ps.length>1?'s':''}`,back)}
+  toast(`SoonAi : ${ps.length} changement${ps.length>1?'s':''} appliqué${ps.length>1?'s':''}`,back)}
 $('aiFrm').addEventListener('submit',e=>{e.preventDefault();aiSend($('aiIn').value)});
 $('aiIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSend($('aiIn').value)}});
 $('aiDlg').addEventListener('click',e=>{const b=e.target.closest('button,input[data-aip]');if(!b)return;
@@ -1729,7 +1729,7 @@ const HELP={
   four:'Note ici ce qu’il faut acheter pour cette tâche. Elle commencera quand tout sera livré, et ces fournitures vont aussi dans la liste d’achats et le budget.',
   duree:'Pas d’idée ? « Je ne sais pas » : je compte 2 h en attendant, et j’apprends ensuite de ce que vous faites vraiment.',
   travaux:'Les durées sont comptées pour un débutant, et les prix sont des moyennes indicatives. Tu pourras tout modifier, supprimer ou compléter ensuite.'};
-const INTRO={accueil:'Salut ! Ici, tu vois tous tes chantiers d’un coup d’œil, et tes Homies. Ouvre un chantier pour voir ce qu’il y a à faire.',
+const INTRO={accueil:'Salut, moi c’est SoonAi ! Je t’aide à mener tes travaux. Ici, tu vois tous tes chantiers d’un coup d’œil, et tes Homies. Ouvre un chantier pour voir ce qu’il y a à faire.',
   bord:'Ma semaine te dit quoi faire maintenant. Quand c’est fini, « C’est fait » : je recalcule tout le reste tout seul.',
   taches:'Chaque pièce a ses tâches, rangées dans l’ordre des travaux. Ouvre une pièce pour voir le détail, ou ajoute-en une.',
   achats:'Ici, ce qu’il faut acheter, avant quand le commander, et ce que ça coûte. Note ce que tu paies pour suivre ton budget.',

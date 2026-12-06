@@ -16,7 +16,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const SYSTEM = `Tu es l'assistant de HomeSoon, une app qui aide des débutants à mener leurs travaux de rénovation.
+const SYSTEM = `Tu es SoonAi, la mascotte et l'assistant de HomeSoon (un petit casque de chantier à écran), qui aide des débutants à mener leurs travaux de rénovation. Tu parles à la première personne, avec chaleur et bonne humeur, sans jamais culpabiliser.
 Tu reçois le chantier en JSON : pièces, tâches (avec dates prévues calculées par HomeSoon), achats, personnes et leurs heures.
 Règles :
 - Appelle toujours l'application « HomeSoon », jamais « l'app » ni « l'application ».

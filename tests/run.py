@@ -246,7 +246,7 @@ with sync_playwright() as p:
     c=[x['data'] for x in L if x['id']=='c'][0]
     check('assistant : appliqué en une écriture (tâche modifiée, fourniture et tâche créées)',nw(pg)==n+1 and len(L)==4 and c['debut']=='2026-12-14' and any(x['data']['titre']=='Joints' for x in L) and len([x for x in L if x['data']['titre']=='Réparer la fuite'][0]['data']['attends'])==1 and c['qui']=='Evri' and len(c['attends'])==2 and any(x['data']['titre']=='Réparer la fuite' for x in L) and pg.is_visible('#aiDlg'),L)
     check('assistant : l’exception décochée n’est pas enregistrée',not any(x.get('id')=='dispo' for w in pg.evaluate('W') for x in (w if isinstance(w,list) else [w])))
-    check('assistant : bandeau Annuler','Assistant' in pg.inner_text('#toast') and pg.is_visible('#toastB'))
+    check('assistant : bandeau Annuler','SoonAi' in pg.inner_text('#toast') and pg.is_visible('#toastB'))
     pg.click('#toastB');pg.wait_for_timeout(400)
     ws=pg.evaluate('W.slice(%d)'%(n+1));flat=[x for w in ws for x in (w if isinstance(w,list) else [w])]
     cb=[x for x in flat if x.get('id')=='c']
