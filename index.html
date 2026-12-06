@@ -339,8 +339,7 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 .frm .hint.err{color:var(--red)}
 </style>
 <section class="wrap" id="vProj" hidden>
-  <div class="ph"><div class="h3">Mes chantiers</div></div>
-  <p class="hint phint" id="pHint" hidden>Vos heures sont partagées entre les chantiers : celui de priorité 1 passe en premier, le suivant prend le temps qui reste (par exemple quand le premier attend une livraison).</p>
+  <div class="ph"><div class="h3">Mes chantiers <span id="prioH" hidden><button type="button" class="info" data-help="prio" aria-label="Explication">i</button></span></div></div>
   <div class="pgrid" id="pList"></div>
   <div class="hmcard" id="hHm"></div>
   <div class="hgrid" id="hGrid">
@@ -518,6 +517,25 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 .aiact{display:flex;gap:8px;justify-content:flex-end}.aiact button{height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:none}
 .aifrm{display:flex;gap:8px;align-items:flex-end}.aifrm textarea{flex:1;resize:none;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px}.aifrm .pri,.aiact .pri{height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
 .why.warn{color:var(--red)}
+.info{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.6px solid var(--yel);color:var(--yel);background:none;font:italic 700 13px Georgia,serif;cursor:pointer;vertical-align:middle;margin-left:4px;padding:0;flex:none;line-height:1}
+.info:hover{background:var(--yel);color:var(--onacc)}
+.hlp{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;align-items:flex-end;gap:6px;max-width:min(420px,calc(100vw - 24px));pointer-events:none}
+.hlp>*{pointer-events:auto}body.hlpopen .aifab{visibility:hidden}.hlp[hidden]{display:none}
+.hlpm{width:84px;height:84px;flex:none}.hlpm svg{width:100%;height:100%}
+.hlpb{background:#23262d;color:#fff;border-radius:16px 16px 4px 16px;padding:12px 14px;font-size:14.5px;line-height:1.45;box-shadow:0 10px 30px #0003;margin-bottom:46px}
+.hlpb p{margin:0}.hlpb b{color:#fff}.hlpa{display:flex;justify-content:flex-end;gap:12px;margin-top:10px;align-items:center}
+.hlpa .lk{background:none;border:0;color:#4ade80;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:0}
+#hlpOk{min-height:34px;padding:0 14px;border-radius:17px;border:0;background:#fff;color:#23262d;font:600 13px Inter,sans-serif;cursor:pointer}
+.hlp.in .hlpm{animation:mascIn .45s cubic-bezier(.3,1.5,.5,1) both}.hlp.in .hlpb{animation:bubIn .3s .18s ease-out both;transform-origin:100% 100%}
+@keyframes mascIn{from{transform:translateY(60px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes bubIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.masc .mface{animation:blink 5s infinite}@keyframes blink{0%,95%,100%{transform:none}97%{transform:scaleY(.15)}}.masc .mface{transform-origin:60px 88px}
+.masc .ms{stroke:#4ade80;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;fill:none}.masc .mf{fill:#4ade80}
+.aifab{background:none!important;box-shadow:none!important;padding:0;width:64px!important;height:64px!important}.aifab svg{width:100%;height:100%;filter:drop-shadow(0 4px 8px #0003)}
+.aimh{display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:8px}.aimh svg{width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){.hlp.in .hlpm,.hlp.in .hlpb,.masc .mface{animation:none}}
+@media(max-width:600px){.hlp{right:8px;bottom:calc(70px + env(safe-area-inset-bottom))}.hlpm{width:64px;height:64px}.hlpb{margin-bottom:34px}}
+
 .hmcard{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 16px;margin:18px 0 6px}
 .hmhd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.hmhd .h3{margin:0;border:0}.hmhd .h3 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
 .hmb{display:flex;gap:6px}.hmb button,.hmreg .acts button:not(.pri){min-height:38px;border:1px solid var(--line);border-radius:8px;background:none;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
@@ -655,21 +673,20 @@ label:has(>select.selx){position:relative}
 .regf .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--yel);color:var(--onacc);display:grid;place-items:center;font:600 16px Inter,sans-serif}
 </style>
 <section class="wrap" id="vReg" hidden>
-  <h2 class="h3" style="margin-top:0">Réglages du chantier</h2>
-  <p class="intro">Ce qu’on règle une fois au début, et qu’on revient changer quand ça bouge. Le tableau de bord et le planning s’en servent.</p>
-  <div class="regf hmreg"><h2><span class="num">1</span>Tes Homies et leurs heures</h2>
-    <p class="hint">Tes Homies et leurs heures valent pour <b>tous tes chantiers</b> : ils se règlent depuis Mes chantiers, ou d’ici.</p>
+  <h2 class="h3" style="margin-top:0">Réglages du chantier <button type="button" class="info" data-help="reglages" aria-label="Explication">i</button></h2>
+  <div class="regf hmreg"><h2><span class="num">1</span>Tes Homies et leurs heures <button type="button" class="info" data-help="homies" aria-label="Explication">i</button></h2>
+    <p class="hint">Communs à <b>tous tes chantiers</b> : ils se règlent aussi depuis Mes chantiers.</p>
     <div class="hmsum" id="rHm"></div>
     <div class="acts"><button type="button" data-absence>Une absence ?</button><button type="button" class="pri" data-homies>Régler tes Homies</button></div></div>
   <form id="sFrm" class="frm regf">
     <h2><span class="num">2</span>Le chantier</h2>
     <label class="full">Nom du chantier<input id="sNom" required maxlength="60"></label>
-    <fieldset class="full fs"><legend>L’argent</legend>
+    <fieldset class="full fs"><legend>L’argent <button type="button" class="info" data-help="argent" aria-label="Explication">i</button></legend>
     <label>Plafond à ne pas dépasser <small>(facultatif)</small><span class="qn"><input id="sPlaf" type="number" min="0" step="100" inputmode="decimal"> €</span></label>
     <label>Marge pour les imprévus<span class="qn"><input id="sMarge" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="10"> %</span></label>
     <label>Argent disponible maintenant <small>(facultatif)</small><span class="qn"><input id="sArg" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 5000"> €</span></label>
     <label>Rentrées par mois <small>(facultatif)</small><span class="qn"><input id="sRent" type="number" min="0" step="50" inputmode="decimal" placeholder="ex. 1500"> €</span></label>
-    <p class="hint full">Si tu remplis l’un des deux, le planning ne fait commander les fournitures et venir les artisans que quand l’argent est là (les rentrées arrivent le 1er du mois), et la date de fin en tient compte. Laisse vide pour ne pas en tenir compte.</p>
+    
     </fieldset>
     <label class="chk full"><input type="checkbox" id="sArch"> Chantier terminé (le ranger dans les archives)</label>
     <p class="hint" id="sHint"></p>
@@ -677,15 +694,15 @@ label:has(>select.selx){position:relative}
   </form>
   <details class="regav" id="regAv"><summary>Réglages avancés <small>Ordre et noms des pièces, étapes du chantier. Les valeurs proposées conviennent dans la plupart des cas.</small></summary>
   <form id="rFrm" class="frm regf">
-    <h2><span class="num">3</span>Les pièces</h2>
-    <p class="hint">Une pièce apparaît dès qu’une tâche y est rattachée (champ « Pièce » d’une tâche). Ici, tu peux la renommer et changer l’ordre avec les flèches : le planning suit cet ordre. Donner à une pièce le nom d’une autre les fusionne.</p>
+    <h2><span class="num">3</span>Les pièces <button type="button" class="info" data-help="pieces" aria-label="Explication">i</button></h2>
+    
     <div class="full rlist" id="rList"></div>
     <p class="hint" id="rMsg"></p>
     <div class="acts"><button type="button" id="rCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les pièces</button></div>
   </form>
   <form id="eFrm" class="frm regf">
-    <h2><span class="num">4</span>Les étapes du chantier</h2>
-    <p class="hint">Dans chaque pièce, les étapes se suivent dans cet ordre : une tâche commence après la fin des étapes du dessus. Chaque étape regroupe des types de travaux, que HomeSoon reconnaît dans le titre des tâches. Renomme, change l’ordre, ajoute une étape, ou range un type de travaux dans une autre étape.</p>
+    <h2><span class="num">4</span>Les étapes du chantier <button type="button" class="info" data-help="etapes" aria-label="Explication">i</button></h2>
+    
     <div class="elist" id="eList"></div>
     <div class="eorph" id="eOrph"></div>
     <p class="hint" id="eMsg"></p>
@@ -794,14 +811,13 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <input type="hidden" id="fCat">
     <details class="full aided" id="fAide" hidden><summary>Comment s’y prendre ? <small>conseils pour débutant</small></summary><div class="aide" id="fAideT"></div></details>
     <p class="hint full etph" id="fEtp"></p>
-    <div class="full four" id="fFour" data-for="t"><span class="flbl">Ce qu’il faut acheter pour la faire <small>(facultatif)</small></span>
+    <div class="full four" id="fFour" data-for="t"><span class="flbl">Ce qu’il faut acheter pour la faire <small>(facultatif)</small> <button type="button" class="info" data-help="four" aria-label="Explication">i</button></span>
       <div class="fourl" id="fFourL"></div>
       <input id="fFourIn" list="dlFour" autocomplete="off" placeholder="+ Ajouter une fourniture, ex. Carrelage 60×60 (Entrée)" aria-label="Ajouter une fourniture"><datalist id="dlFour"></datalist>
-      <small class="muted">La tâche commence quand tout est livré. Les fournitures vont aussi dans la liste d’achats et le budget.</small></div>
-    <fieldset class="full fs dur" data-for="t"><legend>Combien de temps ça va prendre ?</legend>
+</div>
+    <fieldset class="full fs dur" data-for="t"><legend>Combien de temps ça va prendre ? <button type="button" class="info" data-help="duree" aria-label="Explication">i</button></legend>
       <div class="pills durp full" id="fDurP" role="radiogroup" aria-label="Durée"><button type="button" data-dur="">Je ne sais pas</button><button type="button" data-dur="1">1 h</button><button type="button" data-dur="2">2 h</button><button type="button" data-dur="4">Une demi-journée</button><button type="button" data-dur="8">Une journée</button><button type="button" data-dur="16">2 jours</button></div>
       <div class="durx full"><span>ou plus précis :</span><label>au moins<span class="qn"><input id="fMin" type="number" min="0" step="0.5" inputmode="decimal" placeholder="3"> h</span></label><label>au plus<span class="qn"><input id="fMax" type="number" min="0" step="0.5" inputmode="decimal" placeholder="5"> h</span></label></div>
-      <p class="hint full">Pas d’idée ? « Je ne sais pas » : HomeSoon compte 2 h en attendant, et apprend ensuite de ce que vous faites.</p>
     </fieldset>
     <fieldset class="full fs" data-for="t"><legend>Quand ?</legend>
       <div class="pills full" id="fWhen" role="radiogroup" aria-label="Quand"><button type="button" data-when="">Dès que possible</button><button type="button" data-when="jour">Un jour précis</button><button type="button" data-when="avant">Pas avant une date</button></div>
@@ -873,18 +889,18 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 </dialog>
 <dialog id="hmDlg" class="hmdlg">
   <form id="dFrm" class="frm">
-    <h2>Tes Homies et leurs heures</h2>
-    <p class="hint">Tes <b>Homies</b>, ce sont les personnes qui travaillent sur tes chantiers, toi compris, avec les heures que chacun compte <b>vraiment</b> y passer, pour une semaine normale (pas tout son temps libre). <b>Ces heures valent pour tous tes chantiers</b> : HomeSoon les partage entre eux, le chantier le plus haut dans « Mes chantiers » d’abord. La semaine qui vient est planifiée avec ces heures ; au-delà, HomeSoon les ajuste selon ce que chacun fait réellement.</p>
+    <h2>Tes Homies et leurs heures <button type="button" class="info" data-help="homies" aria-label="Explication">i</button></h2>
     <div class="dps" id="dRows"></div>
     <button type="button" class="addr" id="dAddP">+ Un Homie</button>
-    <h3 id="dExcH">Absences et exceptions</h3>
-    <p class="hint">Vacances, week-end sans chantier, journée de congé posée pour le chantier… Pendant la période, ces heures remplacent la semaine normale : mets <b>0</b> pour une absence.</p>
+    <h3 id="dExcH">Absences et exceptions <button type="button" class="info" data-help="absences" aria-label="Explication">i</button></h3>
+    <p class="hint">Mets <b>0</b> pour une absence.</p>
     <div class="dtab"><table><thead><tr><th style="text-align:left">Du</th><th style="text-align:left">Au</th><th style="text-align:left">Homie</th><th>h / jour</th><th></th></tr></thead><tbody id="dExc"></tbody></table>
       <button type="button" class="addr" id="dAddE">+ Exception</button></div>
     <p class="hint" id="dMsg"></p>
     <div class="acts"><button type="button" id="dCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
+<div id="hlp" class="hlp" role="status" aria-live="polite" hidden><div class="hlpb"><p id="hlpT"></p><div class="hlpa"><button type="button" class="lk" id="hlpAi">Une autre question ?</button><button type="button" id="hlpOk">Compris</button></div></div><div class="hlpm" id="hlpM"></div></div>
 <dialog id="pkDlg" class="pkdlg" aria-labelledby="pkT"><div class="pkin"><h2 id="pkT"></h2><div class="pkl" id="pkL"></div><button type="button" class="pkx" onclick="this.closest('dialog').close()">Annuler</button></div></dialog>
 <dialog id="pDlg">
   <form id="pFrm" class="frm">
@@ -946,9 +962,9 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <div class="acts"><button value="no" id="cNo" style="margin-left:auto">Annuler</button><button value="ok" class="pri" id="cOk">Confirmer</button></div>
   </form>
 </dialog>
-<button type="button" class="aifab" id="aiBtn" data-only2="bord taches achats reglages" aria-label="Ouvrir l’assistant" title="Assistant">✦</button>
+<button type="button" class="aifab" id="aiBtn" data-only2="bord taches achats reglages" aria-label="Ouvrir l’assistant" title="Assistant"></button>
 <section id="aiDlg" class="aidlg" role="dialog" aria-label="Assistant" hidden>
-  <div class="aihd"><h2>✦ Assistant</h2><button type="button" class="x" id="aiClose" aria-label="Réduire">–</button></div>
+  <div class="aihd"><h2><span class="aimh" id="aiFace"></span>Assistant</h2><button type="button" class="x" id="aiClose" aria-label="Réduire">–</button></div>
   <p class="hint aiintro">Raconte ce qui se passe sur ton chantier ou pose une question. Rien n’est modifié tant que tu ne cliques pas sur « Appliquer ».</p>
   <div class="aiex" id="aiEx"><button type="button" data-aiex>On a pris du retard, qu’est-ce que je peux faire ?</button><button type="button" data-aiex>Qu’est-ce que j’oublie dans cette pièce ?</button><button type="button" data-aiex>Je ne serai pas là le week-end prochain</button><button type="button" data-aiex>Qu’est-ce que je dois commander cette semaine ?</button></div>
   <div class="ailog" id="aiLog" aria-live="polite"></div>
@@ -960,12 +976,11 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <div class="full"><p class="rmh">1. Quelle pièce ?</p><div class="rtg" id="rmTypes"></div></div>
     <div class="full rmmore" id="rmMore" hidden>
       <div class="rmrow"><label>Son nom<input id="rmNom" maxlength="40"></label><label>Surface au sol<span class="qn"><input id="rmS" type="number" min="1" step="1" inputmode="decimal"> m²</span></label></div>
-      <p class="rmh">2. Qu’est-ce que tu veux y faire ?</p>
+      <p class="rmh">2. Qu’est-ce que tu veux y faire ? <button type="button" class="info" data-help="travaux" aria-label="Explication">i</button></p>
       <p class="hint">Les cases habituelles pour cette pièce sont déjà cochées. Décoche ce qui ne te concerne pas, et dis ce que tu confies à un artisan.</p>
       <div class="rbs" id="rmBr"></div>
       <p class="rmsum" id="rmSum"></p>
       <div class="tplv" id="rmPrev"></div>
-      <p class="hint">Durées comptées pour un débutant, prix indicatifs moyens : tu pourras tout modifier, supprimer ou compléter ensuite.</p>
     </div>
     <div class="acts"><button type="button" id="rmCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Créer la pièce</button></div>
   </form>
@@ -1270,7 +1285,7 @@ function finOf(pl,list){let e='',far=false,bl=0;
   for(const t of list){const r=pl.res.get(t.id);if(!r)continue;if(r.st==='horizon')far=true;else if(r.st==='bloque'||r.st==='sansduree'||r.st==='nodispo')bl++;else if(r.end>e)e=r.end}
   return{e,far,bl}}
 
-function render(){
+function render(){if(started)introFor(view());
   pickCur();planMemo.clear();
   const v=view(),inP=v!=='accueil';
   if(started)LS.set('hs_dans',inP?'1':'0');
@@ -1513,7 +1528,7 @@ function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d
   case'exception_heures':{if(!isD(o.du))return null;const au=isD(o.au)&&o.au>=o.du?o.au:o.du,q=qui(o.qui);if(q===null||q==='art')return null;const h=Math.max(0,Math.min(24,num(o.h)));
     return{why,exc:{du:o.du,au,qui:q,h},lbl:`Heures ${au===o.du?'le '+fmtD(o.du):'du '+fmtD(o.du)+' au '+fmtD(au)} : ${h} h par jour pour ${q||'tout le monde'}`}}}
   return null}
-function aiDraw(){const L=$('aiLog');
+function aiDraw(){const L=$('aiLog');$('aiFace').innerHTML=mascot(aiBusy?'reflechit':'content',false);
   L.innerHTML=aiLog.map(m=>`<div class="aim ${m.r}">${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}</div>`).join('')+(aiBusy?'<div class="aim a busy">L’assistant réfléchit…</div>':'')
     +(aiProps.length?`<div class="aiprops"><p class="hint">Propositions : rien n’est changé tant que tu n’appliques pas.</p>${aiProps.map((p,i)=>`<label class="aip"><input type="checkbox" data-aip="${i}" ${p.on?'checked':''}><span><b>${esc(p.lbl)}</b>${p.why?`<small>${esc(p.why)}</small>`:''}</span></label>`).join('')}
       <div class="aiact"><button type="button" class="pri" id="aiApply">Appliquer (${aiProps.filter(p=>p.on).length})</button><button type="button" id="aiDrop">Ignorer</button></div></div>`:'');
@@ -1694,6 +1709,45 @@ function openHomies(o){if(!canWrite)return;openDispo();
   $('hmDlg').showModal();if(o&&o.exc)setTimeout(()=>{$('dExcH').scrollIntoView({block:'start'});const f=$('dExc').querySelector('tr:last-child input');if(f)f.focus()},60)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-homies],[data-absence]');if(!b)return;
   if(b.dataset.homies!==undefined)openHomies();else{const t=today();openHomies({exc:{du:t,au:t,qui:'',h:0},msg:'Choisis les dates et la personne. 0 h = absent ce jour-là.'})}});
+/* ---------- Mascotte : un casque de chantier à écran (laiton HomeSoon) ----------
+   Elle porte l'assistant (bulle en bas à droite) et les explications : un ⓘ à côté d'un titre ouvre sa bulle.
+   La première fois sur chaque écran, elle se présente toute seule, une seule fois (mémorisé dans ce navigateur). */
+const MFACE={content:'<path class="ms" d="M39 90q7-10 14 0M67 90q7-10 14 0M53 97q7 5 14 0"/>',
+  neutre:'<circle class="mf" cx="46" cy="87" r="4"/><circle class="mf" cx="74" cy="87" r="4"/><path class="ms" d="M54 98h12"/>',
+  reflechit:'<circle class="mf" cx="49" cy="84" r="4"/><circle class="mf" cx="77" cy="84" r="4"/><circle class="mf" cx="52" cy="98" r="2.2"/><circle class="mf" cx="60" cy="98" r="2.2"/><circle class="mf" cx="68" cy="98" r="2.2"/>',
+  inquiet:'<path class="ms" d="M40 85l11-4M80 85l-11-4M51 100q4.5-4 9 0q4.5 4 9 0"/><circle class="mf" cx="46" cy="91" r="3.5"/><circle class="mf" cx="74" cy="91" r="3.5"/>',
+  bravo:'<path class="mf" d="M46 81l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6zM74 81l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6zM51 95h18q0 9-9 9t-9-9z"/>'};
+const mascot=(e='content',ant=true)=>`<svg class="masc" viewBox="0 0 120 120" aria-hidden="true">${ant?'<path d="M91 36l9-20" stroke="#5b5f66" stroke-width="3.5" stroke-linecap="round"/><circle cx="101" cy="13" r="4.5" fill="#f59e0b"/>':''}<path d="M20 61C20 31 41 15 60 15s40 16 40 46z" fill="#a98144"/><path d="M55 15.4q5-.8 10 0V58H55z" fill="#c9a063"/><path d="M33 56q-2-18 9-30" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="10" y="56" width="100" height="12" rx="6" fill="#7d5f30"/><rect x="25" y="68" width="70" height="40" rx="15" fill="#23262d" stroke="#7d5f30" stroke-width="3"/><g class="mface">${MFACE[e]||MFACE.content}</g></svg>`;
+const HELP={
+  prio:'Tes Homies n’ont qu’un seul temps pour tous tes chantiers. Le chantier de priorité 1 passe en premier, le suivant prend le temps qui reste (par exemple quand le premier attend une livraison). Les flèches changent l’ordre.',
+  reglages:'Ici, ce qu’on règle une fois au début et qu’on revient changer quand ça bouge : le nom du chantier, l’argent, l’ordre des pièces, les étapes. Ma semaine et le planning s’en servent.',
+  homies:'Tes Homies, ce sont les personnes qui travaillent sur tes chantiers, toi compris. Compte les heures que chacun passera <b>vraiment</b> sur les travaux, pas tout son temps libre. Ces heures valent pour <b>tous tes chantiers</b> : je les partage, le plus prioritaire d’abord, et j’ajuste ensuite selon ce que vous faites réellement.',
+  absences:'Vacances, week-end sans chantier, journée posée pour le chantier… Pendant la période, ces heures remplacent la semaine normale. Mets <b>0</b> pour une absence.',
+  argent:'Si tu remplis l’argent disponible ou les rentrées, je ne fais commander les fournitures et venir les artisans que quand l’argent est là (les rentrées arrivent le 1er du mois), et la date de fin en tient compte. Laisse vide si ça ne te concerne pas.',
+  pieces:'Ici, tu renommes les pièces et tu changes leur ordre avec les flèches : le planning suit cet ordre. Donner à une pièce le nom d’une autre les fusionne.',
+  etapes:'Dans chaque pièce, les étapes se suivent dans cet ordre : une tâche commence après les étapes du dessus. Je reconnais l’étape d’une tâche dans son titre (« carrelage », « peinture »…). Tu peux renommer, réordonner, ajouter une étape ou y ranger un type de travaux.',
+  four:'Note ici ce qu’il faut acheter pour cette tâche. Elle commencera quand tout sera livré, et ces fournitures vont aussi dans la liste d’achats et le budget.',
+  duree:'Pas d’idée ? « Je ne sais pas » : je compte 2 h en attendant, et j’apprends ensuite de ce que vous faites vraiment.',
+  travaux:'Les durées sont comptées pour un débutant, et les prix sont des moyennes indicatives. Tu pourras tout modifier, supprimer ou compléter ensuite.'};
+const INTRO={accueil:'Salut ! Ici, tu vois tous tes chantiers d’un coup d’œil, et tes Homies. Ouvre un chantier pour voir ce qu’il y a à faire.',
+  bord:'Ma semaine te dit quoi faire maintenant. Quand c’est fini, « C’est fait » : je recalcule tout le reste tout seul.',
+  taches:'Chaque pièce a ses tâches, rangées dans l’ordre des travaux. Ouvre une pièce pour voir le détail, ou ajoute-en une.',
+  achats:'Ici, ce qu’il faut acheter, avant quand le commander, et ce que ça coûte. Note ce que tu paies pour suivre ton budget.',
+  reglages:'Ici, ce qui ne change pas souvent : le chantier, l’argent, l’ordre des pièces. Clique sur les ⓘ si tu as un doute.'};
+$('aiBtn').innerHTML=mascot('content');$('aiFace').innerHTML=mascot('content',false);
+let hlpTimer=0;
+function showHelp(html,o={}){const h=$('hlp'),host=document.querySelector('dialog[open]')||document.body;if(h.parentNode!==host)host.appendChild(h);
+  $('hlpM').innerHTML=mascot(o.expr||'content');$('hlpT').innerHTML=html;$('hlpAi').hidden=!canWrite||!!o.noai;
+  h.hidden=false;document.body.classList.add('hlpopen');h.classList.remove('in');void h.offsetWidth;h.classList.add('in');$('hlpOk').focus({preventScroll:true})}
+function hideHelp(){const h=$('hlp');if(h.hidden)return;document.body.classList.remove('hlpopen');h.classList.remove('in');h.hidden=true;document.body.appendChild(h)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(b){e.preventDefault();e.stopPropagation();showHelp(HELP[b.dataset.help]||'');return}
+  if(e.target.closest('#hlpOk')){hideHelp();return}
+  if(e.target.closest('#hlpAi')){hideHelp();for(const d of document.querySelectorAll('dialog[open]'))d.close();openAI();return}
+  if(!$('hlp').hidden&&!e.target.closest('#hlp'))hideHelp()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hlp').hidden){e.stopPropagation();e.preventDefault();hideHelp()}},true);
+function introFor(v){let off=false;try{off=!!localStorage.getItem('hs_intro_off')||!!localStorage.getItem('hs_intro_'+v)}catch(e){off=true}
+  if(off||!INTRO[v]||document.querySelector('dialog[open]'))return;clearTimeout(hlpTimer);
+  hlpTimer=setTimeout(()=>{if(view()!==v||document.querySelector('dialog[open]'))return;try{localStorage.setItem('hs_intro_'+v,'1')}catch(e){}showHelp(INTRO[v],{noai:v==='accueil'&&!projects.length})},700)}
 const alertMsg=m=>toast(m);
 
 /* ---------- Pièces ---------- */
@@ -1844,7 +1898,7 @@ function renderHome(pl){
       <div class="pcs"><span>Fin estimée <b>${esc(fin)}</b>${f.bl&&!p.archive?` <small>(hors ${f.bl} non planifiée${f.bl>1?'s':''})</small>`:''}</span></div>
       ${(()=>{const B=budgetOf(p.id);return`<div class="pcs"><span>Budget probable <b>${eur(B.prob)}</b>${pl2?` / ${eur(pl2)}`:''}</span>${pl2&&B.prob>pl2?`<span class="neg">dépassement ${eur(B.prob-pl2)}</span>`:''}</div>`})()}
       <button class="open" data-popen="${esc(p.id)}">Ouvrir</button></article>`};
-  $('pHint').hidden=act.length<2;
+  $('prioH').hidden=act.length<2;
   $('pList').innerHTML=act.map(card).join('')||(projects.length?`<p class="empty">Aucun chantier en cours. Crée-en un avec « + Nouveau chantier ».</p>`:`<div class="welcome"><h2>Bienvenue dans HomeSoon</h2>
       <p>Tu ne sais pas par où commencer tes travaux ? HomeSoon s’occupe de l’ordre et du calendrier. Trois étapes :</p>
       <ol><li><b>Crée ton chantier</b> (par exemple « Ma maison »).</li><li><b>Ajoute tes pièces</b> : pour une salle de bain, une cuisine…, HomeSoon propose la liste des tâches et des achats, dans le bon ordre.</li><li><b>Dis combien d’heures tu peux y passer</b> chaque semaine.</li></ol>

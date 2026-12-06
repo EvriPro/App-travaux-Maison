@@ -1,3 +1,4 @@
+try{localStorage.setItem('hs_intro_off','1')}catch(e){}
 const T=(id,piece,po,titre,cat,min,max,qui,ordre,extra)=>({collection:'tasks',id,data:{projet:'p1',piece,pieceOrdre:po,titre,cat,min,max,qui,ordre,fait:false,...(extra||{})}});
 const DATA=[
  {collection:'projets',id:'p1',data:{nom:'Maison',ordre:1,archive:false}},
