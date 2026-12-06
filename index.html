@@ -2711,7 +2711,7 @@ $('loginFrm').addEventListener('submit',async e=>{
 $('lLink').addEventListener('click',async()=>{
   const email=$('lEmail').value.trim();if(!email){showLogin('Saisis d’abord ton adresse e-mail.',true);$('lEmail').focus();return}
   $('lLink').disabled=true;$('loginMsg').className='';$('loginMsg').textContent='Envoi en cours…';
-  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname+(ENV==='test'?'?env=test':'')}});
   $('lLink').disabled=false;
   if(error)showLogin(authErr(error.message||''),true);
   else showLogin('C’est envoyé. Ouvre l’e-mail sur cet appareil et clique sur le lien.');
@@ -2752,7 +2752,7 @@ $('newFrm').addEventListener('submit',async e=>{e.preventDefault();
   if(password!==$('nPw2').value){m.textContent='Les deux mots de passe ne sont pas identiques.';$('nPw2').focus();return}
   if(!$('nOk').checked){m.textContent='Coche la case pour accepter les conditions.';return}
   $('nBtn').disabled=true;m.className='';m.textContent='Création du compte…';
-  const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+  const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname+(ENV==='test'?'?env=test':'')}});
   $('nBtn').disabled=false;
   if(error){m.className='err';m.textContent=/registered|exists/i.test(error.message)?'Un compte existe déjà avec cette adresse : connecte-toi.':/rate|seconds|too many/i.test(error.message)?'Trop d’essais d’affilée : réessaie dans quelques minutes.':/password/i.test(error.message)?'Ce mot de passe est trop simple : choisis-en un plus long.':'Le compte n’a pas pu être créé. Réessaie.';return}
   if(data&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){m.className='err';m.textContent='Un compte existe déjà avec cette adresse : connecte-toi.';return}
