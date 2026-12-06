@@ -62,14 +62,12 @@ Chaque concept a une seule pastille, la même sur tous les écrans, et un clic m
 | Achat | icône chariot, contour ambre en pointillés (vert une fois reçu) | ouvre la fiche de l'achat |
 | Personne | rond de sa couleur avec ses initiales | ouvre ses heures dans Réglages |
 | Tâche | pastille carrée | ouvre la fiche de la tâche |
-| Attend le budget | icône €, contour ambre plein sur fond ambre pâle | ouvre « Mon budget » dans Budget |
 
 Liens entre concepts :
 - un cadenas (fermé, ouvert) marque le lien « achat → tâche qu'il débloque » ;
 - dans une pièce, la tâche qui attend un achat de la même pièce est rangée sous lui, reliée par un trait ;
 - la fiche d'une tâche commence par son chemin (Chantier › Pièce), ce qu'elle attend, quand et par qui elle est prévue, ce qu'elle débloque ;
 - dans le planning, chaque barre porte sa pièce, chaque personne ses heures par semaine, et un chariot marque les jours de livraison.
-- un € en tête de barre marque, dans le planning, une tâche décalée par le budget mensuel.
 
 ## Étapes du chantier
 

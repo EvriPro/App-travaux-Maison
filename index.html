@@ -284,12 +284,12 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
     <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small id="kMargeL">Marge restante</small><b id="kMarge">–</b></div>
   </div>
   <div class="sortir" id="kSortir" hidden></div>
-  <details class="tbox" id="tBox">
-    <summary><span id="tIc"></span><span id="tSum">Étaler les dépenses selon mon budget</span> <small id="tFac">facultatif</small></summary>
-    <p class="tphr">Je peux mettre <input id="tMois" type="number" min="0" step="50" inputmode="decimal" placeholder="800" aria-label="Montant que je peux mettre dans les travaux chaque mois, en euros"> € par mois, et j’ai <input id="tCote" type="number" min="0" step="100" inputmode="decimal" placeholder="0" aria-label="Argent déjà de côté pour les travaux, en euros"> € de côté aujourd’hui.</p>
-    <p class="tres" id="tRes" hidden></p>
-    <p class="tnote">Pour tous tes chantiers. Le planning n’achète que ce que tu peux payer et étale le reste ; ce qui est déjà commandé passe en premier.</p>
-  </details>
+  <div class="h3">Mon rythme de dépense <small class="h3s">facultatif, pour tous tes chantiers : si tu le remplis, le planning n’achète que ce que tu peux payer et étale le reste</small></div>
+  <div class="bud">
+    <div class="kpi"><small>Je peux mettre par mois (€)</small><input id="tMois" type="number" min="0" step="50" inputmode="decimal" placeholder="ex. 800" aria-label="Montant que je peux mettre dans les travaux chaque mois, en euros"></div>
+    <div class="kpi"><small>Disponible aujourd’hui (€)</small><input id="tCote" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 3000" aria-label="Argent déjà disponible pour les travaux, en euros"></div>
+    <div class="kpi" id="tFinK" hidden><small>Tout payé vers</small><b id="tFin">–</b><small id="tFinS" class="ksub"></small></div>
+  </div>
   <div class="h3">Par pièce <small class="h3s">clique sur une pièce pour mettre ses prix à jour ; l’enveloppe sert tant que les prix ne sont pas connus</small></div>
   <div class="scroll"><table class="rooms"><thead><tr><th>Pièce</th><th title="Ce que tu comptes dépenser pour la pièce, si tu ne connais pas encore les prix">Enveloppe</th><th>Estimé</th><th>Payé</th><th>Reste à payer</th></tr></thead><tbody id="tRooms"></tbody><tfoot id="tFoot"></tfoot></table></div>
   <div class="h3">Liste d'achats</div>
@@ -650,16 +650,7 @@ details.more[open]{padding-bottom:12px}
 button.chp{cursor:pointer}button.chp:hover{border-color:var(--ink)}
 .chp small{color:var(--mute);font-size:12px}
 .chp.pc{background:var(--bg)}
-.chp.ac{border-style:dashed;border-color:var(--amb);color:var(--amb)}.chp.bud{border-color:var(--amb);color:var(--amb);background:color-mix(in srgb,var(--amb) 10%,var(--card))}
-.gb .gbe{display:inline-flex;vertical-align:-2px;margin-right:3px}.gb .gbe .svi{width:12px;height:12px}
-.tbox{margin:18px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 14px}
-.tbox summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:46px;font-weight:600;list-style:none}.tbox summary::-webkit-details-marker{display:none}
-.tbox summary::after{content:'›';margin-left:auto;color:var(--mute);font-size:20px;transition:transform .15s}.tbox[open] summary::after{transform:rotate(90deg)}
-.tbox summary small{font-weight:400;color:var(--mute)}@media(max-width:600px){.tbox summary small{display:none}}.tbox summary .svi{color:var(--amb)}
-.tbox .tphr{margin:2px 0 10px;line-height:2.6}.tbox .tphr input{width:6.5em;height:38px;margin:0 4px;font-weight:600;text-align:right}
-.tbox .tres{margin:0 0 10px;padding:10px 12px;border-radius:6px;background:var(--bg)}.tbox .tres b{white-space:nowrap}
-.tbox .tnote{margin:0 0 12px;font-size:13px;color:var(--mute)}
-.tbox.flash{animation:flash 1.2s}.chp.ac.recu{border-color:var(--ok);color:var(--ok)}
+.chp.ac{border-style:dashed;border-color:var(--amb);color:var(--amb)}.chp.ac.recu{border-color:var(--ok);color:var(--ok)}
 .chp.pe{padding-left:3px}.chp.pe .who{min-width:20px;height:20px;font-size:10px;padding:0 4px}
 .chp.mt{border-color:transparent;background:none;padding:0 4px;color:var(--mute)}
 .chp.tk{border-radius:6px}
@@ -946,7 +937,7 @@ const personOf=t=>{const q=norm(t.qui);return q?people().find(p=>norm(p.nom)===q
 /* Une couleur par personne, dans l'ordre des disponibilités (laiton, bleu ardoise, sauge, prune). */
 const PCOL=['#2f6db5','#8a3fa0','#0f7b7b','#c25a12'];
 const colOf=n=>{const i=people().findIndex(p=>norm(p.nom)===norm(n));return i<0?'#6b6b6b':PCOL[i%PCOL.length]};
-const IC={eur:'<path d="M12 4.3A4.6 4.6 0 1 0 12 11.7"/><path d="M2.5 7h6.5M2.5 9h6.5"/>',piece:'<path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/><path d="M6.5 13V9.5h3V13"/>',achat:'<path d="M1.5 2.5h2l1.6 7.5h7l1.4-5.5H4.3"/><circle cx="6" cy="13" r="1"/><circle cx="11.5" cy="13" r="1"/>',
+const IC={piece:'<path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/><path d="M6.5 13V9.5h3V13"/>',achat:'<path d="M1.5 2.5h2l1.6 7.5h7l1.4-5.5H4.3"/><circle cx="6" cy="13" r="1"/><circle cx="11.5" cy="13" r="1"/>',
   cal:'<rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/>',lock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
   unlock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/>',clock:'<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>',
   tool:'<path d="M10.5 2.5a3 3 0 0 0-2.8 4L2.5 11.7a1.3 1.3 0 0 0 1.8 1.8l5.2-5.2a3 3 0 0 0 4-2.8l-1.8 1.8-1.8-.4-.4-1.8z"/>'};
@@ -956,7 +947,6 @@ const chipP=n=>`<button type="button" class="chp pc" data-goroom="${esc(n)}" tit
 const achSt=a=>a.fait||a.sa==='recu'?'reçu':a.sa==='commande'?'commandé'+(a.liv?', livré le '+fmtJ(a.liv):''):'à commander';
 const chipA=(a,st)=>`<button type="button" class="chp ac${a.fait||a.sa==='recu'?' recu':''}" data-ed="${esc(a.id)}" title="Ouvrir l’achat">${ic('achat')}${esc(a.titre)}${st?` <small>· ${esc(achSt(a))}</small>`:''}</button>`;
 const chipW=n=>n==='Artisan'?`<span class="chp mt">${ic('tool')}un artisan</span>`:n?`<button type="button" class="chp pe" data-gopers="${esc(n)}" title="Voir les heures de ${esc(n)}">${badge(n)}${esc(n)}</button>`:'';
-const chipB=()=>`<button type="button" class="chp bud" data-gobud title="Attend le budget : voir mon rythme de dépense">${ic('eur')}attend le budget</button>`;
 const chipT=t=>`<button type="button" class="chp tk" data-ed="${esc(t.id)}" title="Ouvrir la tâche">${esc(t.titre)}</button>`;
 const badge=(n,s)=>`<span class="who${s?' s':''}" style="background:${colOf(n)}" title="${esc(n)}">${esc(String(n).slice(0,2))}</span>`;
 function capOf(p,day){let h=num(p.h[wd(day)]);for(const e of dsp().exc||[])if(e.du&&day>=e.du&&day<=(e.au||e.du)&&(!e.qui||norm(e.qui)===norm(p.nom)))h=num(e.h);return h}
@@ -998,13 +988,13 @@ function rythme(td){
    le temps libre va au suivant). plan(pid) renvoie ce planning commun (mémorisé jusqu'au prochain affichage).
    opt.prevu : calcul « si chacun tient 100 % de ses heures », pour comparer. */
 const planMemo=new Map();
-function plan(pid,opt){const k=opt&&opt.prevu?'p':opt&&opt.dispo?'d':opt&&opt.sansBud?'s':'n';if(!planMemo.has(k))planMemo.set(k,planCore(opt));return planMemo.get(k)}
+function plan(pid,opt){const k=opt&&opt.prevu?'p':opt&&opt.dispo?'d':'n';if(!planMemo.has(k))planMemo.set(k,planCore(opt));return planMemo.get(k)}
 const planAll=()=>plan();
 function planCore(opt){
   const pids=actives().map(p=>p.id);if(cur&&!pids.includes(cur))pids.push(cur); /* un projet terminé qu'on regarde : en dernier */
   const prio=new Map(pids.map((id,i)=>[id,i])),inP=t=>prio.has(t.projet),pr=t=>prio.get(t.projet);
   const td=today(),P=people(),cal=calib(),ry=opt&&opt.prevu?{r:1,ok:false,by:{}}:rythme(td);
-  const byId=new Map(all.map(t=>[t.id,t])),BG=opt&&(opt.dispo||opt.sansBud)?null:tresor();
+  const byId=new Map(all.map(t=>[t.id,t])),BG=opt&&opt.dispo?null:tresor();
   /* Les 7 prochains jours : les heures déclarées, entières. Au-delà : multipliées par le rythme réel de chacun. */
   const lim=addD(td,7),capP=(p,d)=>capOf(p,d)*(d<lim?1:(ry.by&&ry.by[p.nom]!==undefined?ry.by[p.nom]:ry.r));
   const cap=new Map(),capD=d=>{if(!cap.has(d)){const o={};for(const p of P)o[p.nom]=capP(p,d);cap.set(d,o)}return cap.get(d)};
@@ -1074,7 +1064,7 @@ function planCore(opt){
 function cmdAvant(a){if(a.fait||a.sa==='recu'||(a.sa==='commande'&&a.liv))return'';const pl=plan(null,{dispo:true});let s='';
   for(const t of all)if(!t.fait&&needs(t,a.id)){const r=pl.res.get(t.id);if(r&&r.start&&(!s||r.start<s))s=r.start}
   let c=s?addD(s,-delai(a)):'';const b=budDe(a);if(b&&b>c)c=b;return c}
-const cmdTxt=a=>{const c=cmdAvant(a),td=today();if(!c)return'';return c<=td?'à commander aujourd’hui':budDe(a)===c?'à commander à partir du '+fmtJ(c):'à commander avant le '+fmtJ(c)};
+const cmdTxt=a=>{const c=cmdAvant(a),td=today();if(!c)return'';return c<=td?'à commander aujourd’hui':budDe(a)===c?'à commander à partir du '+fmtJ(c)+' (budget)':'à commander avant le '+fmtJ(c)};
 const cmdUrg=a=>{const c=cmdAvant(a);return c&&c<=addD(today(),3)};
 /* ---------- Rythme de dépense (facultatif, pour tous les chantiers) ----------
    tres = {mois, cote, le, paye0} : ce qu'on peut mettre par mois, ce qui était disponible le jour « le »,
@@ -1440,7 +1430,7 @@ function listHTML(room){
   const gk=t=>t.cat==='Achat'?-2:etapeOf(t);
   const cmp=(a,b)=>(!!a.fait-!!b.fait)||num(a.ordre)-num(b.ordre);
   const four=a=>{const ok=a.fait||a.sa==='recu',st=ok?'reçu':a.sa==='commande'?(a.liv?'livré le '+fmtJ(a.liv):'commandé'):cmdTxt(a)||'à commander';
-    return`<button type="button" class="chp ac${ok?' recu':''}${!ok&&cmdUrg(a)?' urg':''}" data-ed="${esc(a.id)}" title="Ouvrir la fourniture">${ic('achat')}${esc(a.titre)} <small>· ${esc(st)}</small></button>${!ok&&budDe(a)?chipB():''}`};
+    return`<button type="button" class="chp ac${ok?' recu':''}${!ok&&cmdUrg(a)?' urg':''}" data-ed="${esc(a.id)}" title="Ouvrir la fourniture">${ic('achat')}${esc(a.titre)} <small>· ${esc(st)}</small></button>`};
   const line=t=>{const late=!t.fait&&t.date&&t.date<td,p=personOf(t),dur=durTxt(t);
     const fs=t.cat==='Achat'?[]:besoins(t).map(id=>all.find(x=>x.id===id)).filter(Boolean);
     const wait=fs.length?`<div class="fourl">${fs.map(four).join('')}${canWrite&&!t.fait?`<button type="button" class="addf" data-addf="${esc(t.id)}" title="Ajouter une fourniture à acheter pour cette tâche">+</button>`:''}</div>`:'';
@@ -1451,7 +1441,7 @@ function listHTML(room){
       <span></span>
       <button class="ck" data-ck="${esc(t.id)}" aria-pressed="${!!t.fait}" aria-label="${t.fait?'Marquer à faire':'Marquer fait'} : ${esc(t.titre)}" ${canWrite?'':'disabled'}><span></span></button>
       ${canWrite?`<span class="hdl" data-hdl="${esc(t.id)}" title="Glisser pour changer l’ordre (le planning suit cet ordre)" aria-hidden="true">⋮⋮</span>`:'<span></span>'}
-      <div class="lt"><div class="ltt">${t.cat==='Achat'?`<span class="ach">${ic('achat')}Achat</span>`:''}${ttl(t)}</div>${t.cat==='Achat'&&!t.fait?(()=>{const deb=all.filter(x=>!x.fait&&needs(x,t.id));return`<small class="lnkl">${t.sa==='commande'?'commandé'+(t.liv?', livré le '+esc(fmtJ(t.liv)):''):cmdTxt(t)||'à commander'}${t.sa||t.fait?'':budDe(t)?' '+chipB():''}${deb.length?` · nécessaire pour ${deb.map(x=>chipT(x)+(x.piece!==room?' '+chipP(x.piece):'')).join(' ')}`:''}</small>`})():''}${wait}</div>
+      <div class="lt"><div class="ltt">${t.cat==='Achat'?`<span class="ach">${ic('achat')}Achat</span>`:''}${ttl(t)}</div>${t.cat==='Achat'&&!t.fait?(()=>{const deb=all.filter(x=>!x.fait&&needs(x,t.id));return`<small class="lnkl">${t.sa==='commande'?'commandé'+(t.liv?', livré le '+esc(fmtJ(t.liv)):''):cmdTxt(t)||'à commander'}${deb.length?` · nécessaire pour ${deb.map(x=>chipT(x)+(x.piece!==room?' '+chipP(x.piece):'')).join(' ')}`:''}</small>`})():''}${wait}</div>
       <button type="button" class="lq" data-lq="${esc(t.id)}" ${canWrite?'':'disabled'} title="Changer qui s’en occupe">${qui}</button>
       ${dCell}
       <span class="ldt${late?' late':''}">${late?'en retard · ':''}${t.date&&!t.fait?esc(fmtD(t.date)):''}</span></div>`};
@@ -1678,7 +1668,7 @@ function weekHTML(pl,f,W){
   $('wBuy').hidden=!items.length;
   $('wBuy').innerHTML=`<div class="dh"><h2>Achats à prévoir</h2><span>la date limite tient compte du délai de livraison</span></div><ul class="buy">`+items.slice(0,6).map(({a,deb})=>`<li>
     <button type="button" class="sach ${a.sa||'todo'}" data-sacyc="${esc(a.id)}" ${canWrite?'':'disabled'} title="Changer le statut">${a.sa==='commande'?'Commandé':'À commander'}</button>
-    <span class="cps">${chipA(a)}${chipP(a.piece)}${a.sa==='commande'&&a.liv?`<span class="chp mt">${ic('cal')}livré le ${fmtJ(a.liv)}</span>`:`${a.sa==='commande'?`<span class="chp mt">${ic('cal')}date de livraison à noter (comptée vers le ${fmtJ(addD(td,delai(a)))})</span>`:`<span class="chp mt${cmdUrg(a)?' urg':''}">${ic('cal')}${cmdTxt(a)||'à commander'}${cmdAvant(a)?'':` : livraison comptée vers le ${fmtJ(addD(td,delai(a)))}`}</span>${budDe(a)?chipB():''}`}`}<span class="lnkl lock" style="flex-basis:100%">${ic('lock')}débloque ${deb.map(chipT).join('')}</span></span></li>`).join('')+'</ul>';
+    <span class="cps">${chipA(a)}${chipP(a.piece)}${a.sa==='commande'&&a.liv?`<span class="chp mt">${ic('cal')}livré le ${fmtJ(a.liv)}</span>`:`${a.sa==='commande'?`<span class="chp mt">${ic('cal')}date de livraison à noter (comptée vers le ${fmtJ(addD(td,delai(a)))})</span>`:`<span class="chp mt${cmdUrg(a)?' urg':''}">${ic('cal')}${cmdTxt(a)||'à commander'}${cmdAvant(a)?'':` : livraison comptée vers le ${fmtJ(addD(td,delai(a)))}`}</span>`}`}<span class="lnkl lock" style="flex-basis:100%">${ic('lock')}débloque ${deb.map(chipT).join('')}</span></span></li>`).join('')+'</ul>';
 }
 
 /* ---------- Planning façon Gantt ---------- */
@@ -1782,7 +1772,7 @@ function ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,gauge,capP}){
       const col=sg.done?'#9a978f':colOf(qi>=0?rowWho:([...sg.who.keys()][0]||''));
       const sub=[lv.includes('piece')?'':sg.t.piece,qi>=0?'':[...sg.who.entries()].map(([w,x])=>`${w.slice(0,2)} ${hh(x)}`).join(' · ')].filter(Boolean).join(' · ');
       const free=P.length>1&&!sg.done&&!personOf(sg.t)&&!sg.t.art; /* seul sur le projet : rien à attribuer */
-      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}${free?' free':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${free&&canWrite?` data-free="${esc(rowWho)}"`:''}${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${(()=>{const r=plan().res.get(sg.t.id);return r&&r.bud?'Attend le budget · ':''})()}${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sub?' · '+esc(sub):''}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · jour fixé':''}${free?` · personne n’est désigné, placée par l’app chez ${esc(rowWho)} — clique pour l’attribuer`:''}${sg.done||!canWrite?'':' — glisse pour déplacer (appui long sur téléphone)'}">${(()=>{const r=plan().res.get(sg.t.id);return r&&r.bud?`<span class="gbe">${ic('eur')}</span>`:''})()}${esc(sg.t.titre)}${lv.includes('piece')?'':`<span class="gbp"> · ${esc(sg.t.piece)}</span>`}</button>`}
+      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}${free?' free':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${free&&canWrite?` data-free="${esc(rowWho)}"`:''}${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sub?' · '+esc(sub):''}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · jour fixé':''}${free?` · personne n’est désigné, placée par l’app chez ${esc(rowWho)} — clique pour l’attribuer`:''}${sg.done||!canWrite?'':' — glisse pour déplacer (appui long sur téléphone)'}">${esc(sg.t.titre)}${lv.includes('piece')?'':`<span class="gbp"> · ${esc(sg.t.piece)}</span>`}</button>`}
     h+=`<div class="gsp" style="grid-row:${row+L-1};grid-column:2"></div>`;
     row+=L;
   }
@@ -1800,15 +1790,9 @@ function renderAchats(rs){
   $('tMois').disabled=$('tCote').disabled=!canWrite;
   if(document.activeElement!==$('tMois'))$('tMois').value=tresOn()?num(tres.mois):'';
   if(document.activeElement!==$('tCote'))$('tCote').value=tres&&(tresOn()||num(tres.cote))?Math.max(0,Math.round(dispoArgent(td))):'';
-  {const TB=tresor(),bx=$('tBox');$('tIc').innerHTML=ic('eur');
-    if(TB&&!bx.dataset.init){bx.open=true;bx.dataset.init='1'}
-    $('tSum').textContent=TB?`Mon budget : ${eur(TB.M)} par mois`:'Étaler les dépenses selon mon budget';$('tFac').hidden=!!TB;
-    $('tRes').hidden=!TB;
-    if(TB){const L=all.filter(t=>t.projet===cur),a=finOf(plan(),L),b0=finOf(plan(null,{sansBud:true}),L),n=[...TB.fd.values()].filter(f=>f.bind).length;
-      const mo=d=>new Date(d+'T12:00').toLocaleDateString('fr-BE',{month:'long',year:'numeric'});
-      const ecart=(x,y)=>{const j=Math.round((D(x)-D(y))/864e5);return j>=45?`+${Math.round(j/30.4)} mois`:j>=14?`+${Math.round(j/7)} semaines`:`+${j} jour${j>1?'s':''}`};
-      const fin=a.e&&b0.e&&a.e>b0.e?`Fin des travaux le <b>${fmtL(a.e)}</b> au lieu du ${fmtL(b0.e)} (${ecart(a.e,b0.e)}).`:a.e?`La date de fin ne change pas : <b>${fmtL(a.e)}</b>.`:'';
-      $('tRes').innerHTML=`Avec ce budget, tout est payé ${!TB.fin||TB.fin<=td?'<b>dès aujourd’hui</b>':`en <b>${mo(TB.fin)}</b>`}. ${fin}${n?` <span class="muted">${n} dépense${n>1?'s':''} attend${n>1?'ent':''} le budget.</span>`:''}`}}
+  {const TB=tresor();$('tFinK').hidden=!TB||!TB.fin;if(TB&&TB.fin){const n=[...TB.fd.values()].filter(f=>f.bind).length;
+    $('tFin').textContent=TB.fin<=td?'aujourd’hui':new Date(TB.fin+'T12:00').toLocaleDateString('fr-BE',{month:'long',year:'numeric'});
+    $('tFinS').textContent=n?`${n} dépense${n>1?'s':''} attend${n>1?'ent':''} le budget`:'rien n’attend le budget'}}
   $('kEst').textContent=eur(B.prob);$('kEstS').textContent=B.imp?`dont ${eur(B.imp)} d’imprévus (${B.marge} %)`:'';$('kPay').textContent=eur(paid);
   if(plafond){const m=plafond-B.prob;$('kMargeL').textContent=m>=0?'Marge sous le plafond':'Dépassement probable';$('kMarge').textContent=eur(Math.abs(m));$('kMarge').className=m>=0?'pos':'neg'}
   else{$('kMargeL').textContent='Reste à payer';$('kMarge').textContent=eur(aPayer);$('kMarge').className=''}
@@ -1834,7 +1818,7 @@ function renderAchats(rs){
       const sub=[st.g==='mag'?t.piece:(t.mag||''),!t.art&&!t.sa&&!t.fait?cmdTxt(t):'',!t.art&&t.sa==='commande'&&t.liv?(late?'livraison en retard ('+fmtD(t.liv)+')':'livraison prévue '+fmtD(t.liv)):''].filter(Boolean);
       const px=num(t.pp)?`${num(t.pe)&&num(t.pe)!==num(t.pp)?`<s>${eur(num(t.pe))}</s> `:''}<b>${eur(num(t.pp))}</b><br><small>payé</small>`:num(t.pe)?`≈ ${eur(num(t.pe))}<br><small>estimé</small>`:'<small>pas de prix</small>';
       const deb=tasks.filter(x=>!x.fait&&needs(x,t.id));
-      return`<div class="it row"><div>${t.art?`<span class="ach art">${ic('tool')}Artisan</span> `:''}${ttl(t)}<div class="meta">${st.g==='mag'?chipP(t.piece):''}${sub.slice(st.g==='mag'?1:0).map((x,i)=>`<span class="${late&&x.startsWith('livraison en retard')?'late':''}">${esc(x)}</span>`).join('')}${budDe(t)?(t.art?`<span>passe à partir du ${esc(fmtJ(budDe(t)))}</span>`:'')+chipB():''}</div>${deb.length&&!t.fait&&t.sa!=='recu'?`<div class="lnkl lock">${ic('lock')}débloque ${deb.map(chipT).join('')}</div>`:''}</div><div class="px">${px}</div>`+
+      return`<div class="it row"><div>${t.art?`<span class="ach art">${ic('tool')}Artisan</span> `:''}${ttl(t)}<div class="meta">${st.g==='mag'?chipP(t.piece):''}${sub.slice(st.g==='mag'?1:0).map((x,i)=>`<span class="${late&&x.startsWith('livraison en retard')?'late':''}">${esc(x)}</span>`).join('')}</div>${deb.length&&!t.fait&&t.sa!=='recu'?`<div class="lnkl lock">${ic('lock')}débloque ${deb.map(chipT).join('')}</div>`:''}</div><div class="px">${px}</div>`+
       (t.art?`<div class="meta">${t.fait?'travail fait':'travail à faire'}</div>`:canWrite?`<div class="st3" role="group" aria-label="Statut de ${esc(t.titre)}">${Object.entries(ST).map(([v,l])=>`<button data-sa="${v}" data-v="${v}" data-id="${esc(t.id)}" aria-pressed="${(t.sa||'')===v}">${l}</button>`).join('')}</div>`:`<div class="meta">${ST[t.sa||'']}</div>`)+`</div>`}).join('')+`</div>`}).join('')||`<p class="empty">${items.length?'Aucun achat ne correspond.':'Aucun achat pour l’instant. Clique sur « + Nouvel achat » en haut pour noter le premier.'}</p>`;
 }
 
@@ -1930,8 +1914,6 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.newtask!==undefined)openDlg(null);
   else if(b.dataset.allal!==undefined){alAll=true;render()}
   else if(b.dataset.goroom!==undefined){pieceOpen=b.dataset.goroom;if(location.hash==='#taches'){render();scrollTo(0,0)}else location.hash='#taches'}
-  else if(b.dataset.gobud!==undefined){const go=()=>{const x=$('tBox');x.open=true;x.scrollIntoView({block:'center',behavior:'smooth'});x.classList.remove('flash');void x.offsetWidth;x.classList.add('flash')};
-    if(location.hash!=='#achats'){location.hash='#achats';setTimeout(go,120)}else go()}
   else if(b.dataset.gopers!==undefined){const n=b.dataset.gopers;if(!canWrite)return;if(location.hash!=='#reglages')location.hash='#reglages';
     setTimeout(()=>{goTo('dFrm');const i=[...document.querySelectorAll('[data-pn]')].find(x=>norm(x.value)===norm(n));if(i){i.focus({preventScroll:true});const tr=i.closest('tr');tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}},80)}
   else if(b.dataset.day!==undefined){selD=b.dataset.day===selD?'':b.dataset.day;render();if(selD)goTo('dSec')}
@@ -2064,9 +2046,9 @@ function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=
   else if(t.cat==='Achat'){L.push(`<div class="lnkl">${ic('cal')}${esc(achSt(t).replace(/^./,c=>c.toUpperCase()))}</div>`)}
   else{const r=plan(t.projet||cur).res.get(t.id);
     if(r&&r.start){const who=[...new Set(r.parts.map(x=>x.who))];L.push(`<div class="lnkl">${ic('cal')}Prévue ${r.start===r.end?'le '+fmtJ(r.start):'du '+fmtJ(r.start)+' au '+fmtJ(r.end)}${who.map(chipW).join('')}</div>`)}
-    if(r&&r.suppose)L.push(`<div class="lnkl lock">${ic('achat')}${r.achat.sa==='commande'?'Date de livraison inconnue':'Achat pas encore commandé'} : le planning compte une livraison vers le ${fmtJ(r.liv)} (délai de ${delai(r.achat)} jours)${r.bud?`, commandé à partir du ${fmtJ(r.bud)} ${chipB()}`:''}.</div>`)
+    if(r&&r.suppose)L.push(`<div class="lnkl lock">${ic('achat')}${r.achat.sa==='commande'?'Date de livraison inconnue':'Achat pas encore commandé'} : le planning compte une livraison vers le ${fmtJ(r.liv)} (délai de ${delai(r.achat)} jours)${r.bud?`, commandé à partir du ${fmtJ(r.bud)}, quand ton budget mensuel le permet`:''}.</div>`)
     else if(r&&r.st==='nodispo')L.push(`<div class="lnkl">${ic('cal')}Pas encore dans le planning : personne n’a d’heures dans ce chantier.</div>`)
-    if(r&&t.art&&r.bud)L.push(`<div class="lnkl lock">${ic('clock')}L’artisan passe à partir du ${fmtJ(r.bud)} ${chipB()}</div>`)}
+    if(r&&t.art&&r.bud)L.push(`<div class="lnkl lock">${ic('clock')}L’artisan passe à partir du ${fmtJ(r.bud)}, quand ton budget mensuel permet de le payer.</div>`)}
   const deb=t.cat==='Achat'?all.filter(x=>!x.fait&&needs(x,t.id)):[];
   if(deb.length)L.push(`<div class="lnkl">${ic('unlock')}Nécessaire pour ${deb.map(chipT).join('')}</div>`);
   return L.join('')}
