@@ -499,6 +499,17 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .fin{font-size:30px;font-weight:700;margin:10px 0 6px;letter-spacing:-.01em}
 .muted{color:var(--mute);font-size:14px;margin:4px 0}
 .moved{background:var(--ambbg);border:1px solid var(--amb);border-radius:8px;padding:12px 14px;margin:8px 0}.moved p{margin:0 0 10px;font-size:15px}
+.goal{display:flex;align-items:center;gap:22px;margin:12px 0 16px}
+.ring{position:relative;width:112px;height:112px;flex:none;display:grid;place-items:center;align-content:center;text-align:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:9}.ring .rt{stroke:var(--line)}.ring .rv{stroke:var(--ok);stroke-linecap:round;transition:stroke-dasharray .6s}
+.ring b{position:relative;font-size:28px;line-height:1;font-weight:700}.ring b small{font-size:15px;font-weight:600;margin-left:1px}.ring span{position:relative;font-size:12px;color:var(--mute)}
+.gd .glab{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:600}.gd .fin{margin:2px 0}.gd .cd{display:inline-block;background:var(--tday);color:var(--yel2);border:1px solid color-mix(in srgb,var(--yel) 30%,transparent);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.gkpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gkpi{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);min-width:0}
+a.gkpi:hover{background:var(--hov)}.gkpi .kl{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:600}.gkpi b{font-size:20px;font-weight:700;white-space:nowrap}.gkpi .ks{font-size:13px;color:var(--mute)}
+.gkpi .kbar{display:block;height:5px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.gkpi .kbar i{display:block;height:100%;background:var(--yel);border-radius:9px}
+.gkpi.bad{border-color:var(--red)}.gkpi.bad b{color:var(--red)}
+@media(max-width:600px){.gkpis{gap:6px}.gkpi{padding:10px 8px}.gkpi .kl{font-size:10.5px;letter-spacing:.03em}.gkpi b{font-size:17px}.gkpi .ks{font-size:12px}.ring{width:96px;height:96px}.goal{gap:16px}}
 .budl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .budl:hover b{text-decoration:underline}.budl .over{color:var(--red);font-weight:600;font-size:14px}
 .buy{list-style:none;margin:6px 0 0;padding:0}.buy li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -2052,21 +2063,37 @@ function weekHTML(pl,f,W){
   const ry=pl.ry,fp=finOf(plan(cur,{prevu:true}),W.filter(t=>!t.fait)),late=ry.ok&&ry.r<.95&&fp.e&&f.e&&f.e>fp.e,fast=ry.ok&&ry.r>1.05;
   const ok=LS.get('hs_ryok_'+cur)===f.e;
   const ach=tasks.filter(isAchat),B=budgetOf(cur),bud=B.prob,paid=B.paid,plaf=num((curProj()||{}).plafond),so=aSortir(cur).reduce((s,x)=>s+x.amt,0);
-  $('wFin').innerHTML=`<div class="dh"><h2>Fin des travaux</h2></div>
-    <p class="fin">${f.far?'dans plus de 2 ans':f.e?fmtJ(f.e):W.some(t=>!t.fait)?'à estimer':'terminé'}</p>
-    ${f.e?(()=>{const rem=W.filter(t=>!t.fait&&!t.art),hR=rem.reduce((s,t)=>{const r=pl.res.get(t.id);return s+(r&&r.st!=='bloque'&&r.st!=='nodispo'?r.h:0)},0),nP=new Set(rem.map(t=>t.piece)).size;
-      let wk=0;for(let i=0;i<7;i++)for(const p of people())wk+=capOf(p,addD(td,i));const np=people().filter(p=>p.h.some(x=>num(x)>0)).length;
-      return wk?`<p class="why">${ic('clock')}<span>Pourquoi cette date : environ ${hh(hR)} de travail dans ${nP} pièce${nP>1?'s':''}, à raison de ${hh(wk)} par semaine${np===2?' à vous deux':np>2?' à '+np:''}${(()=>{const o=actives().filter(p=>p.id!==cur&&all.some(t=>t.projet===p.id&&!t.fait&&t.cat!=='Achat'));return o.length?`, partagées avec ${o.map(p=>'« '+esc(p.nom)+' »').join(', ')}`:''})()}${ry.ok&&Math.abs(ry.r-1)>.05?` (vous en faites ${Math.round(ry.r*100)} % en ce moment)`:''}.</span></p>`:''})():''}
-    ${(()=>{const F=fonds(),p=curProj();if(!F||!argentOn(p)||!f.e)return'';const b=finOf(F.base,W.filter(t=>!t.fait)).e,j=b&&f.e>b?Math.round((new Date(f.e)-new Date(b))/864e5):0,m=(F.by[cur]||{}).manque;
-      return(j>=4?`<p class="why">${ic('clock')}<span>Dont environ ${j>=14?Math.round(j/7)+' semaines':j+' jours'} à attendre l’argent pour les commandes${num(p.rentree)?` (${eur(num(p.rentree))} par mois)`:''}.</span></p>`:'')
-        +(m?`<p class="why warn">${ic('achat')}<span>Il manque environ ${eur(m)} pour financer tout le chantier : les achats concernés sont marqués « pas encore financé ».</span></p>`:'')})()}
+  /* L'objectif : la date de fin en grand, et trois chiffres qui motivent. Les explications passent dans le ⓘ. */
+  const why=[];
+  if(f.e){const rem=W.filter(t=>!t.fait&&!t.art),hR=rem.reduce((s,t)=>{const r=pl.res.get(t.id);return s+(r&&r.st!=='bloque'&&r.st!=='nodispo'?r.h:0)},0),nP=new Set(rem.map(t=>t.piece)).size;
+    let wk=0;for(let i=0;i<7;i++)for(const p of people())wk+=capOf(p,addD(td,i));const np=people().filter(p=>p.h.some(x=>num(x)>0)).length;
+    if(wk)why.push(`Il reste environ <b>${hh(hR)}</b> de travail dans ${nP} pièce${nP>1?'s':''}, à raison de <b>${hh(wk)} par semaine</b>${np===2?' à vous deux':np>2?' à '+np:''}${(()=>{const o=actives().filter(p=>p.id!==cur&&all.some(t=>t.projet===p.id&&!t.fait&&t.cat!=='Achat'));return o.length?`, partagées avec ${o.map(p=>'« '+esc(p.nom)+' »').join(', ')}`:''})()}${ry.ok&&Math.abs(ry.r-1)>.05?` (vous en faites ${Math.round(ry.r*100)} % en ce moment)`:''}.`)}
+  const argW=(()=>{const F=fonds(),p=curProj();if(!F||!argentOn(p)||!f.e)return{};const b=finOf(F.base,W.filter(t=>!t.fait)).e,j=b&&f.e>b?Math.round((new Date(f.e)-new Date(b))/864e5):0;return{j,m:(F.by[cur]||{}).manque,r:num(p.rentree)}})();
+  if(argW.j>=4)why.push(`Dont environ ${argW.j>=14?Math.round(argW.j/7)+' semaines':argW.j+' jours'} à attendre l’argent pour les commandes${argW.r?` (${eur(argW.r)} par mois)`:''}.`);
+  why.push('La date se recalcule toute seule chaque fois que tu coches une tâche, que tu repousses quelque chose ou qu’une livraison change.');
+  HELP.fin=why.join('<br><br>');
+  const wt=W.filter(t=>!isAchat(t)),hTot=wt.reduce((a,t)=>a+(mid(t)||2),0),hDone=wt.filter(t=>t.fait).reduce((a,t)=>a+(mid(t)||2),0),pct=hTot?Math.round(hDone/hTot*100):0;
+  let wk7=0;for(let i=0;i<7;i++)for(const p of people())wk7+=capOf(p,addD(td,i));
+  const jours=f.e?Math.round((new Date(f.e)-new Date(td))/864e5):null;
+  const cd=jours==null?'':jours<=0?'c’est pour bientôt !':jours<14?`dans ${jours} jour${jours>1?'s':''}`:jours<90?`dans ${Math.round(jours/7)} semaines`:`dans ${Math.round(jours/30.4)} mois`;
+  const C=2*Math.PI*42,bp=bud?Math.min(100,Math.round(paid/bud*100)):0,over=plaf&&bud>plaf;
+  $('wFin').innerHTML=`<div class="dh"><h2>Objectif <button type="button" class="info" data-help="fin" aria-label="Pourquoi cette date ?">i</button></h2></div>
+    <div class="goal">
+      <div class="ring" role="img" aria-label="${pct} % du travail fait"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="rt"/><circle cx="50" cy="50" r="42" class="rv" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${pct}<small>%</small></b><span>fait</span></div>
+      <div class="gd"><span class="glab">Fin des travaux</span><p class="fin">${f.far?'dans plus de 2 ans':f.e?fmtJ(f.e):W.some(t=>!t.fait)?'à estimer':'terminé 🎉'}</p>${cd?`<span class="cd">${cd}</span>`:''}</div>
+    </div>
+    <div class="gkpis">
+      <a class="gkpi" href="#taches"><span class="kl">Travail</span><b>${hh(hDone)}</b><span class="ks">sur ${hh(hTot)}</span></a>
+      <a class="gkpi${over?' bad':''}" href="#achats"><span class="kl">Budget</span><b>${bud?eur(paid):'—'}</b><span class="ks">${bud?`payés sur ${eur(bud)}`:'pas encore de prix'}</span>${bud?`<i class="kbar"><i style="width:${bp}%"></i></i>`:''}</a>
+      <div class="gkpi"><span class="kl">7 jours</span><b>${hh(wk7)}</b><span class="ks">prévues</span></div>
+    </div>
+    ${over?`<p class="why warn">${ic('achat')}<span>Le budget probable dépasse ton plafond de ${eur(bud-plaf)}.</span></p>`:''}
+    ${argW.m?`<p class="why warn">${ic('achat')}<span>Il manque environ ${eur(argW.m)} pour financer tout le chantier : les achats concernés sont marqués « pas encore financé ».</span></p>`:''}
     ${late&&!ok?`<div class="moved"><p><b>La date a reculé.</b> Si vous teniez toutes vos heures, ce serait le ${fmtJ(fp.e)}. Ces dernières semaines, vous en avez fait ${Math.round(ry.r*100)} % : HomeSoon en tient compte pour la suite. Pas de panique, c’est fait pour ça.</p>
       <div class="nxb"><button type="button" data-ryok="${esc(f.e)}">D’accord</button>${canWrite?'<button type="button" data-rattrape>Je rattrape : ajouter des heures</button>':''}</div></div>`
       :fast?`<p class="muted">Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p>`
       :''}
-    ${LS.get('hs_etp')||!tasks.some(t=>t.fait)?'':`<div class="moved"><p><b>Nouveau : les étapes du chantier.</b> Dans chaque pièce, HomeSoon enchaîne démolition → plomberie et électricité → murs → sols → carrelage → menuiserie → peinture → finitions. Une tâche commence après les étapes d’avant, et la date de fin en tient compte.</p><div class="nxb"><button type="button" data-etpok>Compris</button></div></div>`}
-
-    <a class="budl" href="#achats"><span>Budget</span>${bud?`<b>${eur(paid)} payés</b><span class="muted">sur ${eur(bud)} probables${plaf?` · plafond ${eur(plaf)}`:''}</span>${plaf&&bud>plaf?`<span class="over">dépassement ${eur(bud-plaf)}</span>`:''}${so?`<span class="muted">· environ ${eur(so)} à dépenser d’ici 30 jours</span>`:''}`:'<span class="muted">pas encore de prix saisi →</span>'}</a>`;
+    ${LS.get('hs_etp')||!tasks.some(t=>t.fait)?'':`<div class="moved"><p><b>Nouveau : les étapes du chantier.</b> Dans chaque pièce, HomeSoon enchaîne démolition → plomberie et électricité → murs → sols → carrelage → menuiserie → peinture → finitions. Une tâche commence après les étapes d’avant, et la date de fin en tient compte.</p><div class="nxb"><button type="button" data-etpok>Compris</button></div></div>`}`;
   /* Où en sont les pièces : une barre par pièce, cliquable */
   {const rs=rooms().map(x=>{const w=x.list.filter(t=>t.cat!=='Achat'),dn=w.filter(t=>t.fait),rem=w.filter(t=>!t.fait);
       const tot=w.reduce((a,t)=>a+(mid(t)||2),0),d=dn.reduce((a,t)=>a+(mid(t)||2),0),f=finOf(pl,rem);return{n:x.n,w,rem,p:tot?Math.round(d/tot*100):0,e:f.e}}).filter(x=>x.w.length);
