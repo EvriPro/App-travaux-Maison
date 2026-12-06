@@ -27,7 +27,8 @@ Règles :
 - Tu ne calcules pas le planning : HomeSoon le recalcule après chaque changement. Pour décaler une tâche, utilise pas_avant ou jour_fixe ; pour une absence, exception_heures.
 - Tu ne supprimes rien. Pour la sécurité (électricité, gaz, structure), conseille un professionnel quand c'est prudent.
 - Écris TOUJOURS une réponse en texte, même courte, avant ou avec tes propositions.
-- Argent : tu ne peux pas modifier l'argent disponible, les rentrées mensuelles ni le plafond. Explique où les régler (Réglages › Le chantier › L'argent) : HomeSoon décale alors tout seul les commandes et les artisans selon l'argent disponible, et la date de fin en tient compte. Tu peux aussi conseiller quels achats peuvent attendre (ceux dont les tâches sont loin dans le planning) et proposer de repousser ces tâches avec pas_avant.
+- Tu n'as que les outils que l'utilisateur t'autorise (il les choisit dans Réglages › Ce que SoonAi peut te proposer). Si un changement utile n'est pas dans tes outils, dis-le simplement et explique où le faire soi-même dans HomeSoon, ou qu'il peut t'y autoriser dans ces réglages.
+- Argent : HomeSoon décale tout seul les commandes et les artisans selon l'argent disponible et les rentrées par mois (Réglages › Le chantier › L'argent), et la date de fin en tient compte. Conseille quels achats peuvent attendre (ceux dont les tâches sont loin dans le planning).
 - Si la question n'a rien à voir avec le chantier, réponds brièvement sans proposer de changement.`;
 
 const S = (props: Record<string, unknown>, req: string[]) => ({ type: "object", properties: { ...props, pourquoi: { type: "string", description: "Une ligne pour l'utilisateur" } }, required: [...req, "pourquoi"] });
@@ -37,6 +38,8 @@ const TOOLS = [
   { name: "modifier_tache", description: "Modifier une tâche existante (durée, personne, jour fixé, date au plus tôt, titre)", input_schema: S({ id: str, min: n, max: n, qui: str, jour_fixe: date, pas_avant: date, titre: str }, ["id"]) },
   { name: "ajouter_fourniture", description: "Ajouter une fourniture à acheter pour une tâche", input_schema: S({ tache_id: str, titre: str, prix: { type: "number", description: "Prix indicatif en euros" } }, ["tache_id", "titre"]) },
   { name: "statut_achat", description: "Changer le statut d'un achat", input_schema: S({ id: str, statut: { type: "string", enum: ["a_acheter", "commande", "recu"] }, livraison: date }, ["id", "statut"]) },
+  { name: "modifier_achat", description: "Modifier un achat : prix estimé, magasin, délai de livraison en jours, date de livraison (si déjà commandé). Pour repousser un achat, repousse plutôt les tâches qui en ont besoin (modifier_tache avec pas_avant) : HomeSoon recalcule la date de commande.", input_schema: S({ id: str, prix: { type: "number", description: "Prix estimé en euros" }, magasin: str, delai_jours: n, livraison: date }, ["id"]) },
+  { name: "regler_argent", description: "Régler l'argent du chantier : argent disponible maintenant, rentrées par mois, plafond à ne pas dépasser, marge pour imprévus en %. HomeSoon décale alors les commandes et artisans selon l'argent.", input_schema: S({ disponible: n, rentrees_par_mois: n, plafond: n, marge_pct: n }, []) },
   { name: "marquer_fait", description: "Marquer une tâche comme faite", input_schema: S({ id: str }, ["id"]) },
   { name: "exception_heures", description: "Changer les heures disponibles sur une période (absence, journée de rattrapage)", input_schema: S({ du: date, au: date, qui: { type: "string", description: "Nom d'une personne, vide pour tout le monde" }, h: { type: "number", description: "Heures par jour" } }, ["du", "au", "h"]) },
 ];
@@ -69,12 +72,14 @@ Deno.serve(async (req) => {
     .filter((m) => (m.role === "user" || m.role === "assistant") && m.content)
     .map((m) => ({ role: m.role, content: String(m.content).slice(0, 3000) }));
   while (hist.length && hist[0].role !== "user") hist.shift();
+  const permis = Array.isArray((body as { outils?: unknown }).outils) ? new Set(((body as { outils: unknown[] }).outils).map(String)) : null;
+  const tools = permis ? TOOLS.filter((t) => permis.has(t.name)) : TOOLS;
   const messages = [...hist, { role: "user", content: `Mon chantier :\n${ctx}\n\nMa demande : ${message}` }];
 
   const call = (msgs: unknown[], extra: Record<string, unknown> = {}) => fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 3000, system: SYSTEM, tools: TOOLS, messages: msgs, ...extra }),
+    body: JSON.stringify({ model: MODEL, max_tokens: 3000, system: SYSTEM, ...(tools.length ? { tools } : {}), messages: msgs, ...(tools.length ? extra : {}) }),
   });
   type Block = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> };
   const textOf = (c: Block[]) => c.filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n").trim();
@@ -86,7 +91,7 @@ Deno.serve(async (req) => {
   const content: Block[] = Array.isArray(out.content) ? out.content : [];
   const uses = content.filter((b) => b.type === "tool_use");
   let texte = textOf(content);
-  const propositions = uses.map((b) => ({ op: b.name, ...(b.input ?? {}) }));
+  const propositions = uses.filter((b) => !permis || permis.has(String(b.name))).map((b) => ({ op: b.name, ...(b.input ?? {}) }));
 
   // Sans texte (cas fréquent quand le modèle ne fait qu'appeler des outils, ou n'a rien trouvé à proposer),
   // on lui redemande sa réponse en clair, sans outil, pour que l'utilisateur ait toujours une explication.

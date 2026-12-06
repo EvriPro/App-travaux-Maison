@@ -357,6 +357,16 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 .frm .chk input{width:22px;height:22px}
 .frm .hint{grid-column:1/-1;margin:0;color:var(--mute);font-size:14px;min-height:0}
 .frm .hint.err{color:var(--red)}
+.aireg h2{display:flex;align-items:center;gap:10px}.aireg .aim0 .masc{width:34px;height:34px;display:block}
+.aisw{display:grid;gap:2px}
+.sw1{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}.sw1:first-child{border-top:0}
+.sw1 input{position:absolute;opacity:0;width:1px;height:1px}
+.sw1 .tg{flex:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;transition:background .15s}
+.sw1 .tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s}
+.sw1 input:checked+.tg{background:var(--ok)}.sw1 input:checked+.tg::after{transform:translateX(18px)}
+.sw1 input:focus-visible+.tg{outline:2px solid var(--yel);outline-offset:2px}
+.sw1 b{display:block;font-weight:600;color:var(--ink)}.sw1 small{display:block;color:var(--mute);font-size:13px}
+
 .frm .pri.dang{background:var(--red);border-color:var(--red);color:#fff}
 </style>
 <section class="wrap" id="vProj" hidden>
@@ -582,7 +592,7 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 .hmb{display:flex;gap:6px}.hmb button,.hmreg .acts button:not(.pri){min-height:38px;border:1px solid var(--line);border-radius:8px;background:none;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
 .hmlist{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}.hm{display:flex;align-items:center;gap:8px}.hm small{color:var(--mute)}
 .hmabs{margin:8px 0 0;font-size:14px;color:var(--mute)}.hmdlg{width:min(720px,96vw)}.hmdlg .frm{max-height:88vh;overflow:auto;grid-template-columns:1fr}.hmdlg .addr{justify-self:start;border:1px dashed var(--line);background:none;border-radius:6px;min-height:40px;padding:0 14px;font:inherit;cursor:pointer}
-.hmreg{padding:20px;display:grid;gap:12px}.hmreg h2,.hmreg .hint{margin:0}.hmreg .hmsum{margin:0}.hmreg .hmlist{margin-top:0}
+.hmreg,.aireg{padding:20px;display:grid;gap:12px}.hmreg h2,.hmreg .hint{margin:0}.hmreg .hmsum{margin:0}.hmreg .hmlist{margin-top:0}
 .hmreg .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.hmreg .acts button{min-height:44px;padding:0 16px;border-radius:8px;font-size:15px}
 .frm [hidden],fieldset [hidden]{display:none!important}
 .dps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:8px}
@@ -733,6 +743,9 @@ label:has(>select.selx){position:relative}
     <p class="hint" id="sHint"></p>
     <div class="acts"><button type="button" class="del" id="sDel">Supprimer le chantier</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le chantier</button></div>
   </form>
+  <div class="regf aireg"><h2><span class="aim0" id="aiRegM"></span>Ce que SoonAi peut te proposer <button type="button" class="info" data-help="soonai" aria-label="Explication">i</button></h2>
+    <p class="hint">Réglage <b>personnel</b> : il vaut pour ton compte, sur tous tes chantiers. SoonAi propose, tu valides d’un clic : rien ne change sans toi.</p>
+    <div class="aisw" id="aiSw"></div></div>
   <details class="regav" id="regAv"><summary>Réglages avancés <small>Ordre et noms des pièces, étapes du chantier. Les valeurs proposées conviennent dans la plupart des cas.</small></summary>
   <form id="rFrm" class="frm regf">
     <h2><span class="num">3</span>Les pièces <button type="button" class="info" data-help="pieces" aria-label="Explication">i</button></h2>
@@ -1564,19 +1577,27 @@ function drawAide(t){const a=t&&t.id?aideOf(t):null;$('fAide').hidden=!a;$('fAid
    des propositions ; HomeSoon les vérifie, les montre en cartes, et ne les écrit qu'au clic sur « Appliquer » (annulable). */
 const ASSIST_FN='rapid-action'; /* nom de la fonction dans Supabase › Edge Functions */
 let aiLog=[],aiProps=[],aiBusy=false;
+/* Ce que SoonAi a le droit de proposer : un réglage par utilisateur (métadonnées de son compte Supabase). */
+const AI_FAM=[['taches','Tâches','ajouter, modifier, décaler, marquer comme fait'],['fournitures','Fournitures','ajouter ce qu’il faut acheter pour une tâche'],['achats','Achats','statut, prix estimé, magasin, délai de livraison'],['heures','Heures des Homies','absences, journées de rattrapage'],['argent','Argent','argent disponible, rentrées par mois, plafond, marge']];
+const AI_DEF={taches:true,fournitures:true,achats:true,heures:true,argent:false};
+let aiCfg={...AI_DEF};
+const AI_OP={ajouter_tache:'taches',modifier_tache:'taches',marquer_fait:'taches',ajouter_fourniture:'fournitures',statut_achat:'achats',modifier_achat:'achats',exception_heures:'heures',regler_argent:'argent'};
+const aiOk=op=>!!aiCfg[AI_OP[op]];
 const aiAchStat=a=>a.sa==='recu'||a.fait?'reçu':a.sa==='commande'?'commandé':'à acheter';
 function aiCtx(){const P=plan(cur).res,p=curProj()||{},fin=[...tasks].filter(t=>!t.fait).map(t=>(P.get(t.id)||{}).end||'').sort().pop()||'';
   const tk=tasks.filter(t=>t.cat!=='Achat'),ac=tasks.filter(t=>t.cat==='Achat');
-  return{aujourdhui:today(),chantier:p.nom||'',piece_ouverte:pieceOpen||'',fin_estimee:fin,
+  return{aujourdhui:today(),chantier:p.nom||'',piece_ouverte:pieceOpen||'',fin_estimee:fin,peut_proposer:AI_FAM.filter(f=>aiCfg[f[0]]).map(f=>f[1]),
+    argent:{disponible:num(p.argent),rentrees_par_mois:num(p.rentree),plafond:num(p.plafond),marge_imprevus_pct:margeOf(p),budget_probable:budgetOf(cur).prob,deja_paye:budgetOf(cur).paid},
     personnes:people().map(x=>({nom:x.nom,heures_lun_dim:x.h})),exceptions_heures:dsp().exc||[],
     etapes:etapes(cur).map(e=>e.n),pieces:rooms().map(r=>r.n),
     taches:tk.map(t=>{const r=P.get(t.id)||{},e=etapeOf(t);return{id:t.id,piece:t.piece,titre:t.titre,etape:e>=0?etapeNom(e):'',heures:[num(t.min),num(t.max)],qui:t.art?'Un artisan':t.qui||'',
       fait:!!t.fait,jour_fixe:t.date||'',pas_avant:t.debut||'',fournitures:besoins(t),debut_prevu:t.fait?'':r.start||'',fin_prevue:t.fait?'':r.end||'',note:t.note||''}}),
-    achats:ac.map(a=>({id:a.id,piece:a.piece,titre:a.titre,statut:aiAchStat(a),livraison:a.liv||'',prix_estime:num(a.pe),paye:num(a.pp),pour:tk.filter(t=>needs(t,a.id)).map(t=>t.id)}))}}
+    achats:ac.map(a=>({id:a.id,piece:a.piece,titre:a.titre,statut:aiAchStat(a),livraison:a.liv||'',prix_estime:num(a.pe),paye:num(a.pp),magasin:a.mag||'',delai_jours:delai(a),a_commander_avant:cmdAvant(a)||'',pour:tk.filter(t=>needs(t,a.id)).map(t=>t.id)}))}}
 /* Vérifie une proposition et prépare son application. Renvoie null si elle n'est pas valable. */
 function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||''),H=x=>{const v=num(x);return v>0&&v<=200?v:0},
   why=o.pourquoi?String(o.pourquoi).slice(0,200):'',noms=people().map(p=>p.nom);
   const qui=q=>!q?'':norm(q)==='un artisan'?'art':noms.find(n=>norm(n)===norm(q))||null;
+  if(!aiOk(o.op))return null;
   switch(o.op){
   case'ajouter_tache':{const titre=String(o.titre||'').trim().slice(0,120),piece=String(o.piece||'').trim().slice(0,60);if(!titre||!piece)return null;
     const mn=H(o.min)||1,mx=Math.max(mn,H(o.max)||mn),q=qui(o.qui);if(q===null)return null;
@@ -1598,6 +1619,18 @@ function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d
   case'statut_achat':{const a=T(o.id);if(!a||a.cat!=='Achat')return null;const s={commande:'commande',recu:'recu',a_acheter:''}[o.statut];if(s===undefined)return null;
     const nx={sa:s,fait:s==='recu',faitLe:s==='recu'?today():''};if(s==='commande')nx.liv=isD(o.livraison)?o.livraison:a.liv||'';
     return{why,t:a,nx,lbl:`« ${a.titre} » : ${s==='recu'?'reçu':s==='commande'?'commandé'+(nx.liv?', livraison le '+fmtD(nx.liv):''):'à acheter'}`}}
+  case'modifier_achat':{const a=T(o.id);if(!a||a.cat!=='Achat')return null;const nx={},d=[];
+    if(o.prix!==undefined){const v=Math.max(0,Math.min(100000,num(o.prix)));nx.pe=v;d.push('prix estimé '+eur(v))}
+    if(o.magasin!==undefined){nx.mag=String(o.magasin||'').trim().slice(0,60);d.push(nx.mag?'chez '+nx.mag:'sans magasin')}
+    if(o.delai_jours!==undefined){const v=Math.round(num(o.delai_jours));if(v<0||v>365)return null;nx.del=v;d.push('délai '+v+' j')}
+    if(o.livraison!==undefined&&a.sa==='commande'){nx.liv=isD(o.livraison)?o.livraison:'';d.push(nx.liv?'livraison le '+fmtD(nx.liv):'livraison inconnue')}
+    if(!d.length)return null;return{why,t:a,nx,lbl:`Achat « ${a.titre} » : ${d.join(', ')}`}}
+  case'regler_argent':{const p=curProj();if(!p)return null;const nx={},d=[],m=x=>Math.max(0,Math.min(10000000,num(x)));
+    if(o.disponible!==undefined){nx.argent=m(o.disponible);d.push('argent disponible '+eur(nx.argent))}
+    if(o.rentrees_par_mois!==undefined){nx.rentree=m(o.rentrees_par_mois);d.push(eur(nx.rentree)+' de rentrées par mois')}
+    if(o.plafond!==undefined){nx.plafond=m(o.plafond);d.push(nx.plafond?'plafond '+eur(nx.plafond):'sans plafond')}
+    if(o.marge_pct!==undefined){nx.marge=Math.min(100,Math.round(m(o.marge_pct)));d.push('marge '+nx.marge+' %')}
+    if(!d.length)return null;return{why,proj:p,nx,lbl:`Argent du chantier : ${d.join(', ')}`}}
   case'marquer_fait':{const t=T(o.id);if(!t||t.fait)return null;return{why,t,nx:{fait:true,faitLe:today()},lbl:`« ${t.titre} » : fait`}}
   case'exception_heures':{if(!isD(o.du))return null;const au=isD(o.au)&&o.au>=o.du?o.au:o.du,q=qui(o.qui);if(q===null||q==='art')return null;const h=Math.max(0,Math.min(24,num(o.h)));
     return{why,exc:{du:o.du,au,qui:q,h},lbl:`Heures ${au===o.du?'le '+fmtD(o.du):'du '+fmtD(o.du)+' au '+fmtD(au)} : ${h} h par jour pour ${q||'tout le monde'}`}}}
@@ -1612,7 +1645,7 @@ function closeAI(){$('aiDlg').hidden=true;document.body.classList.remove('aiopen
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aiDlg').hidden&&!document.querySelector('dialog[open]'))closeAI()});
 async function aiSend(msg){msg=msg.trim();if(!msg||aiBusy)return;aiLog.push({r:'u',t:msg});aiProps=[];aiBusy=true;$('aiIn').value='';aiDraw();
   let res=null,err='';
-  try{const body={message:msg,historique:aiLog.slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t})),contexte:aiCtx()};
+  try{const body={outils:Object.keys(AI_OP).filter(aiOk),message:msg,historique:aiLog.slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t})),contexte:aiCtx()};
     const r=sb&&sb.functions?await sb.functions.invoke(ASSIST_FN,{body}):{error:{message:'indisponible'}};
     if(r.error){const s=r.error.context&&r.error.context.status;let d='';try{d=s?((await r.error.context.json()).error||''):''}catch(e){}console.error('assistant',s,r.error.message,d);
       err=s===404||/indisponible/i.test(r.error.message||'')?'SoonAi n’est pas encore branché sur ce site.'
@@ -1629,8 +1662,10 @@ async function aiSend(msg){msg=msg.trim();if(!msg||aiBusy)return;aiLog.push({r:'
   aiDraw()}
 async function aiApply(){const ps=aiProps.filter(p=>p.on);if(!ps.length)return;
   const made=[],touched=new Map(),excs=[];
+  let projPrev=null,projP=null;
   for(const p of ps){
     if(p.exc){excs.push(p.exc);continue}
+    if(p.proj){projP=p.proj;if(!projPrev)projPrev=clean(p.proj);Object.assign(p.proj,p.nx);continue}
     if(p.mk){const o=p.mk();made.push(o);all.push(o);
       if(p.fs&&p.fs.length){const fa=p.fs.map((f,i)=>({...o,id:newId('t'),titre:f.titre,cat:'Achat',min:0,max:0,qui:'',art:false,date:'',debut:'',pe:f.pe,ordre:num(o.ordre)-.5+i*.01}));
         made.push(...fa);all.push(...fa);o.attends=fa.map(a=>a.id);o.attend=o.attends[0]}
@@ -1640,10 +1675,10 @@ async function aiApply(){const ps=aiProps.filter(p=>p.on);if(!ps.length)return;
   if(excs.length){const d=JSON.parse(JSON.stringify(dsp()));delete d.defaut;delete d.ancien;d.exc=[...(d.exc||[]),...excs].sort((a,b)=>a.du.localeCompare(b.du));dispo={...d,g:true}}
   aiProps=[];render();aiDraw();
   const list=[...made,...touched.keys()];
-  const okT=list.length?await writeMany(list):true,okD=excs.length&&okT?await save('reglages','dispo',dispo):true;
+  const okT=list.length?await writeMany(list):true,okD=excs.length&&okT?await save('reglages','dispo',dispo):true,okP=projP&&okT&&okD?await save('projets',projP.id,clean(projP)):true;
   const back=async()=>{all=all.filter(t=>!made.includes(t));for(const[t,o]of touched){for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)}if(excs.length)dispo=prevD;render();
-    if(touched.size)await writeMany([...touched.keys()]);for(const t of made)await write(t.id,null,true);if(excs.length&&prevD)await save('reglages','dispo',prevD)};
-  if(!okT||!okD){await back();return}
+    if(touched.size)await writeMany([...touched.keys()]);for(const t of made)await write(t.id,null,true);if(excs.length&&prevD)await save('reglages','dispo',prevD);if(projP&&projPrev){for(const k of Object.keys(projP))if(k!=='id')delete projP[k];Object.assign(projP,projPrev);render();await save('projets',projP.id,projPrev)}};
+  if(!okT||!okD||!okP){await back();return}
   aiLog.push({r:'a',t:`C’est appliqué : ${ps.length} changement${ps.length>1?'s':''}. Le planning est recalculé.`});aiDraw();
   toast(`SoonAi : ${ps.length} changement${ps.length>1?'s':''} appliqué${ps.length>1?'s':''}`,back)}
 $('aiFrm').addEventListener('submit',e=>{e.preventDefault();aiSend($('aiIn').value)});
@@ -1793,6 +1828,7 @@ const MFACE={content:'<path class="ms" d="M39 90q7-10 14 0M67 90q7-10 14 0M53 97
   bravo:'<path class="mf" d="M46 81l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6zM74 81l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6zM51 95h18q0 9-9 9t-9-9z"/>'};
 const mascot=(e='content',ant=true)=>`<svg class="masc" viewBox="0 0 120 120" aria-hidden="true">${ant?'<path d="M91 36l9-20" stroke="#5b5f66" stroke-width="3.5" stroke-linecap="round"/><circle cx="101" cy="13" r="4.5" fill="#f59e0b"/>':''}<path d="M20 61C20 31 41 15 60 15s40 16 40 46z" fill="#a98144"/><path d="M55 15.4q5-.8 10 0V58H55z" fill="#c9a063"/><path d="M33 56q-2-18 9-30" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="10" y="56" width="100" height="12" rx="6" fill="#7d5f30"/><rect x="25" y="68" width="70" height="40" rx="15" fill="#23262d" stroke="#7d5f30" stroke-width="3"/><g class="mface">${MFACE[e]||MFACE.content}</g></svg>`;
 const HELP={
+  soonai:'Coche ce que je peux te <b>proposer</b>. Ce qui est décoché, je ne peux même pas le suggérer : je t’explique alors où le faire toi-même. Et même quand c’est coché, rien ne change tant que tu ne cliques pas sur « Appliquer », et tout reste annulable.',
   etapesNew:'Dans chaque pièce, j’enchaîne les travaux dans le bon ordre : démolition → plomberie et électricité → murs → sols → carrelage → menuiserie → peinture → finitions. Une tâche commence après les étapes d’avant, et la date de fin en tient compte.',
   prio:'Tes Homies n’ont qu’un seul temps pour tous tes chantiers. Le chantier de priorité 1 passe en premier, le suivant prend le temps qui reste (par exemple quand le premier attend une livraison). Les flèches changent l’ordre.',
   reglages:'Ici, ce qu’on règle une fois au début et qu’on revient changer quand ça bouge : le nom du chantier, l’argent, l’ordre des pièces, les étapes. Ma semaine et le planning s’en servent.',
@@ -2528,7 +2564,9 @@ $('bDel').addEventListener('click',async()=>{
 
 /* ---------- Page Réglages ---------- */
 /* On ne remet pas à zéro une section en cours de modification (les mises à jour en direct appellent render). */
-function renderReg(){if(regFor!==cur){regFor=cur;rDirty=sDirty=eDirty=false}$('rHm').innerHTML=hmSum();if(!rDirty)openRooms();if(!sDirty)fillProj();if(!eDirty)openEtapes()}
+function drawAiSw(){$('aiRegM').innerHTML=mascot('content',false);
+  $('aiSw').innerHTML=AI_FAM.map(([k,l,d])=>`<label class="sw1"><input type="checkbox" data-aisw="${k}" ${aiCfg[k]?'checked':''} ${canWrite?'':'disabled'}><span class="tg" aria-hidden="true"></span><span><b>${l}</b><small>${d}</small></span></label>`).join('')}
+function renderReg(){if(regFor!==cur){regFor=cur;rDirty=sDirty=eDirty=false}$('rHm').innerHTML=hmSum();drawAiSw();if(!rDirty)openRooms();if(!sDirty)fillProj();if(!eDirty)openEtapes()}
 /* ---------- Étapes du chantier ---------- */
 let eDraft=[],eDirty=false;
 function openEtapes(){eDraft=JSON.parse(JSON.stringify(etapes()));eDirty=false;$('eMsg').textContent=etapesBy[cur]?'':'Étapes proposées par HomeSoon (pas encore personnalisées pour ce chantier).';drawEtapes()}
@@ -2571,6 +2609,9 @@ function fillProj(){const p=curProj()||{},n=tasks.length,last=projects.length<=1
   $('sNom').value=p.nom||'';$('sPlaf').value=num(p.plafond)||'';$('sMarge').value=margeOf(p);$('sArg').value=num(p.argent)||'';$('sRent').value=num(p.rentree)||'';$('sArch').checked=!!p.archive;$('sDel').disabled=!!n||last;
   $('sHint').textContent=n?`Pour supprimer ce chantier, il faut d’abord supprimer ses ${n} tâche${n>1?'s':''}. Sinon, coche « Chantier terminé » pour le ranger.`:last?'C’est le seul chantier : il ne peut pas être supprimé.':''}
 $('sFrm').addEventListener('input',()=>{sDirty=true});
+$('aiSw').addEventListener('change',async e=>{const c=e.target.closest('[data-aisw]');if(!c)return;const prev={...aiCfg};aiCfg={...aiCfg,[c.dataset.aisw]:c.checked};
+  const {error}=await sb.auth.updateUser({data:{soonai:aiCfg}});
+  if(!error)toast(`SoonAi ${c.checked?'peut maintenant proposer':'ne propose plus'} : ${AI_FAM.find(f=>f[0]===c.dataset.aisw)[1].toLowerCase()}`);else{aiCfg=prev;drawAiSw();toast('Ce réglage n’a pas pu être enregistré. Réessaie.')}});
 $('sCancel').addEventListener('click',()=>fillProj());
 $('sFrm').addEventListener('submit',async e=>{e.preventDefault();const p=curProj(),nom=$('sNom').value.trim();if(!p||!nom)return;
   Object.assign(p,{nom,plafond:num($('sPlaf').value),marge:$('sMarge').value===''?10:Math.min(100,num($('sMarge').value)),archive:$('sArch').checked,argent:num($('sArg').value),rentree:num($('sRent').value)});sDirty=false;render();
@@ -2815,7 +2856,7 @@ function start(){
   monFoyer().then(()=>{loadAll();
     const rt={event:'*',schema:'public',table:'docs'};if(FOYER)rt.filter='foyer_id=eq.'+FOYER;
     sb.channel('docs-changes').on('postgres_changes',rt,scheduleReload).subscribe()});
-  sb.auth.getUser().then(({data})=>{const m=(data&&data.user&&data.user.email)||'';$('acctMail').textContent=m?'Connecté : '+m:'';$('acctI').textContent=(m[0]||'?').toUpperCase()});
+  sb.auth.getUser().then(({data})=>{const md=data&&data.user&&data.user.user_metadata;if(md&&md.soonai&&typeof md.soonai==='object'){aiCfg={...AI_DEF,...md.soonai};if(view()==='reglages')drawAiSw()}const m=(data&&data.user&&data.user.email)||'';$('acctMail').textContent=m?'Connecté : '+m:'';$('acctI').textContent=(m[0]||'?').toUpperCase()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleReload()});
 }
 
