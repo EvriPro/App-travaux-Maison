@@ -138,7 +138,7 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
     <div class="hd"><div class="brand"><h1><a href="#accueil" id="home" class="logo" title="Revenir à mes chantiers"><svg class="lgm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56.4 23.1A26 26 0 1 1 51.3 14.6"/><path d="M53.7 9.8 53.3 16.8 46.3 16.4"/><path d="M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z"/></svg><span>Home<b>Soon</b></span></a></h1></div>
       <nav class="tabs" id="tabs" aria-label="Pages du chantier"><a href="#bord" id="tabB"><i data-ti="cal"></i><span>Ma semaine</span></a><a href="#taches" id="tabT"><i data-ti="piece"></i><span>Pièces</span></a><a href="#achats" id="tabA"><i data-ti="eur"></i><span>Budget</span></a><a href="#reglages" id="tabR"><i data-ti="gear"></i><span>Réglages</span></a></nav>
       <details class="acct" id="acct"><summary title="Exporter, mot de passe, déconnexion"><span id="acctI">?</span>Mon compte</summary>
-        <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bInv" hidden>Inviter quelqu’un dans mon foyer</button><a class="mlk" id="mSite" href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">À propos de HomeSoon</a><a class="mlk" id="mLegal" href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a><button id="bOut">Se déconnecter</button><button id="bDel" class="mdel" hidden>Supprimer mon compte</button></div></details></div>
+        <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bInv" hidden>Inviter quelqu’un dans mon foyer</button><a class="mlk" id="mSite" href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">À propos de HomeSoon</a><a class="mlk" id="mLegal" href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a><button id="bOut">Se déconnecter</button><button id="bDelMe" class="mdel" hidden>Supprimer mon compte</button></div></details></div>
   </div>
 </header>
 <!-- Panneau de contrôle (comme Odoo) : bouton Nouveau + fil d'Ariane à gauche, recherche avec filtres à droite -->
@@ -2380,7 +2380,7 @@ async function monFoyer(){
   /* Nouvelle base : chaque compte appartient à un foyer. Ancienne base (pas de table membres) : on continue sans. */
   const {data,error}=await sb.from('membres').select('foyer_id,role').order('created_at').limit(1);
   if(error||!data||!data.length){FOYER=null;ROLE=null}else{FOYER=data[0].foyer_id;ROLE=data[0].role}
-  $('bInv').hidden=!(FOYER&&ROLE==='proprio');$('bDel').hidden=!FOYER;
+  $('bInv').hidden=!(FOYER&&ROLE==='proprio');$('bDelMe').hidden=!FOYER;
 }
 async function loadAll(){
   let qd=sb.from('docs').select('collection,id,data');if(FOYER)qd=qd.eq('foyer_id',FOYER);
@@ -2864,7 +2864,7 @@ $('invFrm').addEventListener('submit',async e=>{e.preventDefault();
   const {error}=await sb.rpc('inviter',{adresse:$('invMail').value});
   if(error){$('invMsg').className='hint err';$('invMsg').textContent=error.message||'L’invitation n’a pas pu être envoyée.';return}
   $('invDlg').close();toast('Invitation enregistrée : la personne rejoindra ton foyer en créant son compte avec cette adresse.')});
-$('bDel').addEventListener('click',()=>{$('delOk').value='';$('delMsg').textContent='';$('delDlg').showModal();$('delOk').focus()});
+$('bDelMe').addEventListener('click',()=>{$('delOk').value='';$('delMsg').textContent='';$('delDlg').showModal();$('delOk').focus()});
 $('delCancel').addEventListener('click',()=>$('delDlg').close());
 $('delFrm').addEventListener('submit',async e=>{e.preventDefault();
   if($('delOk').value.trim().toUpperCase()!=='SUPPRIMER'){$('delMsg').className='hint err';$('delMsg').textContent='Écris SUPPRIMER pour confirmer.';return}
