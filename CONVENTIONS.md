@@ -12,6 +12,8 @@ Toute nouvelle idée doit répondre mieux à l'une de ces questions ; sinon, on 
 
 Pour que les menus restent cohérents, tout l'interface suit la même hiérarchie et les mêmes mots.
 
+À l'écran (et dans les réponses de l'assistant), on dit toujours **HomeSoon**, jamais « l'app » ni « l'application ».
+
 ## Hiérarchie des objets (du général au particulier)
 
 1. **Chantier** — ex. « Maison »

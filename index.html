@@ -274,7 +274,7 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 @media(max-width:600px){.st3{width:100%}.st3 button{flex:1}}
 </style>
 <section class="wrap" id="vAchats" hidden>
-  <div class="guide" id="bVide"><p><b>Le budget se remplit tout seul.</b> Chaque fourniture notée dans une tâche et chaque travail confié à un artisan arrive ici, avec son prix, et l’app te dit quoi commander et quand.</p>
+  <div class="guide" id="bVide"><p><b>Le budget se remplit tout seul.</b> Chaque fourniture notée dans une tâche et chaque travail confié à un artisan arrive ici, avec son prix, et HomeSoon te dit quoi commander et quand.</p>
     <p>Le plus simple pour commencer : ajoute une pièce à partir d’une liste toute prête. Les quantités et des prix indicatifs sont déjà remplis, tu les corrigeras avec tes vrais prix.</p>
     <button type="button" class="add" data-newroom2>+ Ajouter une pièce</button></div>
   <div class="bud">
@@ -588,7 +588,7 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
   <p class="intro">Ce qu’on règle une fois au début, et qu’on revient changer quand ça bouge. Le tableau de bord et le planning s’en servent.</p>
   <form id="dFrm" class="frm regf">
     <h2><span class="num">1</span>Les personnes et leurs heures</h2>
-    <p class="hint">Les personnes et les heures que chacune compte <b>vraiment</b> passer sur ses chantiers, pour une semaine normale (pas tout son temps libre). <b>Ces heures valent pour tous tes chantiers</b> : l’app les partage entre eux, le chantier le plus haut dans « Mes chantiers » d’abord. La semaine qui vient est planifiée avec ces heures ; au-delà, l’app les ajuste selon ce que chacun fait réellement.</p>
+    <p class="hint">Les personnes et les heures que chacune compte <b>vraiment</b> passer sur ses chantiers, pour une semaine normale (pas tout son temps libre). <b>Ces heures valent pour tous tes chantiers</b> : HomeSoon les partage entre eux, le chantier le plus haut dans « Mes chantiers » d’abord. La semaine qui vient est planifiée avec ces heures ; au-delà, HomeSoon les ajuste selon ce que chacun fait réellement.</p>
     <div class="dtab"><table><thead><tr><th style="text-align:left">Personne</th><th>lun</th><th>mar</th><th>mer</th><th>jeu</th><th>ven</th><th>sam</th><th>dim</th><th></th></tr></thead><tbody id="dRows"></tbody></table>
       <button type="button" class="addr" id="dAddP">+ Personne</button></div>
     <h3>Exceptions</h3>
@@ -620,7 +620,7 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
   </form>
   <form id="eFrm" class="frm regf">
     <h2><span class="num">4</span>Les étapes du chantier</h2>
-    <p class="hint">Dans chaque pièce, les étapes se suivent dans cet ordre : une tâche commence après la fin des étapes du dessus. Chaque étape regroupe des types de travaux, que l’app reconnaît dans le titre des tâches. Renomme, change l’ordre, ajoute une étape, ou range un type de travaux dans une autre étape.</p>
+    <p class="hint">Dans chaque pièce, les étapes se suivent dans cet ordre : une tâche commence après la fin des étapes du dessus. Chaque étape regroupe des types de travaux, que HomeSoon reconnaît dans le titre des tâches. Renomme, change l’ordre, ajoute une étape, ou range un type de travaux dans une autre étape.</p>
     <div class="elist" id="eList"></div>
     <div class="eorph" id="eOrph"></div>
     <p class="hint" id="eMsg"></p>
@@ -736,7 +736,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <fieldset class="full fs dur"><legend>Combien de temps ça va prendre ? (en heures)</legend>
       <label>Au moins<input id="fMin" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex. 3"></label>
       <label>Au plus<input id="fMax" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex. 5"></label>
-      <p class="hint full">Pas d’idée ? Laisse vide : l’app compte 2 h en attendant. Si tu sais exactement, mets deux fois le même chiffre.</p>
+      <p class="hint full">Pas d’idée ? Laisse vide : HomeSoon compte 2 h en attendant. Si tu sais exactement, mets deux fois le même chiffre.</p>
     </fieldset>
     <details class="full more" id="fMoreD"><summary>Plus d’options <small>(étape, jour fixé, prix, note…)</small></summary><div class="moreg">
     <label class="full">Étape<select id="fEtpS"></select></label>
@@ -767,14 +767,14 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <section data-g="2" class="full gs" hidden>
       <h2>Qui travaille, et combien de temps ?</h2>
       <p class="gdeja" id="gPpTxt" hidden></p>
-      <div id="gPpForm"><p class="hint">Compte le temps que chacun passera <b>vraiment</b> sur les travaux, pas tout son temps libre. Ces heures valent pour tous tes chantiers ; l’app ajuste ensuite selon ce que vous faites réellement.</p>
+      <div id="gPpForm"><p class="hint">Compte le temps que chacun passera <b>vraiment</b> sur les travaux, pas tout son temps libre. Ces heures valent pour tous tes chantiers ; HomeSoon ajuste ensuite selon ce que vous faites réellement.</p>
       <div class="gpp" id="gPp"></div>
       <button type="button" class="gadd" id="gAddP">+ Une personne</button>
       <p class="hint">Un artisan ne se met pas ici : tu le choisiras dans les tâches qu’il fera.</p></div>
     </section>
     <section data-g="3" class="full gs" hidden>
       <h2>Tes pièces</h2>
-      <p class="hint">Pour chaque pièce, dis de quelle pièce il s’agit et coche ce que tu veux y faire : l’app prépare les tâches, les fournitures et leur ordre.</p>
+      <p class="hint">Pour chaque pièce, dis de quelle pièce il s’agit et coche ce que tu veux y faire : HomeSoon prépare les tâches, les fournitures et leur ordre.</p>
       <ul class="grooms" id="gRooms"></ul>
       <button type="button" class="add" id="gAddR">+ Ajouter une pièce</button>
     </section>
@@ -814,7 +814,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 <dialog id="atDlg">
   <form id="atFrm" class="frm">
     <h2>Attribuer les tâches sans personne</h2>
-    <p class="hint">En attendant, l’app les répartit selon le temps libre de chacun ; sa proposition est déjà choisie. Change ce que tu veux, puis enregistre. Garde « N’importe qui » pour laisser l’app décider.</p>
+    <p class="hint">En attendant, HomeSoon les répartit selon le temps libre de chacun ; sa proposition est déjà choisie. Change ce que tu veux, puis enregistre. Garde « N’importe qui » pour laisser HomeSoon décider.</p>
     <div class="prl" id="atL"></div>
     <div class="acts"><button type="button" id="atCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
@@ -1385,7 +1385,7 @@ const aideHTML=a=>`<p><b>La méthode</b> ${esc(a[0])}</p><p><b>Piège classique<
 function drawAide(t){const a=t&&t.id?aideOf(t):null;$('fAide').hidden=!a;$('fAide').open=false;$('fAideT').innerHTML=a?aideHTML(a):''}
 /* ---------- Assistant ---------- */
 /* L'assistant ne modifie rien lui-même : la fonction serveur « assistant » (supabase/functions/assistant) renvoie un texte et
-   des propositions ; l'app les vérifie, les montre en cartes, et ne les écrit qu'au clic sur « Appliquer » (annulable). */
+   des propositions ; HomeSoon les vérifie, les montre en cartes, et ne les écrit qu'au clic sur « Appliquer » (annulable). */
 const ASSIST_FN='rapid-action'; /* nom de la fonction dans Supabase › Edge Functions */
 let aiLog=[],aiProps=[],aiBusy=false;
 const aiAchStat=a=>a.sa==='recu'||a.fait?'reçu':a.sa==='commande'?'commandé':'à acheter';
@@ -1494,7 +1494,7 @@ function gDraw(){$('gStep').textContent=`Étape ${gS} sur ${G_N}`;$('gDots').inn
     const deja=!dsp().defaut;$('gPpTxt').hidden=!deja;$('gPpForm').querySelector('.hint').hidden=deja;
     if(deja){const P=people(),qui=P.map(p=>{const h=p.h.map(num),se=h.slice(0,5),we=h.slice(5),same=a=>a.every(x=>x===a[0]);
         return`<b>${esc(p.nom)}</b> (${same(se)&&same(we)?`${hh(se[0])} en semaine, ${hh(we[0])} le week-end`:`${hh(h.reduce((a,b)=>a+b,0))} par semaine`})`});
-      $('gPpTxt').innerHTML=`${qui.length>1?qui.slice(0,-1).join(', ')+' et '+qui[qui.length-1]:qui[0]||''} travaill${P.length>1?'ent':'e'} déjà sur tes chantiers. <b>Ces heures sont partagées entre tous tes chantiers</b> : on ne les donne pas deux fois. L’app les répartit, le chantier le plus prioritaire d’abord (l’ordre se change dans Mes chantiers). Si tu modifies une heure ici, elle change pour tous tes chantiers. Si quelqu’un d’autre travaille sur celui-ci, ajoute-le.`}
+      $('gPpTxt').innerHTML=`${qui.length>1?qui.slice(0,-1).join(', ')+' et '+qui[qui.length-1]:qui[0]||''} travaill${P.length>1?'ent':'e'} déjà sur tes chantiers. <b>Ces heures sont partagées entre tous tes chantiers</b> : on ne les donne pas deux fois. HomeSoon les répartit, le chantier le plus prioritaire d’abord (l’ordre se change dans Mes chantiers). Si tu modifies une heure ici, elle change pour tous tes chantiers. Si quelqu’un d’autre travaille sur celui-ci, ajoute-le.`}
     $('gPp').innerHTML=gPp.map((p,i)=>`<div class="gp"><input data-gpn="${i}" value="${esc(p.nom)}" placeholder="Prénom" aria-label="Prénom" maxlength="30">
       <label>en semaine<span><input data-gps="${i}" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${p.sem}" placeholder="${p.det?'varie':'0'}"> h/jour</span></label>
       <label>le week-end<span><input data-gpw="${i}" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${p.we}" placeholder="${p.det?'varie':'0'}"> h/jour</span></label>
@@ -1591,7 +1591,7 @@ function listHTML(room){
 }
 /* menu « Qui » sous la case cliquée */
 function quiMenu(btn,ids,done){closeMenus();const m=document.createElement('div');m.className='lmenu';m.id='lMenu';
-  m.innerHTML=people().map(p=>`<button type="button" data-mq="${esc(p.nom)}">${badge(p.nom)} ${esc(p.nom)}</button>`).join('')+`<button type="button" data-mq="__art">${ic('tool')} Un artisan</button><button type="button" data-mq="">N’importe qui (l’app répartit)</button>`;
+  m.innerHTML=people().map(p=>`<button type="button" data-mq="${esc(p.nom)}">${badge(p.nom)} ${esc(p.nom)}</button>`).join('')+`<button type="button" data-mq="__art">${ic('tool')} Un artisan</button><button type="button" data-mq="">N’importe qui (HomeSoon répartit)</button>`;
   document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-8)+'px';m.style.top=(r.bottom+4)+'px';
   m.addEventListener('click',e=>{const b=e.target.closest('[data-mq]');if(!b)return;closeMenus();done(b.dataset.mq)})}
 function closeMenus(){const m=$('lMenu');if(m)m.remove()}
@@ -1683,9 +1683,9 @@ function renderHome(pl){
       <button class="open" data-popen="${esc(p.id)}">Ouvrir</button></article>`};
   $('pHint').hidden=act.length<2;
   $('pList').innerHTML=act.map(card).join('')||(projects.length?`<p class="empty">Aucun chantier en cours. Crée-en un avec « + Nouveau chantier ».</p>`:`<div class="welcome"><h2>Bienvenue dans HomeSoon</h2>
-      <p>Tu ne sais pas par où commencer tes travaux ? L’app s’occupe de l’ordre et du calendrier. Trois étapes :</p>
-      <ol><li><b>Crée ton chantier</b> (par exemple « Ma maison »).</li><li><b>Ajoute tes pièces</b> : pour une salle de bain, une cuisine…, l’app propose la liste des tâches et des achats, dans le bon ordre.</li><li><b>Dis combien d’heures tu peux y passer</b> chaque semaine.</li></ol>
-      <p>Ensuite, chaque jour, l’app te dit quoi faire et quand tu auras fini. Si tu prends du retard, elle recalcule toute seule.</p>
+      <p>Tu ne sais pas par où commencer tes travaux ? HomeSoon s’occupe de l’ordre et du calendrier. Trois étapes :</p>
+      <ol><li><b>Crée ton chantier</b> (par exemple « Ma maison »).</li><li><b>Ajoute tes pièces</b> : pour une salle de bain, une cuisine…, HomeSoon propose la liste des tâches et des achats, dans le bon ordre.</li><li><b>Dis combien d’heures tu peux y passer</b> chaque semaine.</li></ol>
+      <p>Ensuite, chaque jour, HomeSoon te dit quoi faire et quand tu auras fini. Si tu prends du retard, elle recalcule toute seule.</p>
       ${canWrite?'<button type="button" class="add" data-newproj>+ Créer mon chantier</button>':''}</div>`);
   $('pArchWrap').hidden=!arch.length;$('pArchN').textContent=arch.length;$('pArch').innerHTML=arch.map(p=>card(p,0)).join('');
   const pn=id=>(projects.find(p=>p.id===id)||{}).nom||'';
@@ -1744,7 +1744,7 @@ function renderBord(pl){
   /* planning façon Gantt : une ligne par personne (ou par pièce), une colonne par jour */
   /* tâches sans personne désignée */
   {const fr=freeTasks(pl);$('gFree').hidden=!fr.length||!canWrite||people().length<2;
-   $('gFree').innerHTML=`<span class="mb free"></span> ${fr.length} tâche${fr.length>1?'s':''} sans personne désignée : l’app les répartit en attendant. <button type="button" class="lnk" data-attrib>Les attribuer</button>`}
+   $('gFree').innerHTML=`<span class="mb free"></span> ${fr.length} tâche${fr.length>1?'s':''} sans personne désignée : HomeSoon les répartit en attendant. <button type="button" class="lnk" data-attrib>Les attribuer</button>`}
   const tot=ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,res,gauge,capP:pl.capP});
   $('dPlan').textContent=hh(tot)+' prévues sur la période'+(pl.cal.n>=2&&Math.abs(pl.cal.g-1)>.05?` · durées ${pl.cal.g>1?'allongées':'raccourcies'} de ${Math.round(Math.abs(pl.cal.g-1)*100)} % d’après le temps vraiment passé jusqu’ici`:'');
   /* alertes */
@@ -1759,9 +1759,9 @@ function weekHTML(pl,f,W){
   for(const id of['wFin','wRooms','wBuy','pCard','surv'])if(vide)$(id).hidden=true;else if(id==='wFin'||id==='pCard')$(id).hidden=false;
   if(vide){const hOk=!!dispo||!!Object.keys(dispoBy).length;
     $('wNext').innerHTML=`<div class="dh"><h2>Pour démarrer</h2></div><ol class="start">
-      <li><b>Ajoute tes pièces.</b> Pour chaque pièce, l’app propose la liste des tâches et des achats, dans le bon ordre.${canWrite?'<br><button type="button" class="add" data-newroom2>+ Ajouter une pièce</button>':''}</li>
-      <li class="${hOk?'ok':''}"><b>Dis qui travaille et combien d’heures par semaine.</b> ${hOk?'C’est fait.':`Pour l’instant, l’app compte ${esc(P.map(p=>p.nom).join(' et '))} : 2 h en semaine, 6 h le week-end.`}${canWrite?'<br><button type="button" data-dispo>Régler les heures</button>':''}</li>
-      <li><b>Reviens ici</b> : l’app te dira quoi faire, et quand tu auras fini.</li></ol>`;return}
+      <li><b>Ajoute tes pièces.</b> Pour chaque pièce, HomeSoon propose la liste des tâches et des achats, dans le bon ordre.${canWrite?'<br><button type="button" class="add" data-newroom2>+ Ajouter une pièce</button>':''}</li>
+      <li class="${hOk?'ok':''}"><b>Dis qui travaille et combien d’heures par semaine.</b> ${hOk?'C’est fait.':`Pour l’instant, HomeSoon compte ${esc(P.map(p=>p.nom).join(' et '))} : 2 h en semaine, 6 h le week-end.`}${canWrite?'<br><button type="button" data-dispo>Régler les heures</button>':''}</li>
+      <li><b>Reviens ici</b> : HomeSoon te dira quoi faire, et quand tu auras fini.</li></ol>`;return}
   /* 1. Ta prochaine étape : la première tâche prévue (pour toi, ou pour tout le monde) */
   const nexts=[];
   for(let i=0;i<60&&nexts.length<3;i++){const d=addD(td,i);for(const x of pl.days.get(d)||[]){if(x.t.projet!==cur||x.who==='Artisan'||(me&&x.who!==me))continue;if(!nexts.some(n=>n.t.id===x.t.id))nexts.push({t:x.t,d,who:x.who});if(nexts.length>=3)break}}
@@ -1786,11 +1786,11 @@ function weekHTML(pl,f,W){
     ${(()=>{const F=fonds(),p=curProj();if(!F||!argentOn(p)||!f.e)return'';const b=finOf(F.base,W.filter(t=>!t.fait)).e,j=b&&f.e>b?Math.round((new Date(f.e)-new Date(b))/864e5):0,m=(F.by[cur]||{}).manque;
       return(j>=4?`<p class="why">${ic('clock')}<span>Dont environ ${j>=14?Math.round(j/7)+' semaines':j+' jours'} à attendre l’argent pour les commandes${num(p.rentree)?` (${eur(num(p.rentree))} par mois)`:''}.</span></p>`:'')
         +(m?`<p class="why warn">${ic('achat')}<span>Il manque environ ${eur(m)} pour financer tout le chantier : les achats concernés sont marqués « pas encore financé ».</span></p>`:'')})()}
-    ${late&&!ok?`<div class="moved"><p><b>La date a reculé.</b> Si vous teniez toutes vos heures, ce serait le ${fmtJ(fp.e)}. Ces dernières semaines, vous en avez fait ${Math.round(ry.r*100)} % : l’app en tient compte pour la suite. Pas de panique, c’est fait pour ça.</p>
+    ${late&&!ok?`<div class="moved"><p><b>La date a reculé.</b> Si vous teniez toutes vos heures, ce serait le ${fmtJ(fp.e)}. Ces dernières semaines, vous en avez fait ${Math.round(ry.r*100)} % : HomeSoon en tient compte pour la suite. Pas de panique, c’est fait pour ça.</p>
       <div class="nxb"><button type="button" data-ryok="${esc(f.e)}">D’accord</button>${canWrite?'<button type="button" data-rattrape>Je rattrape : ajouter des heures</button>':''}</div></div>`
       :fast?`<p class="muted">Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p>`
       :''}
-    ${LS.get('hs_etp')||!tasks.some(t=>t.fait)?'':`<div class="moved"><p><b>Nouveau : les étapes du chantier.</b> Dans chaque pièce, l’app enchaîne démolition → plomberie et électricité → murs → sols → carrelage → menuiserie → peinture → finitions. Une tâche commence après les étapes d’avant, et la date de fin en tient compte.</p><div class="nxb"><button type="button" data-etpok>Compris</button></div></div>`}
+    ${LS.get('hs_etp')||!tasks.some(t=>t.fait)?'':`<div class="moved"><p><b>Nouveau : les étapes du chantier.</b> Dans chaque pièce, HomeSoon enchaîne démolition → plomberie et électricité → murs → sols → carrelage → menuiserie → peinture → finitions. Une tâche commence après les étapes d’avant, et la date de fin en tient compte.</p><div class="nxb"><button type="button" data-etpok>Compris</button></div></div>`}
 
     <a class="budl" href="#achats"><span>Budget</span>${bud?`<b>${eur(paid)} payés</b><span class="muted">sur ${eur(bud)} probables${plaf?` · plafond ${eur(plaf)}`:''}</span>${plaf&&bud>plaf?`<span class="over">dépassement ${eur(bud-plaf)}</span>`:''}${so?`<span class="muted">· environ ${eur(so)} à dépenser d’ici 30 jours</span>`:''}`:'<span class="muted">pas encore de prix saisi →</span>'}</a>`;
   /* Où en sont les pièces : une barre par pièce, cliquable */
@@ -1911,7 +1911,7 @@ function ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,gauge,capP}){
       const col=sg.done?'#9a978f':colOf(qi>=0?rowWho:([...sg.who.keys()][0]||''));
       const sub=[lv.includes('piece')?'':sg.t.piece,qi>=0?'':[...sg.who.entries()].map(([w,x])=>`${w.slice(0,2)} ${hh(x)}`).join(' · ')].filter(Boolean).join(' · ');
       const free=P.length>1&&!sg.done&&!personOf(sg.t)&&!sg.t.art; /* seul sur le projet : rien à attribuer */
-      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}${free?' free':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${free&&canWrite?` data-free="${esc(rowWho)}"`:''}${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sub?' · '+esc(sub):''}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · jour fixé':''}${free?` · personne n’est désigné, placée par l’app chez ${esc(rowWho)} — clique pour l’attribuer`:''}${sg.done||!canWrite?'':' — glisse pour déplacer (appui long sur téléphone)'}">${esc(sg.t.titre)}${lv.includes('piece')?'':`<span class="gbp"> · ${esc(sg.t.piece)}</span>`}</button>`}
+      h+=`<button type="button" class="gb${sg.done?' done':sg.late?' late':sg.fix?' fix':''}${free?' free':''}" data-ed="${esc(sg.t.id)}" data-gt="${esc(sg.t.id)}"${free&&canWrite?` data-free="${esc(rowWho)}"`:''}${sg.done||!canWrite?'':' data-drag="1"'} style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3};background:${col}" title="${esc(sg.t.titre)} · ${esc(sg.t.piece)} · ${hh(sg.h)}${sub?' · '+esc(sub):''}${sg.done?' · faite':sg.late?' · en retard':sg.fix?' · jour fixé':''}${free?` · personne n’est désigné, placée par HomeSoon chez ${esc(rowWho)} — clique pour l’attribuer`:''}${sg.done||!canWrite?'':' — glisse pour déplacer (appui long sur téléphone)'}">${esc(sg.t.titre)}${lv.includes('piece')?'':`<span class="gbp"> · ${esc(sg.t.piece)}</span>`}</button>`}
     h+=`<div class="gsp" style="grid-row:${row+L-1};grid-column:2"></div>`;
     row+=L;
   }
@@ -2097,7 +2097,7 @@ function openPDlg(id){
   $('pDlgT').textContent=id?'Modifier le chantier':'Nouveau chantier';
   $('pNom').value=p.nom||'';$('pPlaf').value=num(p.plafond)||'';$('pArchC').checked=!!p.archive;
   $('pArchL').hidden=!id;$('pDel').hidden=!id;$('pDel').disabled=!!n||last;
-  $('pHint').textContent=!id?'Ensuite, tu ajouteras tes pièces : l’app propose une liste de tâches toute prête pour chaque type de pièce.'
+  $('pHint').textContent=!id?'Ensuite, tu ajouteras tes pièces : HomeSoon propose une liste de tâches toute prête pour chaque type de pièce.'
     :n?`Ce chantier contient ${n} tâche${n>1?'s':''}. Pour le supprimer, supprime d’abord ses tâches. Sinon, coche « Chantier terminé » pour le ranger.`
     :last?'C’est le seul chantier : il ne peut pas être supprimé.':'';
   $('pDlg').showModal();$('pNom').focus();
@@ -2127,7 +2127,7 @@ function openDlg(id,pre){
   const set=(k,v)=>{$(k).value=v??''};
   set('fTitre',t.titre);set('fPiece',t.piece);set('fCat',t.cat);set('fMin',id?t.min:'');set('fMax',id?t.max:'');{const q=String(t.qui||'').trim(),P=people(),known=!q||P.some(p=>norm(p.nom)===norm(q));
     const art=!!t.art||q==='Artisan';
-    $('fQui').innerHTML='<option value="">N’importe qui (l’app répartit)</option>'+P.map(p=>`<option value="${esc(p.nom)}" ${!art&&norm(p.nom)===norm(q)?'selected':''}>${esc(p.nom)}</option>`).join('')+`<option value="__art" ${art?'selected':''}>Un artisan (ne prend pas vos heures)</option>`+(known||art?'':`<option value="${esc(q)}" selected>${esc(q)} (non reconnu)</option>`)}set('fDate',t.date);set('fDebut',t.debut);set('fNote',t.note);
+    $('fQui').innerHTML='<option value="">N’importe qui (HomeSoon répartit)</option>'+P.map(p=>`<option value="${esc(p.nom)}" ${!art&&norm(p.nom)===norm(q)?'selected':''}>${esc(p.nom)}</option>`).join('')+`<option value="__art" ${art?'selected':''}>Un artisan (ne prend pas vos heures)</option>`+(known||art?'':`<option value="${esc(q)}" selected>${esc(q)} (non reconnu)</option>`)}set('fDate',t.date);set('fDebut',t.debut);set('fNote',t.note);
   set('fHr',num(t.hr)||'');
   fourD=besoins(t).map(x=>all.find(y=>y.id===x)).filter(Boolean).map(a=>({id:a.id,titre:a.titre}));drawFour();$('fFourIn').value='';
   $('dlFour').innerHTML=tasks.filter(x=>x.cat==='Achat').map(a=>`<option value="${esc(a.titre)}">`).join('');
@@ -2212,7 +2212,7 @@ $('bDel').addEventListener('click',async()=>{
 function renderReg(){if(regFor!==cur){regFor=cur;dDirty=rDirty=sDirty=eDirty=false}if(!dDirty)openDispo();if(!rDirty)openRooms();if(!sDirty)fillProj();if(!eDirty)openEtapes()}
 /* ---------- Étapes du chantier ---------- */
 let eDraft=[],eDirty=false;
-function openEtapes(){eDraft=JSON.parse(JSON.stringify(etapes()));eDirty=false;$('eMsg').textContent=etapesBy[cur]?'':'Étapes proposées par l’app (pas encore personnalisées pour ce chantier).';drawEtapes()}
+function openEtapes(){eDraft=JSON.parse(JSON.stringify(etapes()));eDirty=false;$('eMsg').textContent=etapesBy[cur]?'':'Étapes proposées par HomeSoon (pas encore personnalisées pour ce chantier).';drawEtapes()}
 function drawEtapes(){const used=new Set(eDraft.flatMap(e=>e.cats.map(catKey)));
   const all2=[...new Set([...CATK.map(x=>x[0]),...tasks.map(t=>t.cat).filter(c=>c&&c!=='Achat')])].filter(c=>!used.has(catKey(c)));
   $('eList').innerHTML=eDraft.map((e,i)=>{const nt=tasks.filter(t=>!t.fait&&etapeOfDraft(t)===i).length;
