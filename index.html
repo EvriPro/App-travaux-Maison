@@ -487,7 +487,16 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .frm>.full{grid-column:1/-1}
 .rmq{display:grid;gap:8px;background:var(--bg);border-radius:8px;padding:10px 12px}.rmq label{grid-template-columns:minmax(150px,38%) 1fr;align-items:center;color:var(--ink)}
 .rmq .qn{display:flex;align-items:center;gap:6px}.rmq .qn input{width:90px}.rmq select,.rmq input{min-width:0}
-@media(max-width:600px){.rmq label{grid-template-columns:1fr}}.etph .lk{text-decoration:underline}.rmsum{margin:0;font-size:15px}.rmsum:empty{display:none}
+@media(max-width:600px){.rmq label{grid-template-columns:1fr}}.etph .lk{text-decoration:underline}.rmsum{margin:6px 0;font-size:15px}.rmsum:empty{display:none}
+.rmdlg{width:min(640px,96vw)}.rmdlg .frm{max-height:90vh;overflow:auto}.rmh{margin:4px 0 8px;font-weight:600;font-size:16px}
+.rtg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.rtg button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;padding:6px 8px;cursor:pointer}
+.rtg button.on{border-color:var(--yel);box-shadow:inset 0 0 0 1px var(--yel);font-weight:600}
+.rmmore{display:grid;gap:4px}.rmmore[hidden]{display:none}.rmrow{display:grid;grid-template-columns:1fr auto;gap:10px;margin:10px 0}.rmrow .qn{display:flex;align-items:center;gap:6px}.rmrow .qn input{width:90px}
+.rbs{display:grid;gap:6px}.rb{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.rb.on{border-color:var(--yel)}
+.rmdlg .rbh{display:flex;flex-direction:row;gap:10px;align-items:flex-start;cursor:pointer;color:var(--ink);font-size:15px}.rmdlg .rb:not(.on){padding:6px 10px}.rbh input{width:18px;height:18px;margin-top:2px;flex-shrink:0}.rbh small{display:block;color:var(--mute);font-size:13px}
+.rbq{display:grid;gap:6px;margin:8px 0 2px 28px}.rmdlg .rbq label{display:grid;grid-template-columns:minmax(130px,40%) 1fr;align-items:center;gap:8px;font-size:14px}.rbq .qn{display:flex;align-items:center;gap:6px}.rbq .qn input{width:80px}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;justify-self:start}.seg2 button{border:0;background:none;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}.seg2 button.on{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.rbq{margin-left:0}.rbq label{grid-template-columns:1fr}.rmrow{grid-template-columns:1fr}}
 #vAchats:not(.vide)>#bVide,#vAchats.vide>:not(#bVide){display:none}
 .aifab{position:fixed;right:20px;bottom:20px;z-index:25;width:56px;height:56px;border-radius:50%;border:0;background:var(--yel);color:var(--onacc);font-size:24px;box-shadow:0 6px 18px #0003;cursor:pointer}
 .aifab:hover{filter:brightness(1.08)}
@@ -763,7 +772,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     </section>
     <section data-g="3" class="full gs" hidden>
       <h2>Tes pièces</h2>
-      <p class="hint">Pour chaque pièce, choisis une liste toute prête : l’app pose deux ou trois questions et prépare les tâches, les fournitures et leur ordre.</p>
+      <p class="hint">Pour chaque pièce, dis de quelle pièce il s’agit et coche ce que tu veux y faire : l’app prépare les tâches, les fournitures et leur ordre.</p>
       <ul class="grooms" id="gRooms"></ul>
       <button type="button" class="add" id="gAddR">+ Ajouter une pièce</button>
     </section>
@@ -857,15 +866,19 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
   <div class="ailog" id="aiLog" aria-live="polite"></div>
   <form id="aiFrm" class="aifrm"><textarea id="aiIn" rows="2" placeholder="Ex. On a trouvé une fuite sous la baignoire" aria-label="Ton message"></textarea><button type="submit" class="pri">Envoyer</button></form>
 </section>
-<dialog id="roomDlg">
+<dialog id="roomDlg" class="rmdlg">
   <form id="roomFrm" class="frm">
     <h2>Nouvelle pièce</h2>
-    <label class="full">Nom de la pièce<input id="rmNom" required maxlength="40" placeholder="ex. Salle de bain de l’étage"></label>
-    <label class="full">Partir d’une liste toute prête<select id="rmTpl"></select></label>
-    <div class="full rmq" id="rmQ" hidden></div>
-    <p class="full rmsum" id="rmSum"></p>
-    <div class="full tplv" id="rmPrev"></div>
-    <p class="hint full">Durées comptées pour un débutant, prix indicatifs moyens : tu pourras tout modifier, supprimer ou compléter ensuite.</p>
+    <div class="full"><p class="rmh">1. Quelle pièce ?</p><div class="rtg" id="rmTypes"></div></div>
+    <div class="full rmmore" id="rmMore" hidden>
+      <div class="rmrow"><label>Son nom<input id="rmNom" maxlength="40"></label><label>Surface au sol<span class="qn"><input id="rmS" type="number" min="1" step="1" inputmode="decimal"> m²</span></label></div>
+      <p class="rmh">2. Qu’est-ce que tu veux y faire ?</p>
+      <p class="hint">Les cases habituelles pour cette pièce sont déjà cochées. Décoche ce qui ne te concerne pas, et dis ce que tu confies à un artisan.</p>
+      <div class="rbs" id="rmBr"></div>
+      <p class="rmsum" id="rmSum"></p>
+      <div class="tplv" id="rmPrev"></div>
+      <p class="hint">Durées comptées pour un débutant, prix indicatifs moyens : tu pourras tout modifier, supprimer ou compléter ensuite.</p>
+    </div>
     <div class="acts"><button type="button" id="rmCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Créer la pièce</button></div>
   </form>
 </dialog>
@@ -1201,107 +1214,123 @@ function render(){
   if(lEdit){const i=$('list').querySelector('.ldin');if(i){i.focus();i.select()}}
   if(qaFocus){const i=[...$('list').querySelectorAll('.qadd')].find(x=>x.dataset.qadd===qaFocus);qaFocus='';if(i)i.focus()}
 }
-/* ---------- Modèles de pièces ---------- */
-/* Chaque modèle pose quelques questions et en déduit les tâches (durées pour un débutant), les fournitures
-   (quantités, prix indicatifs) et ce qui est confié à un artisan. Une ligne : {k:clé d'aide, t:titre, c:catégorie,
-   h:[min,max] heures, a:[clés des fournitures attendues], pe:prix estimé, art:artisan}. Les prix sont des moyennes
-   indicatives (milieu de gamme), à corriger avec les vrais devis. */
+/* ---------- Nouvelle pièce : quelle pièce, puis quels travaux ----------
+   Une pièce (RT) coche par défaut des briques de travaux (BR). Chaque brique cochée produit ses tâches et ses fournitures,
+   avec des durées pour un débutant et des prix indicatifs (milieu de gamme, à corriger avec les vrais prix). Une brique confiée
+   à un artisan : ses tâches passent « artisan », et sa main-d'œuvre estimée va sur la première. Une ligne :
+   {k:clé d'aide, t:titre, c:catégorie, h:[min,max] heures, a:[clés des fournitures attendues], pe:prix estimé, art}. */
 const rH=x=>x<4?Math.max(.5,Math.round(x*2)/2):Math.round(x);
 const H=(a,b)=>[rH(a),rH(Math.max(a,b))];
 const eu=x=>Math.round(x/10)*10;
-const geo=s=>{const per=4*Math.sqrt(s);return{per,murs:Math.max(0,per*2.5-2)}}; /* pièce à peu près carrée, 2,5 m sous plafond, une porte */
+const geo=s=>{const per=4*Math.sqrt(Math.max(1,s));return{per,murs:Math.max(0,per*2.5-2)}}; /* pièce à peu près carrée, 2,5 m sous plafond, une porte */
 const qte=s=>Math.max(1,Math.ceil(s));
-const TPL={
-  sdb:{n:'Salle de bain',q:[['s','Surface au sol','n',5,'m²'],['eq','Ce que tu installes','c','douche',[['douche','Une douche (receveur + paroi)'],['bain','Une baignoire'],['garde','Je garde l’existant']]],
-      ['mur','Carrelage aux murs','c','zone',[['zone','Autour de la douche ou de la baignoire'],['tout','Tous les murs, jusqu’au plafond'],['non','Aucun : murs peints']]],
-      ['art','Ce que tu confies à un artisan','c','rien',[['rien','Rien, je fais tout'],['plomb','La plomberie'],['plca','La plomberie et le carrelage']]]],
-    t:a=>{const s=a.s,g=geo(s),mz=a.mur==='tout'?g.murs:a.mur==='zone'&&a.eq!=='garde'?5:a.mur==='zone'?4:0,T=s+mz,pt=Math.max(0,g.murs-mz)+s,
-      pl=a.art!=='rien',ca=a.art==='plca',neuf=a.eq!=='garde';
-      return[{k:'demol',t:'Démolir l’existant',c:'Démolition',h:H(Math.max(3,s*.8),Math.max(6,s*1.5))},
-        {k:'a_carr',t:`Carrelage ${qte(T*1.1)} m² (chute comprise), colle et joints`,c:'Achat',pe:eu(T*1.1*38)},
-        {k:'a_vasque',t:'Meuble vasque et robinetterie',c:'Achat',pe:400},
-        ...(neuf?[{k:a.eq==='bain'?'a_bain':'a_douche',t:a.eq==='bain'?'Baignoire, tablier et mitigeur':'Douche : receveur, paroi et mitigeur',c:'Achat',pe:a.eq==='bain'?450:600}]:[]),
-        {k:'a_plomb',t:'Tuyaux, raccords et évacuations',c:'Achat',pe:150},
-        {k:'a_elec',t:'Prises, interrupteurs et éclairage étanche',c:'Achat',pe:120},
-        {k:'plomb',t:'Plomberie : arrivées et évacuations',c:'Plomberie',h:pl?[6,10]:neuf?[6,10]:[2,4],a:['a_plomb'],art:pl,pe:pl?(neuf?1200:500):0},
-        {k:'elec',t:'Électricité : prises et éclairage',c:'Électricité',h:[3,5],a:['a_elec']},
-        {k:'ragr',t:'Ragréage du sol',c:'Sols',h:H(Math.max(2,s*.3),Math.max(3,s*.5))},
-        {k:'etanch',t:'Étanchéité sous carrelage',c:'Carrelage',h:H(2,Math.max(3,mz*.3)),a:['a_carr']},
-        {k:'carr',t:'Poser le carrelage',c:'Carrelage',h:H(T*.8,T*1.3),a:['a_carr'],art:ca,pe:ca?eu(T*45):0},
-        {k:'joints',t:'Faire les joints',c:'Carrelage',h:H(Math.max(2,T*.15),Math.max(3,T*.25)),art:ca},
-        ...(neuf?[{k:a.eq==='bain'?'bain':'douche',t:a.eq==='bain'?'Installer la baignoire':'Installer la douche',c:'Sanitaires',h:a.eq==='bain'?[4,6]:[3,5],a:[a.eq==='bain'?'a_bain':'a_douche'],art:pl}]:[]),
-        {k:'vasque',t:'Installer le meuble vasque',c:'Sanitaires',h:[2,4],a:['a_vasque']},
-        ...(pt>1?[{k:'a_peint',t:`Peinture pièce humide ${qte(pt*2/10)} L (sous-couche comprise)`,c:'Achat',pe:eu(Math.max(40,pt*2/10*14))},
-          {k:'peint',t:'Peinture',c:'Peinture',h:H(Math.max(3,pt*.12),Math.max(4,pt*.2)),a:['a_peint']}]:[]),
-        {k:'silic',t:'Joints silicone et finitions',c:'Finitions',h:[1,2]}]}},
-  cuis:{n:'Cuisine',q:[['ml','Longueur des meubles bas','n',3,'m'],['em','Électroménager neuf','c','oui',[['oui','Oui (four, plaque, hotte, frigo, lave-vaisselle)'],['non','Non, je garde le mien']]],
-      ['mont','Qui monte les meubles','c','moi',[['moi','Moi'],['art','Un cuisiniste ou un artisan']]]],
-    t:a=>{const m=a.ml,ar=a.mont==='art';
-      return[{k:'demont',t:'Démonter l’ancienne cuisine',c:'Démolition',h:H(Math.max(2,m),Math.max(4,m*2))},
-        {k:'a_elec',t:'Prises, câbles et éclairage',c:'Achat',pe:100},
-        {k:'elec',t:'Électricité : prises et éclairage',c:'Électricité',h:[4,8],a:['a_elec']},
-        {k:'plomb',t:'Plomberie : eau et évacuation',c:'Plomberie',h:[2,4]},
-        {k:'a_meubles',t:`Meubles de cuisine (${m} m)`,c:'Achat',pe:eu(m*450)},
-        {k:'a_plan',t:`Plan de travail ${qte(m)} m`,c:'Achat',pe:eu(qte(m)*120)},
-        ...(a.em==='oui'?[{k:'a_em',t:'Électroménager',c:'Achat',pe:1500}]:[]),
-        {k:'a_cred',t:`Crédence ${qte(m)} m`,c:'Achat',pe:eu(qte(m)*60)},
-        {k:'meubles',t:'Monter les meubles',c:'Menuiserie',h:H(m*2.5,m*4),a:['a_meubles'],art:ar,pe:ar?eu(m*250):0},
-        {k:'plan',t:'Poser le plan de travail',c:'Menuiserie',h:H(3+m*.3,5+m*.5),a:['a_plan'],art:ar},
-        ...(a.em==='oui'?[{k:'em',t:'Installer l’électroménager',c:'Équipements',h:[2,4],a:['a_em']}]:[]),
-        {k:'cred',t:'Poser la crédence',c:'Équipements',h:H(Math.max(2,m),Math.max(3,m*1.5)),a:['a_cred']},
-        {k:'peint',t:'Peinture',c:'Peinture',h:[4,6]}]}},
-  ch:{n:'Chambre ou salon',q:[['s','Surface au sol','n',12,'m²'],['etat','État des murs','c','bon',[['bon','Bon : quelques trous à reboucher'],['abime','Abîmé : fissures, vieux papier peint']]],
-      ['sol','Le sol','c','neuf',[['neuf','Nouveau sol (stratifié ou vinyle à clipser)'],['garde','Je garde le sol']]],['plaf','Peindre le plafond','c','oui',[['oui','Oui'],['non','Non']]]],
-    t:a=>{const s=a.s,g=geo(s),ab=a.etat==='abime',pa=g.murs+(a.plaf==='oui'?s:0);
-      return[{k:'prep',t:'Préparer les murs : reboucher, poncer',c:'Peinture',h:H(g.murs*(ab?.15:.07),g.murs*(ab?.3:.12)),a:ab?['a_enduit']:[]},
-        ...(ab?[{k:'a_enduit',t:'Enduit de rebouchage et de lissage, abrasifs',c:'Achat',pe:60}]:[]),
-        {k:'a_peint',t:`Peinture ${qte(pa*2/10)} L et sous-couche`,c:'Achat',pe:eu(Math.max(40,pa*2/10*12))},
-        ...(a.plaf==='oui'?[{k:'plaf',t:'Peindre le plafond',c:'Peinture',h:H(s*.25,s*.4),a:['a_peint']}]:[]),
-        {k:'murs',t:'Peindre les murs',c:'Peinture',h:H(g.murs*.12,g.murs*.2),a:['a_peint']},
-        ...(a.sol==='neuf'?[{k:'a_sol',t:`Sol ${qte(s*1.1)} m² (chute comprise) et sous-couche`,c:'Achat',pe:eu(s*1.1*28)},
-          {k:'a_plinthes',t:`Plinthes ${qte(g.per)} m`,c:'Achat',pe:eu(qte(g.per)*5)},
-          {k:'sol',t:'Poser le sol',c:'Sols',h:H(s*.5,s*.8),a:['a_sol']},
-          {k:'plinthes',t:'Poser les plinthes',c:'Menuiserie',h:H(g.per*.15,g.per*.25),a:['a_plinthes']}]:[]),
-        {k:'elec',t:'Électricité : prises et interrupteurs',c:'Électricité',h:[2,4]}]}},
-  wc:{n:'WC',q:[['type','Type de WC','c','susp',[['susp','Suspendu (avec bâti)'],['pose','Posé au sol']]],['mur','Les murs','c','peint',[['peint','Peinture'],['carr','Carrelage']]]],
-    t:a=>{const su=a.type==='susp',ca=a.mur==='carr';
-      return[{k:'demwc',t:'Démonter l’ancien WC',c:'Démolition',h:[1,2]},
-        {k:'a_wc',t:su?'WC suspendu et bâti':'WC à poser',c:'Achat',pe:su?350:180},
-        ...(su?[{k:'a_habil',t:'Plaques hydrofuges pour habiller le bâti',c:'Achat',pe:40}]:[]),
-        {k:'plomb',t:'Plomberie',c:'Plomberie',h:su?[2,4]:[1,2]},
-        {k:su?'bati':'wcpose',t:su?'Installer le bâti et le WC':'Poser le WC',c:'Sanitaires',h:su?[5,8]:[2,3],a:su?['a_wc','a_habil']:['a_wc']},
-        ca?{k:'a_carr',t:'Carrelage 7 m², colle et joints',c:'Achat',pe:eu(7*38)}:{k:'a_peint',t:'Peinture pièce humide 2 L',c:'Achat',pe:40},
-        ca?{k:'carr',t:'Poser le carrelage',c:'Carrelage',h:[6,10],a:['a_carr']}:{k:'peint',t:'Peinture',c:'Peinture',h:[3,5],a:['a_peint']}]}},
-  peint:{n:'Peinture seule',q:[['s','Surface au sol de la pièce','n',12,'m²'],['etat','État des murs','c','bon',[['bon','Bon : quelques trous à reboucher'],['abime','Abîmé : fissures, vieux papier peint']]],['plaf','Peindre le plafond','c','oui',[['oui','Oui'],['non','Non']]]],
-    t:a=>{const s=a.s,g=geo(s),ab=a.etat==='abime',pa=g.murs+(a.plaf==='oui'?s:0);
-      return[{k:'a_peint',t:`Peinture ${qte(pa*2/10)} L et sous-couche`,c:'Achat',pe:eu(Math.max(40,pa*2/10*12))},
-        {k:'prot',t:'Protéger et préparer',c:'Peinture',h:H(Math.max(2,g.murs*(ab?.15:.05)),Math.max(3,g.murs*(ab?.3:.1)))},
-        ...(a.plaf==='oui'?[{k:'plaf',t:'Peindre le plafond',c:'Peinture',h:H(s*.25,s*.4),a:['a_peint']}]:[]),
-        {k:'murs',t:'Peindre les murs',c:'Peinture',h:H(g.murs*.12,g.murs*.2),a:['a_peint']}]}}
-};
-/* Réponses aux questions du modèle choisi */
-function tplAns(x){const a={};for(const[k,,ty,def]of x.q){const e=document.querySelector(`#rmQ [data-q="${k}"]`);a[k]=ty==='n'?(num(e&&e.value)>0?Math.min(200,num(e.value)):def):(e&&e.value)||def}return a}
-function openRoomDlg(){if(!canWrite)return;$('rmNom').value='';
-  $('rmTpl').innerHTML='<option value="">Pièce vide (je liste moi-même)</option>'+Object.entries(TPL).map(([k,x])=>`<option value="${k}">${esc(x.n)}</option>`).join('');
-  drawQ();$('roomDlg').showModal();$('rmNom').focus()}
-function drawQ(){const x=TPL[$('rmTpl').value];
-  $('rmQ').innerHTML=x?x.q.map(([k,l,ty,def,o])=>`<label>${esc(l)}${ty==='n'?`<span class="qn"><input data-q="${k}" type="number" min="1" step="1" inputmode="decimal" value="${def}"> ${o}</span>`
-    :`<select data-q="${k}">${o.map(([v,t])=>`<option value="${v}" ${v===def?'selected':''}>${esc(t)}</option>`).join('')}</select>`}</label>`).join(''):'';
-  $('rmQ').hidden=!x;drawTpl()}
-function drawTpl(){const x=TPL[$('rmTpl').value];if(!x){$('rmPrev').innerHTML='';$('rmSum').textContent='';return}
-  const r=x.t(tplAns(x)),w=r.filter(l=>l.c!=='Achat'),mn=w.filter(l=>!l.art).reduce((s,l)=>s+l.h[0],0),mx=w.filter(l=>!l.art).reduce((s,l)=>s+l.h[1],0),
-    eur0=r.reduce((s,l)=>s+num(l.pe),0),art=w.filter(l=>l.art).length;
+const BR=[
+  {k:'demol',n:'Tout casser / vider',d:'Enlever l’ancien revêtement, les meubles, les sanitaires…'},
+  {k:'plomb',n:'Plomberie',d:'Arrivées d’eau et évacuations'},
+  {k:'elec',n:'Électricité',d:'Prises, interrupteurs, éclairage'},
+  {k:'cuis',n:'Installer une cuisine',d:'Meubles, plan de travail, électroménager',q:[['ml','Longueur des meubles bas','n',3,'m'],['em','Électroménager neuf','c','oui',[['oui','Oui'],['non','Non, je garde le mien']]]]},
+  {k:'sanit',n:'Installer les sanitaires',d:'Douche, baignoire, lavabo, WC',q:[['eq','Douche ou baignoire','c','douche',[['douche','Une douche'],['bain','Une baignoire'],['aucun','Ni l’une ni l’autre']]],['vasque','Lavabo / meuble vasque','c','oui',[['oui','Oui'],['non','Non']]],['wc','WC','c','aucun',[['aucun','Pas de WC'],['susp','WC suspendu'],['pose','WC posé au sol']]]]},
+  {k:'carr',n:'Carrelage',d:'Au sol et/ou aux murs',q:[['zone','Où','c','sol',[['sol','Au sol'],['sol_zone','Au sol et autour de la douche ou baignoire'],['sol_murs','Au sol et sur tous les murs'],['zone','Seulement autour de la douche ou baignoire']]]]},
+  {k:'sol',n:'Changer le sol',d:'Stratifié ou vinyle à clipser, plinthes'},
+  {k:'prep',n:'Préparer les murs',d:'Reboucher, enduire, poncer',q:[['etat','État des murs','c','bon',[['bon','Bon : quelques trous'],['abime','Abîmé : fissures, vieux papier peint']]]]},
+  {k:'peint',n:'Peindre',d:'Murs et plafond',q:[['plaf','Le plafond aussi','c','oui',[['oui','Oui'],['non','Non']]]]},
+  {k:'portes',n:'Changer les portes',d:'Portes intérieures',q:[['np','Nombre de portes','n',1,'']]}
+];
+const RT=[
+  {k:'sdb',n:'Salle de bain',s:6,b:['demol','plomb','elec','sanit','carr','peint'],a:{carr:{zone:'sol_zone'}}},
+  {k:'sde',n:'Salle d’eau',s:4,b:['demol','plomb','elec','sanit','carr','peint'],a:{carr:{zone:'sol_zone'}}},
+  {k:'wc',n:'WC',s:2,b:['demol','plomb','sanit','peint'],a:{sanit:{eq:'aucun',vasque:'non',wc:'susp'}}},
+  {k:'cuis',n:'Cuisine',s:10,b:['demol','elec','plomb','cuis','peint']},
+  {k:'ch',n:'Chambre',s:12,b:['prep','peint','sol']},
+  {k:'salon',n:'Salon',s:25,b:['prep','peint','sol']},
+  {k:'bureau',n:'Bureau',s:10,b:['prep','peint','sol','elec']},
+  {k:'buand',n:'Buanderie',s:6,b:['plomb','elec','carr','peint']},
+  {k:'hall',n:'Hall / entrée',s:6,b:['prep','peint','sol']},
+  {k:'garage',n:'Garage',s:20,b:['elec','peint'],a:{peint:{plaf:'non'}}},
+  {k:'ext',n:'Extérieur',s:20,b:[]},
+  {k:'autre',n:'Autre',s:12,b:[]}
+];
+const brQ=(rt,b,k)=>{const R=RT.find(x=>x.k===rt)||{},o=R.a&&R.a[b];if(o&&o[k]!==undefined)return o[k];const q=((BR.find(x=>x.k===b)||{}).q||[]).find(x=>x[0]===k);return q?q[3]:''};
+function genPiece(rt,s,B,ans,art){s=Math.max(1,num(s)||1);
+  const g=geo(s),r=[],has=k=>B.has(k),q=(b,k)=>{const x=(ans[b]||{})[k];return x===undefined||x===''?brQ(rt,b,k):x};
+  const sa=has('sanit')?{eq:q('sanit','eq'),v:q('sanit','vasque')==='oui',wc:q('sanit','wc')}:{eq:'aucun',v:false,wc:'aucun'};
+  const wet=['sdb','sde','wc','buand'].includes(rt)||has('sanit'),zone=has('carr')?q('carr','zone'):'',solC=!!zone&&zone!=='zone';
+  const mz=zone==='sol_murs'?g.murs:zone==='sol_zone'||zone==='zone'?(sa.eq!=='aucun'?5:3):0,T=(solC?s:0)+mz,mursP=Math.max(0,g.murs-mz);
+  const lab={},add=(b,o)=>{o.b=b;if(o.c!=='Achat'&&art.has(b)){o.art=true;if(!lab[b]){lab[b]=1;o.pe=eu(LAB[b]())}}r.push(o)};
+  const LAB={demol:()=>s*40,plomb:()=>wet||has('cuis')?1000:500,elec:()=>300+s*15,prep:()=>mursP*8,peint:()=>(mursP+(q('peint','plaf')==='oui'?s:0))*12,sol:()=>s*20,carr:()=>T*45,
+    sanit:()=>(sa.eq==='douche'?600:sa.eq==='bain'?500:0)+(sa.v?200:0)+(sa.wc==='susp'?400:sa.wc==='pose'?150:0),cuis:()=>num(q('cuis','ml'))*250,portes:()=>Math.max(1,num(q('portes','np')))*120};
+  if(has('demol')){const big=s>=8;add('demol',{k:'a_benne',t:big?'Location d’une benne et sacs à gravats':'Sacs à gravats',c:'Achat',pe:big?250:40});
+    add('demol',{k:'demol',t:'Démolir l’existant',c:'Démolition',h:H(Math.max(2,s*.8),Math.max(4,s*1.5)),a:['a_benne']})}
+  if(has('plomb')){const gros=sa.eq!=='aucun'||sa.wc!=='aucun'||has('cuis');add('plomb',{k:'a_plomb',t:'Tuyaux, raccords et évacuations',c:'Achat',pe:gros?150:80});
+    add('plomb',{k:'plomb',t:'Plomberie : arrivées et évacuations',c:'Plomberie',h:gros?[6,10]:[2,4],a:['a_plomb']})}
+  if(has('elec')){add('elec',{k:'a_elec',t:wet?'Prises, interrupteurs et éclairage étanche':'Prises, interrupteurs et éclairage',c:'Achat',pe:eu(80+s*4)});
+    add('elec',{k:'elec',t:'Électricité : prises et éclairage',c:'Électricité',h:H(2+s*.15,4+s*.25),a:['a_elec']})}
+  if(has('prep')&&mursP>1){const ab=q('prep','etat')==='abime';if(ab)add('prep',{k:'a_enduit',t:'Enduit de rebouchage et de lissage, abrasifs',c:'Achat',pe:eu(30+mursP*1.5)});
+    add('prep',{k:'prep',t:'Préparer les murs : reboucher, poncer',c:'Peinture',h:H(Math.max(1,mursP*(ab?.15:.07)),Math.max(2,mursP*(ab?.3:.12))),a:ab?['a_enduit']:[]})}
+  if(has('sol')&&!solC){add('sol',{k:'a_sol',t:`Sol ${qte(s*1.1)} m² (chute comprise) et sous-couche`,c:'Achat',pe:eu(s*1.1*28)});add('sol',{k:'a_plinthes',t:`Plinthes ${qte(g.per)} m`,c:'Achat',pe:eu(qte(g.per)*5)});
+    add('sol',{k:'sol',t:'Poser le sol',c:'Sols',h:H(s*.5,s*.8),a:['a_sol']});add('sol',{k:'plinthes',t:'Poser les plinthes',c:'Menuiserie',h:H(g.per*.15,g.per*.25),a:['a_plinthes']})}
+  if(has('carr')&&T>0){add('carr',{k:'a_carr',t:`Carrelage ${qte(T*1.1)} m² (chute comprise), colle et joints`,c:'Achat',pe:eu(T*1.1*38)});
+    if(solC)add('carr',{k:'ragr',t:'Ragréage du sol',c:'Sols',h:H(Math.max(2,s*.3),Math.max(3,s*.5))});
+    if(wet&&(mz>0||solC))add('carr',{k:'etanch',t:'Étanchéité sous carrelage',c:'Carrelage',h:H(2,Math.max(3,mz*.3)),a:['a_carr']});
+    add('carr',{k:'carr',t:'Poser le carrelage',c:'Carrelage',h:H(T*.8,T*1.3),a:['a_carr']});
+    add('carr',{k:'joints',t:'Faire les joints',c:'Carrelage',h:H(Math.max(1,T*.15),Math.max(2,T*.25))})}
+  if(has('cuis')){const m=Math.max(1,num(q('cuis','ml'))),em=q('cuis','em')==='oui';
+    if(!has('demol'))add('cuis',{k:'demont',t:'Démonter l’ancienne cuisine',c:'Démolition',h:H(Math.max(2,m),Math.max(4,m*2))});
+    add('cuis',{k:'a_meubles',t:`Meubles de cuisine (${m} m)`,c:'Achat',pe:eu(m*450)});add('cuis',{k:'a_plan',t:`Plan de travail ${qte(m)} m`,c:'Achat',pe:eu(qte(m)*120)});
+    if(em)add('cuis',{k:'a_em',t:'Électroménager',c:'Achat',pe:1500});add('cuis',{k:'a_cred',t:`Crédence ${qte(m)} m`,c:'Achat',pe:eu(qte(m)*60)});
+    add('cuis',{k:'meubles',t:'Monter les meubles',c:'Menuiserie',h:H(m*2.5,m*4),a:['a_meubles']});add('cuis',{k:'plan',t:'Poser le plan de travail',c:'Menuiserie',h:H(3+m*.3,5+m*.5),a:['a_plan']});
+    if(em)add('cuis',{k:'em',t:'Installer l’électroménager',c:'Équipements',h:[2,4],a:['a_em']});add('cuis',{k:'cred',t:'Poser la crédence',c:'Équipements',h:H(Math.max(2,m),Math.max(3,m*1.5)),a:['a_cred']})}
+  if(has('sanit')){
+    if(sa.eq!=='aucun'){const b=sa.eq==='bain';add('sanit',{k:b?'a_bain':'a_douche',t:b?'Baignoire, tablier et mitigeur':'Douche : receveur, paroi et mitigeur',c:'Achat',pe:b?450:600});
+      add('sanit',{k:b?'bain':'douche',t:b?'Installer la baignoire':'Installer la douche',c:'Sanitaires',h:b?[4,6]:[3,5],a:[b?'a_bain':'a_douche']})}
+    if(sa.v){add('sanit',{k:'a_vasque',t:'Meuble vasque et robinetterie',c:'Achat',pe:400});add('sanit',{k:'vasque',t:'Installer le meuble vasque',c:'Sanitaires',h:[2,4],a:['a_vasque']})}
+    if(sa.wc!=='aucun'){const su=sa.wc==='susp';add('sanit',{k:'a_wc',t:su?'WC suspendu et bâti':'WC à poser',c:'Achat',pe:su?350:180});
+      if(su)add('sanit',{k:'a_habil',t:'Plaques hydrofuges pour habiller le bâti',c:'Achat',pe:40});
+      add('sanit',{k:su?'bati':'wcpose',t:su?'Installer le bâti et le WC':'Poser le WC',c:'Sanitaires',h:su?[5,8]:[2,3],a:su?['a_wc','a_habil']:['a_wc']})}}
+  if(has('portes')){const np=Math.max(1,Math.round(num(q('portes','np'))));add('portes',{k:'a_portes',t:`${np} porte${np>1?'s':''} intérieure${np>1?'s':''} avec huisserie`,c:'Achat',pe:np*180});
+    add('portes',{k:'portes',t:np>1?'Poser les portes':'Poser la porte',c:'Menuiserie',h:H(np*3,np*5),a:['a_portes']})}
+  if(has('peint')){const pl=q('peint','plaf')==='oui',pa=mursP+(pl?s:0);
+    if(pa>1){add('peint',{k:'a_peint',t:`${wet?'Peinture pièce humide':'Peinture'} ${qte(pa*2/10)} L et sous-couche`,c:'Achat',pe:eu(Math.max(40,pa*2/10*(wet?14:12)))});
+      if(pl)add('peint',{k:'plaf',t:'Peindre le plafond',c:'Peinture',h:H(Math.max(1,s*.25),Math.max(2,s*.4)),a:['a_peint']});
+      if(mursP>1)add('peint',{k:'murs',t:'Peindre les murs',c:'Peinture',h:H(Math.max(1,mursP*.12),Math.max(2,mursP*.2)),a:['a_peint']})}}
+  if(has('sanit')||(has('carr')&&wet))r.push({k:'silic',t:'Joints silicone et finitions',c:'Finitions',h:[1,2],b:'sanit'});
+  return r}
+/* État de la fenêtre */
+let rmT='',rmB=new Set(),rmArt=new Set(),rmAns={},rmNomAuto=true;
+function openRoomDlg(){if(!canWrite)return;rmT='';rmB=new Set();rmArt=new Set();rmAns={};rmNomAuto=true;$('rmNom').value='';$('rmS').value='';drawRoom();$('roomDlg').showModal()}
+const nomLibre=n=>{const R=rooms().map(r=>norm(r.n));if(!R.includes(norm(n)))return n;let i=2;while(R.includes(norm(n+' '+i)))i++;return n+' '+i};
+function drawRoom(){
+  $('rmTypes').innerHTML=RT.map(x=>`<button type="button" data-rt="${x.k}" class="${x.k===rmT?'on':''}" aria-pressed="${x.k===rmT}">${esc(x.n)}</button>`).join('');
+  $('rmMore').hidden=!rmT;if(!rmT){$('rmSum').textContent='';$('rmPrev').innerHTML='';return}
+  $('rmBr').innerHTML=BR.map(b=>{const on=rmB.has(b.k),a=rmAns[b.k]||{};
+    return`<div class="rb${on?' on':''}"><label class="rbh"><input type="checkbox" data-rb="${b.k}" ${on?'checked':''}><span><b>${esc(b.n)}</b><small>${esc(b.d)}</small></span></label>
+      ${on?`<div class="rbq"><div class="seg2" role="group" aria-label="Qui fait ${esc(b.n.toLowerCase())}"><button type="button" data-rba="${b.k}" data-v="0" class="${rmArt.has(b.k)?'':'on'}">Moi</button><button type="button" data-rba="${b.k}" data-v="1" class="${rmArt.has(b.k)?'on':''}">Un artisan</button></div>
+        ${(b.q||[]).map(([k,l,ty,def,o])=>{const v=a[k]!==undefined?a[k]:brQ(rmT,b.k,k);return`<label>${esc(l)}${ty==='n'?`<span class="qn"><input data-rq="${b.k}|${k}" type="number" min="1" step="1" inputmode="decimal" value="${esc(v)}"> ${o}</span>`
+          :`<select data-rq="${b.k}|${k}">${o.map(([x,t])=>`<option value="${x}" ${x===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`}</label>`}).join('')}</div>`:''}</div>`}).join('');
+  drawTpl()}
+function rmRows(){return genPiece(rmT,$('rmS').value,rmB,rmAns,rmArt)}
+function drawTpl(){if(!rmT)return;const r=rmB.size?rmRows():[];
+  if(!r.length){$('rmPrev').innerHTML='';$('rmSum').innerHTML=rmB.size?'':'Aucun travail coché : la pièce sera créée vide, et tu ajouteras toi-même ses tâches.';return}
+  const w=r.filter(l=>l.c!=='Achat'),mn=w.filter(l=>!l.art).reduce((s,l)=>s+l.h[0],0),mx=w.filter(l=>!l.art).reduce((s,l)=>s+l.h[1],0),e0=r.reduce((s,l)=>s+num(l.pe),0),art=w.filter(l=>l.art).length;
   $('rmPrev').innerHTML='<ul>'+r.map(l=>`<li>${l.c==='Achat'?'<span class="ach">Achat</span> ':''}${esc(l.t)}${l.art?' <span class="ach">Artisan</span>':''}${l.c!=='Achat'&&!l.art?` <small>${fmtH(l.h[0],l.h[1])}</small>`:''}${l.pe?` <small>≈ ${eur(l.pe)}</small>`:''}</li>`).join('')+'</ul>';
-  $('rmSum').innerHTML=`<b>${w.length} tâches</b>${mx?`, ${fmtH(mn,mx)} de travail pour toi`:''}${art?` (+ ${art} chez un artisan)`:''} · <b>budget indicatif ≈ ${eur(eur0)}</b>`}
-$('rmTpl').addEventListener('change',()=>{drawQ();const x=TPL[$('rmTpl').value];if(x&&!$('rmNom').value.trim())$('rmNom').value=x.n.replace(' ou salon','')});
-$('rmQ').addEventListener('input',drawTpl);$('rmQ').addEventListener('change',drawTpl);
+  $('rmSum').innerHTML=`<b>${w.length} tâches</b>${mx?`, ${fmtH(mn,mx)} de travail pour toi`:''}${art?` (+ ${art} chez un artisan)`:''} · <b>budget indicatif ≈ ${eur(e0)}</b>`}
+$('rmTypes').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;const x=RT.find(y=>y.k===b.dataset.rt);rmT=x.k;rmB=new Set(x.b);rmArt=new Set();rmAns={};
+  $('rmS').value=x.s;if(rmNomAuto)$('rmNom').value=nomLibre(x.n);drawRoom()});
+$('rmNom').addEventListener('input',()=>{rmNomAuto=!$('rmNom').value.trim()});
+$('rmS').addEventListener('input',drawTpl);
+$('rmBr').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.rb){t.checked?rmB.add(t.dataset.rb):rmB.delete(t.dataset.rb);drawRoom()}
+  else if(t.dataset.rq){const[b,k]=t.dataset.rq.split('|');(rmAns[b]=rmAns[b]||{})[k]=t.type==='number'?num(t.value):t.value;drawTpl()}});
+$('rmBr').addEventListener('input',e=>{const t=e.target;if(t.dataset.rq&&t.type==='number'){const[b,k]=t.dataset.rq.split('|');(rmAns[b]=rmAns[b]||{})[k]=num(t.value);drawTpl()}});
+$('rmBr').addEventListener('click',e=>{const b=e.target.closest('[data-rba]');if(!b)return;b.dataset.v==='1'?rmArt.add(b.dataset.rba):rmArt.delete(b.dataset.rba);drawRoom()});
 $('rmCancel').addEventListener('click',()=>$('roomDlg').close());
-$('roomFrm').addEventListener('submit',async e=>{e.preventDefault();const nom=$('rmNom').value.trim();if(!nom)return;
+$('roomFrm').addEventListener('submit',async e=>{e.preventDefault();if(!rmT){$('rmTypes').querySelector('button').focus();return}
+  const nom=$('rmNom').value.trim();if(!nom)return;
   if(rooms().some(x=>norm(x.n)===norm(nom))){alertMsg('Cette pièce existe déjà.');return}
-  const x=TPL[$('rmTpl').value],po=Math.max(0,...tasks.map(t=>num(t.pieceOrdre)))+1;
+  const r=rmB.size?rmRows():[],po=Math.max(0,...tasks.map(t=>num(t.pieceOrdre)))+1;
   $('roomDlg').close();
-  if(!x){pieceOpen=nom;render();openDlg(null,{piece:nom});return}
-  const r=x.t(tplAns(x)),ids={},list=[];for(const l of r)ids[l.k]=newId('t');
+  if(!r.length){pieceOpen=nom;render();openDlg(null,{piece:nom});return}
+  const ids={},list=[];for(const l of r)ids[l.k]=newId('t');
   r.forEach((l,i)=>{const ach=l.c==='Achat',att=(l.a||[]).map(k=>ids[k]).filter(Boolean);
     list.push({id:ids[l.k],projet:cur,piece:nom,pieceOrdre:po,titre:l.t,cat:l.c,min:ach?0:l.h[0],max:ach?0:l.h[1],qui:'',art:!!l.art,aide:l.k,date:'',debut:'',note:'',hr:0,attend:att[0]||'',attends:att,mag:'',sa:'',pe:num(l.pe),pp:0,liv:'',fait:false,faitLe:'',ordre:i+1})});
   all.push(...list);pieceOpen=nom;render();
@@ -1341,12 +1370,13 @@ const AIDE={
   a_sol:['Prends la surface plus 10 %, une sous-couche adaptée, et vérifie que tout vient du même lot.','Oublier les barres de seuil et les plinthes assorties.'],
   a_meubles:['Fais un plan coté avec les arrivées d’eau, les prises et la fenêtre. Beaucoup de magasins le font gratuitement en ligne ou au comptoir.','Commander sans vérifier les délais : une cuisine peut mettre plusieurs semaines.'],
   a_douche:['Vérifie la place de l’évacuation existante avant de choisir le receveur. Un receveur extra-plat demande souvent de rehausser ou d’encastrer.','Une paroi trop courte : l’eau finit par terre.'],
+  portes:['Vérifie le sens d’ouverture et la largeur (souvent 73 ou 83 cm) avant de commander. Pose l’huisserie d’aplomb avec des cales et de la mousse, puis la porte et les chambranles.','Une huisserie pas d’aplomb : la porte se ferme toute seule ou frotte.'],
   a_wc:['Mesure l’entraxe de l’évacuation et la place disponible. Un pack bâti complet évite les mauvaises surprises.','Oublier la plaque de commande, souvent vendue à part.']
 };
-const AIDE_T=(()=>{const m={[norm('Carrelage ou peinture')]:'peint'};
-  for(const x of Object.values(TPL)){const d={};for(const q of x.q)d[q[0]]=q[3];
-    const vs=[d,...x.q.filter(q=>q[2]==='c').flatMap(q=>q[4].map(o=>({...d,[q[0]]:o[0]})))];
-    for(const a of vs)for(const l of x.t(a))if(l.c!=='Achat'&&!m[norm(l.t)])m[norm(l.t)]=l.k}
+/* Les anciennes tâches retrouvent leur aide par leur titre (titres des modèles d'avant, puis ceux d'aujourd'hui). */
+const AIDE_T=(()=>{const m={};for(const[t,k]of[['Carrelage ou peinture','peint'],['Peinture','peint'],['Plomberie : eau et évacuation','plomb'],['Plomberie','plomb'],['Électricité : prises et interrupteurs','elec'],['Démonter l’ancien WC','demwc'],['Protéger et préparer','prot']])m[norm(t)]=k;
+  const all=new Set(BR.map(b=>b.k)),vs=[{},{sanit:{eq:'bain',wc:'pose'}},{sanit:{wc:'susp'},carr:{zone:'sol_murs'}}];
+  for(const x of RT)for(const a of vs)for(const B of[all,new Set([...all].filter(k=>k!=='carr'))])for(const l of genPiece(x.k,10,B,a,new Set()))if(l.c!=='Achat'&&!m[norm(l.t)])m[norm(l.t)]=l.k;
   return m})();
 const aideOf=t=>{const k=t&&(t.aide||AIDE_T[norm(t.titre||'')]);return k&&AIDE[k]?AIDE[k]:null};
 const aideHTML=a=>`<p><b>La méthode</b> ${esc(a[0])}</p><p><b>Piège classique</b> ${esc(a[1])}</p>`;
