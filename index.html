@@ -1048,7 +1048,7 @@ const TEST_URL = 'https://psyihndutbxjlunexcwc.supabase.co';
 const TEST_KEY = 'sb_publishable_7EOtAQuJ_TBBW55LJCtnoA_FKg9Wm6A';
 /* La base de test n'est utilisée que si l'adresse contient ?env=test : sans ce paramètre, toujours la prod. */
 const ENV=(()=>{try{localStorage.removeItem('hs_env');return new URLSearchParams(location.search).get('env')==='test'&&!TEST_KEY.startsWith('COLLE_ICI')?'test':'prod'}catch(e){return 'prod'}})();
-const INSCRIPTION=ENV==='test'; /* l'inscription libre n'est ouverte que sur la base de test pour l'instant */
+const INSCRIPTION=true; /* inscription libre : chaque nouveau compte reçoit son propre foyer */
 let FOYER=null,ROLE=null; /* foyer du compte connecté (null = ancienne base sans foyers) */
 const R=o=>FOYER?{foyer_id:FOYER,...o}:o;
 const UPS=()=>FOYER?{onConflict:'foyer_id,collection,id'}:undefined;
@@ -2755,7 +2755,7 @@ $('newFrm').addEventListener('submit',async e=>{e.preventDefault();
   $('nBtn').disabled=true;m.className='';m.textContent='Création du compte…';
   const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname+(ENV==='test'?'?env=test':'')}});
   $('nBtn').disabled=false;
-  if(error){m.className='err';m.textContent=/registered|exists/i.test(error.message)?'Un compte existe déjà avec cette adresse : connecte-toi.':/rate|seconds|too many/i.test(error.message)?'Trop d’essais d’affilée : réessaie dans quelques minutes.':/password/i.test(error.message)?'Ce mot de passe est trop simple : choisis-en un plus long.':'Le compte n’a pas pu être créé. Réessaie.';return}
+  if(error){m.className='err';m.textContent=/signups? not allowed|disabled/i.test(error.message)?'Les inscriptions ne sont pas encore ouvertes. Reviens bientôt !':/registered|exists/i.test(error.message)?'Un compte existe déjà avec cette adresse : connecte-toi.':/rate|seconds|too many/i.test(error.message)?'Trop d’essais d’affilée : réessaie dans quelques minutes.':/password/i.test(error.message)?'Ce mot de passe est trop simple : choisis-en un plus long.':'Le compte n’a pas pu être créé. Réessaie.';return}
   if(data&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){m.className='err';m.textContent='Un compte existe déjà avec cette adresse : connecte-toi.';return}
   if(!data.session){$('newFrm').reset();m.className='ok';m.innerHTML='<b>Presque fini !</b> Ouvre l’e-mail que HomeSoon vient d’envoyer à <b>'+esc(email)+'</b> et clique sur « Activer mon compte ». Pense à regarder dans les indésirables.'}
 });

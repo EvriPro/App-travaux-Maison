@@ -355,7 +355,7 @@ with sync_playwright() as p:
     check('supprimer mon compte : appelle « supprimer_mon_compte »',pg.evaluate('RPC[1][0]')=='supprimer_mon_compte')
     pg=new(b);pg.add_init_script("window.FAKE_FOYER={foyer_id:'f-1',role:'membre'}");go(pg,'#accueil')
     check('simple membre : pas de bouton « Inviter »',pg.evaluate("document.getElementById('bInv').hidden&&!document.getElementById('bDel').hidden"))
-    check('prod : pas de bouton « Créer mon compte »',pg.evaluate("document.getElementById('lNew').hidden"))
+    check('prod : bouton « Créer mon compte » proposé',not pg.evaluate("document.getElementById('lNew').hidden"))
     # --- création de compte (base de test seulement)
     pg=new(b);go(pg,'#accueil')
     pg.evaluate("INSCRIPTION_TEST=1;document.getElementById('lNew').hidden=false;document.body.classList.add('out');document.getElementById('login').hidden=false")
