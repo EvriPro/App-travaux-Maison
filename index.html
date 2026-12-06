@@ -1252,6 +1252,7 @@ function drawAide(t){const a=t&&t.id?aideOf(t):null;$('fAide').hidden=!a;$('fAid
 /* ---------- Assistant ---------- */
 /* L'assistant ne modifie rien lui-même : la fonction serveur « assistant » (supabase/functions/assistant) renvoie un texte et
    des propositions ; l'app les vérifie, les montre en cartes, et ne les écrit qu'au clic sur « Appliquer » (annulable). */
+const ASSIST_FN='rapid-action'; /* nom de la fonction dans Supabase › Edge Functions */
 let aiLog=[],aiProps=[],aiBusy=false;
 const aiAchStat=a=>a.sa==='recu'||a.fait?'reçu':a.sa==='commande'?'commandé':'à acheter';
 function aiCtx(){const P=plan(cur).res,p=curProj()||{},fin=[...tasks].filter(t=>!t.fait).map(t=>(P.get(t.id)||{}).end||'').sort().pop()||'';
@@ -1300,8 +1301,14 @@ function openAI(){if(!canWrite)return;aiDraw();$('aiDlg').showModal();$('aiIn').
 async function aiSend(msg){msg=msg.trim();if(!msg||aiBusy)return;aiLog.push({r:'u',t:msg});aiProps=[];aiBusy=true;$('aiIn').value='';aiDraw();
   let res=null,err='';
   try{const body={message:msg,historique:aiLog.slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t})),contexte:aiCtx()};
-    const r=sb&&sb.functions?await sb.functions.invoke('assistant',{body}):{error:{message:'indisponible'}};
-    if(r.error){const s=r.error.context&&r.error.context.status;err=s===404||/not found|indisponible|Failed to send/i.test(r.error.message||'')?'L’assistant n’est pas encore branché sur ce site.':s===429?'Tu as beaucoup sollicité l’assistant aujourd’hui : réessaie demain.':'L’assistant n’a pas pu répondre. Réessaie dans un moment.'}
+    const r=sb&&sb.functions?await sb.functions.invoke(ASSIST_FN,{body}):{error:{message:'indisponible'}};
+    if(r.error){const s=r.error.context&&r.error.context.status;let d='';try{d=s?((await r.error.context.json()).error||''):''}catch(e){}console.error('assistant',s,r.error.message,d);
+      err=s===404||/indisponible/i.test(r.error.message||'')?'L’assistant n’est pas encore branché sur ce site (fonction introuvable).'
+        :!s?'L’assistant est injoignable : vérifie ta connexion. Si ça continue, la fonction ne démarre pas (voir ses Logs dans Supabase).'
+        :s===401?'L’assistant refuse la connexion : déconnecte-toi puis reconnecte-toi.'
+        :s===429?'L’assistant est très sollicité : réessaie dans quelques minutes.'
+        :d==='Clé API absente'?'L’assistant n’a pas de clé API (secret ANTHROPIC_API_KEY dans Supabase).'
+        :`L’assistant n’a pas pu répondre (erreur ${s}${d?' : '+d:''}). Réessaie dans un moment.`}
     else res=r.data}catch(e){console.error(e);err='L’assistant n’a pas pu répondre. Vérifie ta connexion.'}
   aiBusy=false;
   if(res){aiLog.push({r:'a',t:String(res.texte||'').slice(0,3000)||'Voici ce que je propose.'});
