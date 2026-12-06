@@ -832,7 +832,12 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 .pch{display:flex;align-items:center;gap:8px}.phint{margin:-4px 0 10px}
 .chp.mt.urg{color:var(--red);font-weight:600}
 .ksub{display:block;color:var(--mute);font-size:12px;margin-top:2px}
-.sortir{display:flex;gap:10px;align-items:center;margin:14px 0 0;padding:8px 12px;border-radius:12px;background:var(--hov);font-size:14px;line-height:1.45}.sortir .masc{width:38px;height:38px;flex:none}.sortir small{color:var(--mute)}
+.sortir{margin:14px 0 0}.sortir .sai{margin:0}
+.solist{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.solist li+li{border-top:1px solid var(--line)}
+.solist button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto auto;gap:4px 16px;align-items:center;width:100%;padding:10px 14px;cursor:pointer;font-size:15px}
+.solist button:hover{background:var(--hov)}.solist .st small{display:block;color:var(--mute);font-size:12.5px}.solist .sw{color:var(--mute);font-size:13px;white-space:nowrap}.solist .sw.now{color:var(--red)}.solist b{white-space:nowrap;text-align:right;min-width:70px}
+@media(max-width:600px){.solist button{grid-template-columns:1fr auto}.solist .sw{grid-column:1;grid-row:2}.solist b{grid-row:1/3;grid-column:2}}.sortir small{color:var(--mute)}
 .rooms input.env{width:96px;height:32px;text-align:right;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 6px;font-size:14px;color:var(--ink)}
 .four{display:grid;gap:6px}.four .flbl{font-size:14px;color:var(--mute)}.four .flbl small{font-size:12px}.four>small{font-size:12px}
 .fourl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}.fourl:empty{display:none}
@@ -2234,7 +2239,10 @@ function renderAchats(rs){
   if(plafond){const m=plafond-B.prob;$('kMargeL').textContent=m>=0?'Marge sous le plafond':'Dépassement probable';$('kMarge').textContent=eur(Math.abs(m));$('kMarge').className=m>=0?'pos':'neg'}
   else{$('kMargeL').textContent='Reste à payer';$('kMarge').textContent=eur(aPayer);$('kMarge').className=''}
   {const so=aSortir(cur),tot=so.reduce((s,x)=>s+x.amt,0);$('kSortir').hidden=!so.length;
-   $('kSortir').innerHTML=`${mascot('reflechit',false)}<span><b>Ces 30 prochains jours : environ ${eur(tot)} à dépenser</b> — ${so.slice(0,4).map(x=>`${esc(x.t.titre)} <small>(${x.t.art?'artisan, vers le '+fmtJ(x.d):x.t.sa==='commande'?'livré vers le '+fmtJ(x.d):x.d<=td?'à commander aujourd’hui':'à commander avant le '+fmtJ(x.d)})</small>`).join(', ')}${so.length>4?` et ${so.length-4} autre${so.length>5?'s':''}`:''}</span>`}
+   const quand=x=>x.t.art?'artisan · '+fmtJ(x.d).replace(/^\S+ /,''):x.t.sa==='commande'?'livré '+fmtJ(x.d).replace(/^\S+ /,''):x.d<=td?'à commander aujourd’hui':'à commander avant le '+fmtJ(x.d).replace(/^\S+ /,'');
+   const ouvert=$('kSortir').classList.contains('open');
+   $('kSortir').innerHTML=`<div class="sai">${mascot('reflechit',false)}<p><b>${eur(tot)}</b> à dépenser ces 30 prochains jours, pour ${so.length} achat${so.length>1?'s':''}.</p><div class="sab"><button type="button" data-sortir>${ouvert?'Masquer':'Voir le détail'}</button></div></div>`
+     +(ouvert?`<ul class="solist">${so.map(x=>`<li><button type="button" data-ed="${esc(x.t.id)}"><span class="st">${esc(x.t.titre)}<small>${x.t.piece?esc(x.t.piece):''}</small></span><span class="sw${x.d<=td&&!x.t.art&&x.t.sa!=='commande'?' now':''}">${quand(x)}</span><b>${eur(x.amt)}</b></button></li>`).join('')}</ul>`:'')}
   const noPrice=items.filter(t=>!prevu(t)).length,rn=rs.map(x=>x.n),BR=[...B.rooms].sort((a,b)=>(rn.indexOf(a.n)+1||999)-(rn.indexOf(b.n)+1||999));
   $('tRooms').innerHTML=BR.map(r=>{const np=r.it.filter(t=>!prevu(t)).length;
     return`<tr data-prix="${esc(r.n)}" tabindex="${canWrite?0:-1}"><td>${esc(r.n)}${np?` <small class="np">${np} sans prix</small>`:''}<span class="edt">${canWrite?'Mettre à jour ›':''}</span></td>
@@ -2341,6 +2349,7 @@ document.addEventListener('click',async e=>{
     else{a.ordre=oa;c.ordre=oc;render()}}
   else if(b.dataset.newroom2!==undefined){location.hash='#taches';pieceOpen='';setTimeout(openRoomDlg,80)}
   else if(b.dataset.etpok!==undefined){LS.set('hs_etp','1');render()}
+  else if(b.dataset.sortir!==undefined){$('kSortir').classList.toggle('open');render()}
   else if(b.dataset.ryok!==undefined){LS.set('hs_ryok_'+cur,b.dataset.ryok);render()}
   else if(b.dataset.rattrape!==undefined){const t=today(),sat=addD(t,(5-wd(t)+7)%7||7);openHomies({exc:{du:sat,au:sat,qui:'',h:6},msg:'Une journée de rattrapage a été ajoutée samedi prochain : ajuste-la puis enregistre.'})}
   else if(b.dataset.later!==undefined){const t=all.find(x=>x.id===b.dataset.later);if(!t)return;const r=plan(cur).res.get(t.id),st=(r&&r.start)||today(),nd=addD(st>today()?st:today(),1);
