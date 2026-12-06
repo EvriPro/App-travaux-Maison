@@ -126,7 +126,7 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
 #login input{height:48px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px}
 #login button{height:48px;border:0;border-radius:6px;background:var(--yel);color:var(--onacc);font-weight:600;font-size:16px}
 #login button:disabled{opacity:.6;cursor:default}
-#loginMsg,#newMsg{min-height:1.5em;margin-top:12px;color:var(--ink)}#newMsg.err{color:var(--red)}#newMsg.ok{color:var(--ok)}#newMsg .spam{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--ambbg);color:var(--ink);font-size:14px;line-height:1.45;border:1px solid color-mix(in srgb,var(--amb) 35%,transparent)}
+#loginMsg,#newMsg{min-height:1.5em;margin-top:12px;color:var(--ink)}#newMsg.err{color:var(--red)}#newMsg.ok{color:var(--ok)}#newMsg .spam{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--hov);color:var(--ink);font-size:14px;line-height:1.45}
 #login .nck{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);line-height:1.4;margin:4px 0}#login .nck input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--yel)}
 #loginMsg.err{color:var(--red)}
 </style>
@@ -832,7 +832,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 .pch{display:flex;align-items:center;gap:8px}.phint{margin:-4px 0 10px}
 .chp.mt.urg{color:var(--red);font-weight:600}
 .ksub{display:block;color:var(--mute);font-size:12px;margin-top:2px}
-.sortir{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border-radius:8px;background:var(--ambbg);border:1px solid var(--line);font-size:14px;line-height:1.45}.sortir small{color:var(--mute)}
+.sortir{display:flex;gap:10px;align-items:center;margin:14px 0 0;padding:8px 12px;border-radius:12px;background:var(--hov);font-size:14px;line-height:1.45}.sortir .masc{width:38px;height:38px;flex:none}.sortir small{color:var(--mute)}
 .rooms input.env{width:96px;height:32px;text-align:right;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 6px;font-size:14px;color:var(--ink)}
 .four{display:grid;gap:6px}.four .flbl{font-size:14px;color:var(--mute)}.four .flbl small{font-size:12px}.four>small{font-size:12px}
 .fourl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}.fourl:empty{display:none}
@@ -1945,8 +1945,8 @@ function alertHTML(al,withProj,max,ed){
 function dispoBanner(){
   if(!canWrite)return'';
   if(!tasks.length)return''; /* projet vide : c'est le mode d'emploi qui en parle */
-  if(!people().length)return'<div class="banner"><span>Aucun Homie n’a d’heures : le planning ne peut rien placer.</span><button data-dispo>Régler tes Homies</button></div>';
-  if(dsp().defaut)return`<div class="banner"><span>HomeSoon utilise des heures par défaut (${esc(people().map(p=>p.nom).join(' et '))} : 2 h en semaine, 6 h le week-end).</span><button data-dispo>Les régler</button></div>`;
+  if(!people().length)return`<div class="sai">${mascot('inquiet',false)}<p><b>Aucun Homie n’a d’heures</b> : je ne peux rien placer dans le planning.</p><div class="sab"><button type="button" data-dispo>Régler tes Homies</button></div></div>`;
+  if(dsp().defaut)return`<div class="sai">${mascot('reflechit',false)}<p>J’utilise des <b>heures par défaut</b> pour ${esc(people().map(p=>p.nom).join(' et '))} : 2 h en semaine, 6 h le week-end.</p><div class="sab"><button type="button" data-dispo>Les régler</button></div></div>`;
   return'';
 }
 function renderHome(pl){
@@ -2234,7 +2234,7 @@ function renderAchats(rs){
   if(plafond){const m=plafond-B.prob;$('kMargeL').textContent=m>=0?'Marge sous le plafond':'Dépassement probable';$('kMarge').textContent=eur(Math.abs(m));$('kMarge').className=m>=0?'pos':'neg'}
   else{$('kMargeL').textContent='Reste à payer';$('kMarge').textContent=eur(aPayer);$('kMarge').className=''}
   {const so=aSortir(cur),tot=so.reduce((s,x)=>s+x.amt,0);$('kSortir').hidden=!so.length;
-   $('kSortir').innerHTML=`${ic('cal')}<span><b>Ces 30 prochains jours : environ ${eur(tot)} à dépenser</b> — ${so.slice(0,4).map(x=>`${esc(x.t.titre)} <small>(${x.t.art?'artisan, vers le '+fmtJ(x.d):x.t.sa==='commande'?'livré vers le '+fmtJ(x.d):x.d<=td?'à commander aujourd’hui':'à commander avant le '+fmtJ(x.d)})</small>`).join(', ')}${so.length>4?` et ${so.length-4} autre${so.length>5?'s':''}`:''}</span>`}
+   $('kSortir').innerHTML=`${mascot('reflechit',false)}<span><b>Ces 30 prochains jours : environ ${eur(tot)} à dépenser</b> — ${so.slice(0,4).map(x=>`${esc(x.t.titre)} <small>(${x.t.art?'artisan, vers le '+fmtJ(x.d):x.t.sa==='commande'?'livré vers le '+fmtJ(x.d):x.d<=td?'à commander aujourd’hui':'à commander avant le '+fmtJ(x.d)})</small>`).join(', ')}${so.length>4?` et ${so.length-4} autre${so.length>5?'s':''}`:''}</span>`}
   const noPrice=items.filter(t=>!prevu(t)).length,rn=rs.map(x=>x.n),BR=[...B.rooms].sort((a,b)=>(rn.indexOf(a.n)+1||999)-(rn.indexOf(b.n)+1||999));
   $('tRooms').innerHTML=BR.map(r=>{const np=r.it.filter(t=>!prevu(t)).length;
     return`<tr data-prix="${esc(r.n)}" tabindex="${canWrite?0:-1}"><td>${esc(r.n)}${np?` <small class="np">${np} sans prix</small>`:''}<span class="edt">${canWrite?'Mettre à jour ›':''}</span></td>
