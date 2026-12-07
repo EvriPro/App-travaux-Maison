@@ -6,7 +6,7 @@ def q(sql,user=None,role='authenticated'):
     p=subprocess.run(['psql','-h','/tmp','-p','5499','-U','postgres','-qtA','-v','ON_ERROR_STOP=1','-c',pre+sql],capture_output=True,text=True)
     return p.returncode==0,(p.stdout.strip().splitlines() or [''])[-1],p.stderr.strip()
 res=[]
-def check(n,c,info=''):res.append(c);print(('  ok  ' if c else 'FAIL  ')+n+('' if c else f'  [{info}]'))
+def check(n,c,info=''):c=bool(c);res.append(c);print(('  ok  ' if c else 'FAIL  ')+n+('' if c else f'  [{info}]'))
 def su(sql):return q(sql,None,None)
 su(f"truncate public.foyers cascade; delete from auth.users; insert into auth.users(id,email) values ('{A}','a@test.be'),('{B}','b@test.be')")
 ok,fa,_=q("select foyer_id from membres",A);ok,fb,_=q("select foyer_id from membres",B)

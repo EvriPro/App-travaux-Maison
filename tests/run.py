@@ -380,7 +380,9 @@ with sync_playwright() as p:
     check('notifications : message lisible (heures + tâches)',bool(r0) and 'de chantier' in r0[0]['titre'] and '(' in r0[0]['corps'],r0[:1])
     check('notifications : un jour sans rien prévu n’envoie rien (titre vide)',all((r['titre']=='')==(r['corps']=='') for r in rows))
     check('notifications : la note de Ma semaine disparaît une fois activées',pg.locator('#wNext .nnote').count()==0)
-    go(pg,'#reglages');pg.wait_for_timeout(300)
+    go(pg,'#reglages')
+    try:pg.wait_for_function("document.getElementById('notReg').innerText.includes('Activées')",timeout=6000)
+    except Exception:pass
     check('réglages : « Activées sur cet appareil »','Activées sur cet appareil' in pg.inner_text('#notReg'))
     pg.select_option('#notReg [data-npers]','Cassandra');pg.wait_for_timeout(200)
     check('réglages : changer « pour qui » met l’abonnement à jour',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1]==='update'&&x[2].personne==='Cassandra')"))
@@ -396,7 +398,10 @@ with sync_playwright() as p:
     pg.click('#list [data-ck="a"]');pg.wait_for_timeout(300)
     check('photo : proposée en cochant « C’est fait »',pg.is_visible('#toastY') and 'Photo' in pg.inner_text('#toastY'))
     with pg.expect_file_chooser() as fc:pg.click('#toastY')
-    fc.value.set_files(img);pg.wait_for_timeout(900)
+    fc.value.set_files(img)
+    try:pg.wait_for_function("(window.UP||[]).length===1&&W.some(r=>r.id==='a'&&(r.data.photos||[]).length)",timeout=8000)
+    except Exception:pass
+    pg.wait_for_timeout(200)
     up=pg.evaluate('window.UP||[]')
     check('photo : envoyée réduite, en JPEG, dans le dossier du foyer',len(up)==1 and up[0][0].startswith('f-1/a/') and up[0][1]=='image/jpeg',up)
     check('photo : enregistrée dans la tâche',pg.evaluate("(x=>(x.data.photos||[]).length)(W.filter(r=>r.id==='a').pop())")==1)

@@ -7,7 +7,7 @@ def q(sql,user=None,role='authenticated'):
     return p.returncode==0,(p.stdout.strip().splitlines() or [''])[-1],p.stderr.strip()
 su=lambda s:q(s,None,None)
 res=[]
-def check(n,c,info=''):res.append(c);print(('  ok  ' if c else 'FAIL  ')+n+('' if c else f'  [{info}]'))
+def check(n,c,info=''):c=bool(c);res.append(c);print(('  ok  ' if c else 'FAIL  ')+n+('' if c else f'  [{info}]'))
 su(f"delete from storage.objects; delete from public.rappels; delete from public.abonnements; delete from auth.users where id in ('{A}','{B}'); insert into auth.users(id,email) values ('{A}','ra@test.be'),('{B}','rb@test.be')")
 fa=q("select foyer_id from membres",A)[1];fb=q("select foyer_id from membres",B)[1]
 check('deux foyers distincts',fa and fb and fa!=fb)
