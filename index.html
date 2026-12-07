@@ -84,7 +84,6 @@ button{cursor:pointer}
 #sync{min-height:1.2em}
 
 .hd{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
-.hr{display:flex;align-items:center;gap:8px;max-width:100%}
 .acct{position:relative;flex:none}
 .top .wrap{position:relative}
 @media(max-width:700px){.acct summary{font-size:14px}.top .tabs{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr}.top .tabs a{justify-content:center}.acct{margin-left:auto}}
@@ -129,64 +128,6 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
 #loginMsg,#newMsg{min-height:1.5em;margin-top:12px;color:var(--ink)}#newMsg.err{color:var(--red)}#newMsg.ok{color:var(--ok)}#newMsg .spam{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--hov);color:var(--ink);font-size:14px;line-height:1.45}
 #login .nck{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);line-height:1.4;margin:4px 0}#login .nck input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--yel)}
 #loginMsg.err{color:var(--red)}
-</style>
-</head>
-<body class="out">
-
-<header class="top">
-  <div class="wrap">
-    <div class="hd"><div class="brand"><h1><a href="#accueil" id="home" class="logo" title="Revenir à mes chantiers"><svg class="lgm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56.4 23.1A26 26 0 1 1 51.3 14.6"/><path d="M53.7 9.8 53.3 16.8 46.3 16.4"/><path d="M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z"/></svg><span>Home<b>Soon</b></span></a></h1></div>
-      <nav class="tabs" id="tabs" aria-label="Pages du chantier"><a href="#bord" id="tabB"><i data-ti="cal"></i><span>Ma semaine</span></a><a href="#taches" id="tabT"><i data-ti="piece"></i><span>Pièces</span></a><a href="#achats" id="tabA"><i data-ti="eur"></i><span>Budget</span></a><a href="#reglages" id="tabR"><i data-ti="gear"></i><span>Réglages</span></a></nav>
-      <details class="acct" id="acct"><summary title="Exporter, mot de passe, déconnexion"><span id="acctI">?</span>Mon compte</summary>
-        <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bInv" hidden>Inviter quelqu’un dans mon foyer</button><a class="mlk" id="mSite" href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">À propos de HomeSoon</a><a class="mlk" id="mLegal" href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a><button id="bOut">Se déconnecter</button><button id="bDelMe" class="mdel" hidden>Supprimer mon compte</button></div></details></div>
-  </div>
-</header>
-<!-- Panneau de contrôle (comme Odoo) : bouton Nouveau + fil d'Ariane à gauche, recherche avec filtres à droite -->
-<div class="cp" id="cp"><div class="wrap cprow">
-  <div class="cpl">
-    <button class="add" id="addBtn" data-only2="bord taches">+ Nouvelle tâche</button><button class="add" id="addAch" data-only2="achats">+ Nouvel achat</button><button class="add" id="addProj" data-only2="accueil">+ Nouveau chantier</button>
-    <nav class="crumbs" aria-label="Où je suis"><a href="#accueil" id="crHome">Mes chantiers</a><span class="sep" id="crumb" aria-hidden="true">/</span><select id="projSel" aria-label="Changer de chantier"></select></nav>
-  </div>
-</div></div>
-<!-- Indicateurs clés, en cartes -->
-<section class="wrap kpis" id="kpis">
-  <div class="stat kc" id="s1"><span class="big" id="pct">0 %</span><small id="l1">du travail estimé terminé</small></div>
-  <div class="stat kc" id="s2"><b id="rest">–</b><small id="l2">restant à faire</small></div>
-  <div class="stat kc" id="s3"><b id="cnt">–</b><small id="l3">tâches faites</small></div>
-  <div class="kc kprog" id="kprog"><div class="rule" aria-hidden="true"><i id="bar" style="width:0"></i></div><div id="barL"></div></div>
-</section>
-
-<section class="wrap" id="login" hidden>
-  <div class="lglog logo"><svg class="lgm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56.4 23.1A26 26 0 1 1 51.3 14.6"/><path d="M53.7 9.8 53.3 16.8 46.3 16.4"/><path d="M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z"/></svg><span>Home<b>Soon</b></span></div>
-  <div class="box">
-    <h2>Connexion</h2>
-    <p>Saisis ton adresse e-mail et ton mot de passe.</p>
-    <form id="loginFrm">
-      <input id="lEmail" type="email" required autocomplete="email" placeholder="prenom@exemple.be" aria-label="Adresse e-mail">
-      <input id="lPw" type="password" required autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe">
-      <button id="lBtn" type="submit">Se connecter</button>
-    </form>
-    <button id="lLink" class="lnk" type="button">Recevoir plutôt un lien par e-mail</button>
-    <button id="lNew" class="lnk" type="button" hidden>Pas encore de compte ? Créer mon compte</button>
-  </div>
-  <div class="box" id="newBox" hidden>
-    <h2>Créer mon compte</h2>
-    <p>C’est gratuit. Tu recevras un e-mail pour activer ton compte : <b>pense à regarder dans tes courriers indésirables (spam)</b>.</p>
-    <form id="newFrm">
-      <input id="nEmail" type="email" required autocomplete="email" placeholder="prenom@exemple.be" aria-label="Adresse e-mail">
-      <input id="nPw" type="password" required autocomplete="new-password" placeholder="Mot de passe (8 caractères minimum)" aria-label="Mot de passe">
-      <input id="nPw2" type="password" required autocomplete="new-password" placeholder="Confirme le mot de passe" aria-label="Confirme le mot de passe">
-      <label class="nck"><input id="nOk" type="checkbox" required><span>J’accepte les <a href="https://evripro.github.io/homesoon/legal.html#conditions" target="_blank" rel="noopener">conditions d’utilisation</a> et la <a href="https://evripro.github.io/homesoon/legal.html#confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
-      <button id="nBtn" type="submit">Créer mon compte</button>
-    </form>
-    <button id="nBack" class="lnk" type="button">J’ai déjà un compte : me connecter</button>
-    <div id="newMsg" role="status"></div>
-    <div id="loginMsg" role="status"></div>
-  </div>
-  <p class="lglegal"><a href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">Découvrir HomeSoon</a> · <a href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a></p>
-</section>
-
-<style>
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #q{flex:1 1 200px}
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
@@ -194,9 +135,6 @@ body.out .tabs,body.out #cp,body.out #kpis,body.out #vReg,body.out #vBord,body.o
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
 .add{height:44px;border:0;border-radius:6px;background:var(--yel);color:var(--onacc);font-weight:600;padding:0 18px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-top:10px;scrollbar-width:thin}
-</style>
-
-<style>
 main{padding-top:18px;padding-bottom:80px}
 .lr{display:grid;grid-template-columns:30px 40px 18px minmax(0,1fr) 160px 96px 120px;align-items:center;gap:0 8px;min-height:48px;border-bottom:1px solid var(--line)}
 .lr.row{cursor:pointer}.lr.row:hover{background:var(--hov)}.lr.sel{background:var(--selbg)!important}
@@ -220,7 +158,6 @@ main{padding-top:18px;padding-bottom:80px}
 .lmenu{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px #0003;padding:6px;display:grid;min-width:200px}
 .lmenu button{display:flex;align-items:center;gap:8px;min-height:38px;border:0;background:none;text-align:left;padding:0 8px;border-radius:5px;font-size:15px}.lmenu button:hover{background:var(--line)}
 @media(max-width:700px){.lr{grid-template-columns:26px 36px 0 minmax(0,1fr) auto auto 0;gap:0 6px}.lr .ldt,.hdl{visibility:hidden;overflow:hidden}.lq{font-size:0;gap:0}.lq .who{font-size:13px}.lq .ph{font-size:13px}.ph{opacity:1}.qadd{grid-column:2/-1}}
-.room{margin-top:22px}
 .rh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .rh h2{font-size:21px}
 .rh span{color:var(--mute);font-size:14px;white-space:nowrap}
@@ -236,15 +173,9 @@ main{padding-top:18px;padding-bottom:80px}
 .meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:15px;color:var(--mute)}
 .meta .late{color:var(--red);font-weight:600}
 .meta .note{flex-basis:100%}
-.ed{width:44px;height:44px;border:0;background:none;border-radius:6px;color:var(--mute)}
-.ed:hover{background:var(--line)}
 .empty{padding:40px 0;color:var(--mute);text-align:center}
 .guide{margin:14px 0;padding:16px;border:1px dashed var(--mute);border-radius:10px;display:grid;gap:12px;justify-items:start}
 .guide p{margin:0}
-</style>
-<main class="wrap" id="list" aria-live="polite"></main>
-
-<style>
 #vAchats{padding-top:22px;padding-bottom:80px}
 .bud{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
@@ -292,31 +223,6 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 .st3 button[aria-pressed=true]{background:var(--slate);color:#fafaf8;font-weight:600}
 .st3 button[data-v=recu][aria-pressed=true]{background:var(--ok);color:var(--bg)}
 @media(max-width:600px){.st3{width:100%}.st3 button{flex:1}}
-</style>
-<section class="wrap" id="vAchats" hidden>
-  <div class="guide" id="bVide"><p><b>Le budget se remplit tout seul.</b> Chaque fourniture notée dans une tâche et chaque travail confié à un artisan arrive ici, avec son prix, et HomeSoon te dit quoi commander et quand.</p>
-    <p>Le plus simple pour commencer : ajoute une pièce à partir d’une liste toute prête. Les quantités et des prix indicatifs sont déjà remplis, tu les corrigeras avec tes vrais prix.</p>
-    <button type="button" class="add" data-newroom2>+ Ajouter une pièce</button></div>
-  <div class="bud">
-    <div class="kpi"><small>Plafond de budget (€)</small><input id="plafond" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 15000" aria-label="Plafond de budget en euros"></div>
-    <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small>Budget probable</small><b id="kEst">–</b><small id="kEstS" class="ksub"></small></div>
-    <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small>Déjà payé</small><b id="kPay">–</b></div>
-    <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small id="kMargeL">Marge restante</small><b id="kMarge">–</b></div>
-  </div>
-  <div class="sortir" id="kSortir" hidden></div>
-  <div id="kMois"></div>
-  <div class="h3">Par pièce <small class="h3s">clique sur une pièce pour mettre ses prix à jour ; l’enveloppe sert tant que les prix ne sont pas connus</small></div>
-  <div class="scroll"><table class="rooms"><thead><tr><th>Pièce</th><th title="Ce que tu comptes dépenser pour la pièce, si tu ne connais pas encore les prix">Enveloppe</th><th>Estimé</th><th>Payé</th><th>Reste à payer</th></tr></thead><tbody id="tRooms"></tbody><tfoot id="tFoot"></tfoot></table></div>
-  <div class="h3">Liste d'achats</div>
-  <div class="atools">
-    <input id="aq" type="search" placeholder="Rechercher un achat, un magasin…" aria-label="Rechercher un achat">
-    <div class="seg" role="group" aria-label="Statut des achats"><button data-a="open" aria-pressed="true">À acheter / commandé</button><button data-a="all" aria-pressed="false">Tout</button><button data-a="recu" aria-pressed="false">Reçu</button></div>
-    <div class="seg" role="group" aria-label="Regrouper par"><button data-g="piece" aria-pressed="true">Par pièce</button><button data-g="mag" aria-pressed="false">Par magasin</button></div>
-  </div>
-  <div id="shop"></div>
-</section>
-
-<style>
 #vProj{padding-top:22px;padding-bottom:80px}
 .ph{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px}
 .ph .h3{margin:0;border:0;padding:0}
@@ -349,9 +255,6 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 .al li b.r{background:var(--red);color:var(--bg)}
 .al li b.y{background:var(--yel);color:var(--onacc)}
 .al li span small{color:var(--mute)}
-.banner{margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--ambbg);border:1px solid var(--amb);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
-.banner.small{padding:8px 12px;font-size:15px}.banner.small button[data-dispo]{height:34px}.banner .lk{background:none!important;color:var(--mute)!important;font-weight:400!important;text-decoration:underline}
-.banner button{height:40px;border:0;border-radius:6px;background:var(--yel);color:var(--onacc);font-weight:600;padding:0 14px}
 #vProj details{margin-top:28px}
 #vProj summary{cursor:pointer;font-weight:600;color:var(--mute);min-height:44px;display:flex;align-items:center}
 .frm .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;min-height:44px}
@@ -369,19 +272,6 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 .sw1 b{display:block;font-weight:600;color:var(--ink)}.sw1 small{display:block;color:var(--mute);font-size:13px}
 
 .frm .pri.dang{background:var(--red);border-color:var(--red);color:#fff}
-</style>
-<section class="wrap" id="vProj" hidden>
-  <div class="ph"><div class="h3">Mes chantiers <span id="prioH" hidden><button type="button" class="info" data-help="prio" aria-label="Explication">i</button></span></div></div>
-  <div class="pgrid" id="pList"></div>
-  <div class="hmcard" id="hHm"></div>
-  <div class="hgrid" id="hGrid">
-    <div><div class="h3">Les 7 prochains jours, tous chantiers</div><div id="hWeek"></div></div>
-    <div><div class="h3">À surveiller</div><div id="hAlerts"></div></div>
-  </div>
-  <details id="pArchWrap" hidden><summary>Chantiers terminés (<span id="pArchN">0</span>)</summary><div class="pgrid" id="pArch"></div></details>
-</section>
-
-<style>
 #vBord{padding-bottom:80px}
 .capt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0 4px;font-size:14px}
 .capt .gauge{grid-column:auto}
@@ -394,10 +284,6 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 .caprow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:0;background:none;padding:3px 4px;border-radius:6px;font-size:14px;text-align:left}
 .caprow .gauge{grid-column:auto}
 .caprow b{font-weight:600;white-space:nowrap}.caprow b small{font-weight:400;color:var(--mute)}
-.col.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
-button.chipT{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--yel);color:inherit;cursor:pointer}
-button.chipT.fix{border-left-color:var(--slate)}button.chipT.late{border-left-color:var(--red)}
-button.chipT:hover{background:var(--hov)}
 .it.row{cursor:pointer}.tt.lk{display:block;text-align:left;font-weight:500;padding:2px 0}
 .task.row:hover,.it.row:hover{background:var(--hov)}
 #bAlerts .al button{border:0;background:none;padding:0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
@@ -417,24 +303,6 @@ button.chipT:hover{background:var(--hov)}
 .pp button{height:44px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:0 14px;display:inline-flex;align-items:center;gap:8px;font-size:15px}
 .pp button:has(.who){padding-left:8px}
 .pp button[aria-pressed=true]{background:var(--slate);color:#fafaf8;border-color:var(--slate);font-weight:600}
-
-.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(160px,1fr);gap:8px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:thin}
-.col{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:120px}
-.col.we{background:var(--hov)}
-.col h3{margin:0;font-size:15px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px}
-.col h3 small{font-weight:400;color:var(--mute);white-space:nowrap}
-.col .gauge{grid-column:auto}
-.chipT{border-left:3px solid var(--yel);background:var(--hov);border-radius:4px;padding:6px 8px;font-size:14px;line-height:1.3}
-.chipT.fix{border-left-color:var(--slate)}
-.chipT.late{border-left-color:var(--red)}
-.chipT b{display:block;font-weight:500;font-size:14px}
-.chipT span{color:var(--mute)}
-.chipT .whs{display:flex;margin-top:3px;gap:2px 8px;font-size:13px}
-.chipT .wh{color:var(--ink)}.chipT .who{color:#fff}
-.col .rest{color:var(--mute);font-size:14px;font-style:italic}
-@media(max-width:700px){.cols{grid-auto-flow:row;grid-auto-columns:auto}.col{min-height:0}}
-.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute)}
-.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--ink)}
 .gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 8px}
 .gbar .seg button{height:40px;padding:0 12px;font-size:15px}
 .gnav{height:42px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 14px;font-weight:600}
@@ -508,9 +376,7 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .nxs .nxm{flex:none;color:var(--mute);font-size:13px;white-space:nowrap}
 @media(max-width:600px){.nxs li button{flex-wrap:wrap}.nxs .nxm{flex-basis:100%;padding-left:16px;white-space:normal}}
 .fin{font-size:30px;font-weight:700;margin:10px 0 6px;letter-spacing:-.01em}
-.muted{color:var(--mute);font-size:14px;margin:4px 0}
-.moved{background:var(--ambbg);border:1px solid var(--amb);border-radius:8px;padding:12px 14px;margin:8px 0}
-.fourl .flb{font-size:13px;color:var(--mute);margin-right:4px;white-space:nowrap}.fourl .flb.ok{color:var(--ok)}
+
 .kit{margin-top:6px;border-radius:12px;padding:8px 10px;border:1px solid var(--line);background:var(--card)}
 .kit.wait{background:var(--ambbg);border-color:color-mix(in srgb,var(--amb) 35%,transparent)}.kit.ok{background:color-mix(in srgb,var(--ok) 9%,var(--card));border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
 .kitw{margin:-6px 0 10px 112px;max-width:760px}.kitw .kit{margin-top:0}.kitw.done{opacity:.6}
@@ -551,11 +417,26 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .mcard .mt{display:flex;flex-direction:column;align-items:flex-start!important}.mcard .mt small{font-size:12px;color:var(--mute)}.mcard li button .svi{flex:none;align-self:flex-start;margin-top:2px}
 @media(max-width:700px){.mset .masc{display:none}.mfl label{flex:1 1 40%}.mfl label span{display:flex}.mfl input{width:100%;box-sizing:border-box}.mfl .pri{width:100%}}
 .mcard p{margin:4px 0 0;font-size:13.5px;color:var(--mute)}.mnp{font-size:13.5px;color:var(--mute);margin:6px 0 0}
+.phstrip{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 0 10px;scrollbar-width:thin}.phsl{font-size:13px;color:var(--mute);white-space:nowrap;margin-right:4px}
+.phx{flex:none;width:64px;height:64px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--hov);cursor:pointer}.phx img{width:100%;height:100%;object-fit:cover;display:block}
+.fph{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.fphh{display:flex;align-items:center;gap:8px}.fphh small{color:var(--mute)}.fphh .lk{margin-left:auto;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);text-decoration:underline;cursor:pointer;padding:6px 0}
+.fph .phs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fph .phx{width:78px;height:78px}.fph .hint{margin:6px 0 0}
+.phn{border:0;background:var(--hov);border-radius:10px;padding:2px 7px;font:500 12px/1.4 Inter,sans-serif;color:var(--mute);cursor:pointer;white-space:nowrap;flex:none}
+.phdlg{padding:0;border:0;border-radius:14px;max-width:min(94vw,900px);background:var(--card);color:var(--ink)}.phdlg::backdrop{background:#000c}
+.phdlg img{display:block;max-width:100%;max-height:74vh;margin:0 auto;background:#111;min-width:200px;min-height:150px}
+.phdlg .phb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px}.phdlg .phb span{flex:1;min-width:160px;display:grid}.phdlg .phb small{color:var(--mute)}
+.phdlg .phb button{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.phdlg .phb .del{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.notreg h2{margin:0 0 4px}.notreg .nrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:8px}
+.notreg .nrow button{height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.notreg .nrow .pri{background:var(--yel);border-color:var(--yel);color:var(--onacc);font-weight:600}.notreg .nrow .lk{border:0;background:none;text-decoration:underline;color:var(--mute);padding:0 6px}
+.notreg .npers{display:grid;gap:4px;font-size:13px;color:var(--mute)}.notreg select{height:42px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;min-width:150px}
+.notreg .non{color:var(--ok);font-weight:600;margin:8px 0 0}.nsteps{margin:6px 0 0;padding-left:20px;line-height:1.6}
+.nnote .pri{background:var(--yel);border-color:var(--yel);color:var(--onacc);font-weight:600}
 .relie{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-2px 0 8px 62px;font-size:13.5px;color:var(--mute)}
 .relie button:not(.lk){min-height:32px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 12px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}.relie button:not(.lk):hover{background:var(--hov)}
 .relie .lk{border:0;background:none;padding:0;font:inherit;font-size:13.5px;color:var(--mute);text-decoration:underline;cursor:pointer}
 .avant{margin:10px 0 16px;display:grid;gap:8px}.avant .sai{margin:0}.avant .sai p small{display:block;color:var(--mute);font-size:13px}
-.sai{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--hov);border-radius:12px;padding:8px 12px;margin:12px 0 0}.sai .masc{width:38px;height:38px;flex:none}.sai p{flex:1;min-width:160px;margin:0;font-size:15px}.sai .lk{display:inline;padding:0;margin:0;font-size:inherit;height:auto;color:var(--mute);text-decoration:underline;text-decoration-color:currentColor}.sai .sab{display:flex;gap:6px;margin-left:auto}.sai .sab button{height:36px;padding:0 14px;font-size:14px}.moved p{margin:0 0 10px;font-size:15px}
+.sai{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--hov);border-radius:12px;padding:8px 12px;margin:12px 0 0}.sai .masc{width:38px;height:38px;flex:none}.sai p{flex:1;min-width:160px;margin:0;font-size:15px}.sai .lk{display:inline;padding:0;margin:0;font-size:inherit;height:auto;color:var(--mute);text-decoration:underline;text-decoration-color:currentColor}.sai .sab{display:flex;gap:6px;margin-left:auto}.sai .sab button{height:36px;padding:0 14px;font-size:14px}
 .goal{display:flex;align-items:center;gap:22px;margin:12px 0 16px}
 .ring{position:relative;width:112px;height:112px;flex:none;display:grid;place-items:center;align-content:center;text-align:center}
 .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:9}.ring .rt{stroke:var(--line)}.ring .rv{stroke:var(--ok);stroke-linecap:round;transition:stroke-dasharray .6s}
@@ -567,8 +448,6 @@ a.gkpi:hover{background:var(--hov)}.gkpi .kl{font-size:12px;color:var(--mute);te
 .gkpi .kbar{display:block;height:5px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.gkpi .kbar i{display:block;height:100%;background:var(--yel);border-radius:9px}
 .gkpi.bad{border-color:var(--red)}.gkpi.bad b{color:var(--red)}
 @media(max-width:600px){.gkpis{gap:6px}.gkpi{padding:10px 8px}.gkpi .kl{font-size:10.5px;letter-spacing:.03em}.gkpi b{font-size:17px}.gkpi .ks{font-size:12px}.ring{width:96px;height:96px}.goal{gap:16px}}
-.budl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
-.budl:hover b{text-decoration:underline}.budl .over{color:var(--red);font-weight:600;font-size:14px}
 .buy{list-style:none;margin:6px 0 0;padding:0}.buy li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
 .sach{flex:none;height:30px;border-radius:15px;padding:0 12px;font-size:13px;font-weight:600;border:1px solid}
 .sach.todo{color:var(--amb);background:var(--ambbg);border-color:var(--amb)}.sach.commande{color:var(--ok);background:none;border-color:var(--ok)}
@@ -581,10 +460,7 @@ a.gkpi:hover{background:var(--hov)}.gkpi .kl{font-size:12px;color:var(--mute);te
 .pcard em{font-style:normal;font-weight:600}.pcard .amb{color:var(--amb)}.pcard .red{color:var(--red)}
 .pcard.add2{border-style:dashed;justify-content:center;align-items:center;color:var(--mute);font-weight:600}.pcard.add2 small{font-weight:400}
 .tplv ul{margin:0;padding:10px 14px 10px 30px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;display:grid;gap:3px;font-size:15px;color:var(--ink)}
-.frm>.full{grid-column:1/-1}
-.rmq{display:grid;gap:8px;background:var(--bg);border-radius:8px;padding:10px 12px}.rmq label{grid-template-columns:minmax(150px,38%) 1fr;align-items:center;color:var(--ink)}
-.rmq .qn{display:flex;align-items:center;gap:6px}.rmq .qn input{width:90px}.rmq select,.rmq input{min-width:0}
-@media(max-width:600px){.rmq label{grid-template-columns:1fr}}.etph .lk{text-decoration:underline}.rmsum{margin:6px 0;font-size:15px}.rmsum:empty{display:none}
+.frm>.full{grid-column:1/-1}.etph .lk{text-decoration:underline}.rmsum{margin:6px 0;font-size:15px}.rmsum:empty{display:none}
 .rmdlg{width:min(640px,96vw)}.rmdlg .frm{max-height:90vh;overflow:auto}.rmh{margin:4px 0 8px;font-weight:600;font-size:16px}
 .rtg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.rtg button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;padding:6px 8px;cursor:pointer}
 .rtg button.on{border-color:var(--yel);box-shadow:inset 0 0 0 1px var(--yel);font-weight:600}
@@ -649,7 +525,6 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 .dpt{color:var(--mute);font-size:13px}
 @media(max-width:600px){#dExc tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}#dExc td{display:block;padding:0}#dExc td:last-child{text-align:right}
   .dtab thead{display:none}#dExc td input,#dExc td select{width:100%}}
-.hrp{}
 @media(max-width:600px){
   table.rooms thead{display:none}table.rooms,table.rooms tbody,table.rooms tfoot{display:block}
   table.rooms tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:10px 2px;border-bottom:1px solid var(--line)}
@@ -723,95 +598,10 @@ label:has(>select.selx){position:relative}
 .aided summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}.aided summary small{color:var(--mute)}.aided .aide{margin-top:4px}
 .nxa{margin-top:10px;font-size:14px}.nxa summary{cursor:pointer;color:var(--mute);min-height:32px;display:flex;align-items:center;gap:6px}.nxa .aide{margin-top:4px}
 .tplv small{color:var(--mute)}.tplv .ach,.lt .ach{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--amb);border:1px solid currentColor;border-radius:4px;padding:0 5px}
-.legend i.p{background:repeating-linear-gradient(90deg,var(--yel) 0 5px,transparent 5px 8px)}
-</style>
-<section id="vBord" hidden>
-  <div class="wrap">
-    <div id="bWarn"></div>
-    <div class="wkgrid">
-      <section class="bcard wk1" id="wNext" aria-label="Ta prochaine étape"></section>
-      <section class="bcard wk2" id="wFin" aria-label="Date de fin"></section>
-    </div>
-    <section class="bcard" id="wRooms" aria-label="Où en sont les pièces" hidden></section>
-    <section class="bcard" id="wBuy" aria-label="Achats à prévoir" hidden></section>
-    <div class="bcard" id="pCard"><div class="dh" id="planning"><h2>Planning</h2><span id="dPlan"></span></div>
-    <p class="gfree" id="gFree" hidden></p>
-    <div class="gbar">
-      <button type="button" class="gnav ic" data-gnav="-1" aria-label="Période précédente">‹</button><button type="button" class="gnav" data-gnav="0">Aujourd’hui</button><button type="button" class="gnav ic" data-gnav="1" aria-label="Période suivante">›</button>
-      <b id="gLbl"></b>
-      <select id="gPer" aria-label="Durée affichée"><option value="7">Semaine</option><option value="14">2 semaines</option><option value="30">Mois</option></select>
-    </div>
-    <div class="gwrap"><div class="gantt" id="gantt"></div></div>
-    <div class="gleg" id="gLeg"></div>
-    <details class="ghelp"><summary>Comment utiliser le planning ?</summary>
-      <ul>
-        <li><b>Ouvrir une tâche</b> : clique dessus.</li>
-        <li><b>La déplacer</b> : fais-la glisser vers un autre jour ou une autre ligne (personne, pièce). Sur téléphone : appui long, puis glisse.</li>
-        <li><b>Ajouter une tâche</b> : clique sur une case vide, le jour et la personne sont déjà remplis.</li>
-        <li><b>Voir un jour en détail</b> : clique sur son en-tête, en haut de la colonne.</li>
-        <li><b>Sous chaque jour</b>, « 3 h sur 4 h » : 3 h de travail prévues sur les 4 h dont vous disposez ce jour-là.</li>
-        <li>Le planning <b>se remplit tout seul</b>, dans l’ordre des pièces et des tâches, selon les heures de tes Homies (carte « Tes Homies », dans Mes chantiers).</li>
-      </ul>
-    </details></div>
-    <div class="dgrid">
-      <div id="dSec" class="bcard" hidden><div class="dh"><h2 id="dTitle">Aujourd’hui</h2><span><span id="dToday"></span> <button type="button" class="lk back" id="dBack" data-day="" aria-label="Fermer le détail du jour">✕ Fermer</button></span></div><div id="capT"></div><div id="lToday"></div></div>
-      <div id="surv" class="bcard"><div class="dh"><h2>À surveiller</h2></div><div id="bAlerts"></div></div>
-    </div>
-    <div class="dgrid">
-    </div>
-  </div>
-</section>
-
-<style>
 #vReg{padding-top:22px;padding-bottom:80px;max-width:820px}
-#vReg .intro{color:var(--mute);margin:0 0 6px;font-size:16px}
 .regf{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
 .regf h2{display:flex;align-items:center;gap:10px;font-size:19px}
 .regf .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--yel);color:var(--onacc);display:grid;place-items:center;font:600 16px Inter,sans-serif}
-</style>
-<section class="wrap" id="vReg" hidden>
-  <h2 class="h3" style="margin-top:0">Réglages du chantier <button type="button" class="info" data-help="reglages" aria-label="Explication">i</button></h2>
-  <div class="regf hmreg"><h2><span class="num">1</span>Tes Homies et leurs heures <button type="button" class="info" data-help="homies" aria-label="Explication">i</button></h2>
-    <p class="hint">Communs à <b>tous tes chantiers</b> : ils se règlent aussi depuis Mes chantiers.</p>
-    <div class="hmsum" id="rHm"></div>
-    <div class="acts"><button type="button" data-absence>Une absence ?</button><button type="button" class="pri" data-homies>Régler tes Homies</button></div></div>
-  <form id="sFrm" class="frm regf">
-    <h2><span class="num">2</span>Le chantier</h2>
-    <label class="full">Nom du chantier<input id="sNom" required maxlength="60"></label>
-    <fieldset class="full fs"><legend>L’argent <button type="button" class="info" data-help="argent" aria-label="Explication">i</button></legend>
-    <label>Plafond à ne pas dépasser <small>(facultatif)</small><span class="qn"><input id="sPlaf" type="number" min="0" step="100" inputmode="decimal"> €</span></label>
-    <label>Marge pour les imprévus<span class="qn"><input id="sMarge" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="10"> %</span></label>
-    <label>Argent disponible maintenant <small>(facultatif)</small><span class="qn"><input id="sArg" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 5000"> €</span></label>
-    <label>Rentrées par mois <small>(facultatif)</small><span class="qn"><input id="sRent" type="number" min="0" step="50" inputmode="decimal" placeholder="ex. 1500"> €</span></label>
-    
-    </fieldset>
-    <label class="chk full"><input type="checkbox" id="sArch"> Chantier terminé (le ranger dans les archives)</label>
-    <p class="hint" id="sHint"></p>
-    <div class="acts"><button type="button" class="del" id="sDel">Supprimer le chantier</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le chantier</button></div>
-  </form>
-  <div class="regf aireg"><h2><span class="aim0" id="aiRegM"></span>Ce que SoonAi peut te proposer <button type="button" class="info" data-help="soonai" aria-label="Explication">i</button></h2>
-    <p class="hint">Réglage <b>personnel</b> : il vaut pour ton compte, sur tous tes chantiers. SoonAi propose, tu valides d’un clic : rien ne change sans toi.</p>
-    <div class="aisw" id="aiSw"></div></div>
-  <details class="regav" id="regAv"><summary>Réglages avancés <small>Ordre et noms des pièces, étapes du chantier. Les valeurs proposées conviennent dans la plupart des cas.</small></summary>
-  <form id="rFrm" class="frm regf">
-    <h2><span class="num">3</span>Les pièces <button type="button" class="info" data-help="pieces" aria-label="Explication">i</button></h2>
-    
-    <div class="full rlist" id="rList"></div>
-    <p class="hint" id="rMsg"></p>
-    <div class="acts"><button type="button" id="rCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les pièces</button></div>
-  </form>
-  <form id="eFrm" class="frm regf">
-    <h2><span class="num">4</span>Les étapes du chantier <button type="button" class="info" data-help="etapes" aria-label="Explication">i</button></h2>
-    
-    <div class="elist" id="eList"></div>
-    <div class="eorph" id="eOrph"></div>
-    <p class="hint" id="eMsg"></p>
-    <div class="acts"><button type="button" id="eAdd">+ Étape</button><button type="button" id="eReset">Revenir aux étapes proposées</button><button type="button" id="eCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les étapes</button></div>
-  </form>
-  </details>
-</section>
-
-<style>
 dialog{border:0;border-radius:10px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 .frm{padding:20px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
@@ -870,7 +660,6 @@ button.chp{cursor:pointer}button.chp:hover{border-color:var(--ink)}
 .prog{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
 .pg{display:grid;gap:5px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:10px 12px;cursor:pointer;color:var(--ink)}.pg:hover{border-color:var(--ink)}
 .pg .pgn{font-weight:600;font-size:15px}.pg small{color:var(--mute);font-size:13px}.pg .mini{height:6px;max-width:none;flex:none;align-self:stretch}
-.small2{font-size:13px}
 .rh2.etp{align-items:center;margin-top:18px}.rh2 .etn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600}
 .etph{display:block}.etph .svi{vertical-align:-2px}
 .welcome{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 24px;max-width:680px}
@@ -888,7 +677,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 .eorph{grid-column:1/-1}
 @media(max-width:600px){.ehd input{grid-column:2/-1}.ehd button[data-eup]{grid-column:3}.ecats{padding-left:0}}
 .prio{display:flex;align-items:center;gap:4px;margin-left:auto;font-size:13px;color:var(--mute);font-weight:500}.prio button{width:30px;height:30px;border:1px solid var(--line);border-radius:6px;background:var(--card)}.prio button:disabled{opacity:.3}
-.pch{display:flex;align-items:center;gap:8px}.phint{margin:-4px 0 10px}
+.pch{display:flex;align-items:center;gap:8px}
 .chp.mt.urg{color:var(--red);font-weight:600}
 .ksub{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .sortir{margin:14px 0 0}.sortir .sai{margin:0}
@@ -905,7 +694,195 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 .fourl .chp{white-space:normal;height:auto;min-height:26px;line-height:1.3;padding-top:3px;padding-bottom:3px;text-align:left}
 .four .ecat{height:auto;min-height:28px;line-height:1.3;padding:3px 4px 3px 10px}
 .why{display:flex;gap:6px;align-items:flex-start;color:var(--mute);font-size:14px;margin:4px 0 8px}
+.rlist{display:grid;gap:6px;grid-column:1/-1}
+.rrow{display:grid;grid-template-columns:40px 40px minmax(0,1fr) auto auto;gap:6px 10px;align-items:center}
+.rrow button{width:40px;height:40px;border:1px solid var(--line);border-radius:6px;background:none}
+.rrow button:disabled{opacity:.3}
+.rrow small{color:var(--mute);white-space:nowrap;font-size:13px}
+.frm .rrow input{height:40px;width:100%}
+.dtab{grid-column:1/-1;overflow-x:auto}
+.dtab table{border-collapse:collapse;width:100%;font-size:14px}
+.dtab th{color:var(--mute);font-weight:500;padding:4px;text-align:center}
+.dtab td{padding:3px}
+.frm .dtab input,.frm .dtab select{height:40px;padding:0 6px;width:100%}
+.dtab input.h{width:52px;text-align:center}
+.dtab .x{width:40px;height:40px;border:0;background:none;color:var(--red);font-size:18px}
+.dtab .addr{height:40px;border:1px dashed var(--line);background:none;border-radius:6px;padding:0 12px;margin-top:6px}
+.frm h3{grid-column:1/-1;margin:8px 0 0;font-size:18px}
 </style>
+</head>
+<body class="out">
+
+<header class="top">
+  <div class="wrap">
+    <div class="hd"><div class="brand"><h1><a href="#accueil" id="home" class="logo" title="Revenir à mes chantiers"><svg class="lgm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56.4 23.1A26 26 0 1 1 51.3 14.6"/><path d="M53.7 9.8 53.3 16.8 46.3 16.4"/><path d="M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z"/></svg><span>Home<b>Soon</b></span></a></h1></div>
+      <nav class="tabs" id="tabs" aria-label="Pages du chantier"><a href="#bord" id="tabB"><i data-ti="cal"></i><span>Ma semaine</span></a><a href="#taches" id="tabT"><i data-ti="piece"></i><span>Pièces</span></a><a href="#achats" id="tabA"><i data-ti="eur"></i><span>Budget</span></a><a href="#reglages" id="tabR"><i data-ti="gear"></i><span>Réglages</span></a></nav>
+      <details class="acct" id="acct"><summary title="Exporter, mot de passe, déconnexion"><span id="acctI">?</span>Mon compte</summary>
+        <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bInv" hidden>Inviter quelqu’un dans mon foyer</button><a class="mlk" id="mSite" href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">À propos de HomeSoon</a><a class="mlk" id="mLegal" href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a><button id="bOut">Se déconnecter</button><button id="bDelMe" class="mdel" hidden>Supprimer mon compte</button></div></details></div>
+  </div>
+</header>
+<!-- Panneau de contrôle (comme Odoo) : bouton Nouveau + fil d'Ariane à gauche, recherche avec filtres à droite -->
+<div class="cp" id="cp"><div class="wrap cprow">
+  <div class="cpl">
+    <button class="add" id="addBtn" data-only2="bord taches">+ Nouvelle tâche</button><button class="add" id="addAch" data-only2="achats">+ Nouvel achat</button><button class="add" id="addProj" data-only2="accueil">+ Nouveau chantier</button>
+    <nav class="crumbs" aria-label="Où je suis"><a href="#accueil" id="crHome">Mes chantiers</a><span class="sep" id="crumb" aria-hidden="true">/</span><select id="projSel" aria-label="Changer de chantier"></select></nav>
+  </div>
+</div></div>
+<!-- Indicateurs clés, en cartes -->
+<section class="wrap kpis" id="kpis">
+  <div class="stat kc" id="s1"><span class="big" id="pct">0 %</span><small id="l1">du travail estimé terminé</small></div>
+  <div class="stat kc" id="s2"><b id="rest">–</b><small id="l2">restant à faire</small></div>
+  <div class="stat kc" id="s3"><b id="cnt">–</b><small id="l3">tâches faites</small></div>
+  <div class="kc kprog" id="kprog"><div class="rule" aria-hidden="true"><i id="bar" style="width:0"></i></div><div id="barL"></div></div>
+</section>
+
+<section class="wrap" id="login" hidden>
+  <div class="lglog logo"><svg class="lgm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56.4 23.1A26 26 0 1 1 51.3 14.6"/><path d="M53.7 9.8 53.3 16.8 46.3 16.4"/><path d="M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z"/></svg><span>Home<b>Soon</b></span></div>
+  <div class="box">
+    <h2>Connexion</h2>
+    <p>Saisis ton adresse e-mail et ton mot de passe.</p>
+    <form id="loginFrm">
+      <input id="lEmail" type="email" required autocomplete="email" placeholder="prenom@exemple.be" aria-label="Adresse e-mail">
+      <input id="lPw" type="password" required autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe">
+      <button id="lBtn" type="submit">Se connecter</button>
+    </form>
+    <button id="lLink" class="lnk" type="button">Recevoir plutôt un lien par e-mail</button>
+    <button id="lNew" class="lnk" type="button" hidden>Pas encore de compte ? Créer mon compte</button>
+  </div>
+  <div class="box" id="newBox" hidden>
+    <h2>Créer mon compte</h2>
+    <p>C’est gratuit. Tu recevras un e-mail pour activer ton compte : <b>pense à regarder dans tes courriers indésirables (spam)</b>.</p>
+    <form id="newFrm">
+      <input id="nEmail" type="email" required autocomplete="email" placeholder="prenom@exemple.be" aria-label="Adresse e-mail">
+      <input id="nPw" type="password" required autocomplete="new-password" placeholder="Mot de passe (8 caractères minimum)" aria-label="Mot de passe">
+      <input id="nPw2" type="password" required autocomplete="new-password" placeholder="Confirme le mot de passe" aria-label="Confirme le mot de passe">
+      <label class="nck"><input id="nOk" type="checkbox" required><span>J’accepte les <a href="https://evripro.github.io/homesoon/legal.html#conditions" target="_blank" rel="noopener">conditions d’utilisation</a> et la <a href="https://evripro.github.io/homesoon/legal.html#confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
+      <button id="nBtn" type="submit">Créer mon compte</button>
+    </form>
+    <button id="nBack" class="lnk" type="button">J’ai déjà un compte : me connecter</button>
+    <div id="newMsg" role="status"></div>
+    <div id="loginMsg" role="status"></div>
+  </div>
+  <p class="lglegal"><a href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">Découvrir HomeSoon</a> · <a href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a></p>
+</section>
+
+
+<main class="wrap" id="list" aria-live="polite"></main>
+
+<section class="wrap" id="vAchats" hidden>
+  <div class="guide" id="bVide"><p><b>Le budget se remplit tout seul.</b> Chaque fourniture notée dans une tâche et chaque travail confié à un artisan arrive ici, avec son prix, et HomeSoon te dit quoi commander et quand.</p>
+    <p>Le plus simple pour commencer : ajoute une pièce à partir d’une liste toute prête. Les quantités et des prix indicatifs sont déjà remplis, tu les corrigeras avec tes vrais prix.</p>
+    <button type="button" class="add" data-newroom2>+ Ajouter une pièce</button></div>
+  <div class="bud">
+    <div class="kpi"><small>Plafond de budget (€)</small><input id="plafond" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 15000" aria-label="Plafond de budget en euros"></div>
+    <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small>Budget probable</small><b id="kEst">–</b><small id="kEstS" class="ksub"></small></div>
+    <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small>Déjà payé</small><b id="kPay">–</b></div>
+    <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small id="kMargeL">Marge restante</small><b id="kMarge">–</b></div>
+  </div>
+  <div class="sortir" id="kSortir" hidden></div>
+  <div id="kMois"></div>
+  <div class="h3">Par pièce <small class="h3s">clique sur une pièce pour mettre ses prix à jour ; l’enveloppe sert tant que les prix ne sont pas connus</small></div>
+  <div class="scroll"><table class="rooms"><thead><tr><th>Pièce</th><th title="Ce que tu comptes dépenser pour la pièce, si tu ne connais pas encore les prix">Enveloppe</th><th>Estimé</th><th>Payé</th><th>Reste à payer</th></tr></thead><tbody id="tRooms"></tbody><tfoot id="tFoot"></tfoot></table></div>
+  <div class="h3">Liste d'achats</div>
+  <div class="atools">
+    <input id="aq" type="search" placeholder="Rechercher un achat, un magasin…" aria-label="Rechercher un achat">
+    <div class="seg" role="group" aria-label="Statut des achats"><button data-a="open" aria-pressed="true">À acheter / commandé</button><button data-a="all" aria-pressed="false">Tout</button><button data-a="recu" aria-pressed="false">Reçu</button></div>
+    <div class="seg" role="group" aria-label="Regrouper par"><button data-g="piece" aria-pressed="true">Par pièce</button><button data-g="mag" aria-pressed="false">Par magasin</button></div>
+  </div>
+  <div id="shop"></div>
+</section>
+
+<section class="wrap" id="vProj" hidden>
+  <div class="ph"><div class="h3">Mes chantiers <span id="prioH" hidden><button type="button" class="info" data-help="prio" aria-label="Explication">i</button></span></div></div>
+  <div class="pgrid" id="pList"></div>
+  <div class="hmcard" id="hHm"></div>
+  <div class="hgrid" id="hGrid">
+    <div><div class="h3">Les 7 prochains jours, tous chantiers</div><div id="hWeek"></div></div>
+    <div><div class="h3">À surveiller</div><div id="hAlerts"></div></div>
+  </div>
+  <details id="pArchWrap" hidden><summary>Chantiers terminés (<span id="pArchN">0</span>)</summary><div class="pgrid" id="pArch"></div></details>
+</section>
+
+<section id="vBord" hidden>
+  <div class="wrap">
+    <div id="bWarn"></div>
+    <div class="wkgrid">
+      <section class="bcard wk1" id="wNext" aria-label="Ta prochaine étape"></section>
+      <section class="bcard wk2" id="wFin" aria-label="Date de fin"></section>
+    </div>
+    <section class="bcard" id="wRooms" aria-label="Où en sont les pièces" hidden></section>
+    <section class="bcard" id="wBuy" aria-label="Achats à prévoir" hidden></section>
+    <div class="bcard" id="pCard"><div class="dh" id="planning"><h2>Planning</h2><span id="dPlan"></span></div>
+    <p class="gfree" id="gFree" hidden></p>
+    <div class="gbar">
+      <button type="button" class="gnav ic" data-gnav="-1" aria-label="Période précédente">‹</button><button type="button" class="gnav" data-gnav="0">Aujourd’hui</button><button type="button" class="gnav ic" data-gnav="1" aria-label="Période suivante">›</button>
+      <b id="gLbl"></b>
+      <select id="gPer" aria-label="Durée affichée"><option value="7">Semaine</option><option value="14">2 semaines</option><option value="30">Mois</option></select>
+    </div>
+    <div class="gwrap"><div class="gantt" id="gantt"></div></div>
+    <div class="gleg" id="gLeg"></div>
+    <details class="ghelp"><summary>Comment utiliser le planning ?</summary>
+      <ul>
+        <li><b>Ouvrir une tâche</b> : clique dessus.</li>
+        <li><b>La déplacer</b> : fais-la glisser vers un autre jour ou une autre ligne (personne, pièce). Sur téléphone : appui long, puis glisse.</li>
+        <li><b>Ajouter une tâche</b> : clique sur une case vide, le jour et la personne sont déjà remplis.</li>
+        <li><b>Voir un jour en détail</b> : clique sur son en-tête, en haut de la colonne.</li>
+        <li><b>Sous chaque jour</b>, « 3 h sur 4 h » : 3 h de travail prévues sur les 4 h dont vous disposez ce jour-là.</li>
+        <li>Le planning <b>se remplit tout seul</b>, dans l’ordre des pièces et des tâches, selon les heures de tes Homies (carte « Tes Homies », dans Mes chantiers).</li>
+      </ul>
+    </details></div>
+    <div class="dgrid">
+      <div id="dSec" class="bcard" hidden><div class="dh"><h2 id="dTitle">Aujourd’hui</h2><span><span id="dToday"></span> <button type="button" class="lk back" id="dBack" data-day="" aria-label="Fermer le détail du jour">✕ Fermer</button></span></div><div id="capT"></div><div id="lToday"></div></div>
+      <div id="surv" class="bcard"><div class="dh"><h2>À surveiller</h2></div><div id="bAlerts"></div></div>
+    </div>
+    <div class="dgrid">
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="vReg" hidden>
+  <h2 class="h3" style="margin-top:0">Réglages du chantier <button type="button" class="info" data-help="reglages" aria-label="Explication">i</button></h2>
+  <div class="regf hmreg"><h2><span class="num">1</span>Tes Homies et leurs heures <button type="button" class="info" data-help="homies" aria-label="Explication">i</button></h2>
+    <p class="hint">Communs à <b>tous tes chantiers</b> : ils se règlent aussi depuis Mes chantiers.</p>
+    <div class="hmsum" id="rHm"></div>
+    <div class="acts"><button type="button" data-absence>Une absence ?</button><button type="button" class="pri" data-homies>Régler tes Homies</button></div></div>
+  <form id="sFrm" class="frm regf">
+    <h2><span class="num">2</span>Le chantier</h2>
+    <label class="full">Nom du chantier<input id="sNom" required maxlength="60"></label>
+    <fieldset class="full fs"><legend>L’argent <button type="button" class="info" data-help="argent" aria-label="Explication">i</button></legend>
+    <label>Plafond à ne pas dépasser <small>(facultatif)</small><span class="qn"><input id="sPlaf" type="number" min="0" step="100" inputmode="decimal"> €</span></label>
+    <label>Marge pour les imprévus<span class="qn"><input id="sMarge" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="10"> %</span></label>
+    <label>Argent disponible maintenant <small>(facultatif)</small><span class="qn"><input id="sArg" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 5000"> €</span></label>
+    <label>Rentrées par mois <small>(facultatif)</small><span class="qn"><input id="sRent" type="number" min="0" step="50" inputmode="decimal" placeholder="ex. 1500"> €</span></label>
+    
+    </fieldset>
+    <label class="chk full"><input type="checkbox" id="sArch"> Chantier terminé (le ranger dans les archives)</label>
+    <p class="hint" id="sHint"></p>
+    <div class="acts"><button type="button" class="del" id="sDel">Supprimer le chantier</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le chantier</button></div>
+  </form>
+  <div class="regf notreg" id="notReg" hidden></div>
+  <div class="regf aireg"><h2><span class="aim0" id="aiRegM"></span>Ce que SoonAi peut te proposer <button type="button" class="info" data-help="soonai" aria-label="Explication">i</button></h2>
+    <p class="hint">Réglage <b>personnel</b> : il vaut pour ton compte, sur tous tes chantiers. SoonAi propose, tu valides d’un clic : rien ne change sans toi.</p>
+    <div class="aisw" id="aiSw"></div></div>
+  <details class="regav" id="regAv"><summary>Réglages avancés <small>Ordre et noms des pièces, étapes du chantier. Les valeurs proposées conviennent dans la plupart des cas.</small></summary>
+  <form id="rFrm" class="frm regf">
+    <h2><span class="num">3</span>Les pièces <button type="button" class="info" data-help="pieces" aria-label="Explication">i</button></h2>
+    
+    <div class="full rlist" id="rList"></div>
+    <p class="hint" id="rMsg"></p>
+    <div class="acts"><button type="button" id="rCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les pièces</button></div>
+  </form>
+  <form id="eFrm" class="frm regf">
+    <h2><span class="num">4</span>Les étapes du chantier <button type="button" class="info" data-help="etapes" aria-label="Explication">i</button></h2>
+    
+    <div class="elist" id="eList"></div>
+    <div class="eorph" id="eOrph"></div>
+    <p class="hint" id="eMsg"></p>
+    <div class="acts"><button type="button" id="eAdd">+ Étape</button><button type="button" id="eReset">Revenir aux étapes proposées</button><button type="button" id="eCancel" style="margin-left:auto">Annuler mes changements</button><button class="pri" type="submit">Enregistrer les étapes</button></div>
+  </form>
+  </details>
+</section>
+
 <dialog id="dlg">
   <form id="frm" class="frm">
     <h2 id="dlgT">Tâche</h2>
@@ -944,6 +921,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <label class="full" id="fHrL">Temps réellement passé<span class="qn"><input id="fHr" type="number" min="0" step="0.5" inputmode="decimal"> h</span></label>
     <label class="full">Note<textarea id="fNote" placeholder="ex. référence, couleur, numéro de l’artisan…"></textarea></label>
     </div></details>
+    <div id="fPhotos" class="full fph" hidden></div>
     <div class="acts"><button type="button" class="del" id="bDel">Supprimer</button><button type="button" id="bCancel">Annuler</button><button class="pri" type="submit" id="bSave">Enregistrer</button></div>
   </form>
 </dialog>
@@ -1007,16 +985,6 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 </dialog>
 <div id="hlp" class="hlp" role="status" aria-live="polite" hidden><div class="hlpb"><b class="hlpn">SoonAi</b><p id="hlpT"></p><div class="hlpa"><button type="button" class="lk" id="hlpAi">Une autre question ?</button><button type="button" id="hlpOk">Compris</button></div></div><div class="hlpm" id="hlpM"></div></div>
 <dialog id="pkDlg" class="pkdlg" aria-labelledby="pkT"><div class="pkin"><h2 id="pkT"></h2><div class="pkl" id="pkL"></div><button type="button" class="pkx" onclick="this.closest('dialog').close()">Annuler</button></div></dialog>
-<dialog id="pDlg">
-  <form id="pFrm" class="frm">
-    <h2 id="pDlgT">Chantier</h2>
-    <label class="full">Nom du chantier<input id="pNom" required maxlength="60" placeholder="ex. Salle de bain, Appartement Liège…"></label>
-    <label class="full">Plafond de budget (€, facultatif)<input id="pPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
-    <label class="chk full" id="pArchL"><input type="checkbox" id="pArchC"> Chantier terminé (le ranger dans les archives)</label>
-    <p class="hint" id="pHint"></p>
-    <div class="acts"><button type="button" class="del" id="pDel">Supprimer</button><button type="button" id="pCancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
-  </form>
-</dialog>
 <dialog id="atDlg">
   <form id="atFrm" class="frm">
     <h2>Attribuer les tâches sans personne</h2>
@@ -1043,23 +1011,6 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <div class="acts"><button type="button" id="hrCancel" style="margin-left:auto">Je ne sais pas</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
-<style>
-.rlist{display:grid;gap:6px;grid-column:1/-1}
-.rrow{display:grid;grid-template-columns:40px 40px minmax(0,1fr) auto auto;gap:6px 10px;align-items:center}
-.rrow button{width:40px;height:40px;border:1px solid var(--line);border-radius:6px;background:none}
-.rrow button:disabled{opacity:.3}
-.rrow small{color:var(--mute);white-space:nowrap;font-size:13px}
-.frm .rrow input{height:40px;width:100%}
-.dtab{grid-column:1/-1;overflow-x:auto}
-.dtab table{border-collapse:collapse;width:100%;font-size:14px}
-.dtab th{color:var(--mute);font-weight:500;padding:4px;text-align:center}
-.dtab td{padding:3px}
-.frm .dtab input,.frm .dtab select{height:40px;padding:0 6px;width:100%}
-.dtab input.h{width:52px;text-align:center}
-.dtab .x{width:40px;height:40px;border:0;background:none;color:var(--red);font-size:18px}
-.dtab .addr{height:40px;border:1px dashed var(--line);background:none;border-radius:6px;padding:0 12px;margin-top:6px}
-.frm h3{grid-column:1/-1;margin:8px 0 0;font-size:18px}
-</style>
 <dialog id="cDlg">
   <form class="frm" method="dialog">
     <h2 id="cT">Confirmer</h2>
@@ -1119,7 +1070,9 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
   </form>
 </dialog>
 <datalist id="dlPieces"></datalist><datalist id="dlCats"></datalist><datalist id="dlMag"></datalist>
-<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+<dialog id="phDlg" class="phdlg"><img id="phImg" alt=""><div class="phb"><span id="phT"></span><button type="button" id="phDel" class="del">Supprimer la photo</button><button type="button" id="phClose">Fermer</button></div></dialog>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastY" class="alt" hidden></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
 
 <script>
 /* ============ CONFIGURATION ============
@@ -1144,7 +1097,7 @@ const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?n:0};
 const ttl=t=>canWrite?`<button type="button" class="tt lk" data-ed="${esc(t.id)}" title="Ouvrir pour voir ou modifier">${esc(t.titre)}</button>`:`<div class="tt">${esc(t.titre)}</div>`;
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const DEF='p1';
-let all=[],tasks=[],projects=[],cur=LS.get('hs_projet')||'',pEdit=null;
+let all=[],tasks=[],projects=[],cur=LS.get('hs_projet')||'';
 let sb=null,started=false,canWrite=false,st={s:'todo',room:'',cat:'',q:'',a:'open',g:'piece',aq:''},editId=null,undo=null,tmr=null,reloadT=null;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtH=(a,b)=>{a=Math.round(a);b=Math.round(b);return a===b?a+' h':a+'–'+b+' h'};
@@ -1418,7 +1371,7 @@ function finOf(pl,list){let e='',far=false,bl=0;
   for(const t of list){const r=pl.res.get(t.id);if(!r)continue;if(r.st==='horizon')far=true;else if(r.st==='bloque'||r.st==='sansduree'||r.st==='nodispo')bl++;else if(r.end>e)e=r.end}
   return{e,far,bl}}
 
-function render(){if(started)introFor(view());
+function render(){if(started)introFor(view());queueMicrotask(()=>{phHydrate();prepRappels()});
   pickCur();planMemo.clear();
   const v=view(),inP=v!=='accueil';
   if(started)LS.set('hs_dans',inP?'1':'0');
@@ -1956,7 +1909,7 @@ function listHTML(room){
       <span></span>
       <button class="ck" data-ck="${esc(t.id)}" aria-pressed="${!!t.fait}" aria-label="${t.fait?'Marquer à faire':'Marquer fait'} : ${esc(t.titre)}" ${canWrite?'':'disabled'}><span></span></button>
       ${canWrite?`<span class="hdl" data-hdl="${esc(t.id)}" title="Glisser pour changer l’ordre (le planning suit cet ordre)" aria-hidden="true">⋮⋮</span>`:'<span></span>'}
-      <div class="lt"><div class="ltt">${t.cat==='Achat'?`<span class="ach">${ic('achat')}Achat</span>`:''}${ttl(t)}</div>${t.cat==='Achat'&&!t.fait?(()=>{const deb=all.filter(x=>!x.fait&&needs(x,t.id));return`<small class="lnkl">${t.sa==='commande'?'commandé'+(t.liv?', livré le '+esc(fmtJ(t.liv)):''):cmdTxt(t)||'à commander'}${deb.length?` · nécessaire pour ${deb.map(x=>chipT(x)+(x.piece!==room?' '+chipP(x.piece):'')).join(' ')}`:''}</small>`})():''}</div>
+      <div class="lt"><div class="ltt">${t.cat==='Achat'?`<span class="ach">${ic('achat')}Achat</span>`:''}${ttl(t)}${(t.photos||[]).length?`<button type="button" class="phn" data-phopen="${esc(t.id)}|${esc(t.photos[t.photos.length-1].p)}" title="Voir les photos">📷 ${t.photos.length}</button>`:''}</div>${t.cat==='Achat'&&!t.fait?(()=>{const deb=all.filter(x=>!x.fait&&needs(x,t.id));return`<small class="lnkl">${t.sa==='commande'?'commandé'+(t.liv?', livré le '+esc(fmtJ(t.liv)):''):cmdTxt(t)||'à commander'}${deb.length?` · nécessaire pour ${deb.map(x=>chipT(x)+(x.piece!==room?' '+chipP(x.piece):'')).join(' ')}`:''}</small>`})():''}</div>
       <button type="button" class="lq" data-lq="${esc(t.id)}" ${canWrite?'':'disabled'} title="Changer qui s’en occupe">${qui}</button>
       ${dCell}
       <span class="ldt${late?' late':''}">${late?'en retard · ':''}${t.date&&!t.fait?esc(fmtD(t.date)):''}</span></div>${wait?`<div class="kitw${t.fait?' done':''}">${wait}</div>`:''}`};
@@ -1964,10 +1917,12 @@ function listHTML(room){
   const relie=a=>{if(a.cat!=='Achat'||a.fait||a.sa==='recu'||!canWrite||!travaux.length)return'';const g=guessTache(a,travaux);
     return`<div class="relie">${ic('achat')}<span>Pour quel travail ?</span>${g?`<button type="button" data-relie="${esc(a.id)}|${esc(g.id)}">Pour « ${esc(g.titre)} »</button>`:''}<button type="button" class="lk" data-relmenu="${esc(a.id)}">${g?'Un autre…':'Choisir'}</button></div>`};
   const pl=plan(cur),groups=new Map();
+  const phs=vis.flatMap(t=>(t.photos||[]).map(p=>({t,p}))).sort((a,b)=>(b.p.d||'').localeCompare(a.p.d||'')||b.p.p.localeCompare(a.p.p));
+  const strip=phs.length?`<div class="phstrip"><span class="phsl">📷 ${phs.length} photo${phs.length>1?'s':''}</span>${phs.slice(0,10).map(({t,p})=>`<button type="button" class="phx" data-phopen="${esc(t.id)}|${esc(p.p)}" title="${esc(t.titre)} · ${esc(fmtJ(p.d))}"><img data-ph="${esc(p.p)}" alt="${esc(t.titre)}" loading="lazy"></button>`).join('')}</div>`:'';
     for(const t of vis){if(t.cat==='Achat'&&lie.has(t.id))continue;const k=gk(t);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)}
     const ks=[...groups.keys()].sort((a,b)=>(a<0)-(b<0)||(a===-2)-(b===-2)||a-b);let n=0;
     const qa=canWrite?`<div class="lr qa"><span></span><span></span><span></span><input class="qadd" data-qadd="${esc(JSON.stringify({piece:room,qui:'',cat:''}))}" placeholder="+ Ajouter une tâche dans ${esc(room)}… (l’étape est devinée d’après le titre)"></div>`:'';
-    return ks.map(k=>{const l=groups.get(k),w=l.filter(t=>t.cat!=='Achat'),rem=w.filter(t=>!t.fait);let end='';for(const t of rem){const r=pl.res.get(t.id);if(r&&r.end>end)end=r.end}
+    return strip+ks.map(k=>{const l=groups.get(k),w=l.filter(t=>t.cat!=='Achat'),rem=w.filter(t=>!t.fait);let end='';for(const t of rem){const r=pl.res.get(t.id);if(r&&r.end>end)end=r.end}
       const info=w.length?(rem.length?`${rem.length} à faire${rem.some(t=>num(t.max))?' · '+fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0)):''}${rem.some(t=>!num(t.max))?` · ${rem.filter(t=>!num(t.max)).length} à estimer`:''}${end?' · finie vers le '+fmtJ(end):''}`:'terminée'):'';
       return`<div class="rh2 etp">${k>=0?`<span class="etn">${++n}</span>`:''}<h3>${k>=0?esc(etapeNom(k)):k===-2?'À acheter pour la pièce':'Sans étape'}</h3><span>${k===-1?'gardent leur place dans l’ordre · ':k===-2?'dis pour quel travail : HomeSoon saura quand le commander · ':''}${info}</span></div><div class="lgrp">${l.sort(cmp).map(t=>line(t)+(k===-2?relie(t):'')).join('')}</div>`}).join('')+qa
 }
@@ -2157,7 +2112,7 @@ function weekHTML(pl,f,W){
   const quoi=a=>/^(acheter|achat)\s+/i.test(a.titre)?a.titre.replace(/^(acheter|achat)\s+/i,''):'« '+a.titre+' »';
   const avantH=avant.length&&canWrite?`<div class="avant">${avG.map(({t,l})=>{const r=pl.res.get(t.id),c=l.map(x=>x.c).filter(Boolean).sort()[0],auj=c&&c<=td;
     return`<div class="flow${auj?' urg':''}"><div class="flh">${ic('achat')}<span>${c&&c<td?'En retard · à commander dès que possible':auj?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander'}</span></div>${l.map(({a})=>`<div class="fli"><div class="flt"><b>${esc(quoi(a).replace(/^./,m=>m.toUpperCase()))}</b>${num(a.pe)?`<em>${eur(num(a.pe))}</em>`:''}</div><div class="flb"><button type="button" class="pri" data-acmd="${esc(a.id)}">C’est commandé</button><button type="button" class="lk" data-arecu="${esc(a.id)}">Je l’ai déjà</button></div></div>`).join('')}<div class="flp">${ic('lock')}<span>pour pouvoir <b>${esc(t.titre)}</b>${r&&r.start?` · vers le ${fmtJ(r.start).replace(/^\S+ /,'')}`:''}</span></div></div>`}).join('')}</div>`:'';
-  $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}${avantH}`+(n0?`
+  $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}${notifNote()}${avantH}`+(n0?`
     <div class="nx"><div class="cps">${chipP(n0.t.piece)}<span class="chp mt">${ic('cal')}${dl(n0.d)}</span><span class="chp mt">${ic('clock')}${r0&&r0.est?'≈ 2 h (à estimer)':hh(r0?r0.h:mid(n0.t))}</span>${me?'':chipW(n0.who)}</div>
       <h3><button type="button" class="nxt" data-ed="${esc(n0.t.id)}" title="Ouvrir la tâche">${esc(n0.t.titre)}</button></h3>
       <div class="nxb">${canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}" title="La tâche passe au jour suivant, le planning se recale">Pas maintenant</button><button type="button" data-bloque="${esc(n0.t.id)}">C’est bloqué</button>`:''}</div>${(a=>a?`<details class="nxa"><summary>Comment s’y prendre ?</summary><div class="aide">${aideHTML(a)}</div></details>`:'')(aideOf(n0.t))}</div>
@@ -2385,7 +2340,7 @@ let xact=null;
 /* Fenêtre de confirmation : renvoie true si on a cliqué sur le bouton principal. */
 function confirmer(titre,msg,ok){return new Promise(res=>{const d=$('cDlg');$('cT').textContent=titre;$('cM').textContent=msg;$('cOk').textContent=ok;
   d.returnValue='';d.addEventListener('close',()=>res(d.returnValue==='ok'),{once:true});d.showModal();$('cNo').focus()})}
-function toast(msg,fn,x){$('toastT').textContent=msg;undo=fn;$('toastB').hidden=!fn;xact=x?x.fn:null;$('toastX').hidden=!x;if(x)$('toastX').textContent=x.label;$('toast').classList.add('on');armToast()}
+function toast(msg,fn,x,y){$('toastT').textContent=msg;undo=fn;$('toastB').hidden=!fn;xact=x?x.fn:null;$('toastX').hidden=!x;if(x)$('toastX').textContent=x.label;yact=y?y.fn:null;$('toastY').hidden=!y;if(y)$('toastY').textContent=y.label;$('toast').classList.add('on');armToast()}
 const armToast=()=>{clearTimeout(tmr);tmr=setTimeout(()=>$('toast').classList.remove('on'),12000)};
 for(const ev of['pointerenter','focusin'])$('toast').addEventListener(ev,()=>clearTimeout(tmr));
 for(const ev of['pointerleave','focusout'])$('toast').addEventListener(ev,armToast);
@@ -2422,6 +2377,7 @@ async function loadAll(){
   projects=data.filter(r=>r.collection==='projets').map(r=>({...r.data,id:r.id}));
   const dz=data.find(r=>r.collection==='reglages'&&r.id==='dispo');dispo=dz&&dz.data&&Array.isArray(dz.data.personnes)?{exc:[],...dz.data}:null;
   etapesBy={};etpC.clear();for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('etapes_')&&r.data&&Array.isArray(r.data.etapes))etapesBy[r.id.slice(7)]=r.data.etapes;
+  notifsReg=(data.find(r=>r.collection==='reglages'&&r.id==='notifs')||{}).data||null;
   dispoBy={};for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('dispo_')&&r.data&&Array.isArray(r.data.personnes))dispoBy[r.id.slice(6)]={exc:[],...r.data};
   /* Anciennes données sans chantier : un chantier « Maison » est montré, et les tâches sans chantier y sont rangées,
      en mémoire seulement (rien n'est écrit en base sans action de l'utilisateur). */
@@ -2431,13 +2387,14 @@ async function loadAll(){
   }
   const home=projects.some(p=>p.id===DEF)?DEF:projects.length?[...projects].sort(byOrd)[0].id:'';
   for(const t of all)if(!t.projet&&home)t.projet=home; /* en mémoire seulement : rien n'est écrit en base sans action de l'utilisateur */
+  notifCheck();
   $('sync').textContent=(ENV==='test'?'BASE DE TEST · ':'')+(FOYER?'Enregistré en ligne · partagé avec ton foyer':'Enregistré en ligne · partagé avec les membres invités');
   render();
 }
 const scheduleReload=()=>{clearTimeout(reloadT);reloadT=setTimeout(loadAll,300)};
 
 const clean=t=>{const o={...t};delete o.id;return o};
-async function change(t,nx,msg,x){const prev=clean(t);Object.assign(t,nx);render();if(await write(t.id,clean(t)))toast(msg,async()=>{for(const k of Object.keys(nx))delete t[k];Object.assign(t,prev);render();await write(t.id,prev)},x)}
+async function change(t,nx,msg,x,y){const prev=clean(t);Object.assign(t,nx);render();if(await write(t.id,clean(t)))toast(msg,async()=>{for(const k of Object.keys(nx))delete t[k];Object.assign(t,prev);render();await write(t.id,prev)},x,y)}
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -2449,7 +2406,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.g){st.g=b.dataset.g;render()}
   else if(b.dataset.ck){if(!canWrite)return;const t=all.find(x=>x.id===b.dataset.ck);if(!t)return;const f=!t.fait;const nx={fait:f,faitLe:f?today():''};
     if(t.cat==='Achat'){if(f)nx.sa='recu';else if(t.sa==='recu')nx.sa=''}
-    change(t,nx,f?'« '+t.titre+' » '+(t.cat==='Achat'?'reçu':'fait'):'Remis à faire',f&&(t.cat==='Achat'||t.art)?payX(t):f&&isWork(t)?{label:'Noter le temps passé',fn:()=>openHr(t.id)}:null)}
+    change(t,nx,f?'« '+t.titre+' » '+(t.cat==='Achat'?'reçu':'fait'):'Remis à faire',f&&(t.cat==='Achat'||t.art)?payX(t):f&&isWork(t)?{label:'Noter le temps passé',fn:()=>openHr(t.id)}:null,f&&t.cat!=='Achat'&&photosOk()?{label:'📷 Photo',fn:()=>pickPhoto(t.id)}:null)}
   else if(b.dataset.sa!==undefined){if(!canWrite)return;const t=all.find(x=>x.id===b.dataset.id);if(!t||(t.sa||'')===b.dataset.sa)return;const nx={sa:b.dataset.sa};
     if(t.cat==='Achat'){nx.fait=b.dataset.sa==='recu';nx.faitLe=nx.fait?today():''}
     change(t,nx,'« '+t.titre+' » : '+ST[b.dataset.sa].toLowerCase(),b.dataset.sa==='recu'?payX(t):null)}
@@ -2522,6 +2479,7 @@ $('aq').addEventListener('input',e=>{st.aq=e.target.value;render()});
 $('addBtn').addEventListener('click',()=>{if(view()==='taches'&&!pieceOpen)openRoomDlg();else openDlg(null,view()==='taches'?{piece:pieceOpen}:null)});
 $('addAch').addEventListener('click',()=>openDlg(null));
 $('toastX').addEventListener('click',()=>{$('toast').classList.remove('on');const f=xact;xact=null;if(f)f()});
+$('toastY').addEventListener('click',()=>{$('toast').classList.remove('on');const f=yact;yact=null;if(f)f()});
 $('toastC').addEventListener('click',()=>$('toast').classList.remove('on'));
 $('toastB').addEventListener('click',()=>{$('toast').classList.remove('on');const f=undo;undo=null;if(f)f()});
 $('bCancel').addEventListener('click',()=>$('dlg').close());
@@ -2533,39 +2491,10 @@ $('plafond').addEventListener('change',async e=>{
 });
 
 /* ---------- Projets ---------- */
-function openPDlg(id){
-  if(!canWrite)return;pEdit=id;const p=projects.find(x=>x.id===id)||{};
-  const n=id?all.filter(t=>t.projet===id).length:0,last=projects.length<=1;
-  $('pDlgT').textContent=id?'Modifier le chantier':'Nouveau chantier';
-  $('pNom').value=p.nom||'';$('pPlaf').value=num(p.plafond)||'';$('pArchC').checked=!!p.archive;
-  $('pArchL').hidden=!id;$('pDel').hidden=!id;$('pDel').disabled=!!n||last;
-  $('pHint').textContent=!id?'Ensuite, tu ajouteras tes pièces : HomeSoon propose une liste de tâches toute prête pour chaque type de pièce.'
-    :n?`Ce chantier contient ${n} tâche${n>1?'s':''}. Pour le supprimer, supprime d’abord ses tâches. Sinon, coche « Chantier terminé » pour le ranger.`
-    :last?'C’est le seul chantier : il ne peut pas être supprimé.':'';
-  $('pDlg').showModal();$('pNom').focus();
-}
 $('addProj').addEventListener('click',()=>openGuide());
-$('pCancel').addEventListener('click',()=>$('pDlg').close());
-$('pFrm').addEventListener('submit',async e=>{
-  e.preventDefault();const nom=$('pNom').value.trim();if(!nom)return;
-  const old=projects.find(x=>x.id===pEdit);
-  const d={nom,plafond:num($('pPlaf').value),archive:old?$('pArchC').checked:false,
-    ordre:old?num(old.ordre):Math.max(0,...projects.map(x=>num(x.ordre)))+1,cree:old?old.cree||'':today()};
-  const id=old?old.id:newId('p');
-  $('pDlg').close();
-  if(old){Object.assign(old,d);render()}
-  else{projects.push({id,...d});setCur(id);pieceOpen='';if(location.hash!=='#taches')location.hash='#taches';else render();setTimeout(openRoomDlg,120)}
-  if(await save('projets',id,d))toast(old?'Chantier enregistré':'Chantier « '+nom+' » créé');
-});
-$('pDel').addEventListener('click',async()=>{
-  const p=projects.find(x=>x.id===pEdit);if(!p||projects.length<=1||all.some(t=>t.projet===p.id))return;
-  $('pDlg').close();projects=projects.filter(x=>x!==p);const keep=clean(p);if(location.hash!=='#accueil')location.hash='#accueil';else render();
-  if(await save('projets',p.id,null,true))toast('Chantier supprimé',async()=>{projects.push(p);render();await save('projets',p.id,keep)});
-});
-
 function openDlg(id,pre){
   if(!canWrite)return;editId=id;const t=tasks.find(x=>x.id===id)||{piece:'',cat:view()==='achats'?'Achat':'',...(pre||{})};
-  fT=t;$('dlgT').textContent=t.cat==='Achat'?(id?'Modifier l’achat':'Nouvel achat'):(id?'Modifier la tâche':'Nouvelle tâche');$('bDel').hidden=!id;
+  fT=t;drawPhotos(id?t:null);$('dlgT').textContent=t.cat==='Achat'?(id?'Modifier l’achat':'Nouvel achat'):(id?'Modifier la tâche':'Nouvelle tâche');$('bDel').hidden=!id;
   const set=(k,v)=>{$(k).value=v??''};
   set('fTitre',t.titre);set('fPiece',t.piece);set('fCat',t.cat);set('fMin',id?t.min:'');set('fMax',id?t.max:'');{const q=String(t.qui||'').trim(),P=people(),known=!q||P.some(p=>norm(p.nom)===norm(q));
     const art=!!t.art||q==='Artisan';
@@ -2650,6 +2579,110 @@ $('bDel').addEventListener('click',async()=>{
   all=all.filter(x=>x!==t);render();const keep=clean(t);
   if(await write(t.id,null,true))toast('Supprimé',async()=>{all.push(t);render();await write(t.id,keep)});
 });
+
+
+/* ---------- Photos des travaux ----------
+   Rangées dans le stockage privé de Supabase (photos/<foyer>/<tâche>/<horodatage>.jpg), visibles seulement par le foyer.
+   La tâche garde la liste : photos:[{p:chemin,d:date}]. Les photos sont réduites (1600 px) avant l'envoi. */
+const PH=new Map();let phFor='',yact=null,phCur=null;
+const photosOk=()=>!!(sb&&sb.storage&&FOYER&&canWrite);
+async function phUrls(paths){const need=paths.filter(p=>{const x=PH.get(p);return!x||x.exp<Date.now()});
+  if(need.length&&sb&&sb.storage){try{const {data}=await sb.storage.from('photos').createSignedUrls(need,3600);for(const d of data||[])if(d&&d.signedUrl)PH.set(d.path,{u:d.signedUrl,exp:Date.now()+3300e3})}catch(e){console.error(e)}}}
+async function phHydrate(root=document){const im=[...root.querySelectorAll('img[data-ph]:not([src])')];if(!im.length)return;await phUrls([...new Set(im.map(i=>i.dataset.ph))]);for(const i of im){const x=PH.get(i.dataset.ph);if(x)i.src=x.u}}
+function drawPhotos(t){const el=$('fPhotos');const l=t?(t.photos||[]):[];el.hidden=!t||t.cat==='Achat'||(!photosOk()&&!l.length);if(el.hidden){el.innerHTML='';return}
+  el.innerHTML=`<div class="fphh"><b>Photos</b>${l.length?`<small>${l.length}</small>`:''}${photosOk()?`<button type="button" class="lk" data-phadd="${esc(t.id)}">📷 Ajouter une photo</button>`:''}</div>${l.length?`<div class="phs">${[...l].reverse().map(p=>`<button type="button" class="phx" data-phopen="${esc(t.id)}|${esc(p.p)}" title="Photo du ${esc(fmtJ(p.d))}"><img data-ph="${esc(p.p)}" alt="Photo : ${esc(t.titre)}"></button>`).join('')}</div>`:'<p class="hint">Avant, pendant, après : garde une trace de ce qui est caché derrière les murs.</p>'}`;
+  phHydrate(el)}
+function pickPhoto(id){if(!photosOk()){toast('Les photos ne sont pas disponibles ici.');return}phFor=id;$('photoIn').value='';$('photoIn').click()}
+async function shrink(file){try{const bmp=await createImageBitmap(file),m=1600,k=Math.min(1,m/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.82))}catch(e){return file}}
+$('photoIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0],t=all.find(x=>x.id===phFor);if(!f||!t||!photosOk())return;
+  toast('Envoi de la photo…');const blob=await shrink(f),path=`${FOYER}/${t.id}/${Date.now()}.jpg`;
+  const {error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+  if(error){console.error(error);toast('La photo n’a pas pu être envoyée. Vérifie ta connexion et réessaie.');return}
+  try{PH.set(path,{u:URL.createObjectURL(blob),exp:Date.now()+3300e3})}catch(e){}
+  const old=t.photos;t.photos=[...(t.photos||[]),{p:path,d:today()}];render();if($('dlg').open&&editId===t.id)drawPhotos(t);
+  if(await write(t.id,clean(t)))toast('📷 Photo ajoutée à « '+t.titre+' »');else{t.photos=old;render()}});
+function openPhoto(tid,path){const t=all.find(x=>x.id===tid);if(!t)return;const p=(t.photos||[]).find(x=>x.p===path)||(t.photos||[])[0];if(!p)return;phCur={t,p};
+  $('phImg').removeAttribute('src');$('phImg').dataset.ph=p.p;$('phImg').alt=t.titre;$('phT').innerHTML=`<b>${esc(t.titre)}</b><small>${esc(t.piece||'')} · ${esc(fmtJ(p.d))}</small>`;$('phDel').hidden=!canWrite;
+  $('phDlg').showModal();phHydrate($('phDlg'))}
+$('phClose').addEventListener('click',()=>$('phDlg').close());
+$('phDlg').addEventListener('click',e=>{if(e.target===$('phDlg'))$('phDlg').close()});
+$('phDel').addEventListener('click',async()=>{if(!phCur||!canWrite)return;const {t,p}=phCur;
+  if(!await confirmer('Supprimer cette photo ?','Elle sera effacée pour tout le foyer.','Oui, supprimer'))return;
+  $('phDlg').close();const old=t.photos;t.photos=(t.photos||[]).filter(x=>x.p!==p.p);render();if($('dlg').open&&editId===t.id)drawPhotos(t);
+  if(await write(t.id,clean(t))){try{await sb.storage.from('photos').remove([p.p])}catch(e){}toast('Photo supprimée')}else{t.photos=old;render()}});
+
+/* ---------- Notifications du matin ----------
+   Chaque appareil s'abonne (table abonnements) pour un Homie. HomeSoon prépare les messages des 14 prochains jours
+   (table rappels) dès que quelqu'un du foyer l'ouvre ; la fonction « rappels » les envoie à 7 h 30. */
+const VAPID=ENV==='test'?'BNtDfdKAdh1JdY5qgfBTTHgyM9s85weei21n5hLY9mY7CPRvJBgb9WusAA2BAjDZfKFb1_gRm6Rpk6wKGzjN2BY':'BOKyBiWj_wWgVfFGJa211z9K8ydWCrAoTkh8uJGj0l97dkNz056vGFazydZKupc_7gzA6jCD6quC2OwEVYOwqWU',NOTIF_H='7 h 30';
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const notif={sub:null,checked:false,busy:false,msg:'',pers:null};
+const notifPersOf=()=>{const v=notif.pers!==null?notif.pers:LS.get('hs_notif_pers');return v!==null&&v!==undefined&&(v===''||people().some(p=>p.nom===v))?v:(moi()||'')};
+async function swReg(){if(!('serviceWorker' in navigator))return null;return(await navigator.serviceWorker.getRegistration())||await navigator.serviceWorker.register('sw.js')}
+async function notifCheck(){if(notif.checked||!FOYER)return;notif.checked=true;if(pushOk()){try{const r=await swReg();notif.sub=r&&await r.pushManager.getSubscription()}catch(e){}}drawNotif();if($('wNext'))render()}
+const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function notifOn(){if(!sb||!FOYER)return;if(isIOS&&!standalone()){location.hash='#reglages';setTimeout(()=>$('notReg').scrollIntoView({block:'center'}),150);return}
+  notif.busy=true;notif.msg='';drawNotif();
+  try{const perm=await Notification.requestPermission();
+    if(perm!=='granted'){notif.msg=perm==='denied'?'Les notifications sont bloquées pour HomeSoon sur cet appareil. Autorise-les dans les réglages du navigateur (le cadenas à côté de l’adresse, ou Réglages → Notifications sur iPhone), puis réessaie.':'Tu n’as pas encore autorisé les notifications.';return}
+    const r=await swReg();await navigator.serviceWorker.ready;
+    const s=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+    const j=s.toJSON(),pers=notifPersOf();
+    const {error}=await sb.from('abonnements').upsert({endpoint:j.endpoint,foyer_id:FOYER,personne:pers,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});
+    if(error)throw error;
+    if(!notifActif()){const d={actif:true,depuis:today()};if(await save('reglages','notifs',d))notifsReg=d}
+    notif.sub=s;LS.set('hs_notif_vu','1');prepRappels(true);
+    toast(`Notifications activées : ton programme arrivera chaque matin à ${NOTIF_H}.`,null,{label:'M’envoyer un essai',fn:notifEssai})}
+  catch(e){console.error(e);notif.msg='Les notifications n’ont pas pu être activées sur cet appareil. Réessaie, ou dis-le à SoonAi.'}
+  finally{notif.busy=false;drawNotif();render()}}
+async function notifOff(){const s=notif.sub;if(!s)return;notif.busy=true;drawNotif();
+  try{await sb.from('abonnements').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}catch(e){console.error(e)}
+  notif.sub=null;notif.busy=false;drawNotif();toast('Notifications désactivées sur cet appareil.')}
+async function notifSetPers(v){notif.pers=v;LS.set('hs_notif_pers',v);if(notif.sub&&sb){const {error}=await sb.from('abonnements').update({personne:v}).eq('endpoint',notif.sub.endpoint);if(!error)toast(v?`Les notifications de cet appareil suivent le programme de ${v}.`:'Les notifications de cet appareil montrent le programme de tout le monde.')}drawNotif()}
+async function notifEssai(){if(!sb)return;await doRappels();const {data,error}=await sb.functions.invoke('rappels',{body:{endpoint:notif.sub&&notif.sub.endpoint}});
+  toast(error?'L’essai n’a pas pu partir. Réessaie dans un moment.':data&&data.envoyes?'Essai envoyé : regarde tes notifications.':'Aucun appareil abonné trouvé pour ton compte.')}
+let notifsReg=null;const notifActif=()=>!!(notifsReg&&notifsReg.actif);
+function drawNotif(){const el=$('notReg');if(!el)return;el.hidden=!sb||!FOYER;if(el.hidden)return;
+  const pers=notifPersOf(),P=people().map(p=>p.nom),sel=`<label class="npers">Pour qui ?<select data-npers>${['',...P].map(n=>`<option value="${esc(n)}"${n===pers?' selected':''}>${n?esc(n):'Tout le monde'}</option>`).join('')}</select></label>`;
+  let body;
+  if(isIOS&&!standalone())body=`<p>Sur iPhone, les notifications ne marchent que si HomeSoon est sur l’écran d’accueil :</p><ol class="nsteps"><li>Dans Safari, touche <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre HomeSoon depuis la nouvelle icône, reviens ici et active les notifications.</li></ol>`;
+  else if(!pushOk())body=`<p>Ce navigateur ne gère pas les notifications. Sur Android, ouvre HomeSoon dans <b>Chrome</b> ; sur iPhone, ajoute-le à l’écran d’accueil depuis Safari.</p>`;
+  else if(notif.sub)body=`<p class="non">✓ Activées sur cet appareil : ton programme arrive chaque matin à ${NOTIF_H}.</p><div class="nrow">${P.length?sel:''}<button type="button" data-nessai ${notif.busy?'disabled':''}>M’envoyer un essai</button><button type="button" class="lk" data-noff ${notif.busy?'disabled':''}>Désactiver</button></div>`;
+  else body=`<div class="nrow">${P.length?sel:''}<button type="button" class="pri" data-non ${notif.busy?'disabled':''}>${notif.busy?'Activation…':'Activer les notifications'}</button></div>`;
+  el.innerHTML=`<h2>🔔 Ton programme chaque matin</h2><p class="hint">Une notification à ${NOTIF_H} avec les travaux prévus ce jour-là, les achats à commander et les livraisons attendues. Réglage pour <b>cet appareil</b> : chacun active le sien.</p>${body}${notif.msg?`<p class="hint err">${esc(notif.msg)}</p>`:''}`}
+function notifNote(){if(!sb||!FOYER||!canWrite||!notif.checked||notif.sub||LS.get('hs_notif_vu')||(!pushOk()&&!isIOS))return'';
+  return`<div class="sai nnote">${mascot('content',false)}<p><b>Reçois ton programme chaque matin à ${NOTIF_H}.</b> Ce que tu as à faire ce jour-là, et ce qu’il faut commander.</p><div class="sab"><button type="button" class="pri" data-non>${isIOS&&!standalone()?'Comment faire ?':'Activer'}</button><button type="button" class="lk" data-nlater>Plus tard</button></div></div>`}
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-npers]');if(s)notifSetPers(s.value)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-non],[data-noff],[data-nessai],[data-nlater],[data-phadd],[data-phopen]');if(!b)return;
+  if(b.dataset.non!==undefined)notifOn();else if(b.dataset.noff!==undefined)notifOff();else if(b.dataset.nessai!==undefined)notifEssai();
+  else if(b.dataset.nlater!==undefined){LS.set('hs_notif_vu','1');render()}
+  else if(b.dataset.phadd)pickPhoto(b.dataset.phadd);
+  else if(b.dataset.phopen){e.stopPropagation();const [tid,p]=b.dataset.phopen.split('|');openPhoto(tid,p)}},true);
+
+/* Les messages des 14 prochains jours, pour chaque Homie et pour « tout le monde ». Écrits seulement si quelqu'un
+   du foyer a activé les notifications, et seulement quand ils changent. */
+let rapT=0,rapSig='';
+const hTxt=h=>h<.95?Math.max(15,Math.round(h*4)*15)+' min':(Math.round(h*2)/2+' h').replace('.',',');
+const quoiA=a=>a.titre.replace(/^(acheter|achat)\s+/i,'');
+function prepRappels(now){if(!sb||!FOYER||!canWrite||!notifActif())return;clearTimeout(rapT);if(now)doRappels();else rapT=setTimeout(doRappels,4000)}
+function rappelsRows(){const td=today(),pl=plan(null),P=people().map(p=>p.nom),rows=[];
+  for(let i=0;i<14;i++){const d=addD(td,i),its=(pl.days.get(d)||[]).filter(x=>x.who!=='Artisan'&&!x.t.fait);
+    const cmd=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande').filter(a=>{const c=cmdAvant(a);if(!c)return false;const f=fondsDe(a.id);if(f&&(f.manque||f.d>d))return false;return i===0?c<=d:c===d});
+    const liv=tasks.filter(a=>isAchat(a)&&a.sa==='commande'&&a.liv===d);
+    for(const who of ['',...P]){const by=new Map();for(const x of its){if(who&&x.who!==who)continue;const o=by.get(x.t.id)||{t:x.t,h:0};o.h+=x.h;by.set(x.t.id,o)}
+      const l=[...by.values()],h=l.reduce((s,o)=>s+o.h,0),lines=[];
+      if(l.length)lines.push(l.slice(0,3).map(o=>`${o.t.titre} (${hTxt(o.h)})`).join(' · ')+(l.length>3?` et ${l.length-3} autre${l.length>4?'s':''}`:''));
+      if(cmd.length)lines.push('🛒 À commander : '+cmd.slice(0,3).map(quoiA).join(', ')+(cmd.length>3?'…':''));
+      if(liv.length)lines.push('📦 Livraison prévue : '+liv.map(quoiA).join(', '));
+      const titre=h?`${who?who+', aujourd’hui':'Aujourd’hui'} : ${hTxt(h)} de chantier`:cmd.length?`Aujourd’hui : ${cmd.length>1?cmd.length+' achats':'un achat'} à commander`:liv.length?'Aujourd’hui : une livraison est prévue':'';
+      rows.push({foyer_id:FOYER,personne:who,jour:d,titre,corps:titre?lines.join('\n'):''})}}
+  return rows}
+async function doRappels(){if(!sb||!FOYER||!canWrite||!notifActif())return;let rows;try{rows=rappelsRows()}catch(e){console.error(e);return}
+  const sig=JSON.stringify(rows);if(sig===rapSig)return;
+  const {error}=await sb.from('rappels').upsert(rows.map(r=>({...r,updated_at:new Date().toISOString()})),{onConflict:'foyer_id,personne,jour'});if(!error)rapSig=sig;else console.error(error)}
 
 /* ---------- Page Réglages ---------- */
 /* On ne remet pas à zéro une section en cours de modification (les mises à jour en direct appellent render). */

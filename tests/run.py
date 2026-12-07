@@ -362,6 +362,60 @@ with sync_playwright() as p:
     pg=new(b);pg.add_init_script("window.FAKE_FOYER={foyer_id:'f-1',role:'membre'}");go(pg,'#accueil')
     check('simple membre : pas de bouton « Inviter »',pg.evaluate("document.getElementById('bInv').hidden&&!document.getElementById('bDelMe').hidden"))
     check('prod : bouton « Créer mon compte » proposé',not pg.evaluate("document.getElementById('lNew').hidden"))
+    # --- notifications du matin (abonnement simulé : pas de vrai service de notifications en local)
+    INIT_PUSH="""window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};const mk=()=>({endpoint:'https://push.example/abc',toJSON(){return{endpoint:this.endpoint,keys:{p256dh:'P',auth:'A'}}},unsubscribe:async()=>{sessionStorage.removeItem('sub');window.__SUB=null;return true}});
+      window.__SUB=sessionStorage.getItem('sub')?mk():null;
+      window.__REG={pushManager:{getSubscription:async()=>window.__SUB,subscribe:async o=>{window.__KEY=o.applicationServerKey.length;sessionStorage.setItem('sub','1');window.__SUB=mk();return window.__SUB}}};
+      Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:{getRegistration:async()=>window.__REG,register:async()=>window.__REG,ready:Promise.resolve(window.__REG)}});
+      window.PushManager=window.PushManager||function(){};if(!window.Notification)window.Notification=function(){};Notification.requestPermission=async()=>'granted';"""
+    pg=new(b);pg.add_init_script(INIT_PUSH);go(pg,'#bord');pg.wait_for_timeout(300)
+    check('notifications : proposées dans Ma semaine',pg.locator('#wNext .nnote [data-non]').count()==1 and '7 h 30' in pg.inner_text('#wNext .nnote'))
+    pg.click('#wNext .nnote [data-non]');pg.wait_for_timeout(700)
+    rap=pg.evaluate('JSON.stringify(window.RAP||[])')
+    check('notifications : abonnement enregistré pour le foyer, avec la clé du serveur',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1].endpoint==='https://push.example/abc'&&x[1].foyer_id==='f-1'&&x[1].p256dh==='P')") and pg.evaluate('window.__KEY')==65,rap[:300])
+    check('notifications : le foyer est marqué « notifications actives »',pg.evaluate("W.some(r=>r.id==='notifs'&&r.data.actif===true)"))
+    rows=pg.evaluate("(()=>{const u=(window.RAP||[]).filter(x=>x[0]==='rappels'&&Array.isArray(x[1]));return u.length?u[u.length-1][1]:[]})()")
+    check('notifications : 14 jours préparés pour chaque Homie et pour tout le monde',len(rows)==42 and {r['personne'] for r in rows}=={'','Evri','Cassandra'},len(rows))
+    r0=[r for r in rows if r['personne']=='Evri' and r['titre']]
+    check('notifications : message lisible (heures + tâches)',bool(r0) and 'de chantier' in r0[0]['titre'] and '(' in r0[0]['corps'],r0[:1])
+    check('notifications : un jour sans rien prévu n’envoie rien (titre vide)',all((r['titre']=='')==(r['corps']=='') for r in rows))
+    check('notifications : la note de Ma semaine disparaît une fois activées',pg.locator('#wNext .nnote').count()==0)
+    go(pg,'#reglages')
+    try:pg.wait_for_function("document.getElementById('notReg').innerText.includes('Activées')",timeout=6000)
+    except Exception:pass
+    check('réglages : « Activées sur cet appareil »','Activées sur cet appareil' in pg.inner_text('#notReg'))
+    pg.select_option('#notReg [data-npers]','Cassandra');pg.wait_for_timeout(200)
+    check('réglages : changer « pour qui » met l’abonnement à jour',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1]==='update'&&x[2].personne==='Cassandra')"))
+    pg.click('#notReg [data-nessai]');pg.wait_for_timeout(300)
+    check('réglages : « M’envoyer un essai » appelle la fonction avec cet appareil',pg.evaluate("AI.length&&AI[AI.length-1].endpoint==='https://push.example/abc'"))
+    pg.click('#notReg [data-noff]');pg.wait_for_timeout(300)
+    check('réglages : désactiver supprime l’abonnement',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1]==='delete')&&!window.__SUB") and 'Activer les notifications' in pg.inner_text('#notReg'))
+    # --- photos
+    import tempfile
+    from PIL import Image
+    img=os.path.join(tempfile.gettempdir(),'hs_photo.png');Image.new('RGB',(2400,1800),(180,140,100)).save(img)
+    go(pg,'#taches');pg.click('.pcard[data-piece="Cuisine"]');pg.wait_for_timeout(250)
+    pg.click('#list [data-ck="a"]');pg.wait_for_timeout(300)
+    check('photo : proposée en cochant « C’est fait »',pg.is_visible('#toastY') and 'Photo' in pg.inner_text('#toastY'))
+    with pg.expect_file_chooser() as fc:pg.click('#toastY')
+    fc.value.set_files(img)
+    try:pg.wait_for_function("(window.UP||[]).length===1&&W.some(r=>r.id==='a'&&(r.data.photos||[]).length)",timeout=8000)
+    except Exception:pass
+    pg.wait_for_timeout(200)
+    up=pg.evaluate('window.UP||[]')
+    check('photo : envoyée réduite, en JPEG, dans le dossier du foyer',len(up)==1 and up[0][0].startswith('f-1/a/') and up[0][1]=='image/jpeg',up)
+    check('photo : enregistrée dans la tâche',pg.evaluate("(x=>(x.data.photos||[]).length)(W.filter(r=>r.id==='a').pop())")==1)
+    check('photo : 📷 1 sur la ligne et bandeau de la pièce',pg.locator('#list .lr[data-id="a"] .phn').count()==1 and pg.locator('#list .phstrip img').count()==1)
+    pg.wait_for_timeout(200);check('photo : miniature affichée',pg.evaluate("!!document.querySelector('#list .phstrip img').getAttribute('src')"))
+    pg.click('#list .lr[data-id="a"] .phn');pg.wait_for_timeout(300)
+    check('photo : s’ouvre en grand',pg.evaluate("document.getElementById('phDlg').open&&!!document.getElementById('phImg').getAttribute('src')"))
+    pg.click('#phDel');pg.wait_for_timeout(150);pg.click('#cOk');pg.wait_for_timeout(300)
+    check('photo : suppression (tâche et fichier)',pg.evaluate("(x=>(x.data.photos||[]).length)(W.filter(r=>r.id==='a').pop())")==0 and len(pg.evaluate('window.RM||[]'))==1)
+    pg.click('#list .tt[data-ed="b"]');pg.wait_for_timeout(250)
+    check('photo : bloc « Photos » dans la fiche d’une tâche',pg.is_visible('#fPhotos') and pg.locator('#fPhotos [data-phadd="b"]').count()==1)
+    pg.keyboard.press('Escape')
+    pg=new(b);go(pg,'#reglages')
+    check('ancienne base sans foyer : pas de réglage de notifications ni de photos',pg.evaluate("document.getElementById('notReg').hidden"))
     # --- création de compte (base de test seulement)
     pg=new(b);go(pg,'#accueil')
     pg.evaluate("INSCRIPTION_TEST=1;document.getElementById('lNew').hidden=false;document.body.classList.add('out');document.getElementById('login').hidden=false")

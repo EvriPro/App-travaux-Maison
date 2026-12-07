@@ -10,7 +10,7 @@ Des personnes **perdues** dans leur chantier de construction ou de rénovation. 
 
 Toute nouvelle idée doit répondre mieux à l'une de ces questions ; sinon, on ne la fait pas.
 
-Pour que les menus restent cohérents, tout l'interface suit la même hiérarchie et les mêmes mots.
+Pour que les menus restent cohérents, toute l'interface suit la même hiérarchie et les mêmes mots.
 
 À l'écran (et dans les réponses de l'assistant), on dit toujours **HomeSoon**, jamais « l'app » ni « l'application ».
 
@@ -36,7 +36,7 @@ Les **achats** sont des tâches particulières (catégorie « Achat »), rattach
 |---|---|
 | Fil d'Ariane | Mes chantiers / Chantier |
 | Onglets du projet | Ma semaine · Pièces · Budget · Réglages |
-| Réglages | 1. Le projet · 2. Les pièces · 3. Les personnes et leurs heures |
+| Réglages | 1. Le chantier · 2. Les pièces · 3. Les Homies et leurs heures · notifications · SoonAi |
 | Fiche d'une tâche | Tâche · Pièce · Personne · Durée, puis « Plus de détails » (Catégorie, Date imposée, À commencer à partir du, Achat attendu, Temps passé, Achat & budget, Note) |
 | Liste des tâches | groupée par Pièce ; colonnes Tâche · Personne · Durée · Date |
 | Recherche (suggestions, étiquettes) | Pièce · Tâche · Personne · Catégorie |
@@ -48,10 +48,11 @@ Exception assumée : le **planning** est regroupé par **Personne** par défaut,
 
 ## Vocabulaire
 
-- **Personne** (jamais « Qui », « Assigné », « Responsable »)
+- **Personne** (jamais « Qui », « Assigné », « Responsable ») ; les personnes du foyer sont les **Homies**
 - **Chantier** (jamais « Projet » à l’écran), **Pièce**, **Tâche**, **Catégorie**, **Durée**, **Le jour où ça doit être fait** (jour fixé), **Pas avant le**, **N’importe qui**, **Un artisan**
 - **Réglages** (jamais « Paramètres », « Configuration »)
-- Bouton principal d'une page : « + Nouvelle tâche » / « + Nouvel achat » / « + Nouveau projet »
+- **Étape** à l'écran (jamais « catégorie »), **pour** dans le lien achat → tâche (jamais « débloque »)
+- Bouton principal d'une page : « + Nouvelle tâche » / « + Nouvel achat » / « + Nouveau chantier »
 
 ## Couleurs
 
@@ -72,8 +73,8 @@ Chaque concept a une seule pastille, la même sur tous les écrans, et un clic m
 | Tâche | pastille carrée | ouvre la fiche de la tâche |
 
 Liens entre concepts :
-- un cadenas (fermé, ouvert) marque le lien « achat → tâche qu'il débloque » ;
-- dans une pièce, la tâche qui attend un achat de la même pièce est rangée sous lui, reliée par un trait ;
+- un cadenas (fermé, ouvert) marque le lien « achat → tâche » : « Commander … pour pouvoir … » ;
+- dans une pièce, sous chaque tâche qui attend des achats : l'encadré « Il te faut avant » (cartes d'achat à 3 points : à commander, commandé, reçu) ;
 - la fiche d'une tâche commence par son chemin (Chantier › Pièce), ce qu'elle attend, quand et par qui elle est prévue, ce qu'elle débloque ;
 - dans le planning, chaque barre porte sa pièce, chaque personne ses heures par semaine, et un chariot marque les jours de livraison.
 
@@ -95,9 +96,23 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 
 ## Fournitures
 - Les fournitures d'une tâche se notent dans la tâche (bloc « Fournitures » de la fiche). Données : `t.attends[]` (l'ancien `t.attend` reste lu, jamais migré automatiquement). Lire via `besoins(t)` / `needs(t,aid)`.
-- Dans une pièce, elles s'affichent en pastilles sur la ligne de la tâche ; les achats reliés à aucune tâche vont dans « Autres achats ».
+- Dans une pièce, elles s'affichent sous la ligne de la tâche (encadré `.kitw` › `.kit`, cartes `.pa`) ; un achat relié à aucune tâche propose « Pour quel travail ? ».
 
 ## Débutant d'abord
 - Ce qu'un débutant n'a pas besoin de régler va sous « Plus d'options » (fiche) ou « Réglages avancés ». Un écran vide affiche une phrase et un bouton, jamais des tableaux vides.
 - À l'écran on parle d'**étape**, jamais de catégorie. La catégorie (`t.cat`) reste interne : choisir une étape enregistre une catégorie de cette étape (`catPour`).
 - Modèles de pièce (`TPL`) : questions → lignes `{k,t,c,h,a,pe,art}`. Durées pour un débutant, prix indicatifs. `t.aide` = clé dans `AIDE` (« la méthode » / « piège classique ») ; les anciennes tâches retrouvent leur aide par leur titre (`AIDE_T`).
+
+## Argent
+- Le plafond (`p.plafond`) est une limite : il sert à comparer, il ne décale rien.
+- L'argent de côté (`p.argent`) et les rentrées mensuelles (`p.rentree`) étalent les achats dans le temps (`fonds()`), et « Mois par mois » (page Budget) les affiche. Sans ces deux chiffres, HomeSoon les demande au lieu de tout mettre à aujourd'hui.
+- Un achat sans prix estimé ne coûte rien pour le calcul : HomeSoon le signale.
+
+## Photos et notifications
+- Photos : stockage privé Supabase `photos/<foyer>/<tâche>/<horodatage>.jpg` ; la tâche garde `photos:[{p,d}]`. Réduites à 1600 px avant l'envoi.
+- Notifications du matin (7 h 30) : un abonnement par appareil (table `abonnements`, pour un Homie ou tout le monde). HomeSoon prépare les messages des 14 prochains jours (table `rappels`) quand le foyer a activé les notifications (`reglages/notifs`). La fonction `rappels` les envoie (tâche planifiée `homesoon-rappels`).
+
+## Données et versions
+- Rien n'est écrit en base sans une action de l'utilisateur (sauf les messages `rappels`, préparés une fois les notifications activées par quelqu'un du foyer).
+- Version d'essai : `tools/build_test.py` construit `test/` (base HomeSoon Test, titre « [TEST] »). La prod est à la racine.
+- Tests : `python3 tests/run.py` (HomeSoon, données d'exemple) et `supabase/tests/*.py` (règles d'accès, Postgres local).

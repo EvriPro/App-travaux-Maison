@@ -1,11 +1,16 @@
-"""Construit test/index.html : la version en cours d'essai, publiée à part (…/App-travaux-Maison/test/),
-toujours branchée sur la base de test. La prod (…/App-travaux-Maison/) n'est pas touchée."""
-import os,sys
+"""Construit test/ : la version en cours d'essai, publiée à part (…/App-travaux-Maison/test/),
+toujours branchée sur la base de test. La prod (…/App-travaux-Maison/) n'est pas touchée.
+test/ a son propre service worker et son propre manifeste : l'icône « [TEST] HomeSoon » ouvre la version d'essai."""
+import os,sys,json
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src=open(sys.argv[1] if len(sys.argv)>1 else os.path.join(R,'index.html'),encoding='utf-8').read()
-src=src.replace('href="manifest.webmanifest"','href="../manifest.webmanifest"').replace('href="icons/','href="../icons/')
-src=src.replace("navigator.serviceWorker.register('sw.js')","Promise.reject()")  # pas de copie hors ligne pour la version d'essai
-src=src.replace('<title>','<title>[TEST] ',1)
+src=src.replace('href="icons/','href="../icons/')
+src=src.replace('<title>','<title>[TEST] ',1).replace('content="HomeSoon">','content="[TEST] HomeSoon">')
 os.makedirs(os.path.join(R,'test'),exist_ok=True)
 open(os.path.join(R,'test','index.html'),'w',encoding='utf-8').write(src)
-print('test/index.html écrit')
+m=json.load(open(os.path.join(R,'manifest.webmanifest'),encoding='utf-8'))
+m.update(name='[TEST] HomeSoon',short_name='TEST HomeSoon')
+for i in m['icons']:i['src']='../'+i['src']
+json.dump(m,open(os.path.join(R,'test','manifest.webmanifest'),'w',encoding='utf-8'),ensure_ascii=False,indent=2)
+open(os.path.join(R,'test','sw.js'),'w',encoding='utf-8').write(open(os.path.join(R,'sw.js'),encoding='utf-8').read())
+print('test/ écrit (index.html, manifest.webmanifest, sw.js)')
