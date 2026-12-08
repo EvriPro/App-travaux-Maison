@@ -1214,7 +1214,7 @@ const addD=(s,n)=>{const d=D(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOStr
 const wd=s=>(D(s).getUTCDay()+6)%7; /* 0 = lundi */
 const JOURS=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'];
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-const fmtJ=s=>{const d=D(s);return JOURS[wd(s)]+' '+d.getUTCDate()+' '+MOIS[d.getUTCMonth()]};
+const fmtJ=s=>{const d=D(s),y=d.getUTCFullYear();return JOURS[wd(s)]+' '+d.getUTCDate()+' '+MOIS[d.getUTCMonth()]+(y!==new Date().getFullYear()?' '+y:'')}; /* l'année seulement si ce n'est pas l'année en cours */
 const fmtL=s=>{const d=D(s);return d.getUTCDate()+' '+MOIS[d.getUTCMonth()]+(d.getUTCFullYear()!==D(today()).getUTCFullYear()?' '+d.getUTCFullYear():'')};
 const hh=v=>{v=Math.round(v*2)/2;return String(v).replace('.',',')+' h'};
 const norm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -1654,8 +1654,8 @@ function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d
   case'modifier_tache':{const t=T(o.id);if(!t||t.cat==='Achat')return null;const nx={},d=[];
     if(H(o.min)||H(o.max)){nx.min=H(o.min)||num(t.min);nx.max=Math.max(nx.min,H(o.max)||num(t.max));d.push(fmtH(nx.min,nx.max))}
     if(o.qui!==undefined){const q=qui(o.qui);if(q===null)return null;nx.qui=q==='art'?'':q;nx.art=q==='art';d.push(q==='art'?'confiée à un artisan':q?'pour '+q:'n’importe qui')}
-    if(o.jour_fixe!==undefined){nx.date=isD(o.jour_fixe)?o.jour_fixe:'';d.push(nx.date?'le '+fmtD(nx.date):'sans jour fixé')}
-    if(o.pas_avant!==undefined){nx.debut=isD(o.pas_avant)?o.pas_avant:'';d.push(nx.debut?'pas avant le '+fmtD(nx.debut):'sans date de début')}
+    if(o.jour_fixe!==undefined&&(isD(o.jour_fixe)||o.jour_fixe===''||o.jour_fixe===null)){nx.date=isD(o.jour_fixe)?o.jour_fixe:'';d.push(nx.date?'le '+fmtD(nx.date):'sans jour fixé')}
+    if(o.pas_avant!==undefined&&(isD(o.pas_avant)||o.pas_avant===''||o.pas_avant===null)){nx.debut=isD(o.pas_avant)?o.pas_avant:'';d.push(nx.debut?'pas avant le '+fmtD(nx.debut):'sans date de début')}
     if(o.titre){nx.titre=String(o.titre).trim().slice(0,120);d.push(`renommée « ${nx.titre} »`)}
     if(!d.length)return null;return{why,t,nx,lbl:`« ${t.titre} » : ${d.join(', ')}`}}
   case'ajouter_fourniture':{const t=T(o.tache_id),titre=String(o.titre||'').trim().slice(0,120);if(!t||t.cat==='Achat'||!titre)return null;const pe=Math.max(0,Math.min(100000,num(o.prix)));
@@ -1676,8 +1676,8 @@ function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d
     if(o.plafond!==undefined){nx.plafond=m(o.plafond);d.push(nx.plafond?'plafond '+eur(nx.plafond):'sans plafond')}
     if(o.marge_pct!==undefined){nx.marge=Math.min(100,Math.round(m(o.marge_pct)));d.push('marge '+nx.marge+' %')}
     if(!d.length)return null;return{why,proj:p,nx,lbl:`Argent du chantier : ${d.join(', ')}`}}
-  case'marquer_fait':{const t=T(o.id);if(!t||t.fait)return null;return{why,t,nx:{fait:true,faitLe:today()},lbl:`« ${t.titre} » : fait`}}
-  case'exception_heures':{if(!isD(o.du))return null;const au=isD(o.au)&&o.au>=o.du?o.au:o.du,q=qui(o.qui);if(q===null||q==='art')return null;const h=Math.max(0,Math.min(24,num(o.h)));
+  case'marquer_fait':{const t=T(o.id);if(!t||t.fait)return null;const a=t.cat==='Achat';return{why,t,nx:a?{fait:true,faitLe:today(),sa:'recu'}:{fait:true,faitLe:today()},lbl:`« ${t.titre} » : ${a?'reçu':'fait'}`}}
+  case'exception_heures':{if(!isD(o.du)||num(o.h)>16)return null;const au=isD(o.au)&&o.au>=o.du?o.au:o.du,q=qui(o.qui);if(q===null||q==='art')return null;const h=Math.max(0,Math.min(24,num(o.h)));
     return{why,exc:{du:o.du,au,qui:q,h},lbl:`Heures ${au===o.du?'le '+fmtD(o.du):'du '+fmtD(o.du)+' au '+fmtD(au)} : ${h} h par jour pour ${q||'tout le monde'}`}}}
   return null}
 function aiDraw(){const L=$('aiLog');$('aiFace').innerHTML=mascot(aiBusy?'reflechit':'content',false);
@@ -2194,7 +2194,7 @@ function weekHTML(pl,f,W){
   const wt=W.filter(t=>!isAchat(t)),hTot=wt.reduce((a,t)=>a+(mid(t)||2),0),hDone=wt.filter(t=>t.fait).reduce((a,t)=>a+(mid(t)||2),0),pct=hTot?Math.round(hDone/hTot*100):0;
   let wk7=0;for(let i=0;i<7;i++)for(const p of people())wk7+=capOf(p,addD(td,i));
   const jours=f.e?Math.round((new Date(f.e)-new Date(td))/864e5):null;
-  const cd=jours==null?'':jours<=0?'c’est pour bientôt !':jours<14?`dans ${jours} jour${jours>1?'s':''}`:jours<90?`dans ${Math.round(jours/7)} semaines`:`dans ${Math.round(jours/30.4)} mois`;
+  const cd=jours==null?'':jours<=0?'c’est pour bientôt !':jours<14?`dans ${jours} jour${jours>1?'s':''}`:jours<90?`dans ${Math.round(jours/7)} semaines`:jours<730?`dans ${Math.round(jours/30.4)} mois`:`dans ${Math.round(jours/365.25)} ans`;
   const C=2*Math.PI*42,bp=bud?Math.min(100,Math.round(paid/bud*100)):0,over=plaf&&bud>plaf;
   $('wFin').innerHTML=`<div class="dh"><h2>Objectif <button type="button" class="info" data-help="fin" aria-label="Pourquoi cette date ?">i</button></h2></div>
     <div class="goal">
@@ -2573,7 +2573,7 @@ function maisonCarte(){const R=maison(),G=garanties(),bt=G.filter(t=>garEtat(t)=
 const mRow=(t,main,sub)=>`<button type="button" class="mrow" data-mopen="${esc(t.id)}"><b>${main}</b>${sub?`<small>${sub}</small>`:''}</button>`;
 const quiDe=t=>t.art?(t.artNom?esc(t.artNom):'Un artisan'):t.qui?esc(t.qui):'';
 const chantierDe=t=>{const n=projects.length>1?(projects.find(p=>p.id===t.projet)||{}).nom:'';return n?esc(n):''};
-function renderMaison(){const el=$('vMaison'),h=location.hash,pk=h.startsWith('#maison/')?decodeURIComponent(h.slice(8)):'',R=maison();
+function renderMaison(){const el=$('vMaison'),h=location.hash,pk=h.startsWith('#maison/')?(()=>{try{return decodeURIComponent(h.slice(8))}catch(e){return h.slice(8)}})():'',R=maison();
   if(pk){const r=R.find(x=>x.k===norm(pk).trim());el.innerHTML=r?fichePiece(r):`<a class="mback" href="#maison">← Ma maison</a><p class="empty">Cette pièce n’a encore rien dans le carnet.</p>`;phHydrate(el);return}
   const G=garanties(),bt=G.filter(t=>garEtat(t)==='bientot').length;
   let b=`<div class="ph"><div class="h3">Ma maison</div></div><p class="pint">Tout ce que tes chantiers ont laissé, pièce par pièce : ce qui a été fait, les matériaux, les artisans, les garanties. Ça se remplit tout seul dès qu’une tâche est cochée ou qu’un achat est reçu.</p>`;
@@ -2710,6 +2710,7 @@ $('bDel').addEventListener('click',async()=>{
   const t=tasks.find(x=>x.id===editId);if(!t)return;$('dlg').close();
   all=all.filter(x=>x!==t);render();const keep=clean(t);
   if(await write(t.id,null,true))toast('Supprimé',async()=>{all.push(t);render();await write(t.id,keep)});
+  else{all.push(t);render()} /* pas supprimé en base : elle revient à l'écran */
 });
 
 
@@ -2905,9 +2906,17 @@ $('rFrm').addEventListener('submit',async e=>{e.preventDefault();
   rDirty=false;const prev=chg.map(([t])=>[t,{piece:t.piece,pieceOrdre:t.pieceOrdre}]);
   for(const[t,n,po]of chg){t.piece=n;t.pieceOrdre=po}
   render();
-  if(await writeMany(chg.map(c=>c[0]))){toast(`Pièces enregistrées · ${chg.length} tâche${chg.length>1?'s':''} mise${chg.length>1?'s':''} à jour`)}
+  if(await writeMany(chg.map(c=>c[0]))){toast(`Pièces enregistrées · ${chg.length} tâche${chg.length>1?'s':''} mise${chg.length>1?'s':''} à jour`);suivreNoms(pid,to)}
   else{for(const[t,o]of prev)Object.assign(t,o);render()}});
 
+/* Pièce renommée ou fusionnée : son enveloppe de budget (projets.env, par nom) et sa note du carnet (reglages/maison.notes,
+   par nom en minuscules) suivent le nouveau nom. En cas de fusion, les enveloppes s'additionnent et les notes se suivent. */
+async function suivreNoms(pid,to){const nv=o=>{const g=to.get(o);return g?g.nom:o};
+  const p=projects.find(x=>x.id===pid);
+  if(p&&p.env&&Object.keys(p.env).some(k=>nv(k)!==k)){const e={};for(const[k,v]of Object.entries(p.env)){const n=nv(k);e[n]=num(e[n])+num(v)}p.env=e;render();await save('projets',p.id,clean(p))}
+  const N=(maisonReg||{}).notes||{},mk=x=>norm(x).trim();let ch=false;const nn={...N};
+  for(const[o]of to){const a=mk(o),b=mk(nv(o));if(a!==b&&N[a]){nn[b]=nn[b]&&nn[b]!==N[a]?nn[b]+'\n'+N[a]:N[a];delete nn[a];ch=true}}
+  if(ch){maisonReg={...(maisonReg||{}),notes:nn};await save('reglages','maison',maisonReg)}}
 /* ---------- Attribuer les tâches sans personne, en lot ---------- */
 const freeTasks=pl=>tasks.filter(t=>t.cat!=='Achat'&&!t.fait&&!personOf(t)&&!t.art).map(t=>{const r=pl.res.get(t.id)||{parts:[]},w={};for(const x of r.parts)w[x.who]=(w[x.who]||0)+x.h;
   return{t,r,sug:Object.keys(w).sort((a,b)=>w[b]-w[a])[0]||''}}).sort((a,b)=>(a.r.start||'9999').localeCompare(b.r.start||'9999')||num(a.t.pieceOrdre)-num(b.t.pieceOrdre)||num(a.t.ordre)-num(b.t.ordre));
