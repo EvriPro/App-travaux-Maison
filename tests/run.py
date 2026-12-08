@@ -390,6 +390,21 @@ with sync_playwright() as p:
     check('réglages : « M’envoyer un essai » appelle la fonction avec cet appareil',pg.evaluate("AI.length&&AI[AI.length-1].endpoint==='https://push.example/abc'"))
     pg.click('#notReg [data-noff]');pg.wait_for_timeout(300)
     check('réglages : désactiver supprime l’abonnement',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1]==='delete')&&!window.__SUB") and 'Activer les notifications' in pg.inner_text('#notReg'))
+    # --- notifications proposées d'office aux nouveaux utilisateurs
+    ab="(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1].endpoint==='https://push.example/abc')"
+    g=new(b);g.add_init_script(INIT_PUSH);g.goto(UV);g.wait_for_timeout(500);g.click('[data-newproj]');g.wait_for_timeout(150);g.fill('#gNom','Appart');g.click('#gNext');g.wait_for_timeout(300)
+    g.click('#gSkip');g.wait_for_timeout(100);g.click('#gNext');g.wait_for_timeout(100);g.click('#gSkip');g.wait_for_timeout(150)
+    check('guide : dernière étape, notifications du matin cochées d’office',g.is_visible('#gNotif') and g.is_checked('#gNotif') and not g.evaluate(ab))
+    g.click('#gNext');g.wait_for_timeout(800)
+    check('guide : « C’est parti » active les notifications de l’appareil',g.evaluate(ab) and not g.evaluate("document.getElementById('gDlg').open"),g.evaluate('JSON.stringify(window.RAP||[])')[:200])
+    g=new(b);g.add_init_script(INIT_PUSH);g.goto(UV);g.wait_for_timeout(500);g.click('[data-newproj]');g.wait_for_timeout(150);g.fill('#gNom','Appart');g.click('#gNext');g.wait_for_timeout(300)
+    g.click('#gSkip');g.wait_for_timeout(100);g.click('#gNext');g.wait_for_timeout(100);g.click('#gSkip');g.wait_for_timeout(150);g.uncheck('#gNotif');g.click('#gNext');g.wait_for_timeout(600)
+    check('guide : case décochée, rien n’est activé',not g.evaluate(ab))
+    GR="Object.defineProperty(Notification,'permission',{configurable:true,get:()=>'granted'});"
+    pg=new(b);pg.add_init_script(INIT_PUSH+GR);pg.goto(U+'#bord');pg.wait_for_timeout(1000)
+    check('notifications déjà autorisées sur l’appareil : abonnement d’office',pg.evaluate(ab) and 'couper' in pg.inner_text('#toast'),pg.inner_text('#toast'))
+    pg=new(b);pg.add_init_script(INIT_PUSH+GR+"localStorage.setItem('hs_notif_off','1');");pg.goto(U+'#bord');pg.wait_for_timeout(1000)
+    check('notifications désactivées ici : pas réactivées d’office',not pg.evaluate(ab))
     # --- photos
     import tempfile
     from PIL import Image

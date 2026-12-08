@@ -257,6 +257,7 @@ table.rooms{width:100%;border-collapse:collapse;font-size:15px}
 .al li span small{color:var(--mute)}
 #vProj details{margin-top:28px}
 #vProj summary{cursor:pointer;font-weight:600;color:var(--mute);min-height:44px;display:flex;align-items:center}
+.gnotif{margin-top:14px}
 .frm .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;min-height:44px}
 .frm .chk input{width:22px;height:22px}
 .frm .hint{grid-column:1/-1;margin:0;color:var(--mute);font-size:14px;min-height:0}
@@ -1008,6 +1009,8 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
         <li><b>Le planning se recalcule tout seul</b> : retard, absence, livraison en attente… la date de fin bouge, sans rien à refaire. Une semaine de congé ? « Une absence ? », dans Mes chantiers.</li>
         <li><b>Une question, un imprévu ?</b> <b>SoonAi</b>, le petit casque en bas à droite : il propose des changements, tu choisis ce que tu appliques.</li>
       </ol>
+      <label class="chk gnotif" id="gNotifL" hidden><input type="checkbox" id="gNotif" checked> 🔔 Recevoir mon programme chaque matin à 7 h 30 sur cet appareil</label>
+      <p class="hint gnotif" id="gNotifIos" hidden>🔔 Pour recevoir ton programme chaque matin, ajoute HomeSoon à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvre-le depuis l’icône : les notifications te seront proposées.</p>
     </section>
     <p class="hint err full" id="gMsg"></p>
     <div class="acts full"><button type="button" id="gBack">Retour</button><button type="button" class="lk" id="gSkip">Passer cette étape</button><button class="pri" type="submit" id="gNext">Suivant</button></div>
@@ -1754,7 +1757,10 @@ const G_N=5;
 function openGuide(){if(!canWrite)return;gS=1;gP=null;gPpDirty=false;gPpOpen=false;gPp=null;$('gNom').value='';gDraw();$('gDlg').showModal();$('gNom').focus()}
 function gPeople(){const d=dsp();gPp=d.personnes.filter(p=>p.nom).map(p=>{const h=p.h.map(num),sem=h.slice(0,5),we=h.slice(5);
   const same=a=>a.every(x=>x===a[0]);return{nom:p.nom,orig:p.nom,h,sem:same(sem)?sem[0]:'',we:same(we)?we[0]:'',det:!same(sem)||!same(we)}})}
-function gDraw(){$('gStep').textContent=`Étape ${gS} sur ${G_N}`;$('gDots').innerHTML=Array.from({length:G_N},(_,i)=>`<i class="${i+1<gS?'ok':i+1===gS?'on':''}"></i>`).join('');
+/* Notifications du matin proposées d'office à la fin du guide (case cochée) : le navigateur exige un toucher pour les autoriser. */
+const notifProposable=()=>!!(sb&&FOYER&&pushOk()&&!notif.sub&&Notification.permission!=='denied'&&!(isIOS&&!standalone()));
+function gDraw(){$('gStep').textContent=`Étape ${gS} sur ${G_N}`;
+  if(gS===G_N){$('gNotifL').hidden=!notifProposable();$('gNotifIos').hidden=!(isIOS&&!standalone()&&!notif.sub&&!!FOYER)}$('gDots').innerHTML=Array.from({length:G_N},(_,i)=>`<i class="${i+1<gS?'ok':i+1===gS?'on':''}"></i>`).join('');
   for(const s of document.querySelectorAll('#gFrm .gs'))s.hidden=+s.dataset.g!==gS;
   $('gMsg').textContent='';$('gBack').hidden=gS===1;$('gSkip').hidden=gS===1||gS===G_N;$('gNext').textContent=gS===G_N?'C’est parti':gS===3&&!rooms().length?'Plus tard':'Suivant';
   if(gS===2){if(!gPp)gPeople();
@@ -1792,7 +1798,9 @@ async function gSave(){
     if(nx.plafond===num(p.plafond)&&nx.argent===num(p.argent)&&nx.rentree===num(p.rentree))return true;
     Object.assign(p,nx);render();return await save('projets',p.id,clean(p))}
   return true}
-$('gFrm').addEventListener('submit',async e=>{e.preventDefault();if(!await gSave())return;
+$('gFrm').addEventListener('submit',async e=>{e.preventDefault();
+  if(gS===G_N&&!$('gNotifL').hidden&&$('gNotif').checked)notifOn(); /* tout de suite, pendant le toucher : sinon le navigateur refuse */
+  if(!await gSave())return;
   if(gS===G_N){$('gDlg').close();location.hash='#bord';render();toast(`« ${(curProj()||{}).nom||'Ton chantier'} » est prêt. Commence par « Ta prochaine étape ».`);return}
   gS++;gDraw()});
 $('gBack').addEventListener('click',()=>{if(gS>1){gS--;gDraw()}});
@@ -2754,9 +2762,11 @@ const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notific
 const notif={sub:null,checked:false,busy:false,msg:'',pers:null};
 const notifPersOf=()=>{const v=notif.pers!==null?notif.pers:LS.get('hs_notif_pers');return v!==null&&v!==undefined&&(v===''||people().some(p=>p.nom===v))?v:(moi()||'')};
 async function swReg(){if(!('serviceWorker' in navigator))return null;return(await navigator.serviceWorker.getRegistration())||await navigator.serviceWorker.register('sw.js')}
-async function notifCheck(){if(notif.checked||!FOYER)return;notif.checked=true;if(pushOk()){try{const r=await swReg();notif.sub=r&&await r.pushManager.getSubscription()}catch(e){}}drawNotif();if($('wNext'))render()}
+async function notifCheck(){if(notif.checked||!FOYER)return;notif.checked=true;if(pushOk()){try{const r=await swReg();notif.sub=r&&await r.pushManager.getSubscription()}catch(e){}}drawNotif();if($('wNext'))render();
+  /* Autorisation déjà donnée sur cet appareil (souvent à l'installation sur Android) : on abonne d'office, sauf si on a désactivé ici. */
+  if(pushOk()&&!notif.sub&&canWrite&&Notification.permission==='granted'&&!LS.get('hs_notif_off')&&!(isIOS&&!standalone()))notifOn(true)}
 const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
-async function notifOn(){if(!sb||!FOYER)return;if(isIOS&&!standalone()){location.hash='#reglages';setTimeout(()=>$('notReg').scrollIntoView({block:'center'}),150);return}
+async function notifOn(auto){if(!sb||!FOYER)return;LS.set('hs_notif_off','');if(isIOS&&!standalone()){location.hash='#reglages';setTimeout(()=>$('notReg').scrollIntoView({block:'center'}),150);return}
   notif.busy=true;notif.msg='';drawNotif();
   try{const perm=await Notification.requestPermission();
     if(perm!=='granted'){notif.msg=perm==='denied'?'Les notifications sont bloquées pour HomeSoon sur cet appareil. Autorise-les dans les réglages du navigateur (le cadenas à côté de l’adresse, ou Réglages → Notifications sur iPhone), puis réessaie.':'Tu n’as pas encore autorisé les notifications.';return}
@@ -2767,12 +2777,12 @@ async function notifOn(){if(!sb||!FOYER)return;if(isIOS&&!standalone()){location
     if(error)throw error;
     if(!notifActif()){const d={actif:true,depuis:today()};if(await save('reglages','notifs',d))notifsReg=d}
     notif.sub=s;LS.set('hs_notif_vu','1');prepRappels(true);
-    toast(`Notifications activées : ton programme arrivera chaque matin à ${NOTIF_H}.`,null,{label:'M’envoyer un essai',fn:notifEssai})}
+    toast(`Notifications activées : ton programme arrivera chaque matin à ${NOTIF_H}.${auto?' Tu peux les couper dans Réglages.':''}`,null,{label:'M’envoyer un essai',fn:notifEssai})}
   catch(e){console.error(e);notif.msg='Les notifications n’ont pas pu être activées sur cet appareil. Réessaie, ou dis-le à SoonAi.'}
   finally{notif.busy=false;drawNotif();render()}}
 async function notifOff(){const s=notif.sub;if(!s)return;notif.busy=true;drawNotif();
   try{await sb.from('abonnements').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}catch(e){console.error(e)}
-  notif.sub=null;notif.busy=false;drawNotif();toast('Notifications désactivées sur cet appareil.')}
+  notif.sub=null;notif.busy=false;LS.set('hs_notif_off','1');drawNotif();toast('Notifications désactivées sur cet appareil.')}
 async function notifSetPers(v){notif.pers=v;LS.set('hs_notif_pers',v);if(notif.sub&&sb){const {error}=await sb.from('abonnements').update({personne:v}).eq('endpoint',notif.sub.endpoint);if(!error)toast(v?`Les notifications de cet appareil suivent le programme de ${v}.`:'Les notifications de cet appareil montrent le programme de tout le monde.')}drawNotif()}
 async function notifEssai(){if(!sb)return;await doRappels();const {data,error}=await sb.functions.invoke('rappels',{body:{endpoint:notif.sub&&notif.sub.endpoint}});
   toast(error?'L’essai n’a pas pu partir. Réessaie dans un moment.':data&&data.envoyes?'Essai envoyé : regarde tes notifications.':'Aucun appareil abonné trouvé pour ton compte.')}
