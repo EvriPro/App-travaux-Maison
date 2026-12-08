@@ -2454,7 +2454,8 @@ async function loadAll(){
 const scheduleReload=()=>{clearTimeout(reloadT);reloadT=setTimeout(loadAll,300)};
 
 const clean=t=>{const o={...t};delete o.id;return o};
-async function change(t,nx,msg,x,y){const prev=clean(t);Object.assign(t,nx);render();if(await write(t.id,clean(t)))toast(msg,async()=>{for(const k of Object.keys(nx))delete t[k];Object.assign(t,prev);render();await write(t.id,prev)},x,y)}
+async function change(t,nx,msg,x,y){const prev=clean(t),back=()=>{for(const k of Object.keys(nx))delete t[k];Object.assign(t,prev);render()};Object.assign(t,nx);render();
+  if(await write(t.id,clean(t)))toast(msg,async()=>{back();await write(t.id,prev)},x,y);else back()} /* pas enregistré : l'écran revient comme avant (le message d'erreur reste) */
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -2699,9 +2700,11 @@ $('frm').addEventListener('submit',async e=>{
     d.attends=ids;d.attend=ids[0]||''}
   else{d.attends=old&&old.attends||[];d.attend=old&&old.attend||''}
   $('dlg').close();
-  let obj;if(old){for(const k of Object.keys(old))if(k!=='id')delete old[k];Object.assign(old,d);obj=old}else{obj={id,...d};all.push(obj)}all.push(...nouv);render();
+  /* Les champs que la fiche n'affiche pas (photos, conseils « aide »…) sont gardés tels quels. */
+  const prev=old?clean(old):null;
+  let obj;if(old){const keep={...prev};delete keep.txt;for(const k of Object.keys(old))if(k!=='id')delete old[k];Object.assign(old,keep,d);obj=old}else{obj={id,...d};all.push(obj)}all.push(...nouv);render();
   if(await writeMany([obj,...nouv]))toast(nouv.length?`${old?'Modification enregistrée':'Ajouté'} · ${nouv.length} fourniture${nouv.length>1?'s':''} ajoutée${nouv.length>1?'s':''} aux achats`:old?'Modification enregistrée':'Ajouté');
-  else{all=all.filter(x=>!nouv.includes(x));render()}
+  else{all=all.filter(x=>!nouv.includes(x)&&x!==(old?null:obj));if(old){for(const k of Object.keys(old))if(k!=='id')delete old[k];Object.assign(old,prev)}render()}
 });
 $('bDel').addEventListener('click',async()=>{
   const t=tasks.find(x=>x.id===editId);if(!t)return;$('dlg').close();
@@ -2797,10 +2800,10 @@ let rapT=0,rapSig='';
 const hTxt=h=>h<.95?Math.max(15,Math.round(h*4)*15)+' min':(Math.round(h*2)/2+' h').replace('.',',');
 const quoiA=a=>a.titre.replace(/^(acheter|achat)\s+/i,'');
 function prepRappels(now){if(!sb||!FOYER||!canWrite||!notifActif())return;clearTimeout(rapT);if(now)doRappels();else rapT=setTimeout(doRappels,4000)}
-function rappelsRows(){const td=today(),pl=plan(null),P=people().map(p=>p.nom),rows=[];
+function rappelsRows(){const td=today(),pl=plan(null),P=people().map(p=>p.nom),rows=[],ids=new Set(actives().map(p=>p.id)),enCours=all.filter(a=>ids.has(a.projet)); /* tous les chantiers en cours, pas seulement celui ouvert */
   for(let i=0;i<14;i++){const d=addD(td,i),its=(pl.days.get(d)||[]).filter(x=>x.who!=='Artisan'&&!x.t.fait);
-    const cmd=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande').filter(a=>{const c=cmdAvant(a);if(!c)return false;const f=fondsDe(a.id);if(f&&(f.manque||f.d>d))return false;return i===0?c<=d:c===d});
-    const liv=tasks.filter(a=>isAchat(a)&&a.sa==='commande'&&a.liv===d);
+    const cmd=enCours.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande').filter(a=>{const c=cmdAvant(a);if(!c)return false;const f=fondsDe(a.id);if(f&&(f.manque||f.d>d))return false;return i===0?c<=d:c===d});
+    const liv=enCours.filter(a=>isAchat(a)&&a.sa==='commande'&&a.liv===d);
     for(const who of ['',...P]){const by=new Map();for(const x of its){if(who&&x.who!==who)continue;const o=by.get(x.t.id)||{t:x.t,h:0};o.h+=x.h;by.set(x.t.id,o)}
       const l=[...by.values()],h=l.reduce((s,o)=>s+o.h,0),lines=[];
       if(l.length)lines.push(l.slice(0,3).map(o=>`${o.t.titre} (${hTxt(o.h)})`).join(' · ')+(l.length>3?` et ${l.length-3} autre${l.length>4?'s':''}`:''));
