@@ -123,4 +123,11 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 ## Données et versions
 - Rien n'est écrit en base sans une action de l'utilisateur (sauf les messages `rappels`, préparés une fois les notifications activées par quelqu'un du foyer).
 - Version d'essai : `tools/build_test.py` construit `test/` (base HomeSoon Test, titre « [TEST] »). La prod est à la racine.
-- Tests : `python3 tests/run.py` (HomeSoon, données d'exemple) et `supabase/tests/*.py` (règles d'accès, Postgres local).
+- Tests : `python3 tests/run.py` (HomeSoon, données d'exemple) et `supabase/tests/*.py` (règles d'accès, Postgres local). `python3 tests/test_android.py` : configuration Android.
+- `python3 tests/test_android.py` : configuration Android.
+
+## Android (Play Store)
+- L'app Android est une TWA (Bubblewrap) qui ouvre le site : aucune logique propre, rien à réécrire. Guide : `android/LISEZMOI.md`.
+- `tools/android.py --domaine … [--empreinte …]` écrit `android/twa-manifest.json` et `.well-known/assetlinks.json`. `.nojekyll` est indispensable pour que GitHub Pages publie `/.well-known/`.
+- Chemins toujours relatifs (`./`, `icons/…`) : HomeSoon doit marcher à la racine d'un domaine comme sous `/App-travaux-Maison/`.
+- Exigences Google à ne pas casser : « Supprimer mon compte » dans Mon compte (efface aussi les photos du foyer s'il disparaît), « Signaler cette réponse » sous chaque réponse de SoonAi (`docs/signalements`), icône monochrome pour les notifications (`icons/icon-mono.png`).

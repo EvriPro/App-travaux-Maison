@@ -507,7 +507,7 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 .aim img{display:block;max-width:180px;max-height:180px;border-radius:6px;margin-bottom:6px}
 .aiex{display:flex;flex-wrap:wrap;gap:6px}.aiex button{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:6px 12px;font-size:14px;text-align:left}
 .ailog{overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
-.aim{padding:8px 12px;border-radius:10px;max-width:88%;line-height:1.45;font-size:15px}.aim.u{align-self:flex-end;background:var(--yel);color:var(--onacc)}.aim.a{align-self:flex-start;background:var(--bg)}.aim.e{color:var(--red)}.aim.busy{color:var(--mute)}
+.aim{padding:8px 12px;border-radius:10px;max-width:88%;line-height:1.45;font-size:15px}.aim.u{align-self:flex-end;background:var(--yel);color:var(--onacc)}.aim.a{align-self:flex-start;background:var(--bg)}.aim.e{color:var(--red)}.aisig{display:block;margin-top:6px;padding:0;border:0;background:none;color:var(--mute);font-size:12px;text-decoration:underline;cursor:pointer}.aisig:disabled{text-decoration:none;cursor:default}.aim.busy{color:var(--mute)}
 .aiprops{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px}.aiprops .hint{margin:0}
 .aip{display:flex;gap:10px;align-items:flex-start;padding:6px 4px;cursor:pointer}.aip input{margin-top:4px;width:18px;height:18px;flex-shrink:0}.aip b{display:block;font-weight:500}.aip small{color:var(--mute)}
 .aiact{display:flex;gap:8px;justify-content:flex-end}.aiact button{height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:none}
@@ -1097,7 +1097,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 <dialog id="delDlg">
   <form id="delFrm" class="frm">
     <h2>Supprimer mon compte</h2>
-    <p class="full">Ton compte sera supprimé. Si tu es seul dans ton foyer, <b>tous tes chantiers, tâches et achats seront effacés</b> définitivement. Si quelqu’un d’autre est dans ton foyer, il garde les chantiers.</p>
+    <p class="full">Ton compte sera supprimé. Si tu es seul dans ton foyer, <b>tous tes chantiers, tâches, achats et photos seront effacés</b> définitivement. Si quelqu’un d’autre est dans ton foyer, il garde les chantiers.</p>
     <p class="full hint">Pense à <b>Exporter (CSV)</b> avant si tu veux garder une copie.</p>
     <label class="full">Pour confirmer, écris SUPPRIMER<input id="delOk" type="text" required autocomplete="off"></label>
     <p class="hint" id="delMsg" role="status"></p>
@@ -1681,7 +1681,7 @@ function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d
     return{why,exc:{du:o.du,au,qui:q,h},lbl:`Heures ${au===o.du?'le '+fmtD(o.du):'du '+fmtD(o.du)+' au '+fmtD(au)} : ${h} h par jour pour ${q||'tout le monde'}`}}}
   return null}
 function aiDraw(){const L=$('aiLog');$('aiFace').innerHTML=mascot(aiBusy?'reflechit':'content',false);
-  L.innerHTML=aiLog.map(m=>`<div class="aim ${m.r}">${m.img?`<img src="${esc(m.img)}" alt="Ta photo">`:''}${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}</div>`).join('')+(aiBusy?'<div class="aim a busy">SoonAi réfléchit…</div>':'')
+  L.innerHTML=aiLog.map((m,i)=>`<div class="aim ${m.r}">${m.img?`<img src="${esc(m.img)}" alt="Ta photo">`:''}${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}${m.q?`<button type="button" class="aisig" data-aisig="${i}" ${m.sig?'disabled':''}>${m.sig?'Signalée, merci':'Signaler cette réponse'}</button>`:''}</div>`).join('')+(aiBusy?'<div class="aim a busy">SoonAi réfléchit…</div>':'')
     +(aiProps.length?`<div class="aiprops"><p class="hint">Propositions : rien n’est changé tant que tu n’appliques pas.</p>${aiProps.map((p,i)=>`<label class="aip"><input type="checkbox" data-aip="${i}" ${p.on?'checked':''}><span><b>${esc(p.lbl)}</b>${p.why?`<small>${esc(p.why)}</small>`:''}</span></label>`).join('')}
       <div class="aiact"><button type="button" class="pri" id="aiApply">Appliquer (${aiProps.filter(p=>p.on).length})</button><button type="button" id="aiDrop">Ignorer</button></div></div>`:'');
   $('aiEx').hidden=aiLog.length>0;L.scrollTop=L.scrollHeight}
@@ -1710,7 +1710,7 @@ async function aiSend(msg){msg=msg.trim();const img=aiImg;if(!msg&&img)msg=AI_PH
         :'SoonAi n’est pas disponible pour l’instant. Réessaie dans un moment.'}
     else res=r.data}catch(e){console.error(e);err='SoonAi n’a pas pu répondre. Vérifie ta connexion.'}
   aiBusy=false;
-  if(res){const np=Array.isArray(res.propositions)&&res.propositions.length;aiLog.push({r:'a',t:String(res.texte||'').slice(0,3000)||(np?'Voici ce que je propose :':'Oups, je n’ai pas réussi à formuler ma réponse. Peux-tu reposer ta question autrement ?')});
+  if(res){const np=Array.isArray(res.propositions)&&res.propositions.length;aiLog.push({r:'a',q:msg,ph:!!img,t:String(res.texte||'').slice(0,3000)||(np?'Voici ce que je propose :':'Oups, je n’ai pas réussi à formuler ma réponse. Peux-tu reposer ta question autrement ?')});
     const ps=(Array.isArray(res.propositions)?res.propositions:[]).slice(0,15).map(aiCheck).filter(Boolean);ps.forEach(p=>p.on=true);aiProps=ps;
     const drop=(res.propositions||[]).length-ps.length;if(drop>0)aiLog.push({r:'a',t:`(${drop} proposition${drop>1?'s':''} écartée${drop>1?'s':''} car incohérente${drop>1?'s':''} avec ton chantier.)`})}
   else aiLog.push({r:'a e',t:err});
@@ -1744,8 +1744,13 @@ $('aiDlg').addEventListener('click',e=>{const b=e.target.closest('button,input[d
   else if(b.dataset.aiex!==undefined)aiSend(b.textContent);
   else if(b.dataset.aibilan!==undefined)aiSend(AI_BILAN);else if(b.dataset.aiphoto!==undefined)$('aiPh').click();
   else if(b.dataset.aiimgx!==undefined){URL.revokeObjectURL(aiImg.url);aiImg=null;aiImgDraw()}
+  else if(b.dataset.aisig!==undefined)aiSignaler(aiLog[b.dataset.aisig]);
   else if(b.id==='aiApply')aiApply();else if(b.id==='aiDrop'){aiProps=[];aiDraw()}else if(b.id==='aiClose')closeAI()});
 $('aiBtn').addEventListener('click',openAI);
+/* Signaler une réponse de SoonAi (choquante, fausse, dangereuse) : gardée dans docs/signalements pour être relue. */
+async function aiSignaler(m){if(!m||m.sig)return;
+  const ok=await save('signalements',newId('s'),{le:new Date().toISOString(),question:String(m.q).slice(0,2000),reponse:String(m.t).slice(0,3000),photo:!!m.ph});
+  if(ok){m.sig=true;aiDraw();toast('Merci : la réponse est signalée, elle sera relue.')}}
 /* ---------- Nouveau chantier : guide pas à pas ----------
    1 nom (le chantier est créé en passant à l'étape 2) · 2 personnes et heures (communes à tous les chantiers ; enregistrées
    seulement si on les change) · 3 pièces (fenêtre « Nouvelle pièce » habituelle) · 4 budget (enregistré sur le chantier) · 5 mode d'emploi. */
@@ -3075,10 +3080,23 @@ $('bDelMe').addEventListener('click',()=>{$('delOk').value='';$('delMsg').textCo
 $('delCancel').addEventListener('click',()=>$('delDlg').close());
 $('delFrm').addEventListener('submit',async e=>{e.preventDefault();
   if($('delOk').value.trim().toUpperCase()!=='SUPPRIMER'){$('delMsg').className='hint err';$('delMsg').textContent='Écris SUPPRIMER pour confirmer.';return}
-  const {error}=await sb.rpc('supprimer_mon_compte');
+  const btn=$('delFrm').querySelector('.pri');btn.disabled=true;$('delMsg').className='hint';$('delMsg').textContent='Suppression en cours…';
+  /* Seul dans son foyer : le foyer va être effacé, ses photos aussi (le stockage ne s'efface pas tout seul avec la base). */
+  try{if(FOYER&&ROLE==='proprio'){const {data:mb}=await sb.from('membres').select('user_id').eq('foyer_id',FOYER);if(Array.isArray(mb)&&mb.length<=1)await effacerPhotos(FOYER)}}catch(e){console.error(e)}
+  const {error}=await sb.rpc('supprimer_mon_compte');btn.disabled=false;
   if(error){$('delMsg').className='hint err';$('delMsg').textContent='La suppression n’a pas pu se faire. Réessaie ou écris-nous.';return}
+  /* Cet appareil oublie le compte : notifications coupées, préférences locales effacées. */
+  try{if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();const s=r&&r.pushManager&&await r.pushManager.getSubscription();if(s)await s.unsubscribe()}}catch(_){}
+  try{for(const k of Object.keys(localStorage))if(k.startsWith('hs_'))localStorage.removeItem(k)}catch(_){}
   try{await sb.auth.signOut()}catch(_){}
   $('delDlg').close();showLogin('Ton compte a été supprimé.')});
+/* Toutes les photos d'un foyer : photos/<foyer>/<tâche>/<fichier>. */
+async function effacerPhotos(f){const st=sb.storage.from('photos'),out=[];
+  const {data:dirs}=await st.list(f,{limit:1000});
+  for(const d of dirs||[]){if(d.id){out.push(f+'/'+d.name);continue}
+    const {data:fs}=await st.list(f+'/'+d.name,{limit:1000});for(const x of fs||[])if(x.id)out.push(f+'/'+d.name+'/'+x.name)}
+  for(let i=0;i<out.length;i+=100)await st.remove(out.slice(i,i+100));
+  return out.length}
 $('bPw').addEventListener('click',()=>{$('pw1').value='';$('pw2').value='';$('pwMsg').textContent='';$('pwMsg').className='hint';$('pwDlg').showModal();$('pw1').focus()});
 $('pwCancel').addEventListener('click',()=>$('pwDlg').close());
 $('pwFrm').addEventListener('submit',async e=>{

@@ -41,7 +41,7 @@ self.addEventListener('push', (e) => {
     self.registration.showNotification(d.title || 'HomeSoon', {
       body: d.body || '',
       icon: new URL('icons/icon-192.png', ROOT).href,
-      badge: new URL('icons/icon-192.png', ROOT).href,
+      badge: new URL('icons/icon-mono.png', ROOT).href,
       tag: d.tag || 'homesoon',
       data: { url: new URL(d.url || './', self.registration.scope).href },
     })
