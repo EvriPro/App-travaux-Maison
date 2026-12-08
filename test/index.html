@@ -455,7 +455,7 @@ a.gkpi:hover{background:var(--hov)}.gkpi .kl{font-size:12px;color:var(--mute);te
 .pint{color:var(--mute);margin:0 0 12px}
 .pgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .pcard{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-height:130px;cursor:pointer;font-size:15px;color:var(--ink)}
-.pcard:hover{border-color:var(--yel)}.pcard b{font-size:19px}.pcard .mini{max-width:none;flex:none}
+.pcard:hover{border-color:var(--yel)}.pcard b{font-size:19px}.pcard .mini{max-width:none;flex:none;align-self:stretch;height:8px}
 .pcard .pl1{color:var(--ink)}.pcard .pl2{display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--mute);font-size:14px}
 .pcard em{font-style:normal;font-weight:600}.pcard .amb{color:var(--amb)}.pcard .red{color:var(--red)}
 .pcard.add2{border-style:dashed;justify-content:center;align-items:center;color:var(--mute);font-weight:600}.pcard.add2 small{font-weight:400}
@@ -566,6 +566,18 @@ label:has(>select.selx){position:relative}
   .top .tabs a[aria-current=page]{color:var(--yel)}
   body:has(.top .tabs:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   body:has(.top .tabs:not([hidden])) .aifab{bottom:calc(140px + env(safe-area-inset-bottom))}
+  /* SoonAi et « + » ne cachent plus la fin des pages : marge en bas, et ils s'écartent quand on fait défiler vers le bas */
+  body:has(.top .tabs:not([hidden])) :is(main,#vAchats,#vProj,#vBord,#vReg){padding-bottom:150px}
+  .aifab,.cp .add{transition:transform .2s ease,opacity .2s ease}
+  body.fabhide .aifab,body.fabhide .cp .add:not([hidden]){transform:translateX(96px);opacity:0;pointer-events:none}
+  /* Ma semaine : « C’est fait » en grand, les deux autres côte à côte */
+  .nxb{display:grid;grid-template-columns:1fr 1fr}.nxb .pri{grid-column:1/-1}.nxb button{padding:0 8px}
+  /* Budget : les trois chiffres d'abord, le plafond en ligne compacte dessous */
+  .bud{grid-template-columns:1fr 1fr}.bud .kpi:nth-child(2){grid-column:1/-1}
+  .bud .kpi:first-child{order:9;grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 14px}.bud .kpi:first-child small{flex:1}
+  .bud .kpi:first-child input{width:130px;height:40px;font-size:17px}
+  /* En-tête : « Mon compte » réduit à l'initiale */
+  .acct .acctT{display:none}.acct summary{padding:0 4px}
   .cp .add:not([hidden]){position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:26;width:56px;height:56px;border-radius:50%;padding:0;font-size:0;box-shadow:0 6px 18px #0003}
   .cp .add:not([hidden])::before{content:'+';font-size:30px;font-weight:400;line-height:1}
   body:has(.top .tabs:not([hidden])) .toast{bottom:calc(72px + env(safe-area-inset-bottom))!important}
@@ -717,7 +729,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
   <div class="wrap">
     <div class="hd"><div class="brand"><h1><a href="#accueil" id="home" class="logo" title="Revenir à mes chantiers"><svg class="lgm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56.4 23.1A26 26 0 1 1 51.3 14.6"/><path d="M53.7 9.8 53.3 16.8 46.3 16.4"/><path d="M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z"/></svg><span>Home<b>Soon</b></span></a></h1></div>
       <nav class="tabs" id="tabs" aria-label="Pages du chantier"><a href="#bord" id="tabB"><i data-ti="cal"></i><span>Ma semaine</span></a><a href="#taches" id="tabT"><i data-ti="piece"></i><span>Pièces</span></a><a href="#achats" id="tabA"><i data-ti="eur"></i><span>Budget</span></a><a href="#reglages" id="tabR"><i data-ti="gear"></i><span>Réglages</span></a></nav>
-      <details class="acct" id="acct"><summary title="Exporter, mot de passe, déconnexion"><span id="acctI">?</span>Mon compte</summary>
+      <details class="acct" id="acct"><summary title="Mon compte : exporter, mot de passe, déconnexion" aria-label="Mon compte"><span id="acctI">?</span><span class="acctT">Mon compte</span></summary>
         <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bInv" hidden>Inviter quelqu’un dans mon foyer</button><a class="mlk" id="mSite" href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">À propos de HomeSoon</a><a class="mlk" id="mLegal" href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a><button id="bOut">Se déconnecter</button><button id="bDelMe" class="mdel" hidden>Supprimer mon compte</button></div></details></div>
   </div>
 </header>
@@ -1871,11 +1883,11 @@ function piecesHTML(){
       <div class="rh"><h2>${esc(x.n)}</h2><span>${rem.length?`${rem.length} à faire · reste ${fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0))}${f.e?' · prête vers le '+fmtJ(f.e):''}`:'terminée'}</span></div>`+listHTML(x.n)}
   const rs=rooms();
   return`<p class="pint">Chaque pièce rassemble ses tâches et ses achats, dans l’ordre où les faire.</p><div class="pgrid2">`+rs.map(x=>{
-    const w=x.list.filter(t=>t.cat!=='Achat'),dn=w.filter(t=>t.fait).length,rem=w.filter(t=>!t.fait),pc=w.length?Math.round(dn/w.length*100):0;
+    const w=x.list.filter(t=>t.cat!=='Achat'),rem=w.filter(t=>!t.fait),tot=w.reduce((a,t)=>a+(mid(t)||2),0),pc=tot?Math.round(w.filter(t=>t.fait).reduce((a,t)=>a+(mid(t)||2),0)/tot*100):0;
     const ac=x.list.filter(t=>isAchat(t)&&!t.fait&&t.sa!=='recu'&&!t.sa).length,lt=rem.filter(t=>t.date&&t.date<td).length,f=finOf(pl,rem);
     return`<button type="button" class="pcard" data-piece="${esc(x.n)}"><b>${esc(x.n)}</b>
-      <span class="mini"><i style="width:${pc}%"></i></span>
-      <span class="pl1">${rem.length?`${rem.length} tâche${rem.length>1?'s':''} à faire · ${fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0))}`:w.length?'Terminée':'Pas encore de tâche'}</span>
+      <span class="mini" role="img" aria-label="${pc} % fait"><i style="width:${pc}%"></i></span>
+      <span class="pl1">${rem.length?`${pc?pc+' % fait · ':''}${rem.length} tâche${rem.length>1?'s':''} à faire · ${fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0))}`:w.length?'Terminée':'Pas encore de tâche'}</span>
       <span class="pl2">${f.e?'prête vers le '+fmtJ(f.e):''}${ac?`<em class="amb">${ac} achat${ac>1?'s':''} à commander</em>`:''}${lt?`<em class="red">${lt} en retard</em>`:''}</span></button>`}).join('')
     +(canWrite?`<button type="button" class="pcard add2" data-newroom>+ Ajouter une pièce<small>avec une liste de tâches toute prête</small></button>`:'')+'</div>';
 }
@@ -2148,7 +2160,7 @@ function weekHTML(pl,f,W){
     </div>
     ${over?`<p class="why warn">${ic('achat')}<span>Le budget probable dépasse ton plafond de ${eur(bud-plaf)}.</span></p>`:''}
     ${argW.m?`<p class="why warn">${ic('achat')}<span>Il manque environ ${eur(argW.m)} pour financer tout le chantier : les achats concernés sont marqués « pas encore financé ».</span></p>`:''}
-    ${late&&!ok?(()=>{const dj=Math.max(1,Math.round((new Date(f.e)-new Date(fp.e))/864e5));HELP.recul=`Si vous teniez toutes vos heures, ce serait le <b>${fmtJ(fp.e)}</b>. Ces dernières semaines, vous en avez fait <b>${Math.round(ry.r*100)} %</b> : j’en tiens compte pour la suite.<br><br>Pas de panique, c’est fait pour ça. Tu peux ajouter des heures avec « Je rattrape », ou simplement continuer à ton rythme.`;
+    ${late&&!ok?(()=>{const dj=Math.max(1,Math.round((new Date(f.e)-new Date(fp.e))/864e5));HELP.recul=`Si vous teniez toutes vos heures, ce serait le <b>${fmtJ(fp.e)}</b>${/\.$/.test(fmtJ(fp.e))?'':'.'} Ces dernières semaines, vous en avez fait <b>${Math.round(ry.r*100)} %</b> : j’en tiens compte pour la suite.<br><br>Pas de panique, c’est fait pour ça. Tu peux ajouter des heures avec « Je rattrape », ou simplement continuer à ton rythme.`;
       return`<div class="sai">${mascot('inquiet',false)}<p><b>La date a reculé de ${dj>=14?Math.round(dj/7)+' semaines':dj+' jour'+(dj>1?'s':'')}.</b> <button type="button" class="lk" data-help="recul">Pourquoi ?</button></p><div class="sab">${canWrite?'<button type="button" data-rattrape>Je rattrape</button>':''}<button type="button" data-ryok="${esc(f.e)}">OK</button></div></div>`})()
       :fast?`<div class="sai">${mascot('bravo',false)}<p><b>Bravo !</b> Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p></div>`
       :''}
@@ -2332,7 +2344,7 @@ function renderAchats(rs){
       const sub=[st.g==='mag'?t.piece:(t.mag||''),!t.art&&!t.sa&&!t.fait?cmdTxt(t):'',!t.art&&t.sa==='commande'&&t.liv?(late?'livraison en retard ('+fmtD(t.liv)+')':'livraison prévue '+fmtD(t.liv)):''].filter(Boolean);
       const px=num(t.pp)?`${num(t.pe)&&num(t.pe)!==num(t.pp)?`<s>${eur(num(t.pe))}</s> `:''}<b>${eur(num(t.pp))}</b><br><small>payé</small>`:num(t.pe)?`≈ ${eur(num(t.pe))}<br><small>estimé</small>`:'<small>pas de prix</small>';
       const deb=tasks.filter(x=>!x.fait&&needs(x,t.id));
-      return`<div class="it row"><div>${t.art?`<span class="ach art">${ic('tool')}Artisan</span> `:''}${ttl(t)}<div class="meta">${st.g==='mag'?chipP(t.piece):''}${sub.slice(st.g==='mag'?1:0).map((x,i)=>`<span class="${late&&x.startsWith('livraison en retard')?'late':''}">${esc(x)}</span>`).join('')}</div>${deb.length&&!t.fait&&t.sa!=='recu'?`<div class="lnkl lock">${ic('lock')}débloque ${deb.map(chipT).join('')}</div>`:''}</div><div class="px">${px}</div>`+
+      return`<div class="it row"><div>${t.art?`<span class="ach art">${ic('tool')}Artisan</span> `:''}${ttl(t)}<div class="meta">${st.g==='mag'?chipP(t.piece):''}${sub.slice(st.g==='mag'?1:0).map((x,i)=>`<span class="${late&&x.startsWith('livraison en retard')?'late':''}">${esc(x)}</span>`).join('')}</div>${deb.length&&!t.fait&&t.sa!=='recu'?`<div class="lnkl lock">${ic('lock')}pour ${deb.map(chipT).join('')}</div>`:''}</div><div class="px">${px}</div>`+
       (t.art?`<div class="meta">${t.fait?'travail fait':'travail à faire'}</div>`:canWrite?`<div class="st3" role="group" aria-label="Statut de ${esc(t.titre)}">${Object.entries(ST).map(([v,l])=>`<button data-sa="${v}" data-v="${v}" data-id="${esc(t.id)}" aria-pressed="${(t.sa||'')===v}">${l}</button>`).join('')}</div>`:`<div class="meta">${ST[t.sa||'']}</div>`)+`</div>`}).join('')+`</div>`}).join('')||`<p class="empty">${items.length?'Aucun achat ne correspond.':'Aucun achat pour l’instant. Clique sur « + Nouvel achat » en haut pour noter le premier.'}</p>`;
 }
 
@@ -2484,6 +2496,9 @@ $('toastC').addEventListener('click',()=>$('toast').classList.remove('on'));
 $('toastB').addEventListener('click',()=>{$('toast').classList.remove('on');const f=undo;undo=null;if(f)f()});
 $('bCancel').addEventListener('click',()=>$('dlg').close());
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+/* Téléphone : SoonAi et « + » s'écartent quand on fait défiler vers le bas, et reviennent dès qu'on remonte ou en bas de page */
+{let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY,bas=innerHeight+y>=document.documentElement.scrollHeight-8;
+  if(Math.abs(y-y0)<6&&!bas)return;document.body.classList.toggle('fabhide',y>y0&&y>80&&!bas);y0=y},{passive:true})}
 $('plafond').addEventListener('change',async e=>{
   const p=curProj();if(!p)return;
   const v=num(e.target.value);if(v===num(p.plafond))return;p.plafond=v;render();
