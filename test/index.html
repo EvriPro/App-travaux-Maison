@@ -482,6 +482,10 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 @media(max-width:600px){.aidlg{right:0;left:0;bottom:0;width:auto;height:min(85vh,640px);border-radius:14px 14px 0 0}.aifab{right:14px;bottom:14px}
   body:has(.aifab:not([hidden])) .toast{right:10px;bottom:80px}body.aiopen .toast{top:10px;bottom:auto}}
 .aihd{display:flex;align-items:center;justify-content:space-between}.aihd h2{margin:0}.aihd .x{height:40px;width:40px;border:0;background:none;font-size:24px;color:var(--mute)}
+.aiph{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-size:20px}.aiph:hover{border-color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.aiimg{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.aiimg[hidden]{display:none}.aiimg img{width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}.aiimg button{margin-left:auto;border:0;background:none;color:var(--mute);text-decoration:underline;min-height:32px}
+.aim img{display:block;max-width:180px;max-height:180px;border-radius:6px;margin-bottom:6px}
 .aiex{display:flex;flex-wrap:wrap;gap:6px}.aiex button{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:6px 12px;font-size:14px;text-align:left}
 .ailog{overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
 .aim{padding:8px 12px;border-radius:10px;max-width:88%;line-height:1.45;font-size:15px}.aim.u{align-self:flex-end;background:var(--yel);color:var(--onacc)}.aim.a{align-self:flex-start;background:var(--bg)}.aim.e{color:var(--red)}.aim.busy{color:var(--mute)}
@@ -1033,10 +1037,11 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 <button type="button" class="aifab" id="aiBtn" data-only2="bord taches achats reglages" aria-label="Parler à SoonAi" title="SoonAi"></button>
 <section id="aiDlg" class="aidlg" role="dialog" aria-label="SoonAi" hidden>
   <div class="aihd"><h2><span class="aimh" id="aiFace"></span>SoonAi</h2><button type="button" class="x" id="aiClose" aria-label="Réduire">–</button></div>
-  <p class="hint aiintro">Raconte ce qui se passe sur ton chantier ou pose une question. Rien n’est modifié tant que tu ne cliques pas sur « Appliquer ».</p>
-  <div class="aiex" id="aiEx"><button type="button" data-aiex>On a pris du retard, qu’est-ce que je peux faire ?</button><button type="button" data-aiex>Qu’est-ce que j’oublie dans cette pièce ?</button><button type="button" data-aiex>Je ne serai pas là le week-end prochain</button><button type="button" data-aiex>Qu’est-ce que je dois commander cette semaine ?</button></div>
+  <p class="hint aiintro">Raconte ce qui se passe sur ton chantier, pose une question ou envoie-moi une photo (📷). Rien n’est modifié tant que tu ne cliques pas sur « Appliquer ».</p>
+  <div class="aiex" id="aiEx"><button type="button" data-aibilan>Fais-moi le bilan de la semaine</button><button type="button" data-aiphoto>📷 Montrer un problème en photo</button><button type="button" data-aiex>On a pris du retard, qu’est-ce que je peux faire ?</button><button type="button" data-aiex>Qu’est-ce que j’oublie dans cette pièce ?</button><button type="button" data-aiex>Je ne serai pas là le week-end prochain</button><button type="button" data-aiex>Qu’est-ce que je dois commander cette semaine ?</button></div>
   <div class="ailog" id="aiLog" aria-live="polite"></div>
-  <form id="aiFrm" class="aifrm"><textarea id="aiIn" rows="2" placeholder="Ex. On a trouvé une fuite sous la baignoire" aria-label="Ton message"></textarea><button type="submit" class="pri">Envoyer</button></form>
+  <div class="aiimg" id="aiImg" hidden></div>
+  <form id="aiFrm" class="aifrm"><label class="aiph" title="Envoyer une photo à SoonAi"><input type="file" id="aiPh" accept="image/*" hidden><span aria-hidden="true">📷</span><span class="sr">Envoyer une photo à SoonAi</span></label><textarea id="aiIn" rows="2" placeholder="Ex. On a trouvé une fuite sous la baignoire" aria-label="Ton message"></textarea><button type="submit" class="pri">Envoyer</button></form>
 </section>
 <dialog id="roomDlg" class="rmdlg">
   <form id="roomFrm" class="frm">
@@ -1602,7 +1607,7 @@ function aiCtx(){const P=plan(cur).res,p=curProj()||{},fin=[...tasks].filter(t=>
     personnes:people().map(x=>({nom:x.nom,heures_lun_dim:x.h})),exceptions_heures:dsp().exc||[],
     etapes:etapes(cur).map(e=>e.n),pieces:rooms().map(r=>r.n),
     taches:tk.map(t=>{const r=P.get(t.id)||{},e=etapeOf(t);return{id:t.id,piece:t.piece,titre:t.titre,etape:e>=0?etapeNom(e):'',heures:[num(t.min),num(t.max)],qui:t.art?'Un artisan':t.qui||'',
-      fait:!!t.fait,jour_fixe:t.date||'',pas_avant:t.debut||'',fournitures:besoins(t),debut_prevu:t.fait?'':r.start||'',fin_prevue:t.fait?'':r.end||'',note:t.note||''}}),
+      fait:!!t.fait,fait_le:t.fait?t.faitLe||'':'',jour_fixe:t.date||'',pas_avant:t.debut||'',fournitures:besoins(t),debut_prevu:t.fait?'':r.start||'',fin_prevue:t.fait?'':r.end||'',note:t.note||''}}),
     achats:ac.map(a=>({id:a.id,piece:a.piece,titre:a.titre,statut:aiAchStat(a),livraison:a.liv||'',prix_estime:num(a.pe),paye:num(a.pp),magasin:a.mag||'',delai_jours:delai(a),a_commander_avant:cmdAvant(a)||'',pour:tk.filter(t=>needs(t,a.id)).map(t=>t.id)}))}}
 /* Vérifie une proposition et prépare son application. Renvoie null si elle n'est pas valable. */
 function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||''),H=x=>{const v=num(x);return v>0&&v<=200?v:0},
@@ -1647,16 +1652,26 @@ function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d
     return{why,exc:{du:o.du,au,qui:q,h},lbl:`Heures ${au===o.du?'le '+fmtD(o.du):'du '+fmtD(o.du)+' au '+fmtD(au)} : ${h} h par jour pour ${q||'tout le monde'}`}}}
   return null}
 function aiDraw(){const L=$('aiLog');$('aiFace').innerHTML=mascot(aiBusy?'reflechit':'content',false);
-  L.innerHTML=aiLog.map(m=>`<div class="aim ${m.r}">${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}</div>`).join('')+(aiBusy?'<div class="aim a busy">SoonAi réfléchit…</div>':'')
+  L.innerHTML=aiLog.map(m=>`<div class="aim ${m.r}">${m.img?`<img src="${esc(m.img)}" alt="Ta photo">`:''}${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}</div>`).join('')+(aiBusy?'<div class="aim a busy">SoonAi réfléchit…</div>':'')
     +(aiProps.length?`<div class="aiprops"><p class="hint">Propositions : rien n’est changé tant que tu n’appliques pas.</p>${aiProps.map((p,i)=>`<label class="aip"><input type="checkbox" data-aip="${i}" ${p.on?'checked':''}><span><b>${esc(p.lbl)}</b>${p.why?`<small>${esc(p.why)}</small>`:''}</span></label>`).join('')}
       <div class="aiact"><button type="button" class="pri" id="aiApply">Appliquer (${aiProps.filter(p=>p.on).length})</button><button type="button" id="aiDrop">Ignorer</button></div></div>`:'');
   $('aiEx').hidden=aiLog.length>0;L.scrollTop=L.scrollHeight}
 function openAI(){if(!canWrite)return;aiDraw();$('aiDlg').hidden=false;$('aiBtn').hidden=true;document.body.classList.add('aiopen');$('aiIn').focus()}
 function closeAI(){$('aiDlg').hidden=true;document.body.classList.remove('aiopen');render()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aiDlg').hidden&&!document.querySelector('dialog[open]'))closeAI()});
-async function aiSend(msg){msg=msg.trim();if(!msg||aiBusy)return;aiLog.push({r:'u',t:msg});aiProps=[];aiBusy=true;$('aiIn').value='';aiDraw();
+/* Photo pour SoonAi : réduite (1280 px), envoyée avec le message, jamais enregistrée. */
+let aiImg=null;
+const AI_BILAN='Fais-moi le bilan de la semaine : ce qu’on a fait ces 7 derniers jours, ce qui a glissé et pourquoi, et les 3 choses les plus importantes pour la semaine qui vient.';
+const AI_PHOTO_Q='Qu’est-ce que tu vois sur cette photo, et qu’est-ce que je dois faire ?';
+function aiImgDraw(){const el=$('aiImg');el.hidden=!aiImg;el.innerHTML=aiImg?`<img src="${esc(aiImg.url)}" alt="Photo à envoyer"><span>Photo prête : écris ta question ou envoie directement.</span><button type="button" data-aiimgx>Retirer</button>`:'';
+  $('aiIn').placeholder=aiImg?'Ex. C’est grave, cette fissure ?':'Ex. On a trouvé une fuite sous la baignoire'}
+async function aiPhoto(f){if(!f||!/^image\//.test(f.type))return;const blob=await shrink(f,1280);
+  if(blob.size>3.5e6){toast('Photo trop lourde : essaie une photo plus petite.');return}
+  const data=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=ko;r.readAsDataURL(blob)}).catch(()=>'');
+  if(!data)return;if(aiImg)URL.revokeObjectURL(aiImg.url);aiImg={data,type:blob.type||'image/jpeg',url:URL.createObjectURL(blob)};aiImgDraw();$('aiIn').focus()}
+async function aiSend(msg){msg=msg.trim();const img=aiImg;if(!msg&&img)msg=AI_PHOTO_Q;if(!msg||aiBusy)return;aiLog.push({r:'u',t:msg,img:img&&img.url});aiImg=null;aiImgDraw();aiProps=[];aiBusy=true;$('aiIn').value='';aiDraw();
   let res=null,err='';
-  try{const body={outils:Object.keys(AI_OP).filter(aiOk),message:msg,historique:aiLog.slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t})),contexte:aiCtx()};
+  try{const body={outils:Object.keys(AI_OP).filter(aiOk),message:msg,historique:aiLog.slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.img?'(photo envoyée) '+m.t:m.t})),contexte:aiCtx()};if(img)body.image={media_type:img.type,data:img.data};
     const r=sb&&sb.functions?await sb.functions.invoke(ASSIST_FN,{body}):{error:{message:'indisponible'}};
     if(r.error){const s=r.error.context&&r.error.context.status;let d='';try{d=s?((await r.error.context.json()).error||''):''}catch(e){}console.error('assistant',s,r.error.message,d);
       err=s===404||/indisponible/i.test(r.error.message||'')?'SoonAi n’est pas encore branché sur ce site.'
@@ -1693,10 +1708,13 @@ async function aiApply(){const ps=aiProps.filter(p=>p.on);if(!ps.length)return;
   aiLog.push({r:'a',t:`C’est appliqué : ${ps.length} changement${ps.length>1?'s':''}. Le planning est recalculé.`});aiDraw();
   toast(`SoonAi : ${ps.length} changement${ps.length>1?'s':''} appliqué${ps.length>1?'s':''}`,back)}
 $('aiFrm').addEventListener('submit',e=>{e.preventDefault();aiSend($('aiIn').value)});
+$('aiPh').addEventListener('change',e=>{aiPhoto(e.target.files[0]);e.target.value=''});
 $('aiIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSend($('aiIn').value)}});
 $('aiDlg').addEventListener('click',e=>{const b=e.target.closest('button,input[data-aip]');if(!b)return;
   if(b.dataset.aip!==undefined){aiProps[b.dataset.aip].on=b.checked;$('aiApply').textContent=`Appliquer (${aiProps.filter(p=>p.on).length})`}
   else if(b.dataset.aiex!==undefined)aiSend(b.textContent);
+  else if(b.dataset.aibilan!==undefined)aiSend(AI_BILAN);else if(b.dataset.aiphoto!==undefined)$('aiPh').click();
+  else if(b.dataset.aiimgx!==undefined){URL.revokeObjectURL(aiImg.url);aiImg=null;aiImgDraw()}
   else if(b.id==='aiApply')aiApply();else if(b.id==='aiDrop'){aiProps=[];aiDraw()}else if(b.id==='aiClose')closeAI()});
 $('aiBtn').addEventListener('click',openAI);
 /* ---------- Nouveau chantier : guide pas à pas ----------
@@ -2612,7 +2630,7 @@ function drawPhotos(t){const el=$('fPhotos');const l=t?(t.photos||[]):[];el.hidd
   el.innerHTML=`<div class="fphh"><b>Photos</b>${l.length?`<small>${l.length}</small>`:''}${photosOk()?`<button type="button" class="lk" data-phadd="${esc(t.id)}">📷 Ajouter une photo</button>`:''}</div>${l.length?`<div class="phs">${[...l].reverse().map(p=>`<button type="button" class="phx" data-phopen="${esc(t.id)}|${esc(p.p)}" title="Photo du ${esc(fmtJ(p.d))}"><img data-ph="${esc(p.p)}" alt="Photo : ${esc(t.titre)}"></button>`).join('')}</div>`:'<p class="hint">Avant, pendant, après : garde une trace de ce qui est caché derrière les murs.</p>'}`;
   phHydrate(el)}
 function pickPhoto(id){if(!photosOk()){toast('Les photos ne sont pas disponibles ici.');return}phFor=id;$('photoIn').value='';$('photoIn').click()}
-async function shrink(file){try{const bmp=await createImageBitmap(file),m=1600,k=Math.min(1,m/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+async function shrink(file,m=1600){try{const bmp=await createImageBitmap(file),k=Math.min(1,m/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
   c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.82))}catch(e){return file}}
 $('photoIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0],t=all.find(x=>x.id===phFor);if(!f||!t||!photosOk())return;
   toast('Envoi de la photo…');const blob=await shrink(f),path=`${FOYER}/${t.id}/${Date.now()}.jpg`;
