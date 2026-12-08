@@ -460,8 +460,13 @@ with sync_playwright() as p:
     check('téléphone : « Mon compte » réduit à l’initiale',not pg.is_visible('#acct .acctT') and pg.get_attribute('#acct summary','aria-label')=='Mon compte')
     pg.evaluate('scrollTo(0,0)');pg.wait_for_timeout(100);pg.mouse.wheel(0,600);pg.wait_for_timeout(400)
     check('téléphone : SoonAi et « + » s’écartent quand on descend',pg.evaluate("document.body.classList.contains('fabhide')"))
-    pg.mouse.wheel(0,-200);pg.wait_for_timeout(400)
+    pg.wait_for_timeout(900)
+    check('téléphone : ils reviennent quand on s’arrête de défiler',not pg.evaluate("document.body.classList.contains('fabhide')") and pg.is_visible('#aiBtn'))
+    pg.mouse.wheel(0,300);pg.wait_for_timeout(100);pg.mouse.wheel(0,-200);pg.wait_for_timeout(100)
     check('téléphone : ils reviennent dès qu’on remonte',not pg.evaluate("document.body.classList.contains('fabhide')"))
+    pg.mouse.wheel(0,300);pg.wait_for_timeout(100);pg.click('#tabs a[href="#achats"]');pg.wait_for_timeout(150)
+    check('téléphone : ils reviennent quand on change de page',not pg.evaluate("document.body.classList.contains('fabhide')"))
+    go(pg,'#bord')
     pg.evaluate('scrollTo(0,document.documentElement.scrollHeight)');pg.wait_for_timeout(400)
     ov=pg.evaluate("""(()=>{const f=document.getElementById('aiBtn').getBoundingClientRect(),v=document.getElementById('vBord');
       const last=[...v.querySelectorAll('*')].filter(e=>e.offsetParent&&e.children.length==0&&e.innerText&&e.innerText.trim()).pop().getBoundingClientRect();
