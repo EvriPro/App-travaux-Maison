@@ -348,7 +348,8 @@ with sync_playwright() as p:
     check('ancienne base : menu sans « Inviter » ni « Supprimer mon compte »',pg.evaluate("document.getElementById('bInv').hidden&&document.getElementById('bDelMe').hidden"))
     pg.click('[data-later]');pg.wait_for_timeout(250)
     check('ancienne base : écriture sans foyer_id (compatible prod)',nw(pg)==1 and 'foyer_id' not in pg.evaluate('W[0]'))
-    pg=new(b);pg.add_init_script("window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'}");go(pg,'#bord')
+    LS="window.FAKE_LS={'f-1':[{name:'t1',id:null},{name:'x.jpg',id:'1'}],'f-1/t1':[{name:'a.jpg',id:'2'},{name:'b.jpg',id:'3'}]};"
+    pg=new(b);pg.add_init_script("window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};"+LS);go(pg,'#bord')
     check('nouvelle base : lecture filtrée sur le foyer',pg.evaluate('JSON.stringify(window.EQ)')=='["foyer_id","f-1"]')
     pg.click('[data-later]');pg.wait_for_timeout(250)
     check('nouvelle base : chaque écriture porte le foyer',nw(pg)==1 and pg.evaluate('W[0].foyer_id')=='f-1')
@@ -359,6 +360,11 @@ with sync_playwright() as p:
     check('supprimer mon compte : refusé sans « SUPPRIMER »',pg.evaluate('RPC.length')==1 and pg.evaluate("document.getElementById('delDlg').open"))
     pg.fill('#delOk','supprimer');pg.click('#delFrm .pri');pg.wait_for_timeout(200)
     check('supprimer mon compte : appelle « supprimer_mon_compte »',pg.evaluate('RPC[1][0]')=='supprimer_mon_compte')
+    check('supprimer mon compte : seul dans le foyer, les photos sont effacées avant le compte',sorted(pg.evaluate('window.RM||[]'))==['f-1/t1/a.jpg','f-1/t1/b.jpg','f-1/x.jpg'],pg.evaluate('window.RM'))
+    check('supprimer mon compte : préférences locales oubliées sur cet appareil',pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('hs_')).length")==0)
+    pg=new(b);pg.add_init_script("window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};window.FAKE_MEMBRES=[{user_id:'moi'},{user_id:'cass'}];"+LS);go(pg,'#accueil')
+    pg.evaluate("document.getElementById('acct').open=true");pg.click('#bDelMe');pg.fill('#delOk','SUPPRIMER');pg.click('#delFrm .pri');pg.wait_for_timeout(200)
+    check('supprimer mon compte : un autre Homie garde le foyer, ses photos restent',not pg.evaluate('window.RM') and pg.evaluate('RPC[0][0]')=='supprimer_mon_compte')
     pg=new(b);pg.add_init_script("window.FAKE_FOYER={foyer_id:'f-1',role:'membre'}");go(pg,'#accueil')
     check('simple membre : pas de bouton « Inviter »',pg.evaluate("document.getElementById('bInv').hidden&&!document.getElementById('bDelMe').hidden"))
     check('prod : bouton « Créer mon compte » proposé',not pg.evaluate("document.getElementById('lNew').hidden"))
@@ -596,6 +602,21 @@ with sync_playwright() as p:
     pg=new(b);go(pg,'#bord');pg.evaluate("window.FAKE_ASSIST=b=>({texte:'Bravo !',propositions:[]})");pg.click('#aiBtn');pg.wait_for_timeout(150);pg.click('[data-aibilan]');pg.wait_for_timeout(400)
     bd=pg.evaluate("AI[AI.length-1]");fl=[t for t in bd['contexte']['taches'] if t['fait']]
     check('SoonAi : « bilan de la semaine » envoie la demande et les dates des tâches faites','bilan de la semaine' in bd['message'] and fl and all('fait_le' in t for t in fl),[t.get('fait_le') for t in fl][:3])
+    # --- SoonAi : signaler une réponse (règle Google Play sur les contenus générés par IA)
+    pg=new(b);go(pg,'#bord');pg.evaluate("window.FAKE_ASSIST=b=>({texte:'Coupe le courant avant.',propositions:[]})");pg.click('#aiBtn');pg.wait_for_timeout(150)
+    pg.fill('#aiIn','Je change une prise ?');pg.keyboard.press('Enter');pg.wait_for_timeout(400)
+    check('SoonAi : chaque réponse a « Signaler cette réponse »',pg.locator('#aiLog .aim.a .aisig').count()==1 and pg.locator('#aiLog .aim.u .aisig').count()==0)
+    n=nw(pg);pg.click('#aiLog .aisig');pg.wait_for_timeout(300);w=pg.evaluate('W[W.length-1]')
+    check('SoonAi : le signalement garde la question et la réponse',nw(pg)==n+1 and w['collection']=='signalements' and w['data']['question']=='Je change une prise ?' and w['data']['reponse']=='Coupe le courant avant.',w)
+    check('SoonAi : une réponse signalée ne se signale qu’une fois',pg.is_disabled('#aiLog .aisig') and 'Signalée' in pg.inner_text('#aiLog .aisig'))
+    pg.click('#aiLog .aisig',force=True);pg.wait_for_timeout(200);check('SoonAi : pas de second signalement',nw(pg)==n+1)
+    # --- Play Store : manifeste, icônes, fichiers servis par GitHub Pages
+    mf=json.load(open(os.path.join(ROOT,'manifest.webmanifest'),encoding='utf-8'))
+    pu={i.get('purpose','any'):i for i in mf['icons']}
+    check('manifeste : icônes normale, adaptative et monochrome présentes',all(k in pu and os.path.exists(os.path.join(ROOT,pu[k]['src'])) for k in ['any','maskable','monochrome']),list(pu))
+    check('manifeste : start_url et scope relatifs (marche à la racine d’un domaine)',mf['start_url']=='./' and mf['scope']=='./')
+    check('notifications : petite icône monochrome (pas un carré blanc sur Android)','icon-mono.png' in open(os.path.join(ROOT,'sw.js'),encoding='utf-8').read())
+    check('GitHub Pages : .nojekyll présent (sinon /.well-known/ n’est pas publié)',os.path.exists(os.path.join(ROOT,'.nojekyll')))
     # --- ergonomie sur téléphone
     pg=new(b,390,844);go(pg,'#bord')
     r=pg.evaluate("[...document.querySelectorAll('#wNext .nxb button')].map(x=>{const r=x.getBoundingClientRect();return[r.top,r.width]})")

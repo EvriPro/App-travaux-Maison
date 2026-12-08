@@ -1,7 +1,7 @@
 {
   "name": "[TEST] HomeSoon",
   "short_name": "TEST HomeSoon",
-  "description": "Suivi de chantier : tâches, budget et planning qui se recale tout seul.",
+  "description": "Planifie ton chantier de rénovation : tâches, achats, budget et un planning qui se recale tout seul.",
   "lang": "fr",
   "id": "./",
   "start_url": "./",
@@ -27,6 +27,18 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "../icons/icon-mono.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
     }
-  ]
+  ],
+  "categories": [
+    "productivity",
+    "lifestyle"
+  ],
+  "orientation": "any",
+  "prefer_related_applications": false
 }

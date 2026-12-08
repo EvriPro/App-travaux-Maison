@@ -1,3 +1,9 @@
 tests/_page.html
 tests/_vide.html
 __pycache__/
+# App Android : seuls la configuration et le guide sont suivis. La clé (android.keystore) ne doit JAMAIS être publiée.
+android/*
+!android/twa-manifest.json
+!android/LISEZMOI.md
+*.keystore
+*.jks
