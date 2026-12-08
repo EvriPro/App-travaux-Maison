@@ -453,6 +453,25 @@ a.gkpi:hover{background:var(--hov)}.gkpi .kl{font-size:12px;color:var(--mute);te
 .sach.todo{color:var(--amb);background:var(--ambbg);border-color:var(--amb)}.sach.commande{color:var(--ok);background:none;border-color:var(--ok)}
 .ptop{margin:4px 0 10px}.ptop .lk{color:var(--mute);font-size:15px}
 .pint{color:var(--mute);margin:0 0 12px}
+/* Ma maison */
+#hMaison{margin:14px 0}.mhome{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--yel);border-radius:10px;padding:14px 16px}
+.mhome h3{margin:0;font-size:19px;display:flex;gap:8px;align-items:center}.mhome h3 .svi{width:20px;height:20px;color:var(--yel)}.mhome p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.mk{display:flex;flex-wrap:wrap;gap:8px}.mk span{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px}.mk .amb,.mlist .amb,.mcard .amb{color:var(--amb);font-weight:600}
+.mtabs{margin:0 0 14px;display:inline-flex}
+.mcard{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;color:var(--ink);font-size:15px}.mcard:hover{border-color:var(--yel)}
+.mcard b{font-size:18px;display:block}.mcard small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.mth{flex:none;width:68px;height:68px;border-radius:8px;background:var(--bg);display:grid;place-items:center;overflow:hidden;color:var(--mute)}.mth img{width:100%;height:100%;object-fit:cover}.mth .svi{width:26px;height:26px}
+.mback{display:inline-block;margin:4px 0 6px;color:var(--mute);text-decoration:none}.mback:hover{color:var(--ink)}
+.mfh{font-size:24px;margin:0 0 12px}
+.mph{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.mph .phx{width:100%;height:auto;aspect-ratio:4/3;position:relative}.mph .phx img{width:100%;height:100%;object-fit:cover}.mph .phx span{position:absolute;left:8px;bottom:6px;color:#fff;font-weight:600;font-size:13px;text-shadow:0 1px 3px #0009}
+.msec{margin:18px 0 4px;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.mlist{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px 14px}
+.mrow{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 0;color:var(--ink);font-size:15px;cursor:pointer}.mrow:last-child{border-bottom:0}.mrow:hover b{text-decoration:underline}
+.mrow small{display:block;color:var(--mute);font-size:13px;margin-top:1px}.mrow a{color:inherit}
+.gchip{display:inline-block;border:1px solid var(--ok);color:var(--ok);border-radius:12px;padding:0 8px;font-size:12px;margin-left:4px}.gchip.amb{border:1px dashed var(--amb);color:var(--amb)}.gchip.fini{border-color:var(--line);color:var(--mute)}
+.mnote textarea{width:100%;min-height:70px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;box-sizing:border-box}.mnote .acts{justify-content:flex-start;margin-top:6px}
+.garr{display:flex;gap:8px;align-items:center}.garr input{flex:1}
+body:has(#vMaison:not([hidden])) :is(#projSel+.pills,#projSel+.pickb){display:none}
 .pgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .pcard{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-height:130px;cursor:pointer;font-size:15px;color:var(--ink)}
 .pcard:hover{border-color:var(--yel)}.pcard b{font-size:19px}.pcard .mini{max-width:none;flex:none;align-self:stretch;height:8px}
@@ -741,7 +760,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 <div class="cp" id="cp"><div class="wrap cprow">
   <div class="cpl">
     <button class="add" id="addBtn" data-only2="bord taches">+ Nouvelle tâche</button><button class="add" id="addAch" data-only2="achats">+ Nouvel achat</button><button class="add" id="addProj" data-only2="accueil">+ Nouveau chantier</button>
-    <nav class="crumbs" aria-label="Où je suis"><a href="#accueil" id="crHome">Mes chantiers</a><span class="sep" id="crumb" aria-hidden="true">/</span><select id="projSel" aria-label="Changer de chantier"></select></nav>
+    <nav class="crumbs" aria-label="Où je suis"><a href="#accueil" id="crHome">Mes chantiers</a><span class="sep" id="crumb" aria-hidden="true">/</span><a href="#maison" id="crMa" aria-current="page" hidden>Ma maison</a><select id="projSel" aria-label="Changer de chantier"></select></nav>
   </div>
 </div></div>
 <!-- Indicateurs clés, en cartes -->
@@ -811,6 +830,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 <section class="wrap" id="vProj" hidden>
   <div class="ph"><div class="h3">Mes chantiers <span id="prioH" hidden><button type="button" class="info" data-help="prio" aria-label="Explication">i</button></span></div></div>
   <div class="pgrid" id="pList"></div>
+  <div id="hMaison" hidden></div>
   <div class="hmcard" id="hHm"></div>
   <div class="hgrid" id="hGrid">
     <div><div class="h3">Les 7 prochains jours, tous chantiers</div><div id="hWeek"></div></div>
@@ -818,6 +838,8 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
   </div>
   <details id="pArchWrap" hidden><summary>Chantiers terminés (<span id="pArchN">0</span>)</summary><div class="pgrid" id="pArch"></div></details>
 </section>
+
+<section class="wrap" id="vMaison" hidden></section>
 
 <section id="vBord" hidden>
   <div class="wrap">
@@ -930,6 +952,10 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
       <label id="fLivL">Livraison prévue le<input id="fLiv" type="date"></label>
       <label id="fDelL">Délai de livraison habituel<span class="qn"><input id="fDel" type="number" min="0" step="1" inputmode="numeric" placeholder="7"> jours</span></label>
       <label id="fMagL" class="full">Magasin <small>(facultatif)</small><input id="fMag" list="dlMag" placeholder="ex. Brico, Gamma, en ligne…"></label>
+      <label id="fArtNL">Nom de l’artisan <small>(facultatif)</small><input id="fArtN" autocomplete="off" placeholder="ex. Plomberie Dupont"></label>
+      <label id="fArtTL">Téléphone <small>(facultatif)</small><input id="fArtT" type="tel" inputmode="tel" autocomplete="off" placeholder="ex. 0470 12 34 56"></label>
+      <label id="fRefL" class="full">Référence <small>(modèle, couleur, n° de lot ; facultatif)</small><input id="fRef" autocomplete="off" placeholder="ex. Levis Ambiance, teinte « Lin 7020 »"></label>
+      <label id="fGarL" class="full">Garanti jusqu’au <small>(facultatif, pour Ma maison)</small><span class="garr"><input id="fGar" type="date"><button type="button" class="lk" id="fGar2">+ 2 ans</button></span></label>
       <p class="hint full" id="fAchH"></p>
     </fieldset>
     <details class="full more" id="fMoreD"><summary>Plus d’options <small id="fMoreS">(étape, note…)</small></summary><div class="moreg">
@@ -1115,6 +1141,7 @@ const ttl=t=>canWrite?`<button type="button" class="tt lk" data-ed="${esc(t.id)}
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const DEF='p1';
 let all=[],tasks=[],projects=[],cur=LS.get('hs_projet')||'';
+let maisonReg=null,mTab='pieces'; /* Ma maison : note des pièces (reglages/maison), partie affichée */
 let sb=null,started=false,canWrite=false,st={s:'todo',room:'',cat:'',q:'',a:'open',g:'piece',aq:''},editId=null,undo=null,tmr=null,reloadT=null;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtH=(a,b)=>{a=Math.round(a);b=Math.round(b);return a===b?a+' h':a+'–'+b+' h'};
@@ -1161,7 +1188,7 @@ const mid=t=>(num(t.min)+num(t.max))/2;
 const isAchat=t=>t.cat==='Achat'||num(t.pe)>0||num(t.pp)>0;
 const prevu=t=>num(t.pp)>0?num(t.pp):num(t.pe);
 const ST={'':'À acheter',commande:'Commandé',recu:'Reçu'};
-const view=()=>{const h=location.hash;if(started&&!projects.length)return'accueil';return h==='#reglages'?'reglages':h==='#achats'?'achats':h==='#taches'?'taches':h==='#bord'?'bord':h==='#accueil'||h==='#projets'?'accueil':LS.get('hs_dans')==='1'?'bord':'accueil'};
+const view=()=>{const h=location.hash;if(started&&!projects.length)return'accueil';return h.startsWith('#maison')?'maison':h==='#reglages'?'reglages':h==='#achats'?'achats':h==='#taches'?'taches':h==='#bord'?'bord':h==='#accueil'||h==='#projets'?'accueil':LS.get('hs_dans')==='1'?'bord':'accueil'};
 const byOrd=(a,b)=>num(a.ordre)-num(b.ordre)||String(a.nom).localeCompare(String(b.nom));
 const actives=()=>projects.filter(p=>!p.archive).sort(byOrd);
 const curProj=()=>projects.find(p=>p.id===cur);
@@ -1390,10 +1417,10 @@ function finOf(pl,list){let e='',far=false,bl=0;
 
 function render(){if(started)introFor(view());queueMicrotask(()=>{phHydrate();prepRappels()});
   pickCur();planMemo.clear();
-  const v=view(),inP=v!=='accueil';
+  const v=view(),inP=v!=='accueil'&&v!=='maison';
   if(started)LS.set('hs_dans',inP?'1':'0');
   for(const[id,k]of[['tabB','bord'],['tabT','taches'],['tabA','achats'],['tabR','reglages']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
-  $('list').hidden=v!=='taches';$('vAchats').hidden=v!=='achats';$('vProj').hidden=v!=='accueil';$('vBord').hidden=v!=='bord';$('vReg').hidden=v!=='reglages';
+  $('list').hidden=v!=='taches';$('vAchats').hidden=v!=='achats';$('vProj').hidden=v!=='accueil';$('vMaison').hidden=v!=='maison';$('vBord').hidden=v!=='bord';$('vReg').hidden=v!=='reglages';
   for(const el of document.querySelectorAll('[data-only2]'))el.hidden=!el.dataset.only2.split(' ').includes(v);
   $('aiBtn').hidden=$('aiBtn').hidden||!canWrite||!$('aiDlg').hidden;if(!['bord','taches','achats','reglages'].includes(v)&&!$('aiDlg').hidden)closeAI();
   $('kpis').hidden=v!=='accueil'; /* sur l'accueil, renderHome le cache s'il n'y a encore aucune tâche */
@@ -1401,9 +1428,10 @@ function render(){if(started)introFor(view());queueMicrotask(()=>{phHydrate();pr
   $('plafond').disabled=!canWrite;$('tabR').hidden=!canWrite;if(!canWrite)for(const id of['addBtn','addProj','addAch'])$(id).hidden=true;
   const ps=actives(),cp=curProj();if(cp&&cp.archive)ps.push(cp);
   $('projSel').innerHTML=ps.map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc(p.nom)}${p.archive?' (terminé)':''}</option>`).join('');
-  $('projSel').hidden=!inP||!ps.length;$('crumb').hidden=!inP;$('tabs').hidden=!inP;
-  if(inP){$('crHome').removeAttribute('aria-current');$('crHome').title='Revenir à la liste de mes chantiers'}else{$('crHome').setAttribute('aria-current','page');$('crHome').removeAttribute('title')}
-  document.title=inP&&cp?cp.nom+' · HomeSoon':'HomeSoon';
+  $('projSel').hidden=!inP||!ps.length;$('crumb').hidden=!inP&&v!=='maison';$('crMa').hidden=v!=='maison';$('tabs').hidden=!inP;
+  if(inP||v==='maison'){$('crHome').removeAttribute('aria-current');$('crHome').title='Revenir à la liste de mes chantiers'}else{$('crHome').setAttribute('aria-current','page');$('crHome').removeAttribute('title')}
+  document.title=v==='maison'?'Ma maison · HomeSoon':inP&&cp?cp.nom+' · HomeSoon':'HomeSoon';
+  if(v==='maison'){renderMaison();return}
   $('s3').hidden=false;$('s1').hidden=false;$('barL').textContent='';
   const pl=v==='bord'?plan(cur):v==='accueil'?planAll():null;
   if(v==='accueil'){renderHome(pl);return}
@@ -1822,7 +1850,7 @@ function fMode(){const a=$('fCat').value.trim()==='Achat',art=$('fQui').value===
   $('dlgT').textContent=a?(neu?'Nouvel achat':'Modifier l’achat'):(neu?'Nouvelle tâche':'Modifier la tâche');
   $('bSave').textContent=neu?(a?'Ajouter l’achat':'Créer la tâche'):'Enregistrer';
   $('fAchFs').hidden=!a&&!art;$('fAchLg').textContent=a?'L’achat':'L’artisan';$('fPeT').textContent=a?'Prix estimé':'Prix du devis';
-  $('fStL').hidden=$('fMagL').hidden=!a;$('fLivL').hidden=!(a&&st==='commande');$('fDelL').hidden=!(a&&st==='');$('fPpL').hidden=a?st==='':false;
+  $('fStL').hidden=$('fMagL').hidden=$('fRefL').hidden=!a;$('fArtNL').hidden=$('fArtTL').hidden=a||!art;$('fGarL').hidden=!(a?st==='recu':art);$('fLivL').hidden=!(a&&st==='commande');$('fDelL').hidden=!(a&&st==='');$('fPpL').hidden=a?st==='':false;
   $('fAchH').textContent=a?(st===''?'Pas encore commandé : HomeSoon compte une livraison après le délai habituel, et te dit avant quand commander.':st==='commande'?'Note la date de livraison annoncée : les tâches qui attendent cet achat se calent dessus.':'Reçu : les tâches qui l’attendaient peuvent commencer.')
     :'Le prix du devis compte dans le budget. L’artisan ne prend pas vos heures.';
   $('fHrL').hidden=a||!fT.fait;$('fMoreS').textContent=a?'(étape, note)':fT.fait?'(étape, temps passé, note)':'(étape, note)';
@@ -2055,6 +2083,7 @@ function renderHome(pl){
       <ol><li><b>Crée ton chantier</b> (par exemple « Ma maison »).</li><li><b>Ajoute tes pièces</b> : pour une salle de bain, une cuisine…, HomeSoon propose la liste des tâches et des achats, dans le bon ordre.</li><li><b>Dis combien d’heures tu peux y passer</b> chaque semaine.</li></ol>
       <p>Ensuite, chaque jour, HomeSoon te dit quoi faire et quand tu auras fini. Si tu prends du retard, elle recalcule toute seule.</p>
       ${canWrite?'<button type="button" class="add" data-newproj>+ Créer mon chantier</button>':''}</div>`);
+  maisonCarte();
   $('pArchWrap').hidden=!arch.length;$('pArchN').textContent=arch.length;$('pArch').innerHTML=arch.map(p=>card(p,0)).join('');
   const pn=id=>(projects.find(p=>p.id===id)||{}).nom||'';
   $('hWeek').innerHTML=[...Array(7)].map((_,i)=>{const d=addD(td,i),it=pl.days.get(d)||[],u=it.reduce((s,x)=>s+x.h,0),c=pl.capTot(d);
@@ -2407,7 +2436,7 @@ async function loadAll(){
   projects=data.filter(r=>r.collection==='projets').map(r=>({...r.data,id:r.id}));
   const dz=data.find(r=>r.collection==='reglages'&&r.id==='dispo');dispo=dz&&dz.data&&Array.isArray(dz.data.personnes)?{exc:[],...dz.data}:null;
   etapesBy={};etpC.clear();for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('etapes_')&&r.data&&Array.isArray(r.data.etapes))etapesBy[r.id.slice(7)]=r.data.etapes;
-  notifsReg=(data.find(r=>r.collection==='reglages'&&r.id==='notifs')||{}).data||null;
+  notifsReg=(data.find(r=>r.collection==='reglages'&&r.id==='notifs')||{}).data||null;maisonReg=(data.find(r=>r.collection==='reglages'&&r.id==='maison')||{}).data||null;
   dispoBy={};for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('dispo_')&&r.data&&Array.isArray(r.data.personnes))dispoBy[r.id.slice(6)]={exc:[],...r.data};
   /* Anciennes données sans chantier : un chantier « Maison » est montré, et les tâches sans chantier y sont rangées,
      en mémoire seulement (rien n'est écrit en base sans action de l'utilisateur). */
@@ -2514,6 +2543,65 @@ $('toastC').addEventListener('click',()=>$('toast').classList.remove('on'));
 $('toastB').addEventListener('click',()=>{$('toast').classList.remove('on');const f=undo;undo=null;if(f)f()});
 $('bCancel').addEventListener('click',()=>$('dlg').close());
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+/* ---------- Ma maison : le carnet de la maison ----------
+   Calculé à partir des chantiers (en cours et terminés), jamais stocké à part : les tâches cochées, les achats reçus,
+   les artisans et les photos, regroupés par pièce. Seule la note d'une pièce est enregistrée (reglages/maison). */
+const GAR_J=60;
+const dateAn=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')?(+d.slice(8))+' '+MOIS[+d.slice(5,7)-1]+' '+d.slice(0,4):'';
+const moisAn=d=>{if(!/^\d{4}-\d{2}/.test(d||''))return'';return MOIS[+d.slice(5,7)-1]+' '+d.slice(0,4)};
+const recu=t=>t.cat==='Achat'&&(t.sa==='recu'||!!t.fait);
+function garEtat(t){const td=today();if(!/^\d{4}-\d{2}-\d{2}$/.test(t.gar||''))return'';return t.gar<td?'fini':t.gar<=addD(td,GAR_J)?'bientot':'ok'}
+const garChip=t=>{const e=garEtat(t);return e?`<span class="gchip ${e==='bientot'?'amb':e==='fini'?'fini':''}">${e==='fini'?'garantie finie le ':'garanti jusqu’au '}${esc(dateAn(t.gar))}</span>`:''};
+function garanties(){return all.filter(t=>garEtat(t)).sort((a,b)=>a.gar.localeCompare(b.gar))}
+function maison(){const m=new Map();
+  for(const t of all){if(!t.piece)continue;const k=norm(t.piece).trim();if(!m.has(k))m.set(k,{n:t.piece,k,faits:[],mats:[],arts:[],photos:[],last:''});const r=m.get(k),a=t.cat==='Achat';
+    if(a){if(recu(t))r.mats.push(t)}else{if(t.fait)r.faits.push(t);if(t.art&&(t.fait||t.artNom||t.artTel))r.arts.push(t)}
+    for(const p of t.photos||[])r.photos.push({t,p});
+    const d=(a?recu(t):t.fait)?t.faitLe||'':'';if(d>r.last)r.last=d}
+  const by=(x,y)=>(y.faitLe||'').localeCompare(x.faitLe||'');
+  return[...m.values()].filter(r=>r.faits.length||r.mats.length||r.photos.length).map(r=>{r.faits.sort(by);r.mats.sort(by);r.arts.sort(by);r.photos.sort((a,b)=>String(a.p.d).localeCompare(String(b.p.d)));return r})
+    .sort((x,y)=>y.last.localeCompare(x.last)||x.n.localeCompare(y.n))}
+function maisonCarte(){const R=maison(),G=garanties(),bt=G.filter(t=>garEtat(t)==='bientot').length,enc=G.filter(t=>garEtat(t)!=='fini').length,el=$('hMaison');
+  el.hidden=!R.length;if(!R.length){el.innerHTML='';return}
+  el.innerHTML=`<a class="mhome" href="#maison"><div><h3>${ic('piece')}Ma maison</h3><p>Tout ce que tes chantiers ont laissé, pièce par pièce.</p></div>
+    <div class="mk"><span><b>${R.length}</b> pièce${R.length>1?'s':''}</span><span><b>${enc}</b> garantie${enc>1?'s':''} en cours</span>${bt?`<span class="amb"><b>${bt}</b> finit bientôt</span>`:''}</div></a>`}
+const mRow=(t,main,sub)=>`<button type="button" class="mrow" data-mopen="${esc(t.id)}"><b>${main}</b>${sub?`<small>${sub}</small>`:''}</button>`;
+const quiDe=t=>t.art?(t.artNom?esc(t.artNom):'Un artisan'):t.qui?esc(t.qui):'';
+const chantierDe=t=>{const n=projects.length>1?(projects.find(p=>p.id===t.projet)||{}).nom:'';return n?esc(n):''};
+function renderMaison(){const el=$('vMaison'),h=location.hash,pk=h.startsWith('#maison/')?decodeURIComponent(h.slice(8)):'',R=maison();
+  if(pk){const r=R.find(x=>x.k===norm(pk).trim());el.innerHTML=r?fichePiece(r):`<a class="mback" href="#maison">← Ma maison</a><p class="empty">Cette pièce n’a encore rien dans le carnet.</p>`;phHydrate(el);return}
+  const G=garanties(),bt=G.filter(t=>garEtat(t)==='bientot').length;
+  let b=`<div class="ph"><div class="h3">Ma maison</div></div><p class="pint">Tout ce que tes chantiers ont laissé, pièce par pièce : ce qui a été fait, les matériaux, les artisans, les garanties. Ça se remplit tout seul dès qu’une tâche est cochée ou qu’un achat est reçu.</p>`;
+  if(!R.length){el.innerHTML=b+`<div class="guide"><p><b>Ton carnet est encore vide.</b> Coche une tâche faite, ou passe un achat à « Reçu » : il arrive ici, rangé dans sa pièce.</p></div>`;return}
+  b+=`<div class="seg mtabs" role="group" aria-label="Ma maison"><button type="button" data-mtab="pieces" aria-pressed="${mTab==='pieces'}">Pièces</button><button type="button" data-mtab="gar" aria-pressed="${mTab==='gar'}">Garanties${G.length?` (${G.length})`:''}</button></div>`;
+  if(mTab==='gar')b+=G.length?`<div class="mlist">${G.map(t=>mRow(t,esc(t.titre)+garChip(t),[esc(t.piece),t.mag?esc(t.mag):'',t.art?quiDe(t):'',t.ref?'réf. '+esc(t.ref):''].filter(Boolean).join(' · '))).join('')}</div>`
+      :`<p class="empty">Aucune garantie notée. Dans la fiche d’un achat reçu, remplis « Garanti jusqu’au » : HomeSoon te prévient deux mois avant la fin.</p>`;
+  else b+=`<div class="pgrid2">${R.map(r=>{const ph=r.photos[r.photos.length-1],gb=r.mats.concat(r.arts).filter(t=>garEtat(t)==='bientot').length,an=r.last?r.last.slice(0,4):'';
+      return`<button type="button" class="mcard" data-mpiece="${esc(r.n)}"><span class="mth">${ph?`<img data-ph="${esc(ph.p.p)}" alt="">`:ic('piece')}</span><span><b>${esc(r.n)}</b>
+        <small>${[an?'Travaux en '+an:'',r.faits.length?r.faits.length+' travau'+(r.faits.length>1?'x':'')+' fait'+(r.faits.length>1?'s':''):'',r.mats.length?r.mats.length+' matériau'+(r.mats.length>1?'x':''):'',r.arts.length?r.arts.length+' artisan'+(r.arts.length>1?'s':''):''].filter(Boolean).join(' · ')}</small>
+        ${gb?`<small class="amb">${gb} garantie${gb>1?'s':''} finit bientôt</small>`:''}</span></button>`}).join('')}</div>`+(bt?'':'');
+  el.innerHTML=b;phHydrate(el)}
+function fichePiece(r){const note=((maisonReg||{}).notes||{})[r.k]||'',P=r.photos;
+  let b=`<a class="mback" href="#maison">← Ma maison</a><h2 class="mfh">${esc(r.n)}</h2>`;
+  if(P.length){const ph=(x,l)=>`<button type="button" class="phx" data-phopen="${esc(x.t.id)}|${esc(x.p.p)}" title="${esc(x.t.titre)} · ${esc(fmtJ(x.p.d))}"><img data-ph="${esc(x.p.p)}" alt="Photo : ${esc(x.t.titre)}">${l?`<span>${l}</span>`:''}</button>`;
+    b+=P.length>1?`<div class="mph">${ph(P[0],'Avant')}${ph(P[P.length-1],'Après')}</div>`:`<div class="mph">${ph(P[0],'')}</div>`;
+    if(P.length>2)b+=`<div class="phs">${P.slice(1,-1).map(x=>ph(x,'')).join('')}</div>`}
+  const sec=(t,l)=>l.length?`<div class="msec">${t}</div><div class="mlist">${l.join('')}</div>`:'';
+  b+=sec('Travaux faits',r.faits.map(t=>mRow(t,esc(t.titre),[moisAn(t.faitLe),quiDe(t),chantierDe(t)].filter(Boolean).join(' · '))));
+  b+=sec('Matériaux',r.mats.map(t=>mRow(t,esc(t.titre)+garChip(t),[t.mag?esc(t.mag):'',num(t.pp)||num(t.pe)?eur(num(t.pp)||num(t.pe)):'',t.ref?'réf. '+esc(t.ref):'',moisAn(t.faitLe)].filter(Boolean).join(' · '))));
+  b+=sec('Artisans',r.arts.map(t=>mRow(t,(t.artNom?esc(t.artNom):'Artisan')+(t.artTel?` · <a href="tel:${esc(t.artTel.replace(/[^\d+]/g,''))}" data-tel>${esc(t.artTel)}</a>`:'')+garChip(t),[esc(t.titre),moisAn(t.faitLe),num(t.pe)?'devis '+eur(num(t.pe)):''].filter(Boolean).join(' · '))));
+  b+=`<div class="msec">Note</div><div class="mnote">${canWrite?`<textarea id="mNote" data-mk="${esc(r.k)}" placeholder="ex. Robinet d’arrêt derrière la trappe, sous le lavabo">${esc(note)}</textarea><div class="acts"><button type="button" class="pri" id="mNoteS">Enregistrer la note</button></div>`:`<p>${esc(note)||'—'}</p>`}</div>`;
+  return b}
+function mOpen(id){const t=all.find(x=>x.id===id);if(!t)return;if(t.projet&&t.projet!==cur){cur=t.projet;pickCur()}openDlg(id)}
+$('vMaison').addEventListener('click',async e=>{if(e.target.closest('[data-tel]'))return;
+  const b=e.target.closest('[data-mtab],[data-mpiece],[data-mopen],#mNoteS');if(!b)return;
+  if(b.dataset.mtab){mTab=b.dataset.mtab;renderMaison()}
+  else if(b.dataset.mpiece!==undefined)location.hash='#maison/'+encodeURIComponent(b.dataset.mpiece);
+  else if(b.dataset.mopen)mOpen(b.dataset.mopen);
+  else if(b.id==='mNoteS'){const k=$('mNote').dataset.mk,v=$('mNote').value.trim().slice(0,2000),prev=maisonReg,d={...(maisonReg||{}),notes:{...((maisonReg||{}).notes||{})}};
+    if(v)d.notes[k]=v;else delete d.notes[k];maisonReg=d;if(await save('reglages','maison',d))toast('Note enregistrée');else maisonReg=prev}});
+$('fGar2').addEventListener('click',()=>{const b=fT&&fT.faitLe||today(),y=+b.slice(0,4)+2;$('fGar').value=y+b.slice(4)});
 /* Téléphone : SoonAi et « + » s'écartent pendant qu'on fait défiler vers le bas, et reviennent dès qu'on s'arrête,
    qu'on remonte, qu'on arrive en bas de page ou qu'on change de page : ils ne restent jamais cachés */
 {let y0=scrollY,tm=0;const montre=()=>{clearTimeout(tm);document.body.classList.remove('fabhide')};
@@ -2539,7 +2627,7 @@ function openDlg(id,pre){
   set('fHr',num(t.hr)||'');
   fourD=besoins(t).map(x=>all.find(y=>y.id===x)).filter(Boolean).map(a=>({id:a.id,titre:a.titre}));drawFour();$('fFourIn').value='';
   $('dlFour').innerHTML=tasks.filter(x=>x.cat==='Achat').map(a=>`<option value="${esc(a.titre)}">`).join('');
-  set('fMag',t.mag);set('fSt',t.sa||'');set('fPe',num(t.pe)||'');set('fPp',num(t.pp)||'');set('fLiv',t.liv);set('fDel',num(t.del)||'');
+  set('fMag',t.mag);set('fRef',t.ref);set('fGar',t.gar);set('fArtN',t.artNom);set('fArtT',t.artTel);set('fSt',t.sa||'');set('fPe',num(t.pe)||'');set('fPp',num(t.pp)||'');set('fLiv',t.liv);set('fDel',num(t.del)||'');
   $('fMoreD').open=!!(t.note||(t.fait&&num(t.hr)));
   $('fPieceC').innerHTML=rooms().slice(0,10).map(r=>`<button type="button" data-pc="${esc(r.n)}">${esc(r.n)}</button>`).join('');
   fWhen=t.date?'jour':t.debut?'avant':'';
@@ -2597,7 +2685,7 @@ $('frm').addEventListener('submit',async e=>{
   let fait=old?!!old.fait:false;
   if(cat==='Achat'&&(!old||sa!==(old.sa||'')))fait=sa==='recu';
   const d={projet:old&&old.projet||cur,piece,pieceOrdre:old&&old.piece===piece?num(old.pieceOrdre):po,titre,cat,min:mn,max:mx,qui:$('fQui').value==='__art'?'':$('fQui').value.trim(),art:$('fQui').value==='__art',date:$('fDate').value,debut:$('fDebut').value,note:$('fNote').value.trim(),
-    hr:num($('fHr').value),mag:$('fMag').value.trim(),sa,pe:num($('fPe').value),pp:num($('fPp').value),liv:$('fLiv').value,del:num($('fDel').value),
+    hr:num($('fHr').value),mag:$('fMag').value.trim(),ref:$('fRef').value.trim().slice(0,120),gar:$('fGar').value,artNom:$('fArtN').value.trim().slice(0,80),artTel:$('fArtT').value.trim().slice(0,30),sa,pe:num($('fPe').value),pp:num($('fPp').value),liv:$('fLiv').value,del:num($('fDel').value),
     fait,faitLe:fait?(old&&old.fait?old.faitLe||today():today()):'',ordre:old&&old.piece===piece?num(old.ordre):Math.max(0,...same.map(x=>num(x.ordre)))+1};
   if(old&&old.txt&&mn===num(old.min)&&mx===num(old.max))d.txt=old.txt;
   const id=editId||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
@@ -2626,7 +2714,7 @@ const photosOk=()=>!!(sb&&sb.storage&&FOYER&&canWrite);
 async function phUrls(paths){const need=paths.filter(p=>{const x=PH.get(p);return!x||x.exp<Date.now()});
   if(need.length&&sb&&sb.storage){try{const {data}=await sb.storage.from('photos').createSignedUrls(need,3600);for(const d of data||[])if(d&&d.signedUrl)PH.set(d.path,{u:d.signedUrl,exp:Date.now()+3300e3})}catch(e){console.error(e)}}}
 async function phHydrate(root=document){const im=[...root.querySelectorAll('img[data-ph]:not([src])')];if(!im.length)return;await phUrls([...new Set(im.map(i=>i.dataset.ph))]);for(const i of im){const x=PH.get(i.dataset.ph);if(x)i.src=x.u}}
-function drawPhotos(t){const el=$('fPhotos');const l=t?(t.photos||[]):[];el.hidden=!t||t.cat==='Achat'||(!photosOk()&&!l.length);if(el.hidden){el.innerHTML='';return}
+function drawPhotos(t){const el=$('fPhotos');const l=t?(t.photos||[]):[];el.hidden=!t||(!photosOk()&&!l.length);if(el.hidden){el.innerHTML='';return}
   el.innerHTML=`<div class="fphh"><b>Photos</b>${l.length?`<small>${l.length}</small>`:''}${photosOk()?`<button type="button" class="lk" data-phadd="${esc(t.id)}">📷 Ajouter une photo</button>`:''}</div>${l.length?`<div class="phs">${[...l].reverse().map(p=>`<button type="button" class="phx" data-phopen="${esc(t.id)}|${esc(p.p)}" title="Photo du ${esc(fmtJ(p.d))}"><img data-ph="${esc(p.p)}" alt="Photo : ${esc(t.titre)}"></button>`).join('')}</div>`:'<p class="hint">Avant, pendant, après : garde une trace de ce qui est caché derrière les murs.</p>'}`;
   phHydrate(el)}
 function pickPhoto(id){if(!photosOk()){toast('Les photos ne sont pas disponibles ici.');return}phFor=id;$('photoIn').value='';$('photoIn').click()}

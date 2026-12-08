@@ -453,6 +453,49 @@ with sync_playwright() as p:
     n=nw(pg);pg.locator('#wNext .avant [data-acmd]').first.click();pg.wait_for_timeout(300)
     check('« C’est commandé » enregistre l’achat comme commandé',nw(pg)==n+1 and pg.evaluate('W[W.length-1].data.sa')=='commande')
     check('vocabulaire : plus de « débloque »','débloque' not in pg.inner_text('body'))
+    # --- Ma maison : le carnet, calculé à partir des chantiers
+    pg=new(b);go(pg,'#accueil')
+    check('Ma maison : carte sur l’accueil dès qu’une tâche est faite',pg.is_visible('#hMaison .mhome') and '2 pièces' in pg.inner_text('#hMaison'),pg.inner_text('#hMaison'))
+    MX='''window.FAKE_EXTRA=[{collection:'projets',id:'p3',data:{nom:'Salle de bain 2025',ordre:3,archive:true}},
+      {collection:'tasks',id:'sb1',data:{projet:'p3',piece:'Salle de bain',pieceOrdre:1,titre:'Carrelage mural',cat:'Carrelage',min:8,max:8,qui:'Evri',ordre:1,fait:true,faitLe:'2025-03-10',photos:[{p:'f/sb1/1.jpg',d:'2025-02-01'},{p:'f/sb1/2.jpg',d:'2025-03-12'}]}},
+      {collection:'tasks',id:'sb2',data:{projet:'p3',piece:'Salle de bain',pieceOrdre:1,titre:'Arrivées et évacuations',cat:'Plomberie',min:0,max:0,qui:'',art:true,artNom:'Plomberie Dupont',artTel:'0470 12 34 56',pe:1250,ordre:2,fait:true,faitLe:'2025-02-15',gar:'2027-02-15'}},
+      {collection:'tasks',id:'sb3',data:{projet:'p3',piece:'Salle de bain',pieceOrdre:1,titre:'Mitigeur douche',cat:'Achat',min:0,max:0,qui:'',ordre:3,sa:'recu',fait:true,faitLe:'2025-02-20',mag:'Hubo',pe:189,ref:'Grohe 26',gar:'2026-12-20'}},
+      {collection:'tasks',id:'sb4',data:{projet:'p3',piece:'Salle de bain',pieceOrdre:1,titre:'Carrelage Marazzi',cat:'Achat',min:0,max:0,qui:'',ordre:4,sa:'recu',fait:true,faitLe:'2025-02-25',mag:'Brico',pe:412,ref:'M7XK'}}]'''
+    pg=new(b);pg.add_init_script(MX);go(pg,'#accueil')
+    check('Ma maison : la carte compte pièces et garanties, alerte à 60 jours','3 pièces' in pg.inner_text('#hMaison') and '2 garanties en cours' in pg.inner_text('#hMaison') and '1 finit bientôt' in pg.inner_text('#hMaison'),pg.inner_text('#hMaison'))
+    n=nw(pg);pg.click('#hMaison .mhome');pg.wait_for_timeout(300)
+    check('Ma maison : la page s’ouvre, fil d’Ariane « Mes chantiers / Ma maison », sans onglets de chantier',pg.evaluate('location.hash')=='#maison' and pg.is_visible('#vMaison') and pg.is_visible('#crMa') and not pg.is_visible('#tabs') and not pg.is_visible('#projSel'))
+    check('Ma maison : une carte par pièce, tous chantiers confondus (terminés compris)',pg.locator('#vMaison .mcard').count()==3 and 'Salle de bain' in pg.inner_text('#vMaison'),pg.locator('#vMaison .mcard').count())
+    check('Ma maison : vocabulaire « chantier », pas de « projet »','projet' not in pg.inner_text('#vMaison').lower())
+    pg.click('#vMaison [data-mpiece="Salle de bain"]');pg.wait_for_timeout(300);tx=pg.inner_text('#vMaison')
+    check('Ma maison : fiche d’une pièce, avec photos avant / après',pg.evaluate('location.hash')=='#maison/Salle%20de%20bain' and pg.locator('#vMaison .mph .phx').count()==2 and 'Avant' in tx and 'Après' in tx)
+    check('Ma maison : travaux faits avec le mois et qui','Carrelage mural' in tx and 'mars 2025' in tx and 'Evri' in tx,tx[:300])
+    check('Ma maison : matériaux reçus avec magasin, prix, référence','Brico' in tx and 'réf. M7XK' in tx and '412' in tx)
+    check('Ma maison : artisan avec nom et téléphone cliquable','Plomberie Dupont' in tx and pg.get_attribute('#vMaison a[data-tel]','href')=='tel:0470123456')
+    check('Ma maison : garantie qui finit bientôt en ambre, avec l’année',pg.locator('#vMaison .gchip.amb').count()==1 and '20 déc. 2026' in pg.inner_text('#vMaison .gchip.amb'))
+    check('Ma maison : pas de choix de chantier dans le fil d’Ariane',not pg.is_visible('#projSel+.pills') and not pg.is_visible('#projSel+.pickb'))
+    check('Ma maison : rien n’est écrit en consultant',nw(pg)==n)
+    pg.fill('#mNote','Robinet d’arrêt derrière la trappe');pg.click('#mNoteS');pg.wait_for_timeout(300)
+    wl=pg.evaluate('W[W.length-1]')
+    check('Ma maison : la note de la pièce est enregistrée dans les réglages',wl['collection']=='reglages' and wl['id']=='maison' and wl['data']['notes']['salle de bain']=='Robinet d’arrêt derrière la trappe',wl)
+    pg.locator('#vMaison [data-mopen="sb3"]').click();pg.wait_for_timeout(300)
+    check('Ma maison : une ligne ouvre sa fiche, même d’un chantier terminé',pg.evaluate("document.getElementById('dlg').open") and pg.input_value('#fTitre')=='Mitigeur douche' and pg.input_value('#fRef')=='Grohe 26' and pg.is_visible('#fGar'))
+    pg.click('#bCancel');pg.wait_for_timeout(150)
+    pg.locator('#vMaison [data-mopen="sb2"]').last.click();pg.wait_for_timeout(300)
+    check('fiche artisan : nom et téléphone, pas de référence',pg.is_visible('#fArtN') and pg.input_value('#fArtN')=='Plomberie Dupont' and not pg.is_visible('#fRef'))
+    pg.click('#bCancel');pg.wait_for_timeout(150)
+    go(pg,'#maison');pg.click('[data-mtab="gar"]');pg.wait_for_timeout(200)
+    check('Ma maison : partie Garanties triée par date de fin',pg.locator('#vMaison .mrow').count()==2 and pg.inner_text('#vMaison .mrow >> nth=0').startswith('Mitigeur'))
+    go(pg,'#maison/Cuisine')
+    check('Ma maison : les tâches cochées d’un chantier en cours y sont déjà','Nettoyage' in pg.inner_text('#vMaison'))
+    pg=new(b);go(pg,'#achats');pg.evaluate("openDlg('ach2')");pg.wait_for_timeout(200)
+    check('fiche achat : la garantie n’apparaît qu’une fois reçu',pg.is_visible('#fRef') and not pg.is_visible('#fGar'))
+    pg.select_option('#fSt','recu');pg.wait_for_timeout(100);pg.click('#fGar2');pg.fill('#fRef','Levis Lin 7020')
+    check('fiche achat : « + 2 ans » remplit la garantie',pg.is_visible('#fGar') and pg.input_value('#fGar')=='2028-12-05',pg.input_value('#fGar'))
+    pg.click('#bSave');pg.wait_for_timeout(300);d=pg.evaluate("(W.flat().filter(w=>w&&w.id==='ach2').pop()||{}).data||{}")
+    check('fiche achat : référence et garantie enregistrées',d.get('ref')=='Levis Lin 7020' and d.get('gar')=='2028-12-05',{k:d.get(k) for k in('ref','gar')})
+    pg=new(b);pg.goto(UV+'#maison');pg.reload();pg.wait_for_timeout(450)
+    check('Ma maison : vide, une phrase et pas de tableau',pg.locator('#hMaison .mhome').count()==0)
     # --- SoonAi : photo et bilan de la semaine
     import zlib,struct
     def png(w=40,h=30):
