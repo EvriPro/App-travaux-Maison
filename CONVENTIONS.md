@@ -7,6 +7,7 @@ Des personnes **perdues** dans leur chantier de construction ou de rénovation. 
 2. On en est où, pièce par pièce ? → **Pièces** (tâches et achats ensemble)
 3. Combien ça coûte ? → **Budget**
 4. Quand aura-t-on fini ? → la date de fin, qui **se recale toute seule** quand on prend du retard, sans culpabiliser.
+5. Qu'y a-t-il dans ma maison, et quand l'entretenir ? → **Ma maison** (le carnet de la maison, au niveau de la maison, pas d'un chantier)
 
 Toute nouvelle idée doit répondre mieux à l'une de ces questions ; sinon, on ne la fait pas.
 
@@ -107,6 +108,13 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - Le plafond (`p.plafond`) est une limite : il sert à comparer, il ne décale rien.
 - L'argent de côté (`p.argent`) et les rentrées mensuelles (`p.rentree`) étalent les achats dans le temps (`fonds()`), et « Mois par mois » (page Budget) les affiche. Sans ces deux chiffres, HomeSoon les demande au lieu de tout mettre à aujourd'hui.
 - Un achat sans prix estimé ne coûte rien pour le calcul : HomeSoon le signale.
+
+## Ma maison (le carnet)
+- Page `#maison` (fiche d'une pièce : `#maison/<pièce>`), ouverte depuis la carte « Ma maison » de l'accueil. Fil d'Ariane : Mes chantiers / Ma maison, sans onglets de chantier.
+- Calculée, jamais stockée : tâches cochées, achats reçus, artisans, photos de **tous** les chantiers (en cours et terminés), regroupés par nom de pièce. Une tâche cochée y arrive tout de suite.
+- Champs facultatifs : achat `ref` (référence, couleur) ; achat reçu ou artisan `gar` (garanti jusqu'au, AAAA-MM-JJ) ; artisan `artNom`, `artTel`. Garantie en ambre à 60 jours de la fin.
+- Seule donnée propre : la note d'une pièce, dans `reglages/maison` (`{notes:{<pièce en minuscules>:texte}}`).
+- Les photos sont aussi possibles sur un achat (facture, étiquette).
 
 ## Photos et notifications
 - Photos : stockage privé Supabase `photos/<foyer>/<tâche>/<horodatage>.jpg` ; la tâche garde `photos:[{p,d}]`. Réduites à 1600 px avant l'envoi.
