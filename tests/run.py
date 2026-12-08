@@ -515,6 +515,22 @@ with sync_playwright() as p:
     pg.check('#sMa');pg.click('#sFrm .pri');pg.wait_for_timeout(300)
     d=pg.evaluate("(W.flat().filter(w=>w&&w.collection==='reglages'&&w.id==='maison').pop()||{}).data")
     check('Réglages : cocher enregistre le chantier comme « ma maison »',d=={'chantier':'p1'},d)
+    # --- Correctifs de la revue du 8 déc.
+    PX="window.FAKE_EXTRA=[{collection:'tasks',id:'px',data:{projet:'p1',piece:'Cuisine',pieceOrdre:1,titre:'Démolir l’existant',aide:'demol',cat:'Démolition',min:2,max:2,qui:'',ordre:9,fait:false,photos:[{p:'f/px/1.jpg',d:'2026-12-01'}]}}]"
+    pg=new(b);pg.add_init_script(PX);go(pg,'#taches');pg.evaluate("openDlg('px')");pg.wait_for_timeout(200)
+    pg.fill('#fTitre','Démolir tout');pg.click('#bSave');pg.wait_for_timeout(300)
+    d=pg.evaluate("(W.flat().filter(w=>w&&w.id==='px').pop()||{}).data||{}")
+    check('fiche : modifier une tâche garde ses photos et ses conseils',d.get('titre')=='Démolir tout' and len(d.get('photos') or [])==1 and d.get('aide')=='demol',d)
+    pg=new(b);go(pg,'#taches');pg.click('[data-piece="Cuisine"]');pg.wait_for_timeout(200);pg.evaluate("window.FAKE_FAIL=true")
+    pg.click('[data-ck="a"]');pg.wait_for_timeout(300)
+    check('enregistrement raté : la tâche n’apparaît pas cochée',pg.get_attribute('[data-ck="a"]','aria-pressed')=='false' and 'pas pu être enregistré' in pg.inner_text('#toast'),pg.inner_text('#toast'))
+    pg.evaluate("openDlg('d')");pg.wait_for_timeout(200);pg.fill('#fTitre','Titre pas enregistré');pg.click('#bSave');pg.wait_for_timeout(300)
+    check('enregistrement raté : la fiche modifiée revient comme avant','Titre pas enregistré' not in pg.inner_text('body'))
+    LX="window.FAKE_EXTRA=[{collection:'tasks',id:'gx',data:{projet:'p2',piece:'Garage',pieceOrdre:1,titre:'Étagères murales',cat:'Achat',min:0,max:0,qui:'',ordre:2,sa:'commande',liv:'2026-12-05',pe:90}}];"
+    pg=new(b);pg.add_init_script(LX+INIT_PUSH);go(pg,'#bord');pg.wait_for_timeout(300);pg.click('#wNext .nnote [data-non]');pg.wait_for_timeout(700)
+    rows=pg.evaluate("(()=>{const u=(window.RAP||[]).filter(x=>x[0]==='rappels'&&Array.isArray(x[1]));return u.length?u[u.length-1][1]:[]})()")
+    r0=[r for r in rows if r['personne']=='' and r['jour']=='2026-12-05']
+    check('notifications : la livraison d’un autre chantier est annoncée',bool(r0) and 'Étagères murales' in r0[0]['corps'],r0[:1])
     # --- SoonAi : photo et bilan de la semaine
     import zlib,struct
     def png(w=40,h=30):

@@ -7,7 +7,8 @@
 //     un essai sur les appareils de cette personne, et rien aux autres.
 //
 // Secrets à définir dans Supabase (Edge Functions > Secrets) :
-//   VAPID_PUBLIC, VAPID_PRIVATE, VAPID_SUBJECT (ex. mailto:confirmationappsoon@gmail.com), CRON_SECRET
+//   Tous facultatifs : VAPID_PUBLIC et VAPID_PRIVATE (sinon lues dans le coffre de la base, voir notifications_cles.sql),
+//   VAPID_SUBJECT (ex. mailto:confirmationappsoon@gmail.com). CRON_SECRET est facultatif : sans lui, le secret vient du coffre de la base (voir rappels_planification.sql).
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -53,19 +54,32 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ erreur: "POST seulement" }, 405);
 
-  const pub = Deno.env.get("VAPID_PUBLIC"), priv = Deno.env.get("VAPID_PRIVATE");
-  if (!pub || !priv) return json({ erreur: "Clés VAPID manquantes dans les secrets." }, 500);
-  webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "mailto:confirmationappsoon@gmail.com", pub, priv);
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
+  // Clés VAPID : secrets de la fonction s'ils existent, sinon celles du coffre de la base (fonction cles_vapid()).
+  let pub = Deno.env.get("VAPID_PUBLIC"), priv = Deno.env.get("VAPID_PRIVATE");
+  if (!pub || !priv) {
+    const { data } = await db.rpc("cles_vapid");
+    pub = data?.public ?? undefined; priv = data?.private ?? undefined;
+  }
+  if (!pub || !priv) return json({ erreur: "Clés VAPID manquantes." }, 500);
+  webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "mailto:confirmationappsoon@gmail.com", pub, priv);
   const { jour, heure } = bruxelles();
   let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch { /* corps vide */ }
 
   // --- 2. Essai demandé par une personne connectée ---
+  // La tâche planifiée envoie « x-cron-secret » : soit le secret CRON_SECRET de la fonction, soit celui gardé dans le
+  // coffre de la base (vault, « homesoon_cron »), lu par la fonction secret_cron(), réservée à service_role.
+  const recu = req.headers.get("x-cron-secret") || "";
   const cron = Deno.env.get("CRON_SECRET");
-  if (!cron || req.headers.get("x-cron-secret") !== cron) {
+  let estCron = !!cron && recu === cron;
+  if (!estCron && recu) {
+    const { data } = await db.rpc("secret_cron");
+    estCron = typeof data === "string" && data.length >= 32 && recu === data;
+  }
+  if (!estCron) {
     const jeton = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     const { data: u } = await db.auth.getUser(jeton);
     if (!u?.user) return json({ erreur: "Connexion requise." }, 401);
