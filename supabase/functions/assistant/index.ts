@@ -29,7 +29,9 @@ Règles :
 - Écris TOUJOURS une réponse en texte, même courte, avant ou avec tes propositions.
 - Tu n'as que les outils que l'utilisateur t'autorise (il les choisit dans Réglages › Ce que SoonAi peut te proposer). Si un changement utile n'est pas dans tes outils, dis-le simplement et explique où le faire soi-même dans HomeSoon, ou qu'il peut t'y autoriser dans ces réglages.
 - Argent : HomeSoon décale tout seul les commandes et les artisans selon l'argent disponible et les rentrées par mois (Réglages › Le chantier › L'argent), et la date de fin en tient compte. Conseille quels achats peuvent attendre (ceux dont les tâches sont loin dans le planning).
-- Si la question n'a rien à voir avec le chantier, réponds brièvement sans proposer de changement.`;
+- Si la question n'a rien à voir avec le chantier, réponds brièvement sans proposer de changement.
+- Photo : l'utilisateur peut joindre une photo de son chantier. Dis d'abord ce que tu vois, simplement, puis ce que ça peut être et ce qu'il faut faire. Reste prudent : une photo ne suffit pas pour un diagnostic sûr. Si c'est peut-être sérieux (fissure qui traverse ou s'élargit, mur porteur, humidité qui revient, moisissure étendue, fils dénudés, odeur de gaz, tableau électrique), dis-le clairement et conseille un professionnel ; propose alors une tâche « Faire venir un artisan » confiée à « Un artisan ». Sinon propose les tâches et fournitures utiles, dans la pièce dont il parle ou la pièce ouverte. Si la photo n'a rien à voir avec des travaux, dis-le gentiment.
+- Bilan de la semaine : appuie-toi sur fait_le (tâches faites ces 7 derniers jours), sur les tâches pas faites dont la fin prévue est passée ou proche, et sur fin_estimee. Félicite d'abord pour ce qui est fait (même peu), explique ce qui a glissé sans culpabiliser, puis donne les 3 priorités de la semaine qui vient. Propose des changements seulement s'ils aident vraiment.`;
 
 const S = (props: Record<string, unknown>, req: string[]) => ({ type: "object", properties: { ...props, pourquoi: { type: "string", description: "Une ligne pour l'utilisateur" } }, required: [...req, "pourquoi"] });
 const str = { type: "string" }, n = { type: "number" }, date = { type: "string", description: "AAAA-MM-JJ" };
@@ -55,6 +57,9 @@ async function connecte(req: Request): Promise<boolean> {
   return !!(u && u.id);
 }
 
+const IMG_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const IMG_MAX = 5_000_000; // caractères base64, soit environ 3,7 Mo d'image
+
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
@@ -62,11 +67,19 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST uniquement" }, 405);
   if (!(await connecte(req))) return json({ error: "Connexion requise" }, 401);
   if (!KEY) return json({ error: "Clé API absente" }, 500);
-  let body: { message?: string; historique?: { role: string; content: string }[]; contexte?: unknown };
+  let body: { message?: string; historique?: { role: string; content: string }[]; contexte?: unknown; image?: { media_type?: string; data?: string } };
   try { body = await req.json(); } catch { return json({ error: "Requête illisible" }, 400); }
   const message = String(body.message ?? "").slice(0, 2000).trim();
   const ctx = JSON.stringify(body.contexte ?? {});
   if (!message) return json({ error: "Message vide" }, 400);
+  // Photo facultative (réduite par l'app) : jamais enregistrée, seulement transmise à Claude avec ce message.
+  let image: { type: "image"; source: { type: "base64"; media_type: string; data: string } } | null = null;
+  if (body.image) {
+    const mt = String(body.image.media_type ?? ""), data = String(body.image.data ?? "");
+    if (!IMG_TYPES.includes(mt) || !/^[A-Za-z0-9+/]+=*$/.test(data)) return json({ error: "Photo illisible" }, 400);
+    if (data.length > IMG_MAX) return json({ error: "Photo trop lourde" }, 413);
+    image = { type: "image", source: { type: "base64", media_type: mt, data } };
+  }
   if (ctx.length > 150_000) return json({ error: "Chantier trop grand" }, 413);
   const hist = (Array.isArray(body.historique) ? body.historique : []).slice(-8)
     .filter((m) => (m.role === "user" || m.role === "assistant") && m.content)
@@ -74,7 +87,8 @@ Deno.serve(async (req) => {
   while (hist.length && hist[0].role !== "user") hist.shift();
   const permis = Array.isArray((body as { outils?: unknown }).outils) ? new Set(((body as { outils: unknown[] }).outils).map(String)) : null;
   const tools = permis ? TOOLS.filter((t) => permis.has(t.name)) : TOOLS;
-  const messages = [...hist, { role: "user", content: `Mon chantier :\n${ctx}\n\nMa demande : ${message}` }];
+  const demande = `Mon chantier :\n${ctx}\n\nMa demande : ${message}`;
+  const messages = [...hist, { role: "user", content: image ? [image, { type: "text", text: demande }] : demande }];
 
   const call = (msgs: unknown[], extra: Record<string, unknown> = {}) => fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",

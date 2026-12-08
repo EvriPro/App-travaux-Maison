@@ -231,7 +231,7 @@ with sync_playwright() as p:
     pg.click('#tabB');pg.wait_for_timeout(300);check('argent : vide = comme avant',pg.inner_text('#wFin .fin')==fin0 and 'argent' not in pg.inner_text('#wFin'))
     # --- assistant : propose, l'utilisateur applique
     go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)
-    check('assistant : fenêtre ouverte avec exemples',pg.is_visible('#aiDlg') and pg.locator('#aiEx button').count()==4)
+    check('assistant : fenêtre ouverte avec exemples',pg.is_visible('#aiDlg') and pg.locator('#aiEx button').count()==6)
     check('assistant : fenêtre en bas à droite, la page reste utilisable',not pg.is_visible('#aiBtn') and pg.evaluate("(r=>r.right>innerWidth-40&&r.bottom>innerHeight-40)(document.getElementById('aiDlg').getBoundingClientRect())") and pg.locator('dialog[open]').count()==0)
     pg.fill('#aiIn','test');pg.press('#aiIn','Enter');pg.wait_for_timeout(300)
     check('assistant pas déployé : message clair, aucune écriture','pas encore branché' in pg.inner_text('#aiLog'),pg.inner_text('#aiLog'))
@@ -453,6 +453,29 @@ with sync_playwright() as p:
     n=nw(pg);pg.locator('#wNext .avant [data-acmd]').first.click();pg.wait_for_timeout(300)
     check('« C’est commandé » enregistre l’achat comme commandé',nw(pg)==n+1 and pg.evaluate('W[W.length-1].data.sa')=='commande')
     check('vocabulaire : plus de « débloque »','débloque' not in pg.inner_text('body'))
+    # --- SoonAi : photo et bilan de la semaine
+    import zlib,struct
+    def png(w=40,h=30):
+        raw=b''.join(b'\x00'+bytes([180,140,90])*w for _ in range(h))
+        ch=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+        return b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw))+ch(b'IEND',b'')
+    pg=new(b);go(pg,'#bord');pg.evaluate("window.FAKE_ASSIST=b=>({texte:'Je vois une fissure fine.',propositions:[]})");pg.click('#aiBtn');pg.wait_for_timeout(150)
+    check('SoonAi : bouton photo et exemples « bilan » et « photo »',pg.locator('#aiFrm .aiph').count()==1 and 'bilan de la semaine' in pg.inner_text('#aiEx') and 'en photo' in pg.inner_text('#aiEx'))
+    pg.set_input_files('#aiPh',files=[{'name':'fissure.png','mimeType':'image/png','buffer':png()}]);pg.wait_for_timeout(500)
+    check('SoonAi : la photo choisie s’affiche avant l’envoi',pg.is_visible('#aiImg img') and 'Retirer' in pg.inner_text('#aiImg'))
+    pg.click('[data-aiimgx]');pg.wait_for_timeout(100)
+    check('SoonAi : « Retirer » enlève la photo',not pg.is_visible('#aiImg'))
+    pg.set_input_files('#aiPh',files=[{'name':'fissure.png','mimeType':'image/png','buffer':png()}]);pg.wait_for_timeout(500)
+    n=nw(pg);pg.click('#aiFrm .pri');pg.wait_for_timeout(400)
+    bd=pg.evaluate("(b=>({m:b.message,t:b.image&&b.image.media_type,l:b.image?b.image.data.length:0}))(AI[AI.length-1])")
+    check('SoonAi : photo envoyée seule, avec une question par défaut',bd['t']=='image/jpeg' and bd['l']>100 and 'cette photo' in bd['m'],bd)
+    check('SoonAi : la photo apparaît dans la conversation, rien n’est écrit',pg.locator('#aiLog .aim.u img').count()==1 and not pg.is_visible('#aiImg') and nw(pg)==n)
+    pg.fill('#aiIn','Et ensuite ?');pg.press('#aiIn','Enter');pg.wait_for_timeout(400)
+    bd=pg.evaluate("AI[AI.length-1]")
+    check('SoonAi : la photo n’est envoyée qu’une fois, l’historique la mentionne','image' not in bd and any('(photo envoyée)' in h['content'] for h in bd['historique']))
+    pg=new(b);go(pg,'#bord');pg.evaluate("window.FAKE_ASSIST=b=>({texte:'Bravo !',propositions:[]})");pg.click('#aiBtn');pg.wait_for_timeout(150);pg.click('[data-aibilan]');pg.wait_for_timeout(400)
+    bd=pg.evaluate("AI[AI.length-1]");fl=[t for t in bd['contexte']['taches'] if t['fait']]
+    check('SoonAi : « bilan de la semaine » envoie la demande et les dates des tâches faites','bilan de la semaine' in bd['message'] and fl and all('fait_le' in t for t in fl),[t.get('fait_le') for t in fl][:3])
     # --- ergonomie sur téléphone
     pg=new(b,390,844);go(pg,'#bord')
     r=pg.evaluate("[...document.querySelectorAll('#wNext .nxb button')].map(x=>{const r=x.getBoundingClientRect();return[r.top,r.width]})")
