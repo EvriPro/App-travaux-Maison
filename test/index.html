@@ -2496,9 +2496,13 @@ $('toastC').addEventListener('click',()=>$('toast').classList.remove('on'));
 $('toastB').addEventListener('click',()=>{$('toast').classList.remove('on');const f=undo;undo=null;if(f)f()});
 $('bCancel').addEventListener('click',()=>$('dlg').close());
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-/* Téléphone : SoonAi et « + » s'écartent quand on fait défiler vers le bas, et reviennent dès qu'on remonte ou en bas de page */
-{let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY,bas=innerHeight+y>=document.documentElement.scrollHeight-8;
-  if(Math.abs(y-y0)<6&&!bas)return;document.body.classList.toggle('fabhide',y>y0&&y>80&&!bas);y0=y},{passive:true})}
+/* Téléphone : SoonAi et « + » s'écartent pendant qu'on fait défiler vers le bas, et reviennent dès qu'on s'arrête,
+   qu'on remonte, qu'on arrive en bas de page ou qu'on change de page : ils ne restent jamais cachés */
+{let y0=scrollY,tm=0;const montre=()=>{clearTimeout(tm);document.body.classList.remove('fabhide')};
+  addEventListener('scroll',()=>{const y=scrollY,bas=innerHeight+y>=document.documentElement.scrollHeight-8;
+    if(Math.abs(y-y0)<6&&!bas)return;const cache=y>y0&&y>80&&!bas;y0=y;
+    if(!cache)return montre();document.body.classList.add('fabhide');clearTimeout(tm);tm=setTimeout(montre,700)},{passive:true});
+  addEventListener('hashchange',()=>{y0=scrollY;montre()})}
 $('plafond').addEventListener('change',async e=>{
   const p=curProj();if(!p)return;
   const v=num(e.target.value);if(v===num(p.plafond))return;p.plafond=v;render();
