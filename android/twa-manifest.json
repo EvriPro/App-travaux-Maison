@@ -1,0 +1,43 @@
+{
+  "packageId": "io.github.evripro.homesoon",
+  "host": "evripro.github.io",
+  "name": "HomeSoon",
+  "launcherName": "HomeSoon",
+  "display": "standalone",
+  "themeColor": "#2b2b2b",
+  "themeColorDark": "#2b2b2b",
+  "navigationColor": "#ffffff",
+  "navigationColorDark": "#121212",
+  "navigationDividerColor": "#e2e2e2",
+  "navigationDividerColorDark": "#333333",
+  "backgroundColor": "#ffffff",
+  "enableNotifications": true,
+  "startUrl": "/App-travaux-Maison/",
+  "iconUrl": "https://evripro.github.io/App-travaux-Maison/icons/icon-512.png",
+  "maskableIconUrl": "https://evripro.github.io/App-travaux-Maison/icons/icon-512.png",
+  "monochromeIconUrl": "https://evripro.github.io/App-travaux-Maison/icons/icon-mono.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersionCode": 1,
+  "appVersion": "1.0",
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://evripro.github.io/App-travaux-Maison/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://evripro.github.io/App-travaux-Maison/",
+  "minSdkVersion": 24,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}

@@ -616,7 +616,7 @@ with sync_playwright() as p:
     check('manifeste : icônes normale, adaptative et monochrome présentes',all(k in pu and os.path.exists(os.path.join(ROOT,pu[k]['src'])) for k in ['any','maskable','monochrome']),list(pu))
     check('manifeste : start_url et scope relatifs (marche à la racine d’un domaine)',mf['start_url']=='./' and mf['scope']=='./')
     check('notifications : petite icône monochrome (pas un carré blanc sur Android)','icon-mono.png' in open(os.path.join(ROOT,'sw.js'),encoding='utf-8').read())
-    check('GitHub Pages : .nojekyll présent (sinon /.well-known/ n’est pas publié)',os.path.exists(os.path.join(ROOT,'.nojekyll')))
+    check('GitHub Pages : .nojekyll présent (publie les dossiers en « . », utile avec un domaine propre)',os.path.exists(os.path.join(ROOT,'.nojekyll')))
     # --- ergonomie sur téléphone
     pg=new(b,390,844);go(pg,'#bord')
     r=pg.evaluate("[...document.querySelectorAll('#wNext .nxb button')].map(x=>{const r=x.getBoundingClientRect();return[r.top,r.width]})")
