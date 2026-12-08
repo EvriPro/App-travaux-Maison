@@ -531,6 +531,33 @@ with sync_playwright() as p:
     rows=pg.evaluate("(()=>{const u=(window.RAP||[]).filter(x=>x[0]==='rappels'&&Array.isArray(x[1]));return u.length?u[u.length-1][1]:[]})()")
     r0=[r for r in rows if r['personne']=='' and r['jour']=='2026-12-05']
     check('notifications : la livraison d’un autre chantier est annoncée',bool(r0) and 'Étagères murales' in r0[0]['corps'],r0[:1])
+    # --- Bugs trouvés par les tests exploratoires du 8 déc.
+    def nav(pg,h):pg.evaluate(f"location.hash='{h}'");pg.wait_for_timeout(350)
+    def renomme(pg,old,new):
+        nav(pg,'#reglages');pg.evaluate("document.getElementById('regAv').open=true");pg.wait_for_timeout(100)
+        [x for x in pg.locator('#rList [data-rn]').all() if x.input_value()==old][0].fill(new)
+        pg.click('#rFrm .pri');pg.wait_for_timeout(200);pg.click('#cOk');pg.wait_for_timeout(400)
+    pg=new(b);go(pg,'#taches');pg.evaluate("openDlg('d')");pg.wait_for_timeout(200);pg.click('[data-when="jour"]');pg.fill('#fDate','2027-01-14');pg.click('#bSave');pg.wait_for_timeout(300);nav(pg,'#bord')
+    check('dates : l’année est écrite quand ce n’est pas l’année en cours','2027' in pg.inner_text('#wFin') and '2026' not in pg.inner_text('#wNext'),pg.inner_text('#wFin')[:120])
+    pg.evaluate("openDlg('d')");pg.wait_for_timeout(200);pg.fill('#fDate','2099-12-31');pg.click('#bSave');pg.wait_for_timeout(300);nav(pg,'#bord')
+    check('dates : très loin, « dans N ans » plutôt que des centaines de mois','ans' in pg.inner_text('#wFin .cd') and 'mois' not in pg.inner_text('#wFin .cd'),pg.inner_text('#wFin .cd'))
+    pg=new(b);go(pg,'#achats');e=pg.locator('[data-env="Salon"]');e.fill('3000');e.press('Enter');pg.wait_for_timeout(200);pg.click('body');pg.wait_for_timeout(300)
+    renomme(pg,'Salon','Séjour');nav(pg,'#achats');rows=pg.locator('table.rooms tbody tr').all_inner_texts()
+    check('renommer une pièce : son enveloppe de budget suit',not any(r.startswith('Salon') for r in rows) and any(r.startswith('Séjour') and '3' in r for r in rows),rows)
+    pg=new(b);go(pg,'#maison/Cuisine');pg.fill('#mNote','Robinet sous évier');pg.click('#mNoteS');pg.wait_for_timeout(300)
+    renomme(pg,'Cuisine','Cuisine ouverte');nav(pg,'#maison/Cuisine%20ouverte')
+    check('renommer une pièce : sa note du carnet suit',pg.locator('#mNote').count()==1 and pg.input_value('#mNote')=='Robinet sous évier')
+    pg=new(b);go(pg,'#taches');pg.click('[data-piece="Cuisine"]');pg.wait_for_timeout(200);pg.evaluate("window.FAKE_FAIL=true;openDlg('a')");pg.wait_for_timeout(200);pg.click('#bDel');pg.wait_for_timeout(400)
+    check('suppression ratée : la tâche reste à l’écran','Poser les plinthes' in pg.inner_text('#list'))
+    PR="[{op:'marquer_fait',id:'ach1'},{op:'modifier_tache',id:'b',jour_fixe:'31/12/2026'},{op:'exception_heures',du:'2026-12-10',h:99}]"
+    pg=new(b);go(pg,'#bord');pg.evaluate("window.FAKE_ASSIST=b=>({texte:'Voilà',propositions:"+PR+"})");pg.click('#aiBtn');pg.fill('#aiIn','test');pg.press('#aiIn','Enter');pg.wait_for_timeout(500)
+    lab=pg.locator('#aiDlg .aip b').all_inner_texts()
+    check('SoonAi : « fait » sur un achat devient « reçu »',any('Acheter la porte' in l and 'reçu' in l for l in lab),lab)
+    check('SoonAi : une date mal écrite n’efface pas le jour fixé, plus de 16 h par jour écarté',len(lab)==1,lab)
+    pg.click('#aiApply');pg.wait_for_timeout(300);d=pg.evaluate("(W.flat().filter(w=>w&&w.id==='ach1').pop()||{}).data||{}")
+    check('SoonAi : l’achat est bien « Reçu »',d.get('sa')=='recu' and d.get('fait'),d)
+    pg=new(b);go(pg,'#maison/%E0%A4%A')
+    check('adresse « Ma maison » illisible : pas d’erreur',not pg.errs and pg.is_visible('#vMaison'),pg.errs[:1])
     # --- SoonAi : photo et bilan de la semaine
     import zlib,struct
     def png(w=40,h=30):
