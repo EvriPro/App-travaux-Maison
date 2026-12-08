@@ -2747,7 +2747,7 @@ $('phDel').addEventListener('click',async()=>{if(!phCur||!canWrite)return;const 
 /* ---------- Notifications du matin ----------
    Chaque appareil s'abonne (table abonnements) pour un Homie. HomeSoon prépare les messages des 14 prochains jours
    (table rappels) dès que quelqu'un du foyer l'ouvre ; la fonction « rappels » les envoie à 7 h 30. */
-const VAPID=ENV==='test'?'BNtDfdKAdh1JdY5qgfBTTHgyM9s85weei21n5hLY9mY7CPRvJBgb9WusAA2BAjDZfKFb1_gRm6Rpk6wKGzjN2BY':'BOKyBiWj_wWgVfFGJa211z9K8ydWCrAoTkh8uJGj0l97dkNz056vGFazydZKupc_7gzA6jCD6quC2OwEVYOwqWU',NOTIF_H='7 h 30';
+const VAPID=ENV==='test'?'BNtDfdKAdh1JdY5qgfBTTHgyM9s85weei21n5hLY9mY7CPRvJBgb9WusAA2BAjDZfKFb1_gRm6Rpk6wKGzjN2BY':'BPCuAW7N7J8YJd82UEV5IYSOF5Dy0DS3CcUV3VpzJhOk0DiiA1jmXCr3lmVPfBHPz7oEuijuNN_IT25c23czI-g',NOTIF_H='7 h 30';
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
