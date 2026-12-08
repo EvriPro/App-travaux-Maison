@@ -894,6 +894,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <label>Rentrées par mois <small>(facultatif)</small><span class="qn"><input id="sRent" type="number" min="0" step="50" inputmode="decimal" placeholder="ex. 1500"> €</span></label>
     
     </fieldset>
+    <label class="chk full"><input type="checkbox" id="sMa"> C’est ma maison : toutes ses pièces forment le carnet « Ma maison »</label>
     <label class="chk full"><input type="checkbox" id="sArch"> Chantier terminé (le ranger dans les archives)</label>
     <p class="hint" id="sHint"></p>
     <div class="acts"><button type="button" class="del" id="sDel">Supprimer le chantier</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le chantier</button></div>
@@ -2554,14 +2555,16 @@ const recu=t=>t.cat==='Achat'&&(t.sa==='recu'||!!t.fait);
 function garEtat(t){const td=today();if(!/^\d{4}-\d{2}-\d{2}$/.test(t.gar||''))return'';return t.gar<td?'fini':t.gar<=addD(td,GAR_J)?'bientot':'ok'}
 const garChip=t=>{const e=garEtat(t);return e?`<span class="gchip ${e==='bientot'?'amb':e==='fini'?'fini':''}">${e==='fini'?'garantie finie le ':'garanti jusqu’au '}${esc(dateAn(t.gar))}</span>`:''};
 function garanties(){return all.filter(t=>garEtat(t)).sort((a,b)=>a.gar.localeCompare(b.gar))}
-function maison(){const m=new Map();
-  for(const t of all){if(!t.piece)continue;const k=norm(t.piece).trim();if(!m.has(k))m.set(k,{n:t.piece,k,faits:[],mats:[],arts:[],photos:[],last:''});const r=m.get(k),a=t.cat==='Achat';
+/* Le chantier coché « C'est ma maison » (reglages/maison.chantier) donne toutes ses pièces au carnet, même vides, dans son ordre. */
+function maison(){const m=new Map(),mc=(maisonReg||{}).chantier,mp=mc&&projects.some(p=>p.id===mc)?mc:'';
+  for(const t of all){if(!t.piece)continue;const k=norm(t.piece).trim();if(!m.has(k))m.set(k,{n:t.piece,k,faits:[],mats:[],arts:[],photos:[],last:'',ma:false,po:1e9});const r=m.get(k),a=t.cat==='Achat';
+    if(mp&&t.projet===mp){r.ma=true;r.po=Math.min(r.po,num(t.pieceOrdre)||1e8)}
     if(a){if(recu(t))r.mats.push(t)}else{if(t.fait)r.faits.push(t);if(t.art&&(t.fait||t.artNom||t.artTel))r.arts.push(t)}
     for(const p of t.photos||[])r.photos.push({t,p});
     const d=(a?recu(t):t.fait)?t.faitLe||'':'';if(d>r.last)r.last=d}
   const by=(x,y)=>(y.faitLe||'').localeCompare(x.faitLe||'');
-  return[...m.values()].filter(r=>r.faits.length||r.mats.length||r.photos.length).map(r=>{r.faits.sort(by);r.mats.sort(by);r.arts.sort(by);r.photos.sort((a,b)=>String(a.p.d).localeCompare(String(b.p.d)));return r})
-    .sort((x,y)=>y.last.localeCompare(x.last)||x.n.localeCompare(y.n))}
+  return[...m.values()].filter(r=>r.ma||r.faits.length||r.mats.length||r.photos.length).map(r=>{r.faits.sort(by);r.mats.sort(by);r.arts.sort(by);r.photos.sort((a,b)=>String(a.p.d).localeCompare(String(b.p.d)));return r})
+    .sort((x,y)=>(y.ma-x.ma)||(x.ma&&y.ma?x.po-y.po:0)||y.last.localeCompare(x.last)||x.n.localeCompare(y.n))}
 function maisonCarte(){const R=maison(),G=garanties(),bt=G.filter(t=>garEtat(t)==='bientot').length,enc=G.filter(t=>garEtat(t)!=='fini').length,el=$('hMaison');
   el.hidden=!R.length;if(!R.length){el.innerHTML='';return}
   el.innerHTML=`<a class="mhome" href="#maison"><div><h3>${ic('piece')}Ma maison</h3><p>Tout ce que tes chantiers ont laissé, pièce par pièce.</p></div>
@@ -2579,7 +2582,7 @@ function renderMaison(){const el=$('vMaison'),h=location.hash,pk=h.startsWith('#
       :`<p class="empty">Aucune garantie notée. Dans la fiche d’un achat reçu, remplis « Garanti jusqu’au » : HomeSoon te prévient deux mois avant la fin.</p>`;
   else b+=`<div class="pgrid2">${R.map(r=>{const ph=r.photos[r.photos.length-1],gb=r.mats.concat(r.arts).filter(t=>garEtat(t)==='bientot').length,an=r.last?r.last.slice(0,4):'';
       return`<button type="button" class="mcard" data-mpiece="${esc(r.n)}"><span class="mth">${ph?`<img data-ph="${esc(ph.p.p)}" alt="">`:ic('piece')}</span><span><b>${esc(r.n)}</b>
-        <small>${[an?'Travaux en '+an:'',r.faits.length?r.faits.length+' travau'+(r.faits.length>1?'x':'')+' fait'+(r.faits.length>1?'s':''):'',r.mats.length?r.mats.length+' matériau'+(r.mats.length>1?'x':''):'',r.arts.length?r.arts.length+' artisan'+(r.arts.length>1?'s':''):''].filter(Boolean).join(' · ')}</small>
+        <small>${[an?'Travaux en '+an:'',r.faits.length?r.faits.length+' travau'+(r.faits.length>1?'x':'')+' fait'+(r.faits.length>1?'s':''):'',r.mats.length?r.mats.length+' matériau'+(r.mats.length>1?'x':''):'',r.arts.length?r.arts.length+' artisan'+(r.arts.length>1?'s':''):''].filter(Boolean).join(' · ')||'Rien de fini pour l’instant'}</small>
         ${gb?`<small class="amb">${gb} garantie${gb>1?'s':''} finit bientôt</small>`:''}</span></button>`}).join('')}</div>`+(bt?'':'');
   el.innerHTML=b;phHydrate(el)}
 function fichePiece(r){const note=((maisonReg||{}).notes||{})[r.k]||'',P=r.photos;
@@ -2591,6 +2594,7 @@ function fichePiece(r){const note=((maisonReg||{}).notes||{})[r.k]||'',P=r.photo
   b+=sec('Travaux faits',r.faits.map(t=>mRow(t,esc(t.titre),[moisAn(t.faitLe),quiDe(t),chantierDe(t)].filter(Boolean).join(' · '))));
   b+=sec('Matériaux',r.mats.map(t=>mRow(t,esc(t.titre)+garChip(t),[t.mag?esc(t.mag):'',num(t.pp)||num(t.pe)?eur(num(t.pp)||num(t.pe)):'',t.ref?'réf. '+esc(t.ref):'',moisAn(t.faitLe)].filter(Boolean).join(' · '))));
   b+=sec('Artisans',r.arts.map(t=>mRow(t,(t.artNom?esc(t.artNom):'Artisan')+(t.artTel?` · <a href="tel:${esc(t.artTel.replace(/[^\d+]/g,''))}" data-tel>${esc(t.artTel)}</a>`:'')+garChip(t),[esc(t.titre),moisAn(t.faitLe),num(t.pe)?'devis '+eur(num(t.pe)):''].filter(Boolean).join(' · '))));
+  if(!r.faits.length&&!r.mats.length&&!r.arts.length&&!P.length)b+=`<p class="empty">Rien de fini dans cette pièce pour l’instant. Dès qu’une tâche est cochée ou qu’un achat est reçu, il arrive ici.</p>`;
   b+=`<div class="msec">Note</div><div class="mnote">${canWrite?`<textarea id="mNote" data-mk="${esc(r.k)}" placeholder="ex. Robinet d’arrêt derrière la trappe, sous le lavabo">${esc(note)}</textarea><div class="acts"><button type="button" class="pri" id="mNoteS">Enregistrer la note</button></div>`:`<p>${esc(note)||'—'}</p>`}</div>`;
   return b}
 function mOpen(id){const t=all.find(x=>x.id===id);if(!t)return;if(t.projet&&t.projet!==cur){cur=t.projet;pickCur()}openDlg(id)}
@@ -2853,7 +2857,7 @@ $('eFrm').addEventListener('submit',async e=>{e.preventDefault();
     await save('reglages','etapes_'+pid,prev?{etapes:prev}:null,!prev)});
   else{if(prev)etapesBy[pid]=prev;else delete etapesBy[pid];etpC.clear();render()}});
 function fillProj(){const p=curProj()||{},n=tasks.length,last=projects.length<=1;sDirty=false;
-  $('sNom').value=p.nom||'';$('sPlaf').value=num(p.plafond)||'';$('sMarge').value=margeOf(p);$('sArg').value=num(p.argent)||'';$('sRent').value=num(p.rentree)||'';$('sArch').checked=!!p.archive;$('sDel').disabled=!!n||last;
+  $('sNom').value=p.nom||'';$('sPlaf').value=num(p.plafond)||'';$('sMarge').value=margeOf(p);$('sArg').value=num(p.argent)||'';$('sRent').value=num(p.rentree)||'';$('sArch').checked=!!p.archive;$('sMa').checked=!!p.id&&(maisonReg||{}).chantier===p.id;$('sDel').disabled=!!n||last;
   $('sHint').textContent=n?`Pour supprimer ce chantier, il faut d’abord supprimer ses ${n} tâche${n>1?'s':''}. Sinon, coche « Chantier terminé » pour le ranger.`:last?'C’est le seul chantier : il ne peut pas être supprimé.':''}
 $('sFrm').addEventListener('input',()=>{sDirty=true});
 $('aiSw').addEventListener('change',async e=>{const c=e.target.closest('[data-aisw]');if(!c)return;const prev={...aiCfg};aiCfg={...aiCfg,[c.dataset.aisw]:c.checked};
@@ -2861,7 +2865,10 @@ $('aiSw').addEventListener('change',async e=>{const c=e.target.closest('[data-ai
   if(!error)toast(`SoonAi ${c.checked?'peut maintenant proposer':'ne propose plus'} : ${AI_FAM.find(f=>f[0]===c.dataset.aisw)[1].toLowerCase()}`);else{aiCfg=prev;drawAiSw();toast('Ce réglage n’a pas pu être enregistré. Réessaie.')}});
 $('sCancel').addEventListener('click',()=>fillProj());
 $('sFrm').addEventListener('submit',async e=>{e.preventDefault();const p=curProj(),nom=$('sNom').value.trim();if(!p||!nom)return;
-  Object.assign(p,{nom,plafond:num($('sPlaf').value),marge:$('sMarge').value===''?10:Math.min(100,num($('sMarge').value)),archive:$('sArch').checked,argent:num($('sArg').value),rentree:num($('sRent').value)});sDirty=false;render();
+  Object.assign(p,{nom,plafond:num($('sPlaf').value),marge:$('sMarge').value===''?10:Math.min(100,num($('sMarge').value)),archive:$('sArch').checked,argent:num($('sArg').value),rentree:num($('sRent').value)});sDirty=false;
+  const ma=$('sMa').checked,was=(maisonReg||{}).chantier===p.id,prevM=maisonReg;
+  if(ma!==was){const d={...(maisonReg||{})};if(ma)d.chantier=p.id;else delete d.chantier;maisonReg=d;if(!await save('reglages','maison',d))maisonReg=prevM}
+  render();
   if(await save('projets',p.id,clean(p)))toast('Chantier enregistré')});
 $('sDel').addEventListener('click',async()=>{const p=curProj();if(!p||projects.length<=1||all.some(t=>t.projet===p.id))return;
   if(!await confirmer('Supprimer ce chantier ?',`« ${p.nom} » sera supprimé. Il ne contient aucune tâche.`,'Oui, supprimer'))return;

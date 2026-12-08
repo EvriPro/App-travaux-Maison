@@ -113,7 +113,7 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - Page `#maison` (fiche d'une pièce : `#maison/<pièce>`), ouverte depuis la carte « Ma maison » de l'accueil. Fil d'Ariane : Mes chantiers / Ma maison, sans onglets de chantier.
 - Calculée, jamais stockée : tâches cochées, achats reçus, artisans, photos de **tous** les chantiers (en cours et terminés), regroupés par nom de pièce. Une tâche cochée y arrive tout de suite.
 - Champs facultatifs : achat `ref` (référence, couleur) ; achat reçu ou artisan `gar` (garanti jusqu'au, AAAA-MM-JJ) ; artisan `artNom`, `artTel`. Garantie en ambre à 60 jours de la fin.
-- Seule donnée propre : la note d'une pièce, dans `reglages/maison` (`{notes:{<pièce en minuscules>:texte}}`).
+- Données propres, dans `reglages/maison` : la note d'une pièce (`notes:{<pièce en minuscules>:texte}`) et `chantier` (id du chantier coché « C'est ma maison » dans Réglages › Le chantier). Les pièces de ce chantier sont toutes dans le carnet, même vides, dans son ordre, avant les autres.
 - Les photos sont aussi possibles sur un achat (facture, étiquette).
 
 ## Photos et notifications

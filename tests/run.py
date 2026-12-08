@@ -496,6 +496,25 @@ with sync_playwright() as p:
     check('fiche achat : référence et garantie enregistrées',d.get('ref')=='Levis Lin 7020' and d.get('gar')=='2028-12-05',{k:d.get(k) for k in('ref','gar')})
     pg=new(b);pg.goto(UV+'#maison');pg.reload();pg.wait_for_timeout(450)
     check('Ma maison : vide, une phrase et pas de tableau',pg.locator('#hMaison .mhome').count()==0)
+    MC="window.FAKE_EXTRA=[{collection:'reglages',id:'maison',data:{chantier:'p1'}}]"
+    pg=new(b);pg.add_init_script(MC);go(pg,'#maison')
+    nm=[x.split('\n')[0] for x in pg.locator('#vMaison .mcard b').all_inner_texts()]
+    check('« C’est ma maison » : toutes les pièces du chantier, même vides, dans son ordre',nm==['Cuisine','Salon','Entrée'],nm)
+    check('« C’est ma maison » : une pièce vide le dit','Rien de fini' in pg.inner_text('#vMaison [data-mpiece="Entrée"]'))
+    pg.click('#vMaison [data-mpiece="Entrée"]');pg.wait_for_timeout(300)
+    check('« C’est ma maison » : la fiche d’une pièce vide s’ouvre, avec la note',pg.is_visible('#mNote') and 'Rien de fini dans cette pièce' in pg.inner_text('#vMaison'))
+    go(pg,'#reglages')
+    check('Réglages : la case « C’est ma maison » est cochée pour ce chantier',pg.is_checked('#sMa'))
+    n=nw(pg);pg.uncheck('#sMa');pg.click('#sFrm .pri');pg.wait_for_timeout(300)
+    d=pg.evaluate("(W.flat().filter(w=>w&&w.collection==='reglages'&&w.id==='maison').pop()||{}).data")
+    check('Réglages : décocher retire le chantier du carnet, sans toucher aux notes',d is not None and 'chantier' not in d,d)
+    pg.evaluate("location.hash='#maison'");pg.wait_for_timeout(300)
+    check('Ma maison : sans chantier « maison », seules les pièces remplies restent',pg.locator('#vMaison .mcard').count()==2)
+    pg=new(b);go(pg,'#reglages')
+    check('Réglages : la case est décochée par défaut, rien n’est écrit',not pg.is_checked('#sMa'))
+    pg.check('#sMa');pg.click('#sFrm .pri');pg.wait_for_timeout(300)
+    d=pg.evaluate("(W.flat().filter(w=>w&&w.collection==='reglages'&&w.id==='maison').pop()||{}).data")
+    check('Réglages : cocher enregistre le chantier comme « ma maison »',d=={'chantier':'p1'},d)
     # --- SoonAi : photo et bilan de la semaine
     import zlib,struct
     def png(w=40,h=30):
