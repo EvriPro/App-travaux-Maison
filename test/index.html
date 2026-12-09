@@ -2487,7 +2487,7 @@ function weekHTML(pl,f,W){
       <h3><button type="button" class="nxt" data-ed="${esc(n0.t.id)}" title="Ouvrir la tâche">${esc(n0.t.titre)}</button></h3>
       <div class="nxb">${canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}" title="La tâche passe au jour suivant, le planning se recale">Pas maintenant</button><button type="button" data-bloque="${esc(n0.t.id)}">C’est bloqué</button>`:''}</div>${(a=>a?`<details class="nxa"><summary>Comment s’y prendre ?</summary><div class="aide">${aideHTML(a)}</div></details>`:'')(aideOf(n0.t))}</div>
     ${nexts.length>1?`<div class="nxs"><span class="nxh">Et après</span><ul>${nexts.slice(1).map(n=>`<li><button type="button" data-ed="${esc(n.t.id)}"><span class="nxt">${esc(n.t.titre)}</span><span class="nxm">${n.t.piece?esc(n.t.piece)+' · ':''}${dl(n.d)}</span></button></li>`).join('')}</ul></div>`:''}`
-    :`<p class="empty" style="padding:12px 0">${W.some(t=>!t.fait)?'Rien de prévu prochainement. Vérifie les heures de tes Homies (Mes chantiers).':'Tout est fait. Bravo !'}</p>`);
+    :`<p class="empty" style="padding:12px 0">${f.att&&!f.e?'Rien n’est prêt pour l’instant : chaque tâche attend un achat. Dès qu’un achat est commandé, ses tâches entrent dans le planning.':W.some(t=>!t.fait)?'Rien de prévu prochainement. Vérifie les heures de tes Homies (Mes chantiers).':'Tout est fait. Bravo !'}</p>`);
   /* 2. La date de fin, qui se recale toute seule */
   const ry=pl.ry,fp=finOf(plan(cur,{prevu:true}),W.filter(t=>!t.fait)),late=ry.ok&&ry.r<.95&&fp.e&&f.e&&f.e>fp.e,fast=ry.ok&&ry.r>1.05;
   const ok=LS.get('hs_ryok_'+cur)===f.e;
