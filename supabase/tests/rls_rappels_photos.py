@@ -12,7 +12,7 @@ su(f"delete from storage.objects; delete from public.rappels; delete from public
 fa=q("select foyer_id from membres",A)[1];fb=q("select foyer_id from membres",B)[1]
 check('deux foyers distincts',fa and fb and fa!=fb)
 # abonnements
-check('A s’abonne pour son foyer',q(f"insert into abonnements(endpoint,foyer_id,personne,p256dh,auth) values ('https://push/a','{fa}','Evri','k','s')",A)[0])
+check('A s’abonne pour son foyer',q(f"insert into abonnements(endpoint,foyer_id,personne,p256dh,auth) values ('https://push/a','{fa}','Alex','k','s')",A)[0])
 check('l’abonnement de A est bien à A',su("select user_id from abonnements where endpoint='https://push/a'")[1]==A)
 check('B ne voit pas l’abonnement de A',q("select count(*) from abonnements",B)[1]=='0')
 check('B ne peut pas s’abonner au foyer de A',not q(f"insert into abonnements(endpoint,foyer_id,p256dh,auth) values ('https://push/b','{fa}','k','s')",B)[0])
@@ -21,9 +21,9 @@ q("delete from abonnements",B)
 check('B ne peut pas supprimer l’abonnement de A',su("select count(*) from abonnements")[1]=='1')
 check('un visiteur non connecté ne voit aucun abonnement',not q("select count(*) from abonnements",None,'anon')[0])
 # rappels
-check('A prépare le rappel de demain',q(f"insert into rappels(foyer_id,personne,jour,titre,corps) values ('{fa}','Evri',current_date+1,'2 h de chantier','Poser les plinthes')",A)[0])
-check('A ne peut pas créer un rappel déjà marqué envoyé',not q(f"insert into rappels(foyer_id,personne,jour,titre,envoye_le) values ('{fa}','Evri',current_date+2,'x',now())",A)[0])
-check('A met à jour le rappel (même jour, même personne)',q(f"insert into rappels(foyer_id,personne,jour,titre,corps) values ('{fa}','Evri',current_date+1,'3 h de chantier','Poncer') on conflict (foyer_id,personne,jour) do update set titre=excluded.titre,corps=excluded.corps",A)[0] and su("select titre from rappels")[1]=='3 h de chantier')
+check('A prépare le rappel de demain',q(f"insert into rappels(foyer_id,personne,jour,titre,corps) values ('{fa}','Alex',current_date+1,'2 h de chantier','Poser les plinthes')",A)[0])
+check('A ne peut pas créer un rappel déjà marqué envoyé',not q(f"insert into rappels(foyer_id,personne,jour,titre,envoye_le) values ('{fa}','Alex',current_date+2,'x',now())",A)[0])
+check('A met à jour le rappel (même jour, même personne)',q(f"insert into rappels(foyer_id,personne,jour,titre,corps) values ('{fa}','Alex',current_date+1,'3 h de chantier','Poncer') on conflict (foyer_id,personne,jour) do update set titre=excluded.titre,corps=excluded.corps",A)[0] and su("select titre from rappels")[1]=='3 h de chantier')
 check('B ne voit pas les rappels de A',q("select count(*) from rappels",B)[1]=='0')
 check('B ne peut pas écrire un rappel dans le foyer de A',not q(f"insert into rappels(foyer_id,jour,titre) values ('{fa}',current_date,'pirate')",B)[0])
 q("update rappels set titre='pirate'",B);q("delete from rappels",B)

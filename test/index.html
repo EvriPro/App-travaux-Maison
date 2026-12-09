@@ -861,7 +861,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 
 <section class="wrap" id="vAchats" hidden>
   <div class="guide" id="bVide"><p><b>Le budget se remplit tout seul.</b> Chaque fourniture notée dans une tâche et chaque travail confié à un artisan arrive ici, avec son prix, et HomeSoon te dit quoi commander et quand.</p>
-    <p>Le plus simple pour commencer : ajoute une pièce à partir d’une liste toute prête. Les quantités et des prix indicatifs sont déjà remplis, tu les corrigeras avec tes vrais prix.</p>
+    <p>Le plus simple pour commencer : ajoute une pièce à partir d’une liste toute prête. Les quantités et des prix indicatifs (milieu de gamme, 2026) sont déjà remplis, tu les corrigeras avec tes vrais prix.</p>
     <button type="button" class="add" data-newroom2>+ Ajouter une pièce</button></div>
   <div class="bud">
     <div class="kpi"><small>Plafond de budget (€)</small><input id="plafond" type="number" min="0" step="100" inputmode="decimal" placeholder="ex. 15000" aria-label="Plafond de budget en euros"></div>
@@ -1018,7 +1018,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
       <label id="fPpL">Payé<span class="qn"><input id="fPp" type="number" min="0" step="1" inputmode="decimal"> €</span></label>
       <label id="fLivL">Livraison prévue le<input id="fLiv" type="date"></label>
       <label id="fDelL">Délai de livraison habituel<span class="qn"><input id="fDel" type="number" min="0" step="1" inputmode="numeric" placeholder="7"> jours</span></label>
-      <label id="fMagL" class="full">Magasin <small>(facultatif)</small><input id="fMag" list="dlMag" placeholder="ex. Brico, Gamma, en ligne…"></label>
+      <label id="fMagL" class="full">Magasin <small>(facultatif)</small><input id="fMag" list="dlMag" placeholder="ex. Brico, Gamma, Leroy Merlin, en ligne…"></label>
       <label id="fArtNL">Nom de l’artisan <small>(facultatif)</small><input id="fArtN" autocomplete="off" placeholder="ex. Plomberie Dupont"></label>
       <label id="fArtTL">Téléphone <small>(facultatif)</small><input id="fArtT" type="tel" inputmode="tel" autocomplete="off" placeholder="ex. 0470 12 34 56"></label>
       <label id="fRefL" class="full">Référence <small>(modèle, couleur, n° de lot ; facultatif)</small><input id="fRef" autocomplete="off" placeholder="ex. Levis Ambiance, teinte « Lin 7020 »"></label>
@@ -1304,7 +1304,7 @@ const dsp=()=>{if(dispo&&dispo.g)return dispo;const id=(actives().find(x=>dispoB
 const people=()=>dsp().personnes.filter(p=>p.nom);
 const personOf=t=>{const q=norm(t.qui);return q?people().find(p=>norm(p.nom)===q)||null:null};
 /* Une couleur par personne, dans l'ordre des disponibilités (laiton, bleu ardoise, sauge, prune). */
-const PCOL=['#2f6db5','#8a3fa0','#0f7b7b','#c25a12'];
+const PCOL=['#2f6db5','#8a3fa0','#0f7b7b','#c25a12','#b5367a','#5d7a12','#8a5a2b','#4b5bb5']; /* 8 couleurs : au-delà de 8 Homies, elles reviennent */
 const colOf=n=>{const i=people().findIndex(p=>norm(p.nom)===norm(n));return i<0?'#6b6b6b':PCOL[i%PCOL.length]};
 const IC={ai:'<path d="M8 1.5l1.4 3.6L13 6.5 9.4 7.9 8 11.5 6.6 7.9 3 6.5l3.6-1.4z"/><path d="M13 11l.6 1.4 1.4.6-1.4.6L13 15l-.6-1.4-1.4-.6 1.4-.6z"/>',piece:'<path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/><path d="M6.5 13V9.5h3V13"/>',achat:'<path d="M1.5 2.5h2l1.6 7.5h7l1.4-5.5H4.3"/><circle cx="6" cy="13" r="1"/><circle cx="11.5" cy="13" r="1"/>',
   cal:'<rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/>',lock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
@@ -1556,46 +1556,55 @@ const RT=[
   {k:'autre',n:'Autre',s:12,b:[]}
 ];
 const brQ=(rt,b,k)=>{const R=RT.find(x=>x.k===rt)||{},o=R.a&&R.a[b];if(o&&o[k]!==undefined)return o[k];const q=((BR.find(x=>x.k===b)||{}).q||[]).find(x=>x[0]===k);return q?q[3]:''};
+/* Prix indicatifs (milieu de gamme, Belgique, fin 2026), tous ici pour être relus une fois par an (penser à l'année affichée dans « Nouvelle pièce »).
+   mat = fournitures (€), art = main-d'œuvre d'un artisan (€). Les quantités viennent de genPiece. */
+const PRIX={annee:2026,
+  mat:{benne:250,sacs:40,plomb_gros:150,plomb:80,elec_base:80,elec_m2:4,enduit_base:30,enduit_m2:1.5,sol_m2:28,plinthe_m:5,carr_m2:38,
+    cuis_m:450,plan_m:120,electromenager:1500,credence_m:60,baignoire:450,douche:600,vasque:400,wc_susp:350,wc_pose:180,habillage:40,porte:180,
+    peint_min:40,peint_l:12,peint_l_humide:14},
+  art:{demol_m2:40,plomb_gros:1000,plomb:500,elec_base:300,elec_m2:15,prep_m2:8,peint_m2:12,sol_m2:20,carr_m2:45,
+    douche:600,bain:500,vasque:200,wc_susp:400,wc_pose:150,cuis_m:250,porte:120}};
 function genPiece(rt,s,B,ans,art){s=Math.max(1,num(s)||1);
   const g=geo(s),r=[],has=k=>B.has(k),q=(b,k)=>{const x=(ans[b]||{})[k];return x===undefined||x===''?brQ(rt,b,k):x};
   const sa=has('sanit')?{eq:q('sanit','eq'),v:q('sanit','vasque')==='oui',wc:q('sanit','wc')}:{eq:'aucun',v:false,wc:'aucun'};
   const wet=['sdb','sde','wc','buand'].includes(rt)||has('sanit'),zone=has('carr')?q('carr','zone'):'',solC=!!zone&&zone!=='zone';
   const mz=zone==='sol_murs'?g.murs:zone==='sol_zone'||zone==='zone'?(sa.eq!=='aucun'?5:3):0,T=(solC?s:0)+mz,mursP=Math.max(0,g.murs-mz);
   const lab={},add=(b,o)=>{o.b=b;if(o.c!=='Achat'&&art.has(b)){o.art=true;if(!lab[b]){lab[b]=1;o.pe=eu(LAB[b]())}}r.push(o)};
-  const LAB={demol:()=>s*40,plomb:()=>wet||has('cuis')?1000:500,elec:()=>300+s*15,prep:()=>mursP*8,peint:()=>(mursP+(q('peint','plaf')==='oui'?s:0))*12,sol:()=>s*20,carr:()=>T*45,
-    sanit:()=>(sa.eq==='douche'?600:sa.eq==='bain'?500:0)+(sa.v?200:0)+(sa.wc==='susp'?400:sa.wc==='pose'?150:0),cuis:()=>num(q('cuis','ml'))*250,portes:()=>Math.max(1,num(q('portes','np')))*120};
-  if(has('demol')){const big=s>=8;add('demol',{k:'a_benne',t:big?'Location d’une benne et sacs à gravats':'Sacs à gravats',c:'Achat',pe:big?250:40});
+  const A=PRIX.art,M=PRIX.mat;
+  const LAB={demol:()=>s*A.demol_m2,plomb:()=>wet||has('cuis')?A.plomb_gros:A.plomb,elec:()=>A.elec_base+s*A.elec_m2,prep:()=>mursP*A.prep_m2,peint:()=>(mursP+(q('peint','plaf')==='oui'?s:0))*A.peint_m2,sol:()=>s*A.sol_m2,carr:()=>T*A.carr_m2,
+    sanit:()=>(sa.eq==='douche'?A.douche:sa.eq==='bain'?A.bain:0)+(sa.v?A.vasque:0)+(sa.wc==='susp'?A.wc_susp:sa.wc==='pose'?A.wc_pose:0),cuis:()=>num(q('cuis','ml'))*A.cuis_m,portes:()=>Math.max(1,num(q('portes','np')))*A.porte};
+  if(has('demol')){const big=s>=8;add('demol',{k:'a_benne',t:big?'Location d’une benne et sacs à gravats':'Sacs à gravats',c:'Achat',pe:big?M.benne:M.sacs});
     add('demol',{k:'demol',t:'Démolir l’existant',c:'Démolition',h:H(Math.max(2,s*.8),Math.max(4,s*1.5)),a:['a_benne']})}
-  if(has('plomb')){const gros=sa.eq!=='aucun'||sa.wc!=='aucun'||has('cuis');add('plomb',{k:'a_plomb',t:'Tuyaux, raccords et évacuations',c:'Achat',pe:gros?150:80});
+  if(has('plomb')){const gros=sa.eq!=='aucun'||sa.wc!=='aucun'||has('cuis');add('plomb',{k:'a_plomb',t:'Tuyaux, raccords et évacuations',c:'Achat',pe:gros?M.plomb_gros:M.plomb});
     add('plomb',{k:'plomb',t:'Plomberie : arrivées et évacuations',c:'Plomberie',h:gros?[6,10]:[2,4],a:['a_plomb']})}
-  if(has('elec')){add('elec',{k:'a_elec',t:wet?'Prises, interrupteurs et éclairage étanche':'Prises, interrupteurs et éclairage',c:'Achat',pe:eu(80+s*4)});
+  if(has('elec')){add('elec',{k:'a_elec',t:wet?'Prises, interrupteurs et éclairage étanche':'Prises, interrupteurs et éclairage',c:'Achat',pe:eu(M.elec_base+s*M.elec_m2)});
     add('elec',{k:'elec',t:'Électricité : prises et éclairage',c:'Électricité',h:H(2+s*.15,4+s*.25),a:['a_elec']})}
-  if(has('prep')&&mursP>1){const ab=q('prep','etat')==='abime';if(ab)add('prep',{k:'a_enduit',t:'Enduit de rebouchage et de lissage, abrasifs',c:'Achat',pe:eu(30+mursP*1.5)});
+  if(has('prep')&&mursP>1){const ab=q('prep','etat')==='abime';if(ab)add('prep',{k:'a_enduit',t:'Enduit de rebouchage et de lissage, abrasifs',c:'Achat',pe:eu(M.enduit_base+mursP*M.enduit_m2)});
     add('prep',{k:'prep',t:'Préparer les murs : reboucher, poncer',c:'Peinture',h:H(Math.max(1,mursP*(ab?.15:.07)),Math.max(2,mursP*(ab?.3:.12))),a:ab?['a_enduit']:[]})}
-  if(has('sol')&&!solC){add('sol',{k:'a_sol',t:`Sol ${qte(s*1.1)} m² (chute comprise) et sous-couche`,c:'Achat',pe:eu(s*1.1*28)});add('sol',{k:'a_plinthes',t:`Plinthes ${qte(g.per)} m`,c:'Achat',pe:eu(qte(g.per)*5)});
+  if(has('sol')&&!solC){add('sol',{k:'a_sol',t:`Sol ${qte(s*1.1)} m² (chute comprise) et sous-couche`,c:'Achat',pe:eu(s*1.1*M.sol_m2)});add('sol',{k:'a_plinthes',t:`Plinthes ${qte(g.per)} m`,c:'Achat',pe:eu(qte(g.per)*M.plinthe_m)});
     add('sol',{k:'sol',t:'Poser le sol',c:'Sols',h:H(s*.5,s*.8),a:['a_sol']});add('sol',{k:'plinthes',t:'Poser les plinthes',c:'Menuiserie',h:H(g.per*.15,g.per*.25),a:['a_plinthes']})}
-  if(has('carr')&&T>0){add('carr',{k:'a_carr',t:`Carrelage ${qte(T*1.1)} m² (chute comprise), colle et joints`,c:'Achat',pe:eu(T*1.1*38)});
+  if(has('carr')&&T>0){add('carr',{k:'a_carr',t:`Carrelage ${qte(T*1.1)} m² (chute comprise), colle et joints`,c:'Achat',pe:eu(T*1.1*M.carr_m2)});
     if(solC)add('carr',{k:'ragr',t:'Ragréage du sol',c:'Sols',h:H(Math.max(2,s*.3),Math.max(3,s*.5))});
     if(wet&&(mz>0||solC))add('carr',{k:'etanch',t:'Étanchéité sous carrelage',c:'Carrelage',h:H(2,Math.max(3,mz*.3)),a:['a_carr']});
     add('carr',{k:'carr',t:'Poser le carrelage',c:'Carrelage',h:H(T*.8,T*1.3),a:['a_carr']});
     add('carr',{k:'joints',t:'Faire les joints',c:'Carrelage',h:H(Math.max(1,T*.15),Math.max(2,T*.25))})}
   if(has('cuis')){const m=Math.max(1,num(q('cuis','ml'))),em=q('cuis','em')==='oui';
     if(!has('demol'))add('cuis',{k:'demont',t:'Démonter l’ancienne cuisine',c:'Démolition',h:H(Math.max(2,m),Math.max(4,m*2))});
-    add('cuis',{k:'a_meubles',t:`Meubles de cuisine (${m} m)`,c:'Achat',pe:eu(m*450)});add('cuis',{k:'a_plan',t:`Plan de travail ${qte(m)} m`,c:'Achat',pe:eu(qte(m)*120)});
-    if(em)add('cuis',{k:'a_em',t:'Électroménager',c:'Achat',pe:1500});add('cuis',{k:'a_cred',t:`Crédence ${qte(m)} m`,c:'Achat',pe:eu(qte(m)*60)});
+    add('cuis',{k:'a_meubles',t:`Meubles de cuisine (${m} m)`,c:'Achat',pe:eu(m*M.cuis_m)});add('cuis',{k:'a_plan',t:`Plan de travail ${qte(m)} m`,c:'Achat',pe:eu(qte(m)*M.plan_m)});
+    if(em)add('cuis',{k:'a_em',t:'Électroménager',c:'Achat',pe:M.electromenager});add('cuis',{k:'a_cred',t:`Crédence ${qte(m)} m`,c:'Achat',pe:eu(qte(m)*M.credence_m)});
     add('cuis',{k:'meubles',t:'Monter les meubles',c:'Menuiserie',h:H(m*2.5,m*4),a:['a_meubles']});add('cuis',{k:'plan',t:'Poser le plan de travail',c:'Menuiserie',h:H(3+m*.3,5+m*.5),a:['a_plan']});
     if(em)add('cuis',{k:'em',t:'Installer l’électroménager',c:'Équipements',h:[2,4],a:['a_em']});add('cuis',{k:'cred',t:'Poser la crédence',c:'Équipements',h:H(Math.max(2,m),Math.max(3,m*1.5)),a:['a_cred']})}
   if(has('sanit')){
-    if(sa.eq!=='aucun'){const b=sa.eq==='bain';add('sanit',{k:b?'a_bain':'a_douche',t:b?'Baignoire, tablier et mitigeur':'Douche : receveur, paroi et mitigeur',c:'Achat',pe:b?450:600});
+    if(sa.eq!=='aucun'){const b=sa.eq==='bain';add('sanit',{k:b?'a_bain':'a_douche',t:b?'Baignoire, tablier et mitigeur':'Douche : receveur, paroi et mitigeur',c:'Achat',pe:b?M.baignoire:M.douche});
       add('sanit',{k:b?'bain':'douche',t:b?'Installer la baignoire':'Installer la douche',c:'Sanitaires',h:b?[4,6]:[3,5],a:[b?'a_bain':'a_douche']})}
-    if(sa.v){add('sanit',{k:'a_vasque',t:'Meuble vasque et robinetterie',c:'Achat',pe:400});add('sanit',{k:'vasque',t:'Installer le meuble vasque',c:'Sanitaires',h:[2,4],a:['a_vasque']})}
-    if(sa.wc!=='aucun'){const su=sa.wc==='susp';add('sanit',{k:'a_wc',t:su?'WC suspendu et bâti':'WC à poser',c:'Achat',pe:su?350:180});
-      if(su)add('sanit',{k:'a_habil',t:'Plaques hydrofuges pour habiller le bâti',c:'Achat',pe:40});
+    if(sa.v){add('sanit',{k:'a_vasque',t:'Meuble vasque et robinetterie',c:'Achat',pe:M.vasque});add('sanit',{k:'vasque',t:'Installer le meuble vasque',c:'Sanitaires',h:[2,4],a:['a_vasque']})}
+    if(sa.wc!=='aucun'){const su=sa.wc==='susp';add('sanit',{k:'a_wc',t:su?'WC suspendu et bâti':'WC à poser',c:'Achat',pe:su?M.wc_susp:M.wc_pose});
+      if(su)add('sanit',{k:'a_habil',t:'Plaques hydrofuges pour habiller le bâti',c:'Achat',pe:M.habillage});
       add('sanit',{k:su?'bati':'wcpose',t:su?'Installer le bâti et le WC':'Poser le WC',c:'Sanitaires',h:su?[5,8]:[2,3],a:su?['a_wc','a_habil']:['a_wc']})}}
-  if(has('portes')){const np=Math.max(1,Math.round(num(q('portes','np'))));add('portes',{k:'a_portes',t:`${np} porte${np>1?'s':''} intérieure${np>1?'s':''} avec huisserie`,c:'Achat',pe:np*180});
+  if(has('portes')){const np=Math.max(1,Math.round(num(q('portes','np'))));add('portes',{k:'a_portes',t:`${np} porte${np>1?'s':''} intérieure${np>1?'s':''} avec huisserie`,c:'Achat',pe:np*M.porte});
     add('portes',{k:'portes',t:np>1?'Poser les portes':'Poser la porte',c:'Menuiserie',h:H(np*3,np*5),a:['a_portes']})}
   if(has('peint')){const pl=q('peint','plaf')==='oui',pa=mursP+(pl?s:0);
-    if(pa>1){add('peint',{k:'a_peint',t:`${wet?'Peinture pièce humide':'Peinture'} ${qte(pa*2/10)} L et sous-couche`,c:'Achat',pe:eu(Math.max(40,pa*2/10*(wet?14:12)))});
+    if(pa>1){add('peint',{k:'a_peint',t:`${wet?'Peinture pièce humide':'Peinture'} ${qte(pa*2/10)} L et sous-couche`,c:'Achat',pe:eu(Math.max(M.peint_min,pa*2/10*(wet?M.peint_l_humide:M.peint_l)))});
       if(pl)add('peint',{k:'plaf',t:'Peindre le plafond',c:'Peinture',h:H(Math.max(1,s*.25),Math.max(2,s*.4)),a:['a_peint']});
       if(mursP>1)add('peint',{k:'murs',t:'Peindre les murs',c:'Peinture',h:H(Math.max(1,mursP*.12),Math.max(2,mursP*.2)),a:['a_peint']})}}
   if(has('sanit')||(has('carr')&&wet))r.push({k:'silic',t:'Joints silicone et finitions',c:'Finitions',h:[1,2],b:'sanit'});
@@ -1946,7 +1955,12 @@ async function gSave(){
     if(new Set(noms).size!==noms.length){$('gMsg').textContent='Deux Homies ont le même nom.';return false}
     const prev=dispo,d=dsp(),exc=(d.exc||[]).filter(x=>!x.qui||ps.some(p=>norm(p.orig||'')===norm(x.qui))).map(x=>{const p=ps.find(p=>p.orig&&norm(p.orig)===norm(x.qui));return p?{...x,qui:p.nom}:x});
     dispo={personnes:ps.map(p=>({nom:p.nom,h:p.det?p.h:[0,1,2,3,4,5,6].map(j=>num(j<5?p.sem:p.we))})),exc,g:true};render();
-    if(!await save('reglages','dispo',dispo)){dispo=prev;render();return false}gPpDirty=false;gPp=null;return true}
+    if(!await save('reglages','dispo',dispo)){dispo=prev;render();return false}
+    /* Un Homie renommé ici : ses tâches et ses notifications suivent, comme dans Réglages. */
+    const rn=ps.filter(p=>p.orig&&norm(p.orig)!==norm(p.nom)),moved=all.filter(t=>rn.some(r=>norm(t.qui)===norm(r.orig)));
+    if(moved.length){const prevT=moved.map(t=>[t,clean(t)]);for(const t of moved){const r=rn.find(r=>norm(t.qui)===norm(r.orig));t.qui=r.nom}render();
+      if(await writeMany(moved))toast(`${moved.length} tâche${moved.length>1?'s':''} mise${moved.length>1?'s':''} à jour avec le nouveau nom`);else{for(const[t,o]of prevT)Object.assign(t,o);render()}}
+    renomHomies(rn);gPpDirty=false;gPp=null;return true}
   if(gS===4){const p=curProj();if(!p)return true;const nx={plafond:num($('gPlaf').value),argent:num($('gArg').value),rentree:num($('gRent').value)};
     if(nx.plafond===num(p.plafond)&&nx.argent===num(p.argent)&&nx.rentree===num(p.rentree))return true;
     Object.assign(p,nx);render();return await save('projets',p.id,clean(p))}
@@ -2588,6 +2602,11 @@ async function save(collection,id,data,del){
   return true;
 }
 const write=(id,data,del)=>save('tasks',id,data,del);
+/* Un Homie renommé : ce téléphone (« c'est moi », notifications) et les téléphones du foyer abonnés à son programme suivent le nouveau nom. */
+function renomHomies(rn){if(!rn.length)return;
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('hs_moi_')||k==='hs_notif_pers')){const v=localStorage.getItem(k),r=rn.find(r=>norm(r.orig)===norm(v));if(r&&v)localStorage.setItem(k,r.nom)}}}catch(e){}
+  if(notif.pers){const r=rn.find(r=>norm(r.orig)===norm(notif.pers));if(r)notif.pers=r.nom}
+  if(sb&&FOYER)for(const r of rn)sb.rpc('renommer_homie',{f:FOYER,ancien:r.orig,nouveau:r.nom}).then(x=>{if(x&&x.error)console.error(x.error)},e=>console.error(e))}
 /* Plusieurs tâches d'un coup, uniquement à la suite d'une action explicite (renommage, réorganisation). */
 async function writeMany(list){
   if(!sb||!canWrite){toast('Pas de connexion : modification non enregistrée.');return false}
@@ -2603,8 +2622,10 @@ async function monFoyer(){
   $('bInv').hidden=!(FOYER&&ROLE==='proprio');$('bDelMe').hidden=!FOYER;
 }
 async function loadAll(){
-  let qd=sb.from('docs').select('collection,id,data');if(FOYER)qd=qd.eq('foyer_id',FOYER);
-  const {data,error}=await qd;
+  /* Supabase rend au plus 1 000 lignes par lecture : on lit par paquets jusqu'au bout. */
+  let data=[],error=null;
+  for(let i=0;;i+=1000){let qd=sb.from('docs').select('collection,id,data');if(FOYER)qd=qd.eq('foyer_id',FOYER);
+    const r=await qd.order('collection').order('id').range(i,i+999);if(r.error){error=r.error;break}const d=r.data||[];data=data.concat(d);if(d.length<1000)break}
   if(error){console.error(error);const exp=/JWT|auth|401|403/i.test(error.message||'');$('sync').textContent=exp?'Ta connexion a expiré : reconnecte-toi (Mon compte → Se déconnecter, puis reconnecte-toi).':'Impossible de charger tes données. Vérifie ta connexion internet puis recharge la page.';toast(exp?'Ta connexion a expiré.':'Impossible de charger tes données.',null,{label:exp?'Me reconnecter':'Recharger',fn:exp?async()=>{await sb.auth.signOut();location.reload()}:()=>location.reload()});return}
   all=data.filter(r=>r.collection==='tasks').map(r=>({...r.data,id:r.id}));
   projects=data.filter(r=>r.collection==='projets').map(r=>({...r.data,id:r.id}));
@@ -2920,15 +2941,23 @@ $('phDel').addEventListener('click',async()=>{if(!phCur||!canWrite)return;const 
 
 /* ---------- Notifications du matin ----------
    Chaque appareil s'abonne (table abonnements) pour un Homie. HomeSoon prépare les messages des 14 prochains jours
-   (table rappels) dès que quelqu'un du foyer l'ouvre ; la fonction « rappels » les envoie à 7 h 30. */
-const VAPID=ENV==='test'?'BNtDfdKAdh1JdY5qgfBTTHgyM9s85weei21n5hLY9mY7CPRvJBgb9WusAA2BAjDZfKFb1_gRm6Rpk6wKGzjN2BY':'BPCuAW7N7J8YJd82UEV5IYSOF5Dy0DS3CcUV3VpzJhOk0DiiA1jmXCr3lmVPfBHPz7oEuijuNN_IT25c23czI-g',NOTIF_H='7 h 30';
+   (table rappels) dès que quelqu'un du foyer l'ouvre ; la fonction « rappels » les envoie à l'heure choisie sur cet appareil
+   (7 h 30 par défaut), dans le fuseau horaire de l'appareil (enregistré avec l'abonnement). */
+const VAPID=ENV==='test'?'BNtDfdKAdh1JdY5qgfBTTHgyM9s85weei21n5hLY9mY7CPRvJBgb9WusAA2BAjDZfKFb1_gRm6Rpk6wKGzjN2BY':'BPCuAW7N7J8YJd82UEV5IYSOF5Dy0DS3CcUV3VpzJhOk0DiiA1jmXCr3lmVPfBHPz7oEuijuNN_IT25c23czI-g';
+const NOTIF_HS=['06:00','06:30','07:00','07:30','08:00','08:30','09:00','09:30'];
+const notifHeure=()=>{const v=LS.get('hs_notif_h');return NOTIF_HS.includes(v)?v:'07:30'};
+const fmtHeure=v=>{const[h,m]=v.split(':').map(Number);return h+' h'+(m?' '+String(m).padStart(2,'0'):'')};
+const notifH=()=>fmtHeure(notifHeure());
+const fuseau=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Brussels'}catch(e){return 'Europe/Brussels'}};
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const notif={sub:null,checked:false,busy:false,msg:'',pers:null};
 const notifPersOf=()=>{const v=notif.pers!==null?notif.pers:LS.get('hs_notif_pers');return v!==null&&v!==undefined&&(v===''||people().some(p=>p.nom===v))?v:(moi()||'')};
 async function swReg(){if(!('serviceWorker' in navigator))return null;return(await navigator.serviceWorker.getRegistration())||await navigator.serviceWorker.register('sw.js')}
-async function notifCheck(){if(notif.checked||!FOYER)return;notif.checked=true;if(pushOk()){try{const r=await swReg();notif.sub=r&&await r.pushManager.getSubscription()}catch(e){}}drawNotif();if($('wNext'))render();
+async function notifCheck(){if(notif.checked||!FOYER)return;notif.checked=true;if(pushOk()){try{const r=await swReg();notif.sub=r&&await r.pushManager.getSubscription()}catch(e){}}drawNotif();
+  /* Le fuseau horaire suit l'appareil (voyage, changement de pays) : remis à jour à chaque ouverture. */
+  if(notif.sub&&sb&&canWrite)sb.from('abonnements').update({fuseau:fuseau(),heure:notifHeure()}).eq('endpoint',notif.sub.endpoint).then(x=>{if(x&&x.error)console.error(x.error)},e=>console.error(e));if($('wNext'))render();
   /* Autorisation déjà donnée sur cet appareil (souvent à l'installation sur Android) : on abonne d'office, sauf si on a désactivé ici. */
   if(pushOk()&&!notif.sub&&canWrite&&Notification.permission==='granted'&&!LS.get('hs_notif_off')&&!(isIOS&&!standalone()))notifOn(true)}
 const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
@@ -2939,31 +2968,33 @@ async function notifOn(auto){if(!sb||!FOYER)return;LS.set('hs_notif_off','');if(
     const r=await swReg();await navigator.serviceWorker.ready;
     const s=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
     const j=s.toJSON(),pers=notifPersOf();
-    const {error}=await sb.from('abonnements').upsert({endpoint:j.endpoint,foyer_id:FOYER,personne:pers,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});
+    const {error}=await sb.from('abonnements').upsert({endpoint:j.endpoint,foyer_id:FOYER,personne:pers,p256dh:j.keys.p256dh,auth:j.keys.auth,fuseau:fuseau(),heure:notifHeure()},{onConflict:'endpoint'});
     if(error)throw error;
     if(!notifActif()){const d={actif:true,depuis:today()};if(await save('reglages','notifs',d))notifsReg=d}
     notif.sub=s;LS.set('hs_notif_vu','1');prepRappels(true);
-    toast(`Notifications activées : ton programme arrivera chaque matin à ${NOTIF_H}.${auto?' Tu peux les couper dans Réglages.':''}`,null,{label:'M’envoyer un essai',fn:notifEssai})}
+    toast(`Notifications activées : ton programme arrivera chaque matin à ${notifH()}.${auto?' Tu peux les couper dans Réglages.':''}`,null,{label:'M’envoyer un essai',fn:notifEssai})}
   catch(e){console.error(e);notif.msg='Les notifications n’ont pas pu être activées sur cet appareil. Réessaie, ou dis-le à SoonAi.'}
   finally{notif.busy=false;drawNotif();render()}}
 async function notifOff(){const s=notif.sub;if(!s)return;notif.busy=true;drawNotif();
   try{await sb.from('abonnements').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}catch(e){console.error(e)}
   notif.sub=null;notif.busy=false;LS.set('hs_notif_off','1');drawNotif();toast('Notifications désactivées sur cet appareil.')}
 async function notifSetPers(v){notif.pers=v;LS.set('hs_notif_pers',v);if(notif.sub&&sb){const {error}=await sb.from('abonnements').update({personne:v}).eq('endpoint',notif.sub.endpoint);if(!error)toast(v?`Les notifications de cet appareil suivent le programme de ${v}.`:'Les notifications de cet appareil montrent le programme de tout le monde.')}drawNotif()}
+async function notifSetHeure(v){if(!NOTIF_HS.includes(v))return;LS.set('hs_notif_h',v);if(notif.sub&&sb){const {error}=await sb.from('abonnements').update({heure:v,fuseau:fuseau()}).eq('endpoint',notif.sub.endpoint);toast(error?'L’heure n’a pas pu être changée. Réessaie.':`Ton programme arrivera chaque matin à ${fmtHeure(v)}.`)}drawNotif()}
 async function notifEssai(){if(!sb)return;await doRappels();const {data,error}=await sb.functions.invoke('rappels',{body:{endpoint:notif.sub&&notif.sub.endpoint}});
   toast(error?'L’essai n’a pas pu partir. Réessaie dans un moment.':data&&data.envoyes?'Essai envoyé : regarde tes notifications.':'Aucun appareil abonné trouvé pour ton compte.')}
 let notifsReg=null;const notifActif=()=>!!(notifsReg&&notifsReg.actif);
 function drawNotif(){const el=$('notReg');if(!el)return;el.hidden=!sb||!FOYER;if(el.hidden)return;
-  const pers=notifPersOf(),P=people().map(p=>p.nom),sel=`<label class="npers">Pour qui ?<select data-npers>${['',...P].map(n=>`<option value="${esc(n)}"${n===pers?' selected':''}>${n?esc(n):'Tout le monde'}</option>`).join('')}</select></label>`;
+  const pers=notifPersOf(),P=people().map(p=>p.nom),sel=`<label class="npers">Pour qui ?<select data-npers>${['',...P].map(n=>`<option value="${esc(n)}"${n===pers?' selected':''}>${n?esc(n):'Tout le monde'}</option>`).join('')}</select></label>`,
+    hsel=`<label class="npers">À quelle heure ?<select data-nheure>${NOTIF_HS.map(h=>`<option value="${h}"${h===notifHeure()?' selected':''}>${fmtHeure(h)}</option>`).join('')}</select></label>`;
   let body;
   if(isIOS&&!standalone())body=`<p>Sur iPhone, les notifications ne marchent que si HomeSoon est sur l’écran d’accueil :</p><ol class="nsteps"><li>Dans Safari, touche <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre HomeSoon depuis la nouvelle icône, reviens ici et active les notifications.</li></ol>`;
   else if(!pushOk())body=`<p>Ce navigateur ne gère pas les notifications. Sur Android, ouvre HomeSoon dans <b>Chrome</b> ; sur iPhone, ajoute-le à l’écran d’accueil depuis Safari.</p>`;
-  else if(notif.sub)body=`<p class="non">✓ Activées sur cet appareil : ton programme arrive chaque matin à ${NOTIF_H}.</p><div class="nrow">${P.length?sel:''}<button type="button" data-nessai ${notif.busy?'disabled':''}>M’envoyer un essai</button><button type="button" class="lk" data-noff ${notif.busy?'disabled':''}>Désactiver</button></div>`;
-  else body=`<div class="nrow">${P.length?sel:''}<button type="button" class="pri" data-non ${notif.busy?'disabled':''}>${notif.busy?'Activation…':'Activer les notifications'}</button></div>`;
-  el.innerHTML=`<h2>🔔 Ton programme chaque matin</h2><p class="hint">Une notification à ${NOTIF_H} avec les travaux prévus ce jour-là, les achats à commander et les livraisons attendues. Réglage pour <b>cet appareil</b> : chacun active le sien.</p>${body}${notif.msg?`<p class="hint err">${esc(notif.msg)}</p>`:''}`}
+  else if(notif.sub)body=`<p class="non">✓ Activées sur cet appareil : ton programme arrive chaque matin à ${notifH()}.</p><div class="nrow">${P.length?sel:''}${hsel}<button type="button" data-nessai ${notif.busy?'disabled':''}>M’envoyer un essai</button><button type="button" class="lk" data-noff ${notif.busy?'disabled':''}>Désactiver</button></div>`;
+  else body=`<div class="nrow">${P.length?sel:''}${hsel}<button type="button" class="pri" data-non ${notif.busy?'disabled':''}>${notif.busy?'Activation…':'Activer les notifications'}</button></div>`;
+  el.innerHTML=`<h2>🔔 Ton programme chaque matin</h2><p class="hint">Une notification à ${notifH()} avec les travaux prévus ce jour-là, les achats à commander et les livraisons attendues. Réglage pour <b>cet appareil</b> : chacun active le sien.</p>${body}${notif.msg?`<p class="hint err">${esc(notif.msg)}</p>`:''}`}
 function notifNote(){if(!sb||!FOYER||!canWrite||!notif.checked||notif.sub||LS.get('hs_notif_vu')||(!pushOk()&&!isIOS))return'';
-  return`<div class="sai nnote">${mascot('content',false)}<p><b>Reçois ton programme chaque matin à ${NOTIF_H}.</b> Ce que tu as à faire ce jour-là, et ce qu’il faut commander.</p><div class="sab"><button type="button" class="pri" data-non>${isIOS&&!standalone()?'Comment faire ?':'Activer'}</button><button type="button" class="lk" data-nlater>Plus tard</button></div></div>`}
-document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-npers]');if(s)notifSetPers(s.value)});
+  return`<div class="sai nnote">${mascot('content',false)}<p><b>Reçois ton programme chaque matin à ${notifH()}.</b> Ce que tu as à faire ce jour-là, et ce qu’il faut commander.</p><div class="sab"><button type="button" class="pri" data-non>${isIOS&&!standalone()?'Comment faire ?':'Activer'}</button><button type="button" class="lk" data-nlater>Plus tard</button></div></div>`}
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-npers]');if(s)notifSetPers(s.value);const h=e.target.closest&&e.target.closest('[data-nheure]');if(h)notifSetHeure(h.value)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-non],[data-noff],[data-nessai],[data-nlater],[data-phadd],[data-phopen]');if(!b)return;
   if(b.dataset.non!==undefined)notifOn();else if(b.dataset.noff!==undefined)notifOff();else if(b.dataset.nessai!==undefined)notifEssai();
   else if(b.dataset.nlater!==undefined){LS.set('hs_notif_vu','1');render()}
@@ -3211,6 +3242,7 @@ $('dFrm').addEventListener('submit',async e=>{e.preventDefault();
   for(const t of moved){const r=rn.find(r=>norm(t.qui)===norm(r.orig));t.qui=r.nom}
   dDirty=false;$('hmDlg').close();render();
   if(!await save('reglages','dispo',dispo)){dispo=prevD;render();return}
+  renomHomies(rn);
   if(moved.length){if(await writeMany(moved))toast(`Heures des Homies enregistrées · ${moved.length} tâche${moved.length>1?'s':''} mise${moved.length>1?'s':''} à jour`);else{for(const[t,o]of prev)Object.assign(t,o);render()}}
   else toast('Heures des Homies enregistrées, planning recalculé');
 });

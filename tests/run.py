@@ -71,19 +71,19 @@ with sync_playwright() as p:
     # --- planning : glisser une barre
     go(pg,'#bord');n=nw(pg);pg.locator('.gwrap').scroll_into_view_if_needed();pg.wait_for_timeout(200)
     bar=pg.locator('#gantt .gb[data-drag]',has_text='Fabriquer').first;bid=bar.get_attribute('data-gt')
-    cell=pg.locator('.gc[data-gd="2026-12-10"][data-gk*=Cassandra]').first
+    cell=pg.locator('.gc[data-gd="2026-12-10"][data-gk*=Noa]').first
     bb=bar.bounding_box();cb=cell.bounding_box()
     pg.mouse.move(bb['x']+10,bb['y']+10);pg.mouse.down();pg.mouse.move(bb['x']+40,bb['y']+30,steps=4);pg.mouse.move(cb['x']+cb['width']/2,cb['y']+10,steps=8);pg.mouse.up();pg.wait_for_timeout(300)
-    check('glisser-déposer dans le planning',nw(pg)==n+1 and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).data.qui')=='Cassandra',pg.evaluate('JSON.stringify(W[W.length-1])'))
+    check('glisser-déposer dans le planning',nw(pg)==n+1 and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).data.qui')=='Noa',pg.evaluate('JSON.stringify(W[W.length-1])'))
     if pg.is_visible('#toastB'):pg.click('#toastB');pg.wait_for_timeout(200)
-    c=pg.locator('#gantt .gc[data-gd="2026-12-09"][data-gk*=Evri]');c.click(position={'x':10,'y':c.bounding_box()['height']-8});pg.wait_for_timeout(200)
+    c=pg.locator('#gantt .gc[data-gd="2026-12-09"][data-gk*=Alex]');c.click(position={'x':10,'y':c.bounding_box()['height']-8});pg.wait_for_timeout(200)
     check('case vide → nouvelle tâche préremplie',pg.evaluate("document.getElementById('dlg').open") and pg.input_value('#fDebut')=='2026-12-09');pg.keyboard.press('Escape')
     go(pg,'#bord')
     check('planning : tâches sans personne repérées',pg.locator('#gantt .gb.free').count()>=1 and pg.is_visible('#gFree'))
     pg.locator('.gwrap').scroll_into_view_if_needed();fb=pg.locator('#gantt .gb.free').first;fid=fb.get_attribute('data-gt')
     fb.click();pg.wait_for_timeout(200);check('clic sur une tâche sans personne : menu',pg.is_visible('#lMenu'))
-    n=nw(pg);pg.click('#lMenu [data-mq="Cassandra"]');pg.wait_for_timeout(300)
-    check('menu : attribuée à Cassandra',nw(pg)==n+1 and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).id')==fid and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).data.qui')=='Cassandra')
+    n=nw(pg);pg.click('#lMenu [data-mq="Noa"]');pg.wait_for_timeout(300)
+    check('menu : attribuée à Noa',nw(pg)==n+1 and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).id')==fid and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).data.qui')=='Noa')
     pg.click('#toastB');pg.wait_for_timeout(300)
     pg.click('[data-attrib]');pg.wait_for_timeout(200);k=pg.locator('#atL .atr').count()
     check('fenêtre « attribuer » : liste des tâches sans personne',pg.evaluate("document.getElementById('atDlg').open") and k>=2,k)
@@ -176,7 +176,7 @@ with sync_playwright() as p:
     n=nw(pg);pg.fill('input[data-env="Cuisine"]','2500');pg.press('input[data-env="Cuisine"]','Tab');pg.wait_for_timeout(300)
     check('enveloppe d’une pièce enregistrée et comptée',nw(pg)==n+1 and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).collection')=='projets' and '2 882' in pg.inner_text('#kEst').replace('\u202f',' ').replace('\xa0',' '),pg.inner_text('#kEst'))
     # --- réglages
-    go(pg,'#reglages');check('réglages : Homies résumés en premier, pièces et étapes dans « Réglages avancés » fermé',pg.is_visible('#sFrm') and 'Evri' in pg.inner_text('#rHm') and not pg.is_visible('#rFrm') and not pg.is_visible('#eFrm')
+    go(pg,'#reglages');check('réglages : Homies résumés en premier, pièces et étapes dans « Réglages avancés » fermé',pg.is_visible('#sFrm') and 'Alex' in pg.inner_text('#rHm') and not pg.is_visible('#rFrm') and not pg.is_visible('#eFrm')
       and pg.evaluate("[...document.querySelectorAll('#vReg form')].map(f=>f.id)[0]")=='sFrm')
     pg.click('#regAv>summary')
     pg.fill('[data-rn="0"]','Cuisine ouverte');n=nw(pg);pg.click('#rFrm .pri');pg.wait_for_timeout(200)
@@ -236,10 +236,10 @@ with sync_playwright() as p:
     pg.fill('#aiIn','test');pg.press('#aiIn','Enter');pg.wait_for_timeout(300)
     check('assistant pas déployé : message clair, aucune écriture','pas encore branché' in pg.inner_text('#aiLog'),pg.inner_text('#aiLog'))
     pg.evaluate("""window.FAKE_ASSIST=b=>({texte:'Je décale la porte et je note la poignée.',propositions:[
-      {op:'modifier_tache',id:'c',pas_avant:'2026-12-14',qui:'Evri',pourquoi:'La porte arrive plus tard'},
+      {op:'modifier_tache',id:'c',pas_avant:'2026-12-14',qui:'Alex',pourquoi:'La porte arrive plus tard'},
       {op:'ajouter_fourniture',tache_id:'c',titre:'Poignée de porte',prix:25,pourquoi:'Oubliée'},
       {op:'ajouter_tache',piece:'Cuisine',titre:'Réparer la fuite',min:2,max:4,fournitures:[{titre:'Joints',prix:10}],pourquoi:'Urgent'},
-      {op:'exception_heures',du:'2026-12-12',au:'2026-12-13',qui:'Cassandra',h:0,pourquoi:'Absente'},
+      {op:'exception_heures',du:'2026-12-12',au:'2026-12-13',qui:'Noa',h:0,pourquoi:'Absente'},
       {op:'modifier_tache',id:'inconnu',min:3,pourquoi:'x'},
       {op:'supprimer_tache',id:'a'}]})""")
     n=nw(pg);pg.fill('#aiIn','On a pris du retard');pg.press('#aiIn','Enter');pg.wait_for_timeout(300)
@@ -250,7 +250,7 @@ with sync_playwright() as p:
     pg.click('#aiApply');pg.wait_for_timeout(300)
     L=pg.evaluate('W[W.length-1]');ids=[x['id'] for x in L]
     c=[x['data'] for x in L if x['id']=='c'][0]
-    check('assistant : appliqué en une écriture (tâche modifiée, fourniture et tâche créées)',nw(pg)==n+1 and len(L)==4 and c['debut']=='2026-12-14' and any(x['data']['titre']=='Joints' for x in L) and len([x for x in L if x['data']['titre']=='Réparer la fuite'][0]['data']['attends'])==1 and c['qui']=='Evri' and len(c['attends'])==2 and any(x['data']['titre']=='Réparer la fuite' for x in L) and pg.is_visible('#aiDlg'),L)
+    check('assistant : appliqué en une écriture (tâche modifiée, fourniture et tâche créées)',nw(pg)==n+1 and len(L)==4 and c['debut']=='2026-12-14' and any(x['data']['titre']=='Joints' for x in L) and len([x for x in L if x['data']['titre']=='Réparer la fuite'][0]['data']['attends'])==1 and c['qui']=='Alex' and len(c['attends'])==2 and any(x['data']['titre']=='Réparer la fuite' for x in L) and pg.is_visible('#aiDlg'),L)
     check('assistant : l’exception décochée n’est pas enregistrée',not any(x.get('id')=='dispo' for w in pg.evaluate('W') for x in (w if isinstance(w,list) else [w])))
     check('assistant : bandeau Annuler','SoonAi' in pg.inner_text('#toast') and pg.is_visible('#toastB'))
     pg.click('#toastB');pg.wait_for_timeout(400)
@@ -296,10 +296,10 @@ with sync_playwright() as p:
     # --- guide sur un compte qui a déjà ses heures : explication du partage
     h=new(b);h.goto(U+'#accueil');h.wait_for_timeout(500);h.click('#addProj');h.wait_for_timeout(150);h.fill('#gNom','Atelier');h.click('#gNext');h.wait_for_timeout(300)
     t=h.inner_text('#gPpTxt')
-    check('guide : heures déjà réglées, partagées et expliquées, champs préremplis','partagées entre tous tes chantiers' in t and 'Evri' in t and h.input_value('#gPp [data-gpn="0"]')=='Evri',t)
+    check('guide : heures déjà réglées, partagées et expliquées, champs préremplis','partagées entre tous tes chantiers' in t and 'Alex' in t and h.input_value('#gPp [data-gpn="0"]')=='Alex',t)
     # --- Tes Homies depuis Mes chantiers
     k=new(b);k.goto(U+'#accueil');k.wait_for_timeout(500)
-    check('accueil : carte Tes Homies',k.is_visible('#hHm') and 'Evri' in k.inner_text('#hHm') and 'Cassandra' in k.inner_text('#hHm'))
+    check('accueil : carte Tes Homies',k.is_visible('#hHm') and 'Alex' in k.inner_text('#hHm') and 'Noa' in k.inner_text('#hHm'))
     k.click('#hHm [data-absence]');k.wait_for_timeout(200)
     check('« Une absence ? » : fenêtre ouverte, une ligne préparée à 0 h',k.evaluate("document.getElementById('hmDlg').open") and k.locator('#dExc tr').count()==1 and k.input_value('#dExc [data-eh="0"]')=='0')
     n=k.evaluate('W.length');k.click('#dFrm .pri');k.wait_for_timeout(300)
@@ -321,7 +321,7 @@ with sync_playwright() as p:
     c=new(b);c.goto(U+'#bord');c.wait_for_timeout(500);c.evaluate("openDlg('c')");c.wait_for_timeout(200)
     pl=c.locator('#fQui + .pills button')
     check('fiche : la personne se choisit en pastilles',pl.count()==4 and pl.nth(0).inner_text()=='N’importe qui',pl.all_inner_texts())
-    c.click('#fQui + .pills button >> text=Evri');check('pastille : la valeur suit',c.input_value('#fQui')=='Evri' and 'on' in pl.nth(1).get_attribute('class'))
+    c.click('#fQui + .pills button >> text=Alex');check('pastille : la valeur suit',c.input_value('#fQui')=='Alex' and 'on' in pl.nth(1).get_attribute('class'))
     c.select_option('#fQui','__art');c.wait_for_timeout(50);check('menu changé par le code : la pastille suit','on' in pl.nth(3).get_attribute('class'))
     m=new(b,390,844);m.goto(U+'#bord');m.wait_for_timeout(500)
     bb=m.locator('#tabT').bounding_box()
@@ -381,10 +381,11 @@ with sync_playwright() as p:
     pg.click('#wNext .nnote [data-non]');pg.wait_for_timeout(700)
     rap=pg.evaluate('JSON.stringify(window.RAP||[])')
     check('notifications : abonnement enregistré pour le foyer, avec la clé du serveur',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1].endpoint==='https://push.example/abc'&&x[1].foyer_id==='f-1'&&x[1].p256dh==='P')") and pg.evaluate('window.__KEY')==65,rap[:300])
+    check('notifications : l’abonnement enregistre le fuseau horaire et l’heure (7 h 30 par défaut)',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1].endpoint&&x[1].fuseau&&x[1].heure==='07:30')"))
     check('notifications : le foyer est marqué « notifications actives »',pg.evaluate("W.some(r=>r.id==='notifs'&&r.data.actif===true)"))
     rows=pg.evaluate("(()=>{const u=(window.RAP||[]).filter(x=>x[0]==='rappels'&&Array.isArray(x[1]));return u.length?u[u.length-1][1]:[]})()")
-    check('notifications : 14 jours préparés pour chaque Homie et pour tout le monde',len(rows)==42 and {r['personne'] for r in rows}=={'','Evri','Cassandra'},len(rows))
-    r0=[r for r in rows if r['personne']=='Evri' and r['titre']]
+    check('notifications : 14 jours préparés pour chaque Homie et pour tout le monde',len(rows)==42 and {r['personne'] for r in rows}=={'','Alex','Noa'},len(rows))
+    r0=[r for r in rows if r['personne']=='Alex' and r['titre']]
     check('notifications : message lisible (heures + tâches)',bool(r0) and 'de chantier' in r0[0]['titre'] and '(' in r0[0]['corps'],r0[:1])
     check('notifications : un jour sans rien prévu n’envoie rien (titre vide)',all((r['titre']=='')==(r['corps']=='') for r in rows))
     check('notifications : la note de Ma semaine disparaît une fois activées',pg.locator('#wNext .nnote').count()==0)
@@ -392,8 +393,11 @@ with sync_playwright() as p:
     try:pg.wait_for_function("document.getElementById('notReg').innerText.includes('Activées')",timeout=6000)
     except Exception:pass
     check('réglages : « Activées sur cet appareil »','Activées sur cet appareil' in pg.inner_text('#notReg'))
-    pg.select_option('#notReg [data-npers]','Cassandra');pg.wait_for_timeout(200)
-    check('réglages : changer « pour qui » met l’abonnement à jour',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1]==='update'&&x[2].personne==='Cassandra')"))
+    pg.select_option('#notReg [data-npers]','Noa');pg.wait_for_timeout(200)
+    check('réglages : changer « pour qui » met l’abonnement à jour',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1]==='update'&&x[2].personne==='Noa')"))
+    check('notifications : à l’ouverture, l’abonnement reprend le fuseau horaire et l’heure de l’appareil',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1]==='update'&&x[2].fuseau&&x[2].heure==='07:30')"),pg.evaluate("JSON.stringify(window.RAP||[])")[:300])
+    pg.select_option('#notReg [data-nheure]','08:00');pg.wait_for_timeout(200)
+    check('réglages : choisir l’heure met l’abonnement à jour et l’affiche',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1]==='update'&&x[2].heure==='08:00')") and '8 h' in pg.inner_text('#notReg'))
     pg.click('#notReg [data-nessai]');pg.wait_for_timeout(300)
     check('réglages : « M’envoyer un essai » appelle la fonction avec cet appareil',pg.evaluate("AI.length&&AI[AI.length-1].endpoint==='https://push.example/abc'"))
     pg.click('#notReg [data-noff]');pg.wait_for_timeout(300)
@@ -480,7 +484,7 @@ with sync_playwright() as p:
     pg=new(b);go(pg,'#accueil')
     check('Ma maison : carte sur l’accueil dès qu’une tâche est faite',pg.is_visible('#hMaison .mhome') and '2 pièces' in pg.inner_text('#hMaison'),pg.inner_text('#hMaison'))
     MX='''window.FAKE_EXTRA=[{collection:'projets',id:'p3',data:{nom:'Salle de bain 2025',ordre:3,archive:true}},
-      {collection:'tasks',id:'sb1',data:{projet:'p3',piece:'Salle de bain',pieceOrdre:1,titre:'Carrelage mural',cat:'Carrelage',min:8,max:8,qui:'Evri',ordre:1,fait:true,faitLe:'2025-03-10',photos:[{p:'f/sb1/1.jpg',d:'2025-02-01'},{p:'f/sb1/2.jpg',d:'2025-03-12'}]}},
+      {collection:'tasks',id:'sb1',data:{projet:'p3',piece:'Salle de bain',pieceOrdre:1,titre:'Carrelage mural',cat:'Carrelage',min:8,max:8,qui:'Alex',ordre:1,fait:true,faitLe:'2025-03-10',photos:[{p:'f/sb1/1.jpg',d:'2025-02-01'},{p:'f/sb1/2.jpg',d:'2025-03-12'}]}},
       {collection:'tasks',id:'sb2',data:{projet:'p3',piece:'Salle de bain',pieceOrdre:1,titre:'Arrivées et évacuations',cat:'Plomberie',min:0,max:0,qui:'',art:true,artNom:'Plomberie Dupont',artTel:'0470 12 34 56',pe:1250,ordre:2,fait:true,faitLe:'2025-02-15',gar:'2027-02-15'}},
       {collection:'tasks',id:'sb3',data:{projet:'p3',piece:'Salle de bain',pieceOrdre:1,titre:'Mitigeur douche',cat:'Achat',min:0,max:0,qui:'',ordre:3,sa:'recu',fait:true,faitLe:'2025-02-20',mag:'Hubo',pe:189,ref:'Grohe 26',gar:'2026-12-20'}},
       {collection:'tasks',id:'sb4',data:{projet:'p3',piece:'Salle de bain',pieceOrdre:1,titre:'Carrelage Marazzi',cat:'Achat',min:0,max:0,qui:'',ordre:4,sa:'recu',fait:true,faitLe:'2025-02-25',mag:'Brico',pe:412,ref:'M7XK'}}]'''
@@ -492,7 +496,7 @@ with sync_playwright() as p:
     check('Ma maison : vocabulaire « chantier », pas de « projet »','projet' not in pg.inner_text('#vMaison').lower())
     pg.click('#vMaison [data-mpiece="Salle de bain"]');pg.wait_for_timeout(300);tx=pg.inner_text('#vMaison')
     check('Ma maison : fiche d’une pièce, avec photos avant / après',pg.evaluate('location.hash')=='#maison/Salle%20de%20bain' and pg.locator('#vMaison .mph .phx').count()==2 and 'Avant' in tx and 'Après' in tx)
-    check('Ma maison : travaux faits avec le mois et qui','Carrelage mural' in tx and 'mars 2025' in tx and 'Evri' in tx,tx[:300])
+    check('Ma maison : travaux faits avec le mois et qui','Carrelage mural' in tx and 'mars 2025' in tx and 'Alex' in tx,tx[:300])
     check('Ma maison : matériaux reçus avec magasin, prix, référence','Brico' in tx and 'réf. M7XK' in tx and '412' in tx)
     check('Ma maison : artisan avec nom et téléphone cliquable','Plomberie Dupont' in tx and pg.get_attribute('#vMaison a[data-tel]','href')=='tel:0470123456')
     check('Ma maison : garantie qui finit bientôt en ambre, avec l’année',pg.locator('#vMaison .gchip.amb').count()==1 and '20 déc. 2026' in pg.inner_text('#vMaison .gchip.amb'))
@@ -679,6 +683,21 @@ with sync_playwright() as p:
     check('SoonAi : aucune erreur',not pg.errs,pg.errs[:1])
     pg.evaluate("canWrite=false;render()")
     check('SoonAi : en lecture seule, pas de champ de demande',not pg.is_visible('#soFrm') and pg.locator('#soCards [data-ck]').count()==0)
+    # --- Correctifs « codé en dur » du 9 déc.
+    BIG="window.FAKE_EXTRA=Array.from({length:2500},(_,i)=>({collection:'tasks',id:'z'+i,data:{projet:'p1',piece:i===2499?'Grenier':'Cave',pieceOrdre:9,titre:'T'+i,cat:'Peinture',min:1,max:1,qui:'',ordre:i,fait:true}}))"
+    pg=new(b);pg.add_init_script(BIG);go(pg,'#taches');pg.wait_for_timeout(800)
+    check('plus de 1 000 lignes : tout est lu, par paquets',pg.evaluate('window.RANGES')>=3 and 'Grenier' in pg.inner_text('#list'),pg.evaluate('window.RANGES'))
+    FOY="window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};"
+    pg=new(b);pg.add_init_script(FOY);go(pg,'#reglages');pg.evaluate("localStorage.setItem('hs_notif_pers','Alex')")
+    pg.click('#vReg [data-homies]');pg.wait_for_timeout(150);pg.fill('#dRows [data-pn] >> nth=0','Alexandre');pg.click('#dFrm .pri');pg.wait_for_timeout(200)
+    if pg.evaluate("document.getElementById('cDlg').open"):pg.click('#cOk');pg.wait_for_timeout(400)
+    rpc=pg.evaluate("JSON.stringify(window.RPC||[])")
+    check('Homie renommé dans Réglages : ses notifications suivent (foyer et ce téléphone)',pg.evaluate("(window.RPC||[]).some(x=>x[0]==='renommer_homie'&&x[1].ancien==='Alex'&&x[1].nouveau==='Alexandre')") and pg.evaluate("localStorage.getItem('hs_notif_pers')")=='Alexandre',rpc)
+    h=new(b);h.add_init_script(FOY);h.goto(U+'#accueil');h.wait_for_timeout(500);h.click('#addProj');h.wait_for_timeout(150);h.fill('#gNom','Atelier');h.click('#gNext');h.wait_for_timeout(300)
+    h.fill('#gPp [data-gpn="0"]','Alexandre');h.click('#gNext');h.wait_for_timeout(500)
+    q=h.evaluate("W.flat().map(w=>w&&(w.data||w)).filter(d=>d&&d.titre&&d.qui).map(d=>d.qui)")
+    check('Homie renommé dans le guide : ses tâches et ses notifications suivent','Alexandre' in q and 'Alex' not in q and h.evaluate("(window.RPC||[]).some(x=>x[0]==='renommer_homie'&&x[1].nouveau==='Alexandre')"),q[:5])
+    check('correctifs du 9 déc. : aucune erreur',not pg.errs and not h.errs,(pg.errs+h.errs)[:1])
     b.close()
 os.remove(page_path);os.remove(vide_path)
 ko=[r for r in res if not r[1]]
