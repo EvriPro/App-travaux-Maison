@@ -663,11 +663,13 @@ with sync_playwright() as p:
     check('SoonAi : la page est l’accueil du chantier, avec ses cartes du jour',pg.is_visible('#vSoon') and pg.locator('#tabS[aria-current=page]').count()==1 and pg.locator('#soCards .socd').count()>=2 and not pg.is_visible('#aiBtn'))
     check('SoonAi : la prochaine étape en carte, avec « C’est fait »','Poser les plinthes' in pg.inner_text('#soCards') and pg.locator('#soCards [data-ck]').count()==1)
     check('SoonAi : les cartes du jour n’appellent pas l’IA et n’écrivent rien',pg.evaluate('AI.length')==0 and nw(pg)==0)
+    check('SoonAi : en entier sur l’accueil, assis sur sa caisse, qui fait coucou',pg.locator('#soStage svg.masc.assis .mwave').count()==1)
     PS="[{op:'ajouter_tache',piece:'Salle de bain',titre:'Démonter la salle de bain',min:10,max:14},{op:'ajouter_tache',piece:'Salle de bain',titre:'Revoir la plomberie',min:6,max:8,fournitures:[{titre:'Tuyaux',prix:60}]},{op:'ajouter_tache',piece:'Salle de bain',titre:'Peindre le plafond',min:4,max:6},{op:'marquer_fait',id:'zzz'}]"
     pg.evaluate("window.FAKE_ASSIST=b=>({texte:'Voici un plan en 3 tâches.',propositions:"+PS+"})")
     pg.fill('#soIn','Refaire la salle de bain');pg.press('#soIn','Enter');pg.wait_for_timeout(600)
     check('SoonAi : la demande part avec le chantier et les outils permis',pg.evaluate('AI.length')==1 and pg.evaluate('AI[0].message')=='Refaire la salle de bain' and 'ajouter_tache' in pg.evaluate('AI[0].outils'))
     check('SoonAi : les propositions valables deviennent des cartes cochées',pg.locator('#soCards label.socd').count()==3 and pg.locator('#soCards input:checked').count()==3,pg.locator('#soCards label.socd').count())
+    check('SoonAi : il tend sa liste quand il propose',pg.locator('#soStage svg.assis .mwave').count()==0 and pg.locator('#soStage svg.assis').count()==1)
     check('SoonAi : rien n’est écrit avant « Garder »',nw(pg)==0 and 'Garder ces 3 tâches' in pg.inner_text('#soKeep') and not pg.is_visible('#soFrm'))
     check('SoonAi : « Signaler cette réponse » sous la réponse',pg.locator('#soStage [data-sosig]').count()==1)
     pg.locator('#soCards [data-sop="2"]').click();pg.wait_for_timeout(100)

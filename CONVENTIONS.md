@@ -15,7 +15,7 @@ Pour que les menus restent cohérents, toute l'interface suit la même hiérarch
 
 À l'écran (et dans les réponses de l'assistant), on dit toujours **HomeSoon**, jamais « l'app » ni « l'application ».
 
-La mascotte et l'assistant s'appellent **SoonAi** (casque de chantier laiton à écran). Il parle à la première personne, tutoie, encourage.
+La mascotte et l'assistant s'appellent **SoonAi** (casque de chantier laiton à écran). Il parle à la première personne, tutoie, encourage. Sur l'accueil du chantier (onglet SoonAi), il est en entier (`mascotAssis`) : assis sur sa caisse à outils, gilet orange, la liste du jour sur les genoux ; ses bras suivent la situation (coucou, réfléchit, tend sa liste, bravo, aïe). Partout ailleurs (bulle en bas à droite, explications), la tête seule (`mascot`).
 
 Les personnes qui travaillent sur les chantiers (avec leurs heures) s'appellent les **Homies** : « Tes Homies », « + Un Homie ». « Personne » au sens de « nobody » reste tel quel (« personne n'est désigné »).
 
