@@ -7,3 +7,5 @@ android/*
 !android/LISEZMOI.md
 *.keystore
 *.jks
+tests/_page*.html
+tests/_vide*.html
