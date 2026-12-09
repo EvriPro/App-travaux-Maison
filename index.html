@@ -692,6 +692,8 @@ label:has(>select.selx){position:relative}
 .regf .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--yel);color:var(--onacc);display:grid;place-items:center;font:600 16px Inter,sans-serif}
 dialog{border:0;border-radius:10px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
+.dlx{position:sticky;top:6px;z-index:6;display:grid;place-items:center;width:40px;height:40px;margin:6px 6px -46px auto;border:0;border-radius:50%;background:var(--bg);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
+dialog:has(>.dlx) .frm h2{padding-right:40px}
 .frm{padding:20px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
 .frm h2{grid-column:1/-1;font-size:21px}
 .frm label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
@@ -1991,13 +1993,24 @@ document.addEventListener('click',e=>{const p=e.target.closest('.pills>button');
     $('pkL').innerHTML=[...s.options].map(o=>`<button type="button" data-pk="${esc(o.value)}" class="${o.value===s.value?'on':''}">${esc(o.text)}</button>`).join('');$('pkDlg').showModal()}});
 let pkSel=null;
 $('pkL').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||!pkSel)return;setSel(pkSel,b.dataset.pk);$('pkDlg').close()});
-/* ---------- Sur téléphone, une fenêtre se ferme en la glissant vers le bas par sa poignée ---------- */
+/* ---------- Fermer une fenêtre facilement : croix en haut à droite (toujours visible), toucher à côté,
+   bouton retour du téléphone, et sur téléphone la glisser vers le bas par le haut ---------- */
+for(const dl of document.querySelectorAll('dialog')){if(dl.id==='phDlg'||dl.querySelector('.x'))continue;
+  const x=document.createElement('button');x.type='button';x.className='dlx';x.setAttribute('aria-label','Fermer');x.textContent='×';
+  x.addEventListener('click',()=>dl.close());dl.prepend(x)}
+document.addEventListener('click',e=>{const dl=e.target;if(!(dl instanceof HTMLDialogElement)||!dl.open)return;
+  const r=dl.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dl.close()});
+{const pile=[];let moi=0;const show=HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal=function(){show.call(this);if(!pile.includes(this)){pile.push(this);history.pushState({dlg:pile.length},'')}};
+  addEventListener('popstate',()=>{if(moi){moi--;return}const dl=pile.pop();if(dl&&dl.open)dl.close()});
+  document.addEventListener('close',e=>{const i=pile.indexOf(e.target);if(i<0)return;pile.splice(i,1);
+    setTimeout(()=>{if(history.state&&history.state.dlg>pile.length){moi++;history.back()}},0)},true)}
 {let d=null,y0=0,dy=0;
-  document.addEventListener('touchstart',e=>{const dl=e.target.closest('dialog[open]');if(!dl||!mobile.matches)return;const r=dl.getBoundingClientRect(),t=e.touches[0];
-    if(t.clientY-r.top>36)return;d=dl;y0=t.clientY;dy=0;d.style.transition='none'},{passive:true});
+  document.addEventListener('touchstart',e=>{const dl=e.target.closest('dialog[open]');if(!dl||!mobile.matches||e.target.closest('input,textarea,select,.dlx'))return;
+    const r=dl.getBoundingClientRect(),t=e.touches[0];if(dl.scrollTop>2||t.clientY-r.top>90)return;d=dl;y0=t.clientY;dy=0;d.style.transition='none'},{passive:true});
   document.addEventListener('touchmove',e=>{if(!d)return;dy=Math.max(0,e.touches[0].clientY-y0);d.style.transform=`translateY(${dy}px)`},{passive:true});
   document.addEventListener('touchend',()=>{if(!d)return;const dl=d;d=null;dl.style.transition='transform .18s ease-out';
-    if(dy>90){dl.style.transform='translateY(100%)';setTimeout(()=>{dl.close();dl.style.transform='';dl.style.transition=''},170)}else dl.style.transform=''})}
+    if(dy>80){dl.style.transform='translateY(100%)';setTimeout(()=>{dl.close();dl.style.transform='';dl.style.transition=''},170)}else dl.style.transform=''})}
 for(const i of document.querySelectorAll('[data-ti]'))i.outerHTML=ic(i.dataset.ti);
 
 /* ---------- Fiche : les champs suivent ce qu'on remplit ----------
