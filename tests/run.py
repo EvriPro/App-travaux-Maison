@@ -379,7 +379,8 @@ with sync_playwright() as p:
       window.__SUB=sessionStorage.getItem('sub')?mk():null;
       window.__REG={pushManager:{getSubscription:async()=>window.__SUB,subscribe:async o=>{window.__KEY=o.applicationServerKey.length;sessionStorage.setItem('sub','1');window.__SUB=mk();return window.__SUB}}};
       Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:{getRegistration:async()=>window.__REG,register:async()=>window.__REG,ready:Promise.resolve(window.__REG)}});
-      window.PushManager=window.PushManager||function(){};if(!window.Notification)window.Notification=function(){};Notification.requestPermission=async()=>'granted';"""
+      window.PushManager=window.PushManager||function(){};if(!window.Notification)window.Notification=function(){};Notification.requestPermission=async()=>'granted';
+      try{Object.defineProperty(Notification,'permission',{configurable:true,get:()=>'default'})}catch(e){} /* certains Chromium sans écran répondent « denied » d'office */"""
     pg=new(b);pg.add_init_script(INIT_PUSH);go(pg,'#bord');pg.wait_for_timeout(300)
     check('notifications : proposées dans Ma semaine',pg.locator('#wNext .nnote [data-non]').count()==1 and '7 h 30' in pg.inner_text('#wNext .nnote'))
     pg.click('#wNext .nnote [data-non]');pg.wait_for_timeout(700)
