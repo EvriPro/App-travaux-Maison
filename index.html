@@ -570,17 +570,17 @@ label.socd.off{opacity:.55}label.socd.off .son{text-decoration:line-through}
 .sokeep .pri:disabled{opacity:.5;cursor:default}
 .sokeep .lk{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;padding:4px}
 .sokeep small{color:var(--mute)}
-.sobot{position:sticky;bottom:12px;margin-top:16px;z-index:5}
+.sobot{margin:4px 0 14px}
 .soask{display:flex;gap:6px;align-items:flex-end;background:var(--card);border:2px solid var(--yel);border-radius:16px;padding:6px 6px 6px 8px;box-shadow:0 6px 18px #0000001a}
 .soask textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px 4px;outline:none;min-height:44px;max-height:140px;line-height:1.4}
 .soask .pri{width:44px;height:44px;padding:0;border-radius:12px;border:0;background:var(--yel);color:var(--onacc);font-size:18px;flex:none}
 .soask .pri:disabled{opacity:.5}
 .soph{display:grid;place-items:center;width:40px;height:44px;cursor:pointer;font-size:20px;flex:none}
-.sosug{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sosug button{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 12px;font-size:14px;min-height:36px}
+.sosug{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.sosug::-webkit-scrollbar{display:none}.sosug button{flex:none;white-space:nowrap}.sosug button{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 12px;font-size:14px;min-height:36px}
 .sosug button:hover{border-color:var(--mute)}
 .soimg{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 8px;margin-bottom:6px;font-size:13.5px;box-shadow:0 2px 8px #0000000f}
 .soimg[hidden]{display:none}.soimg img{width:44px;height:44px;object-fit:cover;border-radius:6px}.soimg button{margin-left:auto;border:0;background:none;text-decoration:underline;color:var(--mute)}
-@media(max-width:600px){.somasc{width:150px;height:150px}.sobot{bottom:calc(72px + env(safe-area-inset-bottom))}}
+@media(max-width:600px){.somasc{width:130px;height:130px}}
 .aimh{display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:8px}.aimh svg{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.hlp.in .hlpm,.hlp.in .hlpb,.masc .mface{animation:none}}
 @media(max-width:600px){.hlp{right:8px;bottom:calc(70px + env(safe-area-inset-bottom))}.hlpm{width:64px;height:64px}.hlpb{margin-bottom:34px}}
@@ -897,12 +897,12 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 <!-- SoonAi en grand : l'accueil du chantier. SoonAi au centre pose devant lui des cartes (celles du jour, ou ses propositions). -->
 <section id="vSoon" hidden><div class="wrap sowrap">
   <div class="sostage" id="soStage"></div>
-  <div class="socards" id="soCards"></div>
   <div class="sobot" id="soBot">
     <div class="soimg" id="soImg" hidden></div>
-    <form class="soask" id="soFrm"><label class="soph" title="Envoyer une photo à SoonAi"><input type="file" id="soPh" accept="image/*" hidden><span aria-hidden="true">📷</span><span class="sr">Envoyer une photo à SoonAi</span></label><textarea id="soIn" rows="1" placeholder="Qu’est-ce que tu veux faire ?" aria-label="Dis à SoonAi ce que tu veux faire"></textarea><button type="submit" class="pri" aria-label="Envoyer" title="Envoyer">➤</button></form>
+    <form class="soask" id="soFrm"><label class="soph" title="Envoyer une photo à SoonAi"><input type="file" id="soPh" accept="image/*" hidden><span aria-hidden="true">📷</span><span class="sr">Envoyer une photo à SoonAi</span></label><textarea id="soIn" rows="1" placeholder="Que veux-tu faire ?" aria-label="Dis à SoonAi ce que tu veux faire"></textarea><button type="submit" class="pri" aria-label="Envoyer" title="Envoyer">➤</button></form>
     <div class="sosug" id="soSug"></div>
   </div>
+  <div class="socards" id="soCards"></div>
 </div></section>
 
 <section id="vBord" hidden>
