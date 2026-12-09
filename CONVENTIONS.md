@@ -102,6 +102,8 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 ## Fournitures
 - Les fournitures d'une tâche se notent dans la tâche (bloc « Fournitures » de la fiche). Données : `t.attends[]` (l'ancien `t.attend` reste lu, jamais migré automatiquement). Lire via `besoins(t)` / `needs(t,aid)`.
 - Dans une pièce, elles s'affichent sous la ligne de la tâche (encadré `.kitw` › `.kit`, cartes `.pa`) ; un achat relié à aucune tâche propose « Pour quel travail ? ».
+- **Le planning ne compte que ce qui est prêt** : une tâche dont un achat n'est pas encore commandé (ni reçu) n'est pas planifiée (`r.st==='attente'`), pas plus que ce qui vient après elle dans sa pièce (étape suivante, ou plus loin dans la même étape). Pas de livraison « supposée » pour un achat pas commandé. La date de fin devient « Fin de ce qui est prêt ». Un achat commandé sans date de livraison compte toujours son délai.
+- Ma semaine : carte « En attente d'un achat » (tâches regroupées par achat, prix, quand l'argent est là) et alerte quand plus rien n'est prêt dans les 30 jours. « C'est commandé » ouvre `#cmdDlg` : date de livraison et aperçu des tâches qui entrent dans le planning, avant de valider. `plan(…,{dispo:true})` fait comme si tout était là : il sert à « à commander avant le » et à `fonds()`.
 
 ## Débutant d'abord
 - Ce qu'un débutant n'a pas besoin de régler va sous « Plus d'options » (fiche) ou « Réglages avancés ». Un écran vide affiche une phrase et un bouton, jamais des tableaux vides.
