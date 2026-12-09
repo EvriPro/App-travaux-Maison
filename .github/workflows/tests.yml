@@ -1,4 +1,5 @@
 # Tests de HomeSoon, lancés tout seuls à chaque proposition de modification (PR) et à chaque mise en ligne (main).
+# Aussi repris chaque nuit par nuit.yml (workflow_call). Méthode : CONVENTIONS.md, « Tests ».
 # Aucune donnée réelle : l'app tourne sur des données d'exemple, et la base sur un Postgres local qui imite Supabase.
 name: Tests
 on:
@@ -6,6 +7,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -20,7 +22,8 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright pillow
       - run: python -m playwright install --with-deps chromium
-      - run: python tests/run.py
+      - run: python tests/run.py   # tout, en 4 morceaux à la fois (environ 1 min)
+      - run: python tests/test_android.py
   base:
     name: Base (qui voit quoi)
     runs-on: ubuntu-latest

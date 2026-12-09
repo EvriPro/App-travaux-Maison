@@ -127,8 +127,7 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 ## Données et versions
 - Rien n'est écrit en base sans une action de l'utilisateur (sauf les messages `rappels`, préparés une fois les notifications activées par quelqu'un du foyer).
 - Version d'essai : `tools/build_test.py` construit `test/` (base HomeSoon Test, titre « [TEST] »). La prod est à la racine.
-- Tests : `python3 tests/run.py` (HomeSoon, données d'exemple) et `supabase/tests/*.py` (règles d'accès, Postgres local). `python3 tests/test_android.py` : configuration Android.
-- `python3 tests/test_android.py` : configuration Android.
+- Tests : voir « Tests » plus bas.
 
 ## SoonAi en grand (accueil du chantier)
 - Page `#soonai`, premier onglet : c'est là qu'on arrive en ouvrant un chantier (et par défaut quand on revient dans HomeSoon).
@@ -142,3 +141,22 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - `tools/android.py --domaine … [--empreinte …]` écrit `android/twa-manifest.json` et `.well-known/assetlinks.json`. `.nojekyll` est indispensable pour que GitHub Pages publie `/.well-known/`.
 - Chemins toujours relatifs (`./`, `icons/…`) : HomeSoon doit marcher à la racine d'un domaine comme sous `/App-travaux-Maison/`.
 - Exigences Google à ne pas casser : « Supprimer mon compte » dans Mon compte (efface aussi les photos du foyer s'il disparaît), « Signaler cette réponse » sous chaque réponse de SoonAi (`docs/signalements`), icône monochrome pour les notifications (`icons/icon-mono.png`).
+
+## Tests : vite pendant le travail, tout la nuit
+Trois niveaux, du plus rapide au plus complet. Une modification avance avec le premier, la proposition (PR) passe le deuxième, la nuit fait le troisième.
+
+1. **Pendant le travail : la série rapide (10 à 30 s).** Après chaque changement, lancer seulement le socle et les thèmes touchés :
+   `python3 tests/run.py pieces budget` (liste des thèmes : `python3 tests/run.py --liste`), ou `python3 tests/run.py --auto`, qui choisit les thèmes d'après ce qui a changé par rapport à main. Le **socle** (toujours lancé) ouvre les 7 écrans sur ordinateur et téléphone : aucune erreur, rien d'écrit.
+   - Base (`supabase/*.sql`) : `supabase/tests/*.py` sur le Postgres local (voir `tests.yml`, job « base »). Android (`tools/android.py`, manifeste, icônes) : `python3 tests/test_android.py` et le thème `android`.
+   - `tests/fake.js` touché : tout relancer (`python3 tests/run.py`).
+   - Un test qui échoue : ne relancer que son thème pendant la correction.
+2. **Avant de proposer : tout (environ 1 min).** `python3 tests/run.py` lance tous les thèmes en 4 morceaux à la fois. GitHub le refait tout seul sur chaque PR (`.github/workflows/tests.yml`, avec la base et Android) : une PR ne se fusionne que verte. Dans le cloud de Claude : `PW_CHROME=/opt/pw-browsers/chromium`.
+3. **La nuit, 2 h 30 heure de Bruxelles : les vérifications longues** (`.github/workflows/nuit.yml`) :
+   - les tests de chaque PR, plus HomeSoon tout l'un après l'autre (`--un-par-un`, le plus stable) ;
+   - HomeSoon 3 fois de suite, pour repérer les tests fragiles (qui réussissent puis échouent) ;
+   - `tests/en_ligne.py` : HomeSoon (prod et test/) et le site vitrine FR/EN/NL tels qu'ils sont en ligne : ils s'ouvrent sans erreur, tous les fichiers et liens internes répondent, les guides PDF sont là, la version en ligne est bien celle de main.
+   - **Alerte** : si quelque chose échoue, un ticket « Tests de la nuit : quelque chose ne va plus » est ouvert et attribué au propriétaire du dépôt (e-mail de GitHub) ; les nuits suivantes y ajoutent un commentaire, et il se referme tout seul quand tout redevient vert. Lancer à la main : onglet Actions › Tests de la nuit › Run workflow.
+   - Au début de chaque fil de travail sur HomeSoon : regarder s'il y a un ticket « Tests de la nuit » ouvert, et le corriger d'abord.
+
+**Ajouter des tests** : dans `tests/run.py`, sous le bloc `if T('<thème>'):` qui convient (ou un nouveau thème déclaré dans `THEMES`, avec ses mots repères dans `MOTS` pour `--auto`). Chaque bloc doit pouvoir tourner seul : il ouvre sa propre page (`pg=new(b)` puis `go(pg,…)`), et ce qui sert à plusieurs thèmes se déclare avant le premier bloc. Vérifier avec `python3 tests/run.py --seul <thème>`.
+Ce qui est long (plusieurs minutes), dépend d'Internet ou du site en ligne va dans `nuit.yml`, pas dans les tests de chaque PR.
