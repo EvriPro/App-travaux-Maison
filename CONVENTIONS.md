@@ -36,7 +36,7 @@ Les **achats** sont des tâches particulières (catégorie « Achat »), rattach
 | Endroit | Ordre |
 |---|---|
 | Fil d'Ariane | Mes chantiers / Chantier |
-| Onglets du projet | Ma semaine · Pièces · Budget · Réglages |
+| Onglets du projet | SoonAi · Ma semaine · Pièces · Budget · Réglages |
 | Réglages | 1. Le chantier · 2. Les pièces · 3. Les Homies et leurs heures · notifications · SoonAi |
 | Fiche d'une tâche | Tâche · Pièce · Personne · Durée, puis « Plus de détails » (Catégorie, Date imposée, À commencer à partir du, Achat attendu, Temps passé, Achat & budget, Note) |
 | Liste des tâches | groupée par Pièce ; colonnes Tâche · Personne · Durée · Date |
@@ -125,6 +125,12 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - Version d'essai : `tools/build_test.py` construit `test/` (base HomeSoon Test, titre « [TEST] »). La prod est à la racine.
 - Tests : `python3 tests/run.py` (HomeSoon, données d'exemple) et `supabase/tests/*.py` (règles d'accès, Postgres local). `python3 tests/test_android.py` : configuration Android.
 - `python3 tests/test_android.py` : configuration Android.
+
+## SoonAi en grand (accueil du chantier)
+- Page `#soonai`, premier onglet : c'est là qu'on arrive en ouvrant un chantier (et par défaut quand on revient dans HomeSoon).
+- SoonAi au centre, une bulle, et devant lui des **cartes**. Sans demande : les cartes du jour, calculées dans HomeSoon (aucun appel à l'IA) : prochaine tâche, commandes urgentes, un retard, l'artisan de la semaine, budget dépassé. Chantier vide : ajouter des pièces, régler les heures.
+- Une demande (champ, photo ou idée toute prête) passe par la même fonction et la même conversation que la fenêtre SoonAi. Ses propositions deviennent des cartes cochées : « Garder » applique seulement les cochées (annulable), « Tout écarter » n'écrit rien.
+- « Signaler cette réponse » reste sous chaque réponse affichée (exigence Google).
 
 ## Android (Play Store)
 - L'app Android est une TWA (Bubblewrap) qui ouvre le site : aucune logique propre, rien à réécrire. Guide : `android/LISEZMOI.md`.

@@ -529,6 +529,58 @@ body:has(.aifab:not([hidden])) .toast{right:88px}
 .masc .mface{animation:blink 5s infinite}@keyframes blink{0%,95%,100%{transform:none}97%{transform:scaleY(.15)}}.masc .mface{transform-origin:60px 88px}
 .masc .ms{stroke:#4ade80;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;fill:none}.masc .mf{fill:#4ade80}
 .aifab{background:none!important;box-shadow:none!important;padding:0;width:64px!important;height:64px!important}.aifab svg{width:100%;height:100%;filter:drop-shadow(0 4px 8px #0003)}
+/* SoonAi en grand (#soonai) */
+#vSoon{background:radial-gradient(110% 420px at 50% 0,light-dark(#f8eedd,#2a2419) 0,var(--bg) 100%)}
+.sowrap{max-width:640px;padding-top:16px;padding-bottom:24px}
+.sostage{display:flex;flex-direction:column;align-items:center}
+.soq{align-self:flex-end;background:var(--ink);color:var(--bg);border-radius:16px 16px 4px 16px;padding:8px 14px;max-width:85%;margin-bottom:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.soq img{display:block;max-width:160px;border-radius:8px;margin-bottom:6px}
+.sobub{position:relative;background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:0 4px 14px #0000000f;width:100%;font-size:16px;line-height:1.5}
+.sobub:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:var(--card)}
+.sobub.e{color:var(--red)}
+.sobub .sobb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.sobub .sobb button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 12px;font-size:14px}
+.sobub .sobb .aisig{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:13px;padding:0}
+.somasc{width:170px;height:170px;margin:6px 0 0;filter:drop-shadow(0 12px 16px #6f543044)}
+.somasc svg{width:100%;height:100%;display:block}
+.somasc.busy svg{animation:soBob .9s ease-in-out infinite alternate}
+@keyframes soBob{to{transform:translateY(-8px)}}
+.socards{display:grid;gap:10px;margin-top:4px}
+.sohd{text-align:center;color:var(--mute);font-size:14.5px;margin:0 0 2px}.sohd b{color:var(--ink)}
+.socd{background:var(--card);border:1px solid light-dark(#efe5d3,#3a3226);border-radius:16px;padding:11px 14px;box-shadow:0 8px 20px #6f54302a}
+.socards>.socd:nth-of-type(odd){transform:rotate(-.5deg)}.socards>.socd:nth-of-type(even){transform:rotate(.5deg)}
+.socards.anim>.socd{animation:soIn .5s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--i,0)*90ms)}
+@keyframes soIn{from{opacity:0;transform:translateY(-46px) scale(.8)}}
+.socd .sok{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;display:flex;gap:6px;align-items:center;color:var(--yel)}
+.socd .sok .svi{width:15px;height:15px}
+.socd .sok.r{color:var(--red)}.socd .sok.a{color:var(--amb)}.socd .sok.g{color:var(--ok)}
+.socd .son{font-weight:600;font-size:16.5px;line-height:1.3;display:block;text-align:left;background:none;border:0;padding:0;margin:2px 0 0;color:var(--ink)}
+.socd button.son:hover{text-decoration:underline}
+.socd .sod{color:var(--mute);font-size:14px}.socd .sod .c{color:var(--amb);font-weight:600}
+.socd .sob{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.socd .sob button{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 14px;font-size:14.5px}
+.socd .sob .pri,.sokeep .pri{background:var(--yel);border-color:var(--yel);color:var(--onacc);font-weight:600}
+label.socd{display:flex;gap:12px;cursor:pointer;align-items:flex-start}
+label.socd input{width:22px;height:22px;accent-color:var(--yel);margin:2px 0 0;flex:none}
+label.socd.off{opacity:.55}label.socd.off .son{text-decoration:line-through}
+.socards>.socd.fly{animation:soFly .42s ease-in forwards}
+@keyframes soFly{to{opacity:0;transform:translateY(180px) scale(.5) rotate(-6deg)}}
+.sokeep{display:grid;gap:6px;margin-top:6px;text-align:center}
+.sokeep .pri{height:52px;font-size:17px;border-radius:14px;border:0;box-shadow:0 8px 18px #6f543040}
+.sokeep .pri:disabled{opacity:.5;cursor:default}
+.sokeep .lk{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;padding:4px}
+.sokeep small{color:var(--mute)}
+.sobot{position:sticky;bottom:12px;margin-top:16px;z-index:5}
+.soask{display:flex;gap:6px;align-items:flex-end;background:var(--card);border:2px solid var(--yel);border-radius:16px;padding:6px 6px 6px 8px;box-shadow:0 6px 18px #0000001a}
+.soask textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px 4px;outline:none;min-height:44px;max-height:140px;line-height:1.4}
+.soask .pri{width:44px;height:44px;padding:0;border-radius:12px;border:0;background:var(--yel);color:var(--onacc);font-size:18px;flex:none}
+.soask .pri:disabled{opacity:.5}
+.soph{display:grid;place-items:center;width:40px;height:44px;cursor:pointer;font-size:20px;flex:none}
+.sosug{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sosug button{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 12px;font-size:14px;min-height:36px}
+.sosug button:hover{border-color:var(--mute)}
+.soimg{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 8px;margin-bottom:6px;font-size:13.5px;box-shadow:0 2px 8px #0000000f}
+.soimg[hidden]{display:none}.soimg img{width:44px;height:44px;object-fit:cover;border-radius:6px}.soimg button{margin-left:auto;border:0;background:none;text-decoration:underline;color:var(--mute)}
+@media(max-width:600px){.somasc{width:150px;height:150px}.sobot{bottom:calc(72px + env(safe-area-inset-bottom))}}
 .aimh{display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:8px}.aimh svg{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.hlp.in .hlpm,.hlp.in .hlpb,.masc .mface{animation:none}}
 @media(max-width:600px){.hlp{right:8px;bottom:calc(70px + env(safe-area-inset-bottom))}.hlpm{width:64px;height:64px}.hlpb{margin-bottom:34px}}
@@ -584,7 +636,7 @@ label:has(>select.selx){position:relative}
 /* Onglets : icônes ; sur téléphone, barre fixe en bas, et les fenêtres montent du bas */
 .top .tabs a .svi{display:none}
 @media(max-width:600px){
-  .top .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);width:auto;background:var(--card);border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom);gap:0;overflow:visible;box-shadow:0 -4px 16px #0000000d}
+  .top .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;width:auto;background:var(--card);border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom);gap:0;overflow:visible;box-shadow:0 -4px 16px #0000000d}
   .top .tabs a{height:60px;flex-direction:column;justify-content:center;gap:3px;font-size:11.5px;padding:0;box-shadow:none!important}
   .top .tabs a .svi{display:block;width:22px;height:22px}
   .top .tabs a[aria-current=page]{color:var(--yel)}
@@ -752,7 +804,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 <header class="top">
   <div class="wrap">
     <div class="hd"><div class="brand"><h1><a href="#accueil" id="home" class="logo" title="Revenir à mes chantiers"><svg class="lgm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56.4 23.1A26 26 0 1 1 51.3 14.6"/><path d="M53.7 9.8 53.3 16.8 46.3 16.4"/><path d="M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z"/></svg><span>Home<b>Soon</b></span></a></h1></div>
-      <nav class="tabs" id="tabs" aria-label="Pages du chantier"><a href="#bord" id="tabB"><i data-ti="cal"></i><span>Ma semaine</span></a><a href="#taches" id="tabT"><i data-ti="piece"></i><span>Pièces</span></a><a href="#achats" id="tabA"><i data-ti="eur"></i><span>Budget</span></a><a href="#reglages" id="tabR"><i data-ti="gear"></i><span>Réglages</span></a></nav>
+      <nav class="tabs" id="tabs" aria-label="Pages du chantier"><a href="#soonai" id="tabS"><i data-ti="ai"></i><span>SoonAi</span></a><a href="#bord" id="tabB"><i data-ti="cal"></i><span>Ma semaine</span></a><a href="#taches" id="tabT"><i data-ti="piece"></i><span>Pièces</span></a><a href="#achats" id="tabA"><i data-ti="eur"></i><span>Budget</span></a><a href="#reglages" id="tabR"><i data-ti="gear"></i><span>Réglages</span></a></nav>
       <details class="acct" id="acct"><summary title="Mon compte : exporter, mot de passe, déconnexion" aria-label="Mon compte"><span id="acctI">?</span><span class="acctT">Mon compte</span></summary>
         <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bInv" hidden>Inviter quelqu’un dans mon foyer</button><a class="mlk" id="mSite" href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">À propos de HomeSoon</a><a class="mlk" id="mLegal" href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a><button id="bOut">Se déconnecter</button><button id="bDelMe" class="mdel" hidden>Supprimer mon compte</button></div></details></div>
   </div>
@@ -841,6 +893,17 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 </section>
 
 <section class="wrap" id="vMaison" hidden></section>
+
+<!-- SoonAi en grand : l'accueil du chantier. SoonAi au centre pose devant lui des cartes (celles du jour, ou ses propositions). -->
+<section id="vSoon" hidden><div class="wrap sowrap">
+  <div class="sostage" id="soStage"></div>
+  <div class="socards" id="soCards"></div>
+  <div class="sobot" id="soBot">
+    <div class="soimg" id="soImg" hidden></div>
+    <form class="soask" id="soFrm"><label class="soph" title="Envoyer une photo à SoonAi"><input type="file" id="soPh" accept="image/*" hidden><span aria-hidden="true">📷</span><span class="sr">Envoyer une photo à SoonAi</span></label><textarea id="soIn" rows="1" placeholder="Qu’est-ce que tu veux faire ?" aria-label="Dis à SoonAi ce que tu veux faire"></textarea><button type="submit" class="pri" aria-label="Envoyer" title="Envoyer">➤</button></form>
+    <div class="sosug" id="soSug"></div>
+  </div>
+</div></section>
 
 <section id="vBord" hidden>
   <div class="wrap">
@@ -1192,7 +1255,7 @@ const mid=t=>(num(t.min)+num(t.max))/2;
 const isAchat=t=>t.cat==='Achat'||num(t.pe)>0||num(t.pp)>0;
 const prevu=t=>num(t.pp)>0?num(t.pp):num(t.pe);
 const ST={'':'À acheter',commande:'Commandé',recu:'Reçu'};
-const view=()=>{const h=location.hash;if(started&&!projects.length)return'accueil';return h.startsWith('#maison')?'maison':h==='#reglages'?'reglages':h==='#achats'?'achats':h==='#taches'?'taches':h==='#bord'?'bord':h==='#accueil'||h==='#projets'?'accueil':LS.get('hs_dans')==='1'?'bord':'accueil'};
+const view=()=>{const h=location.hash;if(started&&!projects.length)return'accueil';return h.startsWith('#maison')?'maison':h==='#reglages'?'reglages':h==='#achats'?'achats':h==='#taches'?'taches':h==='#bord'?'bord':h==='#soonai'?'soonai':h==='#accueil'||h==='#projets'?'accueil':LS.get('hs_dans')==='1'?'soonai':'accueil'};
 const byOrd=(a,b)=>num(a.ordre)-num(b.ordre)||String(a.nom).localeCompare(String(b.nom));
 const actives=()=>projects.filter(p=>!p.archive).sort(byOrd);
 const curProj=()=>projects.find(p=>p.id===cur);
@@ -1241,7 +1304,7 @@ const personOf=t=>{const q=norm(t.qui);return q?people().find(p=>norm(p.nom)===q
 /* Une couleur par personne, dans l'ordre des disponibilités (laiton, bleu ardoise, sauge, prune). */
 const PCOL=['#2f6db5','#8a3fa0','#0f7b7b','#c25a12'];
 const colOf=n=>{const i=people().findIndex(p=>norm(p.nom)===norm(n));return i<0?'#6b6b6b':PCOL[i%PCOL.length]};
-const IC={piece:'<path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/><path d="M6.5 13V9.5h3V13"/>',achat:'<path d="M1.5 2.5h2l1.6 7.5h7l1.4-5.5H4.3"/><circle cx="6" cy="13" r="1"/><circle cx="11.5" cy="13" r="1"/>',
+const IC={ai:'<path d="M8 1.5l1.4 3.6L13 6.5 9.4 7.9 8 11.5 6.6 7.9 3 6.5l3.6-1.4z"/><path d="M13 11l.6 1.4 1.4.6-1.4.6L13 15l-.6-1.4-1.4-.6 1.4-.6z"/>',piece:'<path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/><path d="M6.5 13V9.5h3V13"/>',achat:'<path d="M1.5 2.5h2l1.6 7.5h7l1.4-5.5H4.3"/><circle cx="6" cy="13" r="1"/><circle cx="11.5" cy="13" r="1"/>',
   cal:'<rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/>',lock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
   unlock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/>',clock:'<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>',
   tool:'<path d="M10.5 2.5a3 3 0 0 0-2.8 4L2.5 11.7a1.3 1.3 0 0 0 1.8 1.8l5.2-5.2a3 3 0 0 0 4-2.8l-1.8 1.8-1.8-.4-.4-1.8z"/>'};
@@ -1423,8 +1486,8 @@ function render(){if(started)introFor(view());queueMicrotask(()=>{phHydrate();pr
   pickCur();planMemo.clear();
   const v=view(),inP=v!=='accueil'&&v!=='maison';
   if(started)LS.set('hs_dans',inP?'1':'0');
-  for(const[id,k]of[['tabB','bord'],['tabT','taches'],['tabA','achats'],['tabR','reglages']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
-  $('list').hidden=v!=='taches';$('vAchats').hidden=v!=='achats';$('vProj').hidden=v!=='accueil';$('vMaison').hidden=v!=='maison';$('vBord').hidden=v!=='bord';$('vReg').hidden=v!=='reglages';
+  for(const[id,k]of[['tabS','soonai'],['tabB','bord'],['tabT','taches'],['tabA','achats'],['tabR','reglages']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
+  $('list').hidden=v!=='taches';$('vAchats').hidden=v!=='achats';$('vProj').hidden=v!=='accueil';$('vMaison').hidden=v!=='maison';$('vBord').hidden=v!=='bord';$('vSoon').hidden=v!=='soonai';$('vReg').hidden=v!=='reglages';
   for(const el of document.querySelectorAll('[data-only2]'))el.hidden=!el.dataset.only2.split(' ').includes(v);
   $('aiBtn').hidden=$('aiBtn').hidden||!canWrite||!$('aiDlg').hidden;if(!['bord','taches','achats','reglages'].includes(v)&&!$('aiDlg').hidden)closeAI();
   $('kpis').hidden=v!=='accueil'; /* sur l'accueil, renderHome le cache s'il n'y a encore aucune tâche */
@@ -1437,7 +1500,7 @@ function render(){if(started)introFor(view());queueMicrotask(()=>{phHydrate();pr
   document.title=v==='maison'?'Ma maison · HomeSoon':inP&&cp?cp.nom+' · HomeSoon':'HomeSoon';
   if(v==='maison'){renderMaison();return}
   $('s3').hidden=false;$('s1').hidden=false;$('barL').textContent='';
-  const pl=v==='bord'?plan(cur):v==='accueil'?planAll():null;
+  const pl=v==='bord'||v==='soonai'?plan(cur):v==='accueil'?planAll():null;
   if(v==='accueil'){renderHome(pl);return}
   const rs=rooms(),all=tasks;
   const cats=[...new Set(all.map(t=>t.cat).filter(Boolean))].sort();
@@ -1447,6 +1510,7 @@ function render(){if(started)introFor(view());queueMicrotask(()=>{phHydrate();pr
   $('dlPieces').innerHTML=rs.map(x=>`<option value="${esc(x.n)}">`).join('');
   $('dlMag').innerHTML=[...new Set(all.map(t=>t.mag).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
   if(v==='bord'){renderBord(pl);return}
+  if(v==='soonai'){renderSoon(pl);return}
   if(v==='achats'){renderAchats(rs);return}
   if(v==='reglages'){renderReg();return}
   $('list').innerHTML=piecesHTML();
@@ -1687,7 +1751,7 @@ function aiDraw(){const L=$('aiLog');$('aiFace').innerHTML=mascot(aiBusy?'reflec
   L.innerHTML=aiLog.map((m,i)=>`<div class="aim ${m.r}">${m.img?`<img src="${esc(m.img)}" alt="Ta photo">`:''}${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}${m.q?`<button type="button" class="aisig" data-aisig="${i}" ${m.sig?'disabled':''}>${m.sig?'Signalée, merci':'Signaler cette réponse'}</button>`:''}</div>`).join('')+(aiBusy?'<div class="aim a busy">SoonAi réfléchit…</div>':'')
     +(aiProps.length?`<div class="aiprops"><p class="hint">Propositions : rien n’est changé tant que tu n’appliques pas.</p>${aiProps.map((p,i)=>`<label class="aip"><input type="checkbox" data-aip="${i}" ${p.on?'checked':''}><span><b>${esc(p.lbl)}</b>${p.why?`<small>${esc(p.why)}</small>`:''}</span></label>`).join('')}
       <div class="aiact"><button type="button" class="pri" id="aiApply">Appliquer (${aiProps.filter(p=>p.on).length})</button><button type="button" id="aiDrop">Ignorer</button></div></div>`:'');
-  $('aiEx').hidden=aiLog.length>0;L.scrollTop=L.scrollHeight}
+  $('aiEx').hidden=aiLog.length>0;L.scrollTop=L.scrollHeight;if(view()==='soonai'&&!$('vSoon').hidden)renderSoon(plan(cur))}
 function openAI(){if(!canWrite)return;aiDraw();$('aiDlg').hidden=false;$('aiBtn').hidden=true;document.body.classList.add('aiopen');$('aiIn').focus()}
 function closeAI(){$('aiDlg').hidden=true;document.body.classList.remove('aiopen');render()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aiDlg').hidden&&!document.querySelector('dialog[open]'))closeAI()});
@@ -1696,6 +1760,7 @@ let aiImg=null;
 const AI_BILAN='Fais-moi le bilan de la semaine : ce qu’on a fait ces 7 derniers jours, ce qui a glissé et pourquoi, et les 3 choses les plus importantes pour la semaine qui vient.';
 const AI_PHOTO_Q='Qu’est-ce que tu vois sur cette photo, et qu’est-ce que je dois faire ?';
 function aiImgDraw(){const el=$('aiImg');el.hidden=!aiImg;el.innerHTML=aiImg?`<img src="${esc(aiImg.url)}" alt="Photo à envoyer"><span>Photo prête : écris ta question ou envoie directement.</span><button type="button" data-aiimgx>Retirer</button>`:'';
+  {const so=$('soImg');so.hidden=!aiImg;so.innerHTML=aiImg?`<img src="${esc(aiImg.url)}" alt="Photo à envoyer"><span>Photo prête : écris ta question ou envoie directement.</span><button type="button" data-soimgx>Retirer</button>`:''}
   $('aiIn').placeholder=aiImg?'Ex. C’est grave, cette fissure ?':'Ex. On a trouvé une fuite sous la baignoire'}
 async function aiPhoto(f){if(!f||!/^image\//.test(f.type))return;const blob=await shrink(f,1280);
   if(blob.size>3.5e6){toast('Photo trop lourde : essaie une photo plus petite.');return}
@@ -1714,7 +1779,7 @@ async function aiSend(msg){msg=msg.trim();const img=aiImg;if(!msg&&img)msg=AI_PH
     else res=r.data}catch(e){console.error(e);err='SoonAi n’a pas pu répondre. Vérifie ta connexion.'}
   aiBusy=false;
   if(res){const np=Array.isArray(res.propositions)&&res.propositions.length;aiLog.push({r:'a',q:msg,ph:!!img,t:String(res.texte||'').slice(0,3000)||(np?'Voici ce que je propose :':'Oups, je n’ai pas réussi à formuler ma réponse. Peux-tu reposer ta question autrement ?')});
-    const ps=(Array.isArray(res.propositions)?res.propositions:[]).slice(0,15).map(aiCheck).filter(Boolean);ps.forEach(p=>p.on=true);aiProps=ps;
+    const ps=(Array.isArray(res.propositions)?res.propositions:[]).slice(0,15).map(o=>{const c=aiCheck(o);return c&&Object.assign(c,{op:o.op,raw:o})}).filter(Boolean);ps.forEach(p=>p.on=true);aiProps=ps;
     const drop=(res.propositions||[]).length-ps.length;if(drop>0)aiLog.push({r:'a',t:`(${drop} proposition${drop>1?'s':''} écartée${drop>1?'s':''} car incohérente${drop>1?'s':''} avec ton chantier.)`})}
   else aiLog.push({r:'a e',t:err});
   aiDraw()}
@@ -1750,6 +1815,87 @@ $('aiDlg').addEventListener('click',e=>{const b=e.target.closest('button,input[d
   else if(b.dataset.aisig!==undefined)aiSignaler(aiLog[b.dataset.aisig]);
   else if(b.id==='aiApply')aiApply();else if(b.id==='aiDrop'){aiProps=[];aiDraw()}else if(b.id==='aiClose')closeAI()});
 $('aiBtn').addEventListener('click',openAI);
+/* ---------- SoonAi en grand : l'accueil du chantier (#soonai) ----------
+   SoonAi au centre pose devant lui des cartes : celles du jour (calculées ici, sans IA, donc sans coût), ou, après une demande,
+   ses propositions à cocher. Rien ne change sans un clic : « Garder » applique les cartes cochées (annulable, comme dans la
+   fenêtre SoonAi, qui partage la même conversation). */
+let soRep=false,soHi=0,soKey='';
+const SO_OP={ajouter_tache:['t','cal','Nouvelle tâche'],modifier_tache:['t','cal','Tâche à changer'],marquer_fait:['g','cal','C’est fait'],ajouter_fourniture:['a','achat','À acheter'],
+  statut_achat:['a','achat','Achat'],modifier_achat:['a','achat','Achat'],exception_heures:['g','clock','Heures des Homies'],regler_argent:['a','eur','Argent']};
+const SO_VIDE=['Refaire la salle de bain','Repeindre le salon','Rénover la cuisine'];
+const SO_SUG=[['Le bilan de ma semaine',AI_BILAN],['On a pris du retard : que faire ?'],['Qu’est-ce que je dois commander ?']];
+/* Les cartes du jour : la prochaine tâche, les commandes urgentes, un retard, l'artisan qui vient, le budget. */
+function soJour(pl){const td=pl.td,me=moi(),out=[],W=tasks.filter(t=>t.cat!=='Achat'),todo=W.filter(t=>!t.fait);
+  const dl=d=>d===td?'aujourd’hui':d===addD(td,1)?'demain':fmtJ(d);
+  let n0=null;for(let i=0;i<60&&!n0;i++){const d=addD(td,i);for(const x of pl.days.get(d)||[]){if(x.t.projet!==cur||x.who==='Artisan'||(me&&x.who!==me))continue;n0={t:x.t,d};break}}
+  if(n0){const r=pl.res.get(n0.t.id);out.push({k:'t',ic:'cal',h:`À faire ${dl(n0.d)} · ${r&&r.est?'≈ 2 h':hh(r?r.h:mid(n0.t))}`,n:n0.t.titre,d:n0.t.piece||'',ed:n0.t.id,
+    b:canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}">Pas maintenant</button>`:''})}
+  const av=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande'&&!(f=>f&&(f.manque||f.d>td))(fondsDe(a.id))&&(cmdUrg(a)||((x=>x&&x<=td)(cmdAvant(a)))))
+    .map(a=>({a,deb:tasks.filter(t=>!t.fait&&needs(t,a.id)),c:cmdAvant(a)})).filter(x=>x.deb.length).sort((x,y)=>(x.c||'').localeCompare(y.c||''));
+  for(const{a,deb,c}of av.slice(0,2))out.push({k:c&&c<td?'r':'a',ic:'achat',h:c&&c<td?'À commander, en retard':c===td?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander',
+    n:a.titre,d:`pour pouvoir « ${deb[0].titre} »${num(a.pe)?' · ≈ '+eur(num(a.pe)):''}`,ed:a.id,
+    b:canWrite?`<button type="button" class="pri" data-acmd="${esc(a.id)}">C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">Je l’ai déjà</button>`:''});
+  for(const a of alertsOf(pl,todo,tasks.filter(isAchat),7,false).filter(a=>a.k==='r'&&a.l!=='Bloquée'&&!out.some(o=>o.ed===a.t.id)).slice(0,1))
+    out.push({k:'r',ic:'clock',h:a.l,n:a.t.titre,d:a.txt,ed:a.t.id,b:`<button type="button" data-ed="${esc(a.t.id)}">Ouvrir</button>`});
+  for(let i=0;i<7;i++){const d=addD(td,i),x=(pl.days.get(d)||[]).find(x=>x.t.projet===cur&&x.who==='Artisan'&&!x.t.fait);
+    if(x){out.push({k:'g',ic:'tool',h:'Un artisan · '+dl(d),n:x.t.titre,d:'Pense à confirmer qu’il vient.',ed:x.t.id,b:`<button type="button" data-ed="${esc(x.t.id)}">Ouvrir</button>`});break}}
+  if(!tasks.length&&canWrite){out.push({k:'t',ic:'piece',h:'Ou à ta façon',n:'Ajoute tes pièces',d:'Pour chaque pièce, HomeSoon propose les tâches et les achats, dans le bon ordre.',b:'<button type="button" data-newroom2>+ Ajouter une pièce</button>'});
+    if(!dispo&&!Object.keys(dispoBy).length)out.push({k:'g',ic:'clock',h:'Tes Homies',n:'Qui travaille, et combien d’heures ?',d:`Pour l’instant, je compte ${people().map(x=>x.nom).join(' et ')} : 2 h en semaine, 6 h le week-end.`,b:'<button type="button" data-dispo>Régler les heures</button>'})}
+  const p=curProj()||{},B=budgetOf(cur),pf=num(p.plafond);
+  if(pf&&B.prob>pf)out.push({k:'a',ic:'eur',h:'Budget dépassé',n:`${eur(B.prob)} prévus pour ${eur(pf)}`,d:'Regarde ce qui peut attendre.',b:`<button type="button" data-sogo="#achats">Voir le budget</button>`});
+  return{out,n0,todo}}
+function soBonjour(j){const P=people(),me=moi(),nm=me||(P.length===1?P[0].nom:''),hi=`Salut${nm?' '+esc(nm):''} !`;
+  if(!tasks.length)return`${hi} Ce chantier est encore vide. Dis-moi ce que tu veux faire, par exemple « refaire la salle de bain » : je te propose les tâches dans l’ordre, avec ce qu’il faut acheter.`;
+  if(!j.todo.length)return`${hi} Tout est fait sur ce chantier, bravo ! Une nouvelle idée ? Dis-la-moi.`;
+  const c=j.out.length-(j.n0?1:0);
+  return`${hi} ${j.n0?`Prochaine étape : <b>${esc(j.n0.t.titre)}</b>.`:'Rien de prévu prochainement : vérifie les heures de tes Homies.'}${c>0?` Et ${c===1?'une chose':c+' choses'} à ne pas oublier.`:''}`}
+const soCard=(c,i)=>`<div class="socd" style="--i:${i}"><div class="sok ${c.k}">${ic(c.ic)}<span>${esc(c.h)}</span></div>${c.ed?`<button type="button" class="son" data-ed="${esc(c.ed)}" title="Ouvrir">${esc(c.n)}</button>`:`<span class="son">${esc(c.n)}</span>`}${c.d?`<div class="sod">${esc(c.d)}</div>`:''}${c.b?`<div class="sob">${c.b}</div>`:''}</div>`;
+function soProp(p,i){const k=SO_OP[p.op]||['t','cal','Proposition'],o=p.raw||{};let n=p.lbl,d=p.why||'';
+  if(p.op==='ajouter_tache'){n=String(o.titre||'').trim();const mn=num(o.min)>0?num(o.min):1;d=[o.piece,fmtH(mn,Math.max(mn,num(o.max))),o.qui].filter(Boolean).map(esc).join(' · ')+(p.fs&&p.fs.length?` · <span class="c">${p.fs.map(f=>'🛒 '+esc(f.titre)+(f.pe?' ≈ '+eur(f.pe):'')).join(', ')}</span>`:'')+(p.why?`<br>${esc(p.why)}`:'')}
+  else d=esc(d);
+  return`<label class="socd${p.on?'':' off'}" style="--i:${i}"><input type="checkbox" data-sop="${i}" ${p.on?'checked':''}><span><span class="sok ${k[0]}">${ic(k[1])}<span>${esc(k[2])}</span></span><span class="son">${esc(n)}</span>${d?`<span class="sod">${d}</span>`:''}</span></label>`}
+function renderSoon(pl){
+  const st=$('soStage'),cd=$('soCards'),iu=aiLog.map(m=>m.r).lastIndexOf('u'),q=iu>=0&&(soRep||aiBusy||aiProps.length)?aiLog[iu]:null,
+    rep=q?aiLog.slice(iu+1).filter(m=>m.r!=='u'):[],err=rep.some(m=>m.r.includes('e')),fete=Date.now()-soHi<8000;
+  const face=aiBusy?'reflechit':err?'inquiet':fete?'bravo':'content';
+  let bub,bb='';
+  if(aiBusy)bub='Je réfléchis…';
+  else if(q&&rep.length){const l=rep[rep.length-1],vu=/^C’est appliqué/.test(l.t)?[l]:rep;bub=vu.map(m=>esc(m.t).replace(/\n/g,'<br>')).join('<br>');const a=vu.find(m=>m.q);
+    bb=`${aiProps.length?'':'<button type="button" data-sook>C’est noté</button>'}${a?`<button type="button" class="aisig" data-sosig="${aiLog.indexOf(a)}" ${a.sig?'disabled':''}>${a.sig?'Signalée, merci':'Signaler cette réponse'}</button>`:''}`}
+  else bub=null;
+  const j=soJour(pl);if(bub===null)bub=soBonjour(j);
+  st.innerHTML=`${q?`<div class="soq">${q.img?`<img src="${esc(q.img)}" alt="Ta photo">`:''}${esc(q.t===AI_BILAN?'Le bilan de ma semaine':q.t)}</div>`:''}<div class="sobub${err?' e':''}" aria-live="polite"><div>${bub}</div>${bb?`<div class="sobb">${bb}</div>`:''}</div><div class="somasc${aiBusy?' busy':''}">${mascot(face)}</div>`;
+  let html,key;
+  if(aiProps.length){const n=aiProps.filter(p=>p.on).length,nt=aiProps.filter(p=>p.op==='ajouter_tache').length;
+    const N=aiProps.length,mot=nt===N?'tâche':'changement';html=`<p class="sohd">Je te propose <b>${N} ${mot}${N>1?'s':''}</b>${nt>1?', dans l’ordre':''}. Décoche ce que tu ne veux pas.</p>`+aiProps.map(soProp).join('')
+      +`<div class="sokeep"><button type="button" class="pri" id="soKeep" ${n?'':'disabled'}>${soKeepTxt()}</button><small>Rien n’est changé tant que tu ne cliques pas. Tout reste annulable.</small><button type="button" class="lk" id="soDrop">Tout écarter</button></div>`;
+    key='p'+aiLog.length}
+  else{html=j.out.map(soCard).join('');key='j'+j.out.map(c=>c.ed||c.h).join()}
+  cd.innerHTML=html;cd.classList.toggle('anim',key!==soKey);soKey=key;
+  $('soBot').hidden=!canWrite||aiProps.length>0;$('soFrm').querySelector('.pri').disabled=aiBusy;
+  $('soSug').innerHTML=aiBusy||aiProps.length?'':(tasks.length?SO_SUG:SO_VIDE.map(x=>[x])).map(([t,m])=>`<button type="button" data-sosug="${esc(m||t)}">${esc(t)}</button>`).join('')}
+function soKeepTxt(){const ps=aiProps.filter(p=>p.on),n=ps.length,t=ps.filter(p=>p.op==='ajouter_tache').length;
+  return!n?'Rien de coché':t===n?`Garder ${n>1?'ces '+n+' tâches':'cette tâche'}`:`Garder ${n>1?'ces '+n+' changements':'ce changement'}`}
+function soAsk(m){if(!canWrite||aiBusy)return;soRep=true;$('soIn').value='';soFit();aiSend(m)}
+function soFit(){const t=$('soIn');t.style.height='';t.style.height=Math.min(140,t.scrollHeight)+'px'}
+$('soFrm').addEventListener('submit',e=>{e.preventDefault();soAsk($('soIn').value)});
+$('soIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();soAsk($('soIn').value)}});
+$('soIn').addEventListener('input',soFit);
+$('soPh').addEventListener('change',e=>{aiPhoto(e.target.files[0]);e.target.value=''});
+$('vSoon').addEventListener('change',e=>{const c=e.target.closest('[data-sop]');if(!c)return;const p=aiProps[c.dataset.sop];if(!p)return;p.on=c.checked;
+  c.closest('.socd').classList.toggle('off',!c.checked);const k=$('soKeep');k.textContent=soKeepTxt();k.disabled=!aiProps.some(p=>p.on)});
+$('vSoon').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sosug!==undefined)soAsk(b.dataset.sosug);
+  else if(b.dataset.sogo)location.hash=b.dataset.sogo;
+  else if(b.dataset.sook!==undefined){soRep=false;render()}
+  else if(b.dataset.sosig!==undefined)aiSignaler(aiLog[b.dataset.sosig]);
+  else if(b.dataset.soimgx!==undefined&&aiImg){URL.revokeObjectURL(aiImg.url);aiImg=null;aiImgDraw()}
+  else if(b.id==='soDrop'){aiProps=[];soRep=false;render()}
+  else if(b.id==='soKeep'){if(!aiProps.some(p=>p.on))return;b.disabled=true;
+    const on=[...document.querySelectorAll('#soCards label.socd:not(.off)')];on.forEach((c,i)=>{c.style.animationDelay=i*60+'ms';c.classList.add('fly')});
+    const go=async()=>{soHi=Date.now();await aiApply();soRep=true;render();setTimeout(()=>{if(view()==='soonai')render()},8100)};
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)go();else setTimeout(go,380+on.length*60)}});
+
 /* Signaler une réponse de SoonAi (choquante, fausse, dangereuse) : gardée dans docs/signalements pour être relue. */
 async function aiSignaler(m){if(!m||m.sig)return;
   const ok=await save('signalements',newId('s'),{le:new Date().toISOString(),question:String(m.q).slice(0,2000),reponse:String(m.t).slice(0,3000),photo:!!m.ph});
@@ -1806,7 +1952,7 @@ async function gSave(){
 $('gFrm').addEventListener('submit',async e=>{e.preventDefault();
   if(gS===G_N&&!$('gNotifL').hidden&&$('gNotif').checked)notifOn(); /* tout de suite, pendant le toucher : sinon le navigateur refuse */
   if(!await gSave())return;
-  if(gS===G_N){$('gDlg').close();location.hash='#bord';render();toast(`« ${(curProj()||{}).nom||'Ton chantier'} » est prêt. Commence par « Ta prochaine étape ».`);return}
+  if(gS===G_N){$('gDlg').close();location.hash='#soonai';render();toast(`« ${(curProj()||{}).nom||'Ton chantier'} » est prêt. Dis à SoonAi ce que tu veux faire.`);return}
   gS++;gDraw()});
 $('gBack').addEventListener('click',()=>{if(gS>1){gS--;gDraw()}});
 $('gSkip').addEventListener('click',()=>{if(gS===2){gPp=null;gPpDirty=false}gS++;gDraw()});
@@ -1912,6 +2058,7 @@ const HELP={
   duree:'Pas d’idée ? « Je ne sais pas » : je compte 2 h en attendant, et j’apprends ensuite de ce que vous faites vraiment.',
   travaux:'Les durées sont comptées pour un débutant, et les prix sont des moyennes indicatives. Tu pourras tout modifier, supprimer ou compléter ensuite.'};
 const INTRO={accueil:'Salut, moi c’est SoonAi ! Je t’aide à mener tes travaux. Ici, tu vois tous tes chantiers d’un coup d’œil, et tes Homies. Ouvre un chantier pour voir ce qu’il y a à faire.',
+  soonai:'Ici, c’est moi ! Je pose devant moi ce qui compte aujourd’hui. Dis-moi ce que tu veux faire : je te propose des tâches, tu gardes celles que tu veux. Rien ne change sans toi.',
   bord:'Ma semaine te dit quoi faire maintenant. Quand c’est fini, « C’est fait » : je recalcule tout le reste tout seul.',
   taches:'Chaque pièce a ses tâches, rangées dans l’ordre des travaux. Ouvre une pièce pour voir le détail, ou ajoute-en une.',
   achats:'Ici, ce qu’il faut acheter, avant quand le commander, et ce que ça coûte. Note ce que tu paies pour suivre ton budget.',
@@ -2523,7 +2670,7 @@ document.addEventListener('click',async e=>{
     setTimeout(()=>{const i=[...document.querySelectorAll('#dRows [data-pn]')].find(x=>norm(x.value)===norm(n));if(i){i.focus();const c=i.closest('.dp');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}},80)}
   else if(b.dataset.day!==undefined){selD=b.dataset.day===selD?'':b.dataset.day;render();if(selD)goTo('dSec')}
   else if(b.dataset.gnav!==undefined){gOff=b.dataset.gnav==='0'?0:gOff+Number(b.dataset.gnav);render()}
-  else if(b.dataset.popen){setCur(b.dataset.popen);location.hash='#bord'}
+  else if(b.dataset.popen){setCur(b.dataset.popen);location.hash='#soonai'}
   else if(b.dataset.dispo!==undefined)openHomies();
   else if(b.dataset.free!==undefined){const t=all.find(x=>x.id===b.dataset.gt);if(!t)return;freeMenu(b,t)}
   else if(b.dataset.ed)openDlg(b.dataset.ed);
@@ -2537,7 +2684,7 @@ function freeMenu(btn,t){closeMenus();const m=document.createElement('div');m.cl
 document.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,label,.hdl'))return;
   const r=e.target.closest('.task.row,.it.row,.lr.row');if(r&&!getSelection().toString()){const k=r.querySelector('.tt[data-ed]');if(k)k.click();return}
 });
-document.addEventListener('click',e=>{if(e.target.closest('button'))return;const c=e.target.closest('[data-card]');if(c){setCur(c.dataset.card);location.hash='#bord'}});
+document.addEventListener('click',e=>{if(e.target.closest('button'))return;const c=e.target.closest('[data-card]');if(c){setCur(c.dataset.card);location.hash='#soonai'}});
 /* Aller à une section du tableau de bord (sous la barre de filtres collante), ou à la liste des tâches. */
 function goTo(id){if(id==='taches'){location.hash='#taches';return}
   const el=$(id);if(!el)return;const ft=$('cp'),off=getComputedStyle(ft).position==='sticky'?ft.offsetHeight:0;
