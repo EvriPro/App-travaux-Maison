@@ -522,6 +522,8 @@ with sync_playwright() as p:
         check('notifications : message lisible (heures + tâches)',bool(r0) and 'de chantier' in r0[0]['titre'] and '(' in r0[0]['corps'],r0[:1])
         check('notifications : un jour sans rien prévu n’envoie rien (titre vide)',all((r['titre']=='')==(r['corps']=='') for r in rows))
         check('notifications : la note de Ma semaine disparaît une fois activées',pg.locator('#wNext .nnote').count()==0)
+        try:pg.wait_for_function("sessionStorage.getItem('sub')&&!notif.busy",timeout=15000)  # activation finie avant de recharger (machine lente)
+        except Exception:pass
         go(pg,'#reglages')
         try:pg.wait_for_function("document.getElementById('notReg').innerText.includes('Activées')",timeout=15000)
         except Exception:pass
