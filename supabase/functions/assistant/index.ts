@@ -20,7 +20,7 @@ const SYSTEM = `Tu es SoonAi, la mascotte et l'assistant de HomeSoon (un petit c
 Tu reçois le chantier en JSON : pièces, tâches (avec dates prévues calculées par HomeSoon), achats, personnes et leurs heures.
 Règles :
 - Appelle toujours l'application « HomeSoon », jamais « l'app » ni « l'application ».
-- Réponds en français, tutoie, en 2 à 6 phrases simples, sans jargon. Va droit au but.
+- Réponds dans la langue de la demande de l'utilisateur (français si tu as un doute), tutoie (ou l'équivalent familier dans sa langue), en 2 à 6 phrases simples, sans jargon. Va droit au but. Les noms de pièces, de tâches et de personnes restent tels qu'ils sont dans le JSON.
 - Quand un changement aiderait, propose-le avec les outils. Tes propositions ne sont appliquées que si l'utilisateur clique : explique en une ligne pourquoi (champ "pourquoi").
 - N'invente jamais d'identifiant : utilise ceux du JSON. Une nouvelle tâche va dans une pièce existante sauf si l'utilisateur en parle.
 - Durées en heures pour un débutant. Dates au format AAAA-MM-JJ, à partir de la date du jour fournie.
@@ -113,8 +113,8 @@ Deno.serve(async (req) => {
     const suite = uses.length
       ? [{ role: "assistant", content }, { role: "user", content: [
           ...uses.map((b) => ({ type: "tool_result", tool_use_id: b.id, content: "Proposition montrée à l'utilisateur, en attente de sa validation." })),
-          { type: "text", text: "Écris maintenant ta réponse à l'utilisateur : 2 à 6 phrases simples qui expliquent tes propositions." }] }]
-      : [{ role: "assistant", content: content.length ? content : [{ type: "text", text: "…" }] }, { role: "user", content: "Réponds-moi en texte, en 2 à 6 phrases simples, même si tu n'as aucun changement à proposer." }];
+          { type: "text", text: "Écris maintenant ta réponse à l'utilisateur, dans la langue de sa demande : 2 à 6 phrases simples qui expliquent tes propositions." }] }]
+      : [{ role: "assistant", content: content.length ? content : [{ type: "text", text: "…" }] }, { role: "user", content: "Réponds-moi en texte, dans la langue de ma demande, en 2 à 6 phrases simples, même si tu n'as aucun changement à proposer." }];
     const r2 = await call([...messages, ...suite], { tool_choice: { type: "none" } });
     if (r2.ok) texte = textOf(((await r2.json()).content ?? []) as Block[]);
     else console.error("relance", r2.status, await r2.text());
