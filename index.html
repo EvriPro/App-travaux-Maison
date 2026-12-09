@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%238a6a3c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/vendor/supabase-js-2.120.0.js"></script>
 <style>
 [hidden]{display:none!important}
 :root{color-scheme:light dark;
@@ -427,6 +427,9 @@ body.gdrag,body.gdrag *{cursor:grabbing!important;user-select:none}
 .phdlg img{display:block;max-width:100%;max-height:74vh;margin:0 auto;background:#111;min-width:200px;min-height:150px}
 .phdlg .phb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px}.phdlg .phb span{flex:1;min-width:160px;display:grid}.phdlg .phb small{color:var(--mute)}
 .phdlg .phb button{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.phdlg .phb .del{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.fyl{display:grid;gap:6px}.fyh{margin:6px 0 2px;font-size:15px}.fyr{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.fyr .fym{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.fyr small{color:var(--mute)}.fyr button,.corb .cbr button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:36px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
+.corb h2{margin:0 0 4px}.corb .cbr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.corb .cbr .cbt{flex:1;min-width:0}.corb .cbr small{display:block;color:var(--mute)}
 .notreg h2{margin:0 0 4px}.notreg .nrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:8px}
 .notreg .nrow button{height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 .notreg .nrow .pri{background:var(--yel);border-color:var(--yel);color:var(--onacc);font-weight:600}.notreg .nrow .lk{border:0;background:none;text-decoration:underline;color:var(--mute);padding:0 6px}
@@ -820,7 +823,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <div class="hd"><div class="brand"><h1><a href="#accueil" id="home" class="logo" title="Revenir à mes chantiers"><svg class="lgm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56.4 23.1A26 26 0 1 1 51.3 14.6"/><path d="M53.7 9.8 53.3 16.8 46.3 16.4"/><path d="M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z"/></svg><span>Home<b>Soon</b></span></a></h1></div>
       <nav class="tabs" id="tabs" aria-label="Pages du chantier"><a href="#soonai" id="tabS"><i data-ti="ai"></i><span>SoonAi</span></a><a href="#bord" id="tabB"><i data-ti="cal"></i><span>Ma semaine</span></a><a href="#taches" id="tabT"><i data-ti="piece"></i><span>Pièces</span></a><a href="#achats" id="tabA"><i data-ti="eur"></i><span>Budget</span></a><a href="#reglages" id="tabR"><i data-ti="gear"></i><span>Réglages</span></a></nav>
       <details class="acct" id="acct"><summary title="Mon compte : exporter, mot de passe, déconnexion" aria-label="Mon compte"><span id="acctI">?</span><span class="acctT">Mon compte</span></summary>
-        <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bInv" hidden>Inviter quelqu’un dans mon foyer</button><a class="mlk" id="mSite" href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">À propos de HomeSoon</a><a class="mlk" id="mLegal" href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a><button id="bOut">Se déconnecter</button><button id="bDelMe" class="mdel" hidden>Supprimer mon compte</button></div></details></div>
+        <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bInv" hidden>Mon foyer</button><a class="mlk" id="mSite" href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">À propos de HomeSoon</a><a class="mlk" id="mLegal" href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a><button id="bOut">Se déconnecter</button><button id="bDelMe" class="mdel" hidden>Supprimer mon compte</button></div></details></div>
   </div>
 </header>
 <!-- Panneau de contrôle (comme Odoo) : bouton Nouveau + fil d'Ariane à gauche, recherche avec filtres à droite -->
@@ -978,6 +981,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <div class="acts"><button type="button" class="del" id="sDel">Supprimer le chantier</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le chantier</button></div>
   </form>
   <div class="regf notreg" id="notReg" hidden></div>
+  <div class="regf corb" id="corbReg" hidden></div>
   <div class="regf aireg"><h2><span class="aim0" id="aiRegM"></span>Ce que SoonAi peut te proposer <button type="button" class="info" data-help="soonai" aria-label="Explication">i</button></h2>
     <p class="hint">Réglage <b>personnel</b> : il vaut pour ton compte, sur tous tes chantiers. SoonAi propose, tu valides d’un clic : rien ne change sans toi.</p>
     <div class="aisw" id="aiSw"></div></div>
@@ -1168,11 +1172,13 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 </dialog>
 <dialog id="invDlg">
   <form id="invFrm" class="frm">
-    <h2>Inviter quelqu’un dans mon foyer</h2>
-    <p class="full hint">La personne verra et modifiera tous tes chantiers, comme toi. Elle doit créer son compte HomeSoon avec cette adresse.</p>
-    <label class="full">Son adresse e-mail<input id="invMail" type="email" required autocomplete="off" placeholder="prenom@exemple.be"></label>
-    <p class="hint" id="invMsg" role="status"></p>
-    <div class="acts"><button type="button" id="invCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Inviter</button></div>
+    <h2>Mon foyer</h2>
+    <div class="full fyl" id="fyList"></div>
+    <div class="full" id="invZone"><h3 class="fyh">Inviter quelqu’un</h3>
+    <p class="hint">La personne verra et modifiera tous tes chantiers, comme toi. Elle doit créer son compte HomeSoon avec cette adresse.</p>
+    <label>Son adresse e-mail<input id="invMail" type="email" autocomplete="off" placeholder="prenom@exemple.be"></label></div>
+    <p class="hint full" id="invMsg" role="status"></p>
+    <div class="acts"><button type="button" class="lk" id="fyQuit" hidden>Quitter ce foyer</button><button type="button" id="invCancel" style="margin-left:auto">Fermer</button><button class="pri" type="submit" id="invOk">Inviter</button></div>
   </form>
 </dialog>
 <dialog id="delDlg">
@@ -2655,13 +2661,35 @@ for(const ev of['pointerenter','focusin'])$('toast').addEventListener(ev,()=>cle
 for(const ev of['pointerleave','focusout'])$('toast').addEventListener(ev,armToast);
 
 /* ---------- Enregistrement dans Supabase ---------- */
-async function save(collection,id,data,del){
+/* VER : date de dernière modification de chaque fiche, telle que lue en base. Si un autre Homie l'a changée entre-temps,
+   on ne l'écrase pas : on recharge sa version et on prévient (sinon le dernier qui enregistre effacerait l'autre sans le dire). */
+const VER=new Map(),verK=(c,id)=>c+'/'+id;
+function noteVer(rows){for(const r of rows||[])if(r&&r.id&&r.updated_at)VER.set(verK(r.collection||'tasks',r.id),r.updated_at)}
+/* Les enregistrements d'une même fiche partent l'un après l'autre (deux clics rapides ne se marchent pas dessus). */
+const SAVEQ=new Map();
+function save(collection,id,data,del){const k=verK(collection,id),p=(SAVEQ.get(k)||Promise.resolve()).then(()=>save1(collection,id,data,del)),fin=p.catch(()=>{});
+  SAVEQ.set(k,fin);fin.then(()=>{if(SAVEQ.get(k)===fin)SAVEQ.delete(k)});return p}
+/* Journal d'erreurs : chaque souci (enregistrement refusé, plantage de la page) est noté en base, dans la table « erreurs »,
+   pour qu'on puisse le corriger sans attendre qu'on nous le signale. Seulement le message d'erreur, jamais le contenu du chantier. */
+let jN=0;
+function journal(ou,msg){try{if(!sb||!started||jN>=20)return;jN++;
+  Promise.resolve(sb.from('erreurs').insert({ou:String(ou).slice(0,60),message:String(msg||'').slice(0,500),page:location.hash.slice(0,40),appareil:navigator.userAgent.slice(0,200)})).catch(()=>{})}catch(e){}}
+window.addEventListener('error',e=>journal('page',(e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||'')));
+window.addEventListener('unhandledrejection',e=>journal('promesse',(e.reason&&e.reason.message)||String(e.reason)));
+async function save1(collection,id,data,del){
   if(!sb||!canWrite){toast('Pas de connexion : ce changement n’est pas enregistré.');return false}
+  const k=verK(collection,id),vu=VER.get(k),now=new Date().toISOString();
   const q=del?sb.from('docs').delete().match(R({collection,id}))
-             :sb.from('docs').upsert(R({collection,id,data,updated_at:new Date().toISOString()}),UPS());
-  const {error}=await q;
-  if(error){console.error(error);const exp=/JWT|auth|401|403/i.test(error.message||'');toast(exp?'Ta connexion a expiré : ce changement n’est pas enregistré.':'Ce changement n’a pas pu être enregistré. Vérifie ta connexion et réessaie.',null,exp?{label:'Me reconnecter',fn:async()=>{await sb.auth.signOut();location.reload()}}:null);return false}
-  return true;
+             :vu?sb.from('docs').update({data,updated_at:now}).match(R({collection,id})).eq('updated_at',vu).select('collection,id,updated_at')
+             :sb.from('docs').upsert(R({collection,id,data,updated_at:now}),UPS()).select('collection,id,updated_at');
+  const {data:rows,error}=await q;
+  if(error){console.error(error);journal('enregistrement',error.message);const exp=/JWT|auth|401|403/i.test(error.message||'');toast(exp?'Ta connexion a expiré : ce changement n’est pas enregistré.':'Ce changement n’a pas pu être enregistré. Vérifie ta connexion et réessaie.',null,exp?{label:'Me reconnecter',fn:async()=>{await sb.auth.signOut();location.reload()}}:null);return false}
+  if(del){VER.delete(k);return true}
+  if(vu&&Array.isArray(rows)&&!rows.length){ /* modifiée (ou supprimée) entre-temps par quelqu'un d'autre */
+    await loadAll();const t=collection==='tasks'?all.find(x=>x.id===id):null;
+    toast(t?`Quelqu’un vient de modifier « ${t.titre||'cette tâche'} » en même temps que toi : j’affiche sa version. Refais ton changement si besoin.`:'Quelqu’un vient de modifier ou de supprimer cette fiche en même temps que toi : j’affiche la version à jour. Refais ton changement si besoin.');
+    return false}
+  noteVer(rows);return true;
 }
 const write=(id,data,del)=>save('tasks',id,data,del);
 /* Un Homie renommé : ce téléphone (« c'est moi », notifications) et les téléphones du foyer abonnés à son programme suivent le nouveau nom. */
@@ -2673,22 +2701,24 @@ function renomHomies(rn){if(!rn.length)return;
 async function writeMany(list){
   if(!sb||!canWrite){toast('Pas de connexion : modification non enregistrée.');return false}
   const now=new Date().toISOString();
-  const {error}=await sb.from('docs').upsert(list.map(t=>R({collection:'tasks',id:t.id,data:clean(t),updated_at:now})),UPS());
-  if(error){console.error(error);toast('Ces changements n’ont pas pu être enregistrés. Vérifie ta connexion et réessaie.');return false}
+  const {data:rows,error}=await sb.from('docs').upsert(list.map(t=>R({collection:'tasks',id:t.id,data:clean(t),updated_at:now})),UPS()).select('collection,id,updated_at');
+  if(!error)noteVer(rows);
+  if(error){console.error(error);journal('enregistrement',error.message);toast('Ces changements n’ont pas pu être enregistrés. Vérifie ta connexion et réessaie.');return false}
   return true;
 }
 async function monFoyer(){
   /* Nouvelle base : chaque compte appartient à un foyer. Ancienne base (pas de table membres) : on continue sans. */
   const {data,error}=await sb.from('membres').select('foyer_id,role').order('created_at').limit(1);
   if(error||!data||!data.length){FOYER=null;ROLE=null}else{FOYER=data[0].foyer_id;ROLE=data[0].role}
-  $('bInv').hidden=!(FOYER&&ROLE==='proprio');$('bDelMe').hidden=!FOYER;
+  $('bInv').hidden=!FOYER;$('bDelMe').hidden=!FOYER;
 }
 async function loadAll(){
   /* Supabase rend au plus 1 000 lignes par lecture : on lit par paquets jusqu'au bout. */
   let data=[],error=null;
-  for(let i=0;;i+=1000){let qd=sb.from('docs').select('collection,id,data');if(FOYER)qd=qd.eq('foyer_id',FOYER);
+  for(let i=0;;i+=1000){let qd=sb.from('docs').select('collection,id,data,updated_at');if(FOYER)qd=qd.eq('foyer_id',FOYER);
     const r=await qd.order('collection').order('id').range(i,i+999);if(r.error){error=r.error;break}const d=r.data||[];data=data.concat(d);if(d.length<1000)break}
-  if(error){console.error(error);const exp=/JWT|auth|401|403/i.test(error.message||'');$('sync').textContent=exp?'Ta connexion a expiré : reconnecte-toi (Mon compte → Se déconnecter, puis reconnecte-toi).':'Impossible de charger tes données. Vérifie ta connexion internet puis recharge la page.';toast(exp?'Ta connexion a expiré.':'Impossible de charger tes données.',null,{label:exp?'Me reconnecter':'Recharger',fn:exp?async()=>{await sb.auth.signOut();location.reload()}:()=>location.reload()});return}
+  if(error){console.error(error);journal('chargement',error.message);const exp=/JWT|auth|401|403/i.test(error.message||'');$('sync').textContent=exp?'Ta connexion a expiré : reconnecte-toi (Mon compte → Se déconnecter, puis reconnecte-toi).':'Impossible de charger tes données. Vérifie ta connexion internet puis recharge la page.';toast(exp?'Ta connexion a expiré.':'Impossible de charger tes données.',null,{label:exp?'Me reconnecter':'Recharger',fn:exp?async()=>{await sb.auth.signOut();location.reload()}:()=>location.reload()});return}
+  VER.clear();noteVer(data);
   all=data.filter(r=>r.collection==='tasks').map(r=>({...r.data,id:r.id}));
   projects=data.filter(r=>r.collection==='projets').map(r=>({...r.data,id:r.id}));
   const dz=data.find(r=>r.collection==='reglages'&&r.id==='dispo');dispo=dz&&dz.data&&Array.isArray(dz.data.personnes)?{exc:[],...dz.data}:null;
@@ -3089,7 +3119,7 @@ async function doRappels(){if(!sb||!FOYER||!canWrite||!notifActif())return;let r
 /* On ne remet pas à zéro une section en cours de modification (les mises à jour en direct appellent render). */
 function drawAiSw(){$('aiRegM').innerHTML=mascot('content',false);
   $('aiSw').innerHTML=AI_FAM.map(([k,l,d])=>`<label class="sw1"><input type="checkbox" data-aisw="${k}" ${aiCfg[k]?'checked':''} ${canWrite?'':'disabled'}><span class="tg" aria-hidden="true"></span><span><b>${l}</b><small>${d}</small></span></label>`).join('')}
-function renderReg(){if(regFor!==cur){regFor=cur;rDirty=sDirty=eDirty=false}$('rHm').innerHTML=hmSum();drawAiSw();if(!rDirty)openRooms();if(!sDirty)fillProj();if(!eDirty)openEtapes()}
+function renderReg(){if(regFor!==cur){regFor=cur;rDirty=sDirty=eDirty=false}$('rHm').innerHTML=hmSum();drawAiSw();loadCorb().catch(e=>console.error(e));if(!rDirty)openRooms();if(!sDirty)fillProj();if(!eDirty)openEtapes()}
 /* ---------- Étapes du chantier ---------- */
 let eDraft=[],eDirty=false;
 function openEtapes(){eDraft=JSON.parse(JSON.stringify(etapes()));eDirty=false;$('eMsg').textContent=etapesBy[cur]?'':'Étapes proposées par HomeSoon (pas encore personnalisées pour ce chantier).';drawEtapes()}
@@ -3343,12 +3373,60 @@ $('lLink').addEventListener('click',async()=>{
   if(error)showLogin(authErr(error.message||''),true);
   else showLogin('C’est envoyé. Ouvre l’e-mail sur cet appareil et clique sur le lien. Tu ne le vois pas ? Regarde dans tes courriers indésirables (spam).');
 });
-$('bInv').addEventListener('click',()=>{$('invMail').value='';$('invMsg').textContent='';$('invMsg').className='hint';$('invDlg').showModal();$('invMail').focus()});
+/* ---------- Mon foyer : qui en fait partie, inviter, retirer, quitter ---------- */
+let fyMb=null,fyInv=[];
+async function drawFoyer(){const L=$('fyList'),pro=ROLE==='proprio';
+  const r=await sb.rpc('membres_du_foyer');fyMb=!r.error&&Array.isArray(r.data)?r.data:null;
+  fyInv=[];if(pro){const i=await sb.from('invitations').select('email').eq('foyer_id',FOYER);if(!i.error&&Array.isArray(i.data))fyInv=i.data}
+  if(!fyMb){L.innerHTML='';$('fyQuit').hidden=true}  /* base pas encore à jour : seulement l'invitation, comme avant */
+  else{L.innerHTML=fyMb.map(m=>`<div class="fyr"><span class="fym">${esc(m.email||'')}${m.moi?' <small>(toi)</small>':''}<br><small>${m.role==='proprio'?'Propriétaire du foyer':'Membre'}</small></span>${pro&&!m.moi?`<button type="button" data-fyout="${esc(m.user_id)}" data-fymail="${esc(m.email||'')}">Retirer</button>`:''}</div>`).join('')+
+    fyInv.map(i=>`<div class="fyr"><span class="fym">${esc(i.email)}<br><small>Invitation en attente</small></span><button type="button" data-fyinv="${esc(i.email)}">Annuler</button></div>`).join('');
+    $('fyQuit').hidden=fyMb.length<2}
+  $('invZone').hidden=$('invOk').hidden=!pro}
+$('bInv').addEventListener('click',()=>{$('invMail').value='';$('invMsg').textContent='';$('invMsg').className='hint full';$('fyList').innerHTML='';$('invZone').hidden=$('invOk').hidden=ROLE!=='proprio';$('fyQuit').hidden=true;$('invDlg').showModal();drawFoyer().catch(e=>console.error(e))});
 $('invCancel').addEventListener('click',()=>$('invDlg').close());
-$('invFrm').addEventListener('submit',async e=>{e.preventDefault();
-  const {error}=await sb.rpc('inviter',{adresse:$('invMail').value});
-  if(error){$('invMsg').className='hint err';$('invMsg').textContent=error.message||'L’invitation n’a pas pu être envoyée.';return}
-  $('invDlg').close();toast('Invitation enregistrée : la personne rejoindra ton foyer en créant son compte avec cette adresse.')});
+$('fyList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fyout){const mail=b.dataset.fymail||'cette personne';
+    if(!await confirmer('Retirer du foyer ?',`${mail} ne verra plus tes chantiers et ne pourra plus les modifier. Ses notifications pour ce foyer s’arrêtent. Tu pourras l’inviter de nouveau plus tard.`,'Retirer'))return;
+    const {error}=await sb.rpc('retirer_membre',{u:b.dataset.fyout});
+    if(error){$('invMsg').className='hint full err';$('invMsg').textContent=error.message||'Ça n’a pas marché. Réessaie.';return}
+    toast(`${mail} ne fait plus partie de ton foyer.`);drawFoyer()}
+  if(b.dataset.fyinv){const {error}=await sb.from('invitations').delete().eq('foyer_id',FOYER).eq('email',b.dataset.fyinv);
+    if(error){$('invMsg').className='hint full err';$('invMsg').textContent='L’invitation n’a pas pu être annulée. Réessaie.';return}
+    toast('Invitation annulée.');drawFoyer()}});
+$('fyQuit').addEventListener('click',async()=>{
+  if(!await confirmer('Quitter ce foyer ?','Tu ne verras plus les chantiers de ce foyer, et eux restent aux autres. Tu repars avec un foyer vide, à toi.'+(ROLE==='proprio'?' Le membre le plus ancien devient propriétaire.':''),'Quitter le foyer'))return;
+  const {error}=await sb.rpc('quitter_foyer');
+  if(error){$('invMsg').className='hint full err';$('invMsg').textContent=error.message||'Ça n’a pas marché. Réessaie.';return}
+  try{for(const k of Object.keys(localStorage))if(k.startsWith('hs_moi_')||k==='hs_notif_pers')localStorage.removeItem(k)}catch(_){}
+  location.reload()});
+$('invFrm').addEventListener('submit',async e=>{e.preventDefault();if(ROLE!=='proprio')return;
+  const mail=$('invMail').value.trim();if(!mail){$('invMsg').className='hint full err';$('invMsg').textContent='Écris son adresse e-mail.';$('invMail').focus();return}
+  const {error}=await sb.rpc('inviter',{adresse:mail});
+  if(error){$('invMsg').className='hint full err';$('invMsg').textContent=error.message||'L’invitation n’a pas pu être envoyée.';return}
+  $('invMail').value='';$('invMsg').className='hint full';$('invMsg').textContent='';
+  toast('Invitation enregistrée : la personne rejoindra ton foyer en créant son compte avec cette adresse.');
+  if(fyMb)drawFoyer();else $('invDlg').close()});
+/* ---------- Corbeille : ce qui a été supprimé ces 30 derniers jours, à remettre d'un clic ---------- */
+let corb=null,corbT=0;
+async function loadCorb(force){if(!sb||!FOYER||!canWrite)return;if(!force&&Date.now()-corbT<20000)return drawCorb();corbT=Date.now();
+  const {data,error}=await sb.from('corbeille').select('collection,id,data,supprime_le').eq('foyer_id',FOYER).order('supprime_le',{ascending:false}).limit(200);
+  corb=error?null:(data||[]);drawCorb()}
+function corbItems(){if(!corb)return[];const vu=new Set(),out=[];
+  for(const r of corb){const k=r.collection+'/'+r.id;if(vu.has(k)||!r.data)continue;vu.add(k);
+    if(r.collection==='tasks'&&!all.some(t=>t.id===r.id))out.push(r);else if(r.collection==='projets'&&!projects.some(p=>p.id===r.id))out.push(r)}
+  return out.slice(0,30)}
+function drawCorb(){const el=$('corbReg');if(!el)return;const L=corbItems();el.hidden=!corb||!FOYER;if(el.hidden)return;
+  el.innerHTML=`<h2>🗑️ Corbeille</h2><p class="hint">Ce qui a été supprimé ces 30 derniers jours, par toi ou un Homie. Tu peux le remettre d’un clic.</p>`+
+    (L.length?L.map(r=>{const d=r.data,pn=r.collection==='tasks'?((projects.find(p=>p.id===d.projet)||{}).nom||''):'';
+      return`<div class="cbr"><span class="cbt">${esc(r.collection==='projets'?'Chantier « '+(d.nom||'')+' »':(d.titre||'Sans titre'))}<small>${r.collection==='projets'?'':esc([d.cat==='Achat'?'Achat':'Tâche',pn,d.piece].filter(Boolean).join(' · '))}${r.collection==='projets'?'':' · '}supprimé ${esc(fmtJ(String(r.supprime_le).slice(0,10)))}</small></span><button type="button" data-corb="${esc(r.collection+'/'+r.id)}">Remettre</button></div>`}).join(''):'<p class="empty">La corbeille est vide.</p>')}
+$('corbReg').addEventListener('click',async e=>{const b=e.target.closest('[data-corb]');if(!b||!corb)return;
+  const [c,...rest]=b.dataset.corb.split('/'),id=rest.join('/'),r=corb.find(x=>x.collection===c&&x.id===id);if(!r)return;b.disabled=true;
+  /* Une tâche dont le chantier a aussi été supprimé : le chantier revient avec elle. */
+  const pr=c==='tasks'&&r.data.projet&&!projects.some(p=>p.id===r.data.projet)?corb.find(x=>x.collection==='projets'&&x.id===r.data.projet):null;
+  let ok=true;if(pr)ok=await save('projets',pr.id,pr.data);
+  if(ok)ok=await save(c,id,r.data);
+  if(ok){toast(`« ${r.data.titre||r.data.nom||'Élément'} » est de retour.`);await loadAll();loadCorb(true)}else b.disabled=false});
 $('bDelMe').addEventListener('click',()=>{$('delOk').value='';$('delMsg').textContent='';$('delDlg').showModal();$('delOk').focus()});
 $('delCancel').addEventListener('click',()=>$('delDlg').close());
 $('delFrm').addEventListener('submit',async e=>{e.preventDefault();

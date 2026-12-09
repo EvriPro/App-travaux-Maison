@@ -5,7 +5,8 @@ import os,re,sys,tempfile,json
 from playwright.sync_api import sync_playwright
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(HERE)
 src=open(os.path.join(ROOT,'index.html'),encoding='utf-8').read()
-src=re.sub(r'<script src="https://cdn\.jsdelivr\.net/npm/@supabase/supabase-js@2"></script>','<script src="fake.js"></script>',src)
+src=re.sub(r'<script src="assets/vendor/supabase-js-[\d.]+\.js"></script>','<script src="fake.js"></script>',src)
+assert '<script src="fake.js"></script>' in src,'balise de la bibliothèque Supabase introuvable dans index.html'
 src=re.sub(r'<link[^>]*fonts\.googleapis[^>]*>','',src)
 page_path=os.path.join(HERE,'_page.html');open(page_path,'w',encoding='utf-8').write(src)
 vide_path=os.path.join(HERE,'_vide.html');open(vide_path,'w',encoding='utf-8').write(src.replace('<script src="fake.js"></script>','<script src="fake_vide.js"></script>'))
@@ -357,25 +358,29 @@ with sync_playwright() as p:
     check('nouvelle base : chaque écriture porte le foyer',nw(pg)==1 and pg.evaluate('W[0].foyer_id')=='f-1')
     check('nouvelle base : statut « partagé avec ton foyer »','ton foyer' in pg.evaluate("document.getElementById('sync').textContent"))
     pg.evaluate("document.getElementById('acct').open=true");pg.click('#bInv');pg.fill('#invMail','cass@exemple.be');pg.click('#invFrm .pri');pg.wait_for_timeout(200)
-    check('inviter : appelle « inviter » avec l’adresse',pg.evaluate('JSON.stringify(RPC)')=='[["inviter",{"adresse":"cass@exemple.be"}]]')
+    check('inviter : appelle « inviter » avec l’adresse',pg.evaluate("RPC.filter(r=>r[0]==='inviter').map(r=>JSON.stringify(r)).join()")=='["inviter",{"adresse":"cass@exemple.be"}]',pg.evaluate('JSON.stringify(RPC)'))
+    check('inviter : base sans liste du foyer, la fenêtre se ferme comme avant',not pg.evaluate("document.getElementById('invDlg').open"))
     pg.evaluate("document.getElementById('acct').open=true");pg.click('#bDelMe');pg.fill('#delOk','non');pg.click('#delFrm .pri');pg.wait_for_timeout(150)
-    check('supprimer mon compte : refusé sans « SUPPRIMER »',pg.evaluate('RPC.length')==1 and pg.evaluate("document.getElementById('delDlg').open"))
+    check('supprimer mon compte : refusé sans « SUPPRIMER »',pg.evaluate("RPC.filter(r=>r[0]==='supprimer_mon_compte').length")==0 and pg.evaluate("document.getElementById('delDlg').open"))
     pg.fill('#delOk','supprimer');pg.click('#delFrm .pri');pg.wait_for_timeout(200)
-    check('supprimer mon compte : appelle « supprimer_mon_compte »',pg.evaluate('RPC[1][0]')=='supprimer_mon_compte')
+    check('supprimer mon compte : appelle « supprimer_mon_compte »',pg.evaluate("RPC.some(r=>r[0]==='supprimer_mon_compte')"))
     check('supprimer mon compte : seul dans le foyer, les photos sont effacées avant le compte',sorted(pg.evaluate('window.RM||[]'))==['f-1/t1/a.jpg','f-1/t1/b.jpg','f-1/x.jpg'],pg.evaluate('window.RM'))
     check('supprimer mon compte : préférences locales oubliées sur cet appareil',pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('hs_')).length")==0)
     pg=new(b);pg.add_init_script("window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};window.FAKE_MEMBRES=[{user_id:'moi'},{user_id:'cass'}];"+LS);go(pg,'#accueil')
     pg.evaluate("document.getElementById('acct').open=true");pg.click('#bDelMe');pg.fill('#delOk','SUPPRIMER');pg.click('#delFrm .pri');pg.wait_for_timeout(200)
-    check('supprimer mon compte : un autre Homie garde le foyer, ses photos restent',not pg.evaluate('window.RM') and pg.evaluate('RPC[0][0]')=='supprimer_mon_compte')
+    check('supprimer mon compte : un autre Homie garde le foyer, ses photos restent',not pg.evaluate('window.RM') and pg.evaluate("RPC.some(r=>r[0]==='supprimer_mon_compte')"))
     pg=new(b);pg.add_init_script("window.FAKE_FOYER={foyer_id:'f-1',role:'membre'}");go(pg,'#accueil')
-    check('simple membre : pas de bouton « Inviter »',pg.evaluate("document.getElementById('bInv').hidden&&!document.getElementById('bDelMe').hidden"))
+    check('simple membre : « Mon foyer » sans pouvoir inviter',not pg.evaluate("document.getElementById('bInv').hidden") and not pg.evaluate("document.getElementById('bDelMe').hidden"))
+    pg.evaluate("document.getElementById('acct').open=true");pg.click('#bInv');pg.wait_for_timeout(200)
+    check('simple membre : pas de champ d’invitation',not pg.is_visible('#invMail') and not pg.is_visible('#invOk'))
     check('prod : bouton « Créer mon compte » proposé',not pg.evaluate("document.getElementById('lNew').hidden"))
     # --- notifications du matin (abonnement simulé : pas de vrai service de notifications en local)
     INIT_PUSH="""window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};const mk=()=>({endpoint:'https://push.example/abc',toJSON(){return{endpoint:this.endpoint,keys:{p256dh:'P',auth:'A'}}},unsubscribe:async()=>{sessionStorage.removeItem('sub');window.__SUB=null;return true}});
       window.__SUB=sessionStorage.getItem('sub')?mk():null;
       window.__REG={pushManager:{getSubscription:async()=>window.__SUB,subscribe:async o=>{window.__KEY=o.applicationServerKey.length;sessionStorage.setItem('sub','1');window.__SUB=mk();return window.__SUB}}};
       Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:{getRegistration:async()=>window.__REG,register:async()=>window.__REG,ready:Promise.resolve(window.__REG)}});
-      window.PushManager=window.PushManager||function(){};if(!window.Notification)window.Notification=function(){};Notification.requestPermission=async()=>'granted';"""
+      window.PushManager=window.PushManager||function(){};if(!window.Notification)window.Notification=function(){};Notification.requestPermission=async()=>'granted';
+      try{Object.defineProperty(Notification,'permission',{configurable:true,get:()=>'default'})}catch(e){} /* certains Chromium sans écran répondent « denied » d'office */"""
     pg=new(b);pg.add_init_script(INIT_PUSH);go(pg,'#bord');pg.wait_for_timeout(300)
     check('notifications : proposées dans Ma semaine',pg.locator('#wNext .nnote [data-non]').count()==1 and '7 h 30' in pg.inner_text('#wNext .nnote'))
     pg.click('#wNext .nnote [data-non]');pg.wait_for_timeout(700)
@@ -390,7 +395,7 @@ with sync_playwright() as p:
     check('notifications : un jour sans rien prévu n’envoie rien (titre vide)',all((r['titre']=='')==(r['corps']=='') for r in rows))
     check('notifications : la note de Ma semaine disparaît une fois activées',pg.locator('#wNext .nnote').count()==0)
     go(pg,'#reglages')
-    try:pg.wait_for_function("document.getElementById('notReg').innerText.includes('Activées')",timeout=6000)
+    try:pg.wait_for_function("document.getElementById('notReg').innerText.includes('Activées')",timeout=15000)
     except Exception:pass
     check('réglages : « Activées sur cet appareil »','Activées sur cet appareil' in pg.inner_text('#notReg'))
     pg.select_option('#notReg [data-npers]','Noa');pg.wait_for_timeout(200)
@@ -726,6 +731,48 @@ with sync_playwright() as p:
     pg.fill('#aiIn','Ajoute un joint dans la cuisine');pg.press('#aiIn','Enter');pg.wait_for_timeout(1000)
     check('SoonAi montre : avec des propositions, il reste sur ses propositions',pg.is_visible('#aiDlg') and pg.evaluate('location.hash')=='#achats' and pg.locator('#aiDlg .aip').count()==1)
     check('SoonAi montre : aucune erreur',not pg.errs,pg.errs[:1])
+    # --- Mon foyer : voir, retirer, annuler une invitation, quitter
+    FY="window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};window.FAKE_RPC={membres_du_foyer:()=>[{user_id:'u-moi',email:'alex@exemple.be',role:'proprio',moi:true},{user_id:'u-noa',email:'noa@exemple.be',role:'membre',moi:false}]};window.FAKE_INV=[{email:'sam@exemple.be'}];"
+    pg=new(b);pg.add_init_script(FY);go(pg,'#accueil')
+    pg.evaluate("document.getElementById('acct').open=true");pg.click('#bInv');pg.wait_for_timeout(300)
+    t=pg.inner_text('#fyList')
+    check('mon foyer : les membres et l’invitation en attente sont listés','alex@exemple.be' in t and '(toi)' in t and 'noa@exemple.be' in t and 'Invitation en attente' in t,t)
+    check('mon foyer : on ne peut pas se retirer soi-même',pg.locator('#fyList [data-fyout]').count()==1)
+    pg.click('#fyList [data-fyout]');pg.wait_for_timeout(150);check('retirer : demande confirmation',pg.evaluate("document.getElementById('cDlg').open") and 'noa@exemple.be' in pg.inner_text('#cM'))
+    pg.click('#cOk');pg.wait_for_timeout(300)
+    check('retirer : appelle « retirer_membre » pour cette personne',pg.evaluate("RPC.some(r=>r[0]==='retirer_membre'&&r[1].u==='u-noa')"))
+    pg.click('#fyList [data-fyinv]');pg.wait_for_timeout(300)
+    check('annuler une invitation',pg.evaluate("RPC.some(r=>r[0]==='delete_invitations'&&r[1].email==='sam@exemple.be'&&r[1].foyer_id==='f-1')"))
+    check('mon foyer : « Quitter ce foyer » proposé quand on est plusieurs',pg.is_visible('#fyQuit'))
+    pg=new(b);pg.add_init_script(FY.replace("role:'proprio'};window.FAKE_RPC","role:'membre'};window.FAKE_RPC"));go(pg,'#accueil')
+    pg.evaluate("document.getElementById('acct').open=true");pg.click('#bInv');pg.wait_for_timeout(300)
+    check('simple membre : voit le foyer, sans bouton « Retirer » ni invitations',pg.locator('#fyList [data-fyout]').count()==0 and 'sam@exemple.be' not in pg.inner_text('#fyList') and 'noa@exemple.be' in pg.inner_text('#fyList'))
+    pg.click('#fyQuit');pg.wait_for_timeout(150);pg.click('#cNo');pg.wait_for_timeout(150)
+    check('quitter : rien sans confirmation',not pg.evaluate("RPC.some(r=>r[0]==='quitter_foyer')"))
+    check('mon foyer : aucune erreur',not pg.errs,pg.errs[:1])
+    # --- Corbeille
+    CB="window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};window.FAKE_CORB=[{collection:'tasks',id:'dz',supprime_le:'2026-12-04T10:00:00+00:00',data:{projet:'p1',piece:'Cuisine',pieceOrdre:1,titre:'Poser la hotte',cat:'Électricité',min:2,max:2,qui:'',ordre:9,fait:false}},{collection:'tasks',id:'a',supprime_le:'2026-12-03T10:00:00+00:00',data:{projet:'p1',piece:'Cuisine',titre:'Poser les plinthes'}}];"
+    pg=new(b);pg.add_init_script(CB);go(pg,'#reglages');pg.wait_for_timeout(300)
+    t=pg.inner_text('#corbReg') if pg.is_visible('#corbReg') else ''
+    check('corbeille : montre ce qui a été supprimé',  'Poser la hotte' in t and 'Cuisine' in t,t)
+    check('corbeille : pas ce qui a déjà été remis (annulé)','Poser les plinthes' not in t,t)
+    pg.click('#corbReg [data-corb="tasks/dz"]');pg.wait_for_timeout(400)
+    check('corbeille : « Remettre » réenregistre la tâche telle quelle',pg.evaluate("W.some(w=>w&&w.id==='dz'&&w.data.titre==='Poser la hotte'&&w.foyer_id==='f-1')") and 'de retour' in pg.inner_text('#toast'))
+    check('corbeille : aucune erreur',not pg.errs,pg.errs[:1])
+    pg=new(b);go(pg,'#reglages');check('corbeille : cachée sur l’ancienne base (sans foyer)',not pg.is_visible('#corbReg'))
+    # --- Fiabilité (9 déc.) : bibliothèque Supabase gardée dans HomeSoon, modifications en même temps, journal d'erreurs
+    m=re.search(r'<script src="(assets/vendor/supabase-js-[\d.]+\.js)"></script>',open(os.path.join(ROOT,'index.html'),encoding='utf-8').read())
+    check('bibliothèque Supabase : copie figée servie par HomeSoon (pas d’autre site)',m and os.path.exists(os.path.join(ROOT,m.group(1))))
+    VX="window.FAKE_EXTRA=[{collection:'tasks',id:'cv',updated_at:'2026-12-04T08:00:00+00:00',data:{projet:'p1',piece:'Cuisine',pieceOrdre:1,titre:'Carreler la crédence',cat:'Carrelage',min:2,max:2,qui:'',ordre:8,fait:false}},{collection:'tasks',id:'cw',updated_at:'2026-12-04T09:00:00+00:00',data:{projet:'p1',piece:'Cuisine',pieceOrdre:1,titre:'Peindre le plafond',cat:'Peinture',min:2,max:2,qui:'',ordre:9,fait:false}}];window.FAKE_CONFLIT=['cv'];"
+    pg=new(b);pg.add_init_script(VX);go(pg,'#taches');pg.click('[data-piece="Cuisine"]');pg.wait_for_timeout(200)
+    pg.click('[data-ck="cw"]');pg.wait_for_timeout(300)
+    w=pg.evaluate("W.filter(x=>x&&x.id==='cw').pop()||null")
+    check('même temps : on n’écrit que si la tâche n’a pas changé depuis qu’on l’a lue',w and w.get('_vu')=='2026-12-04T09:00:00+00:00' and w['data'].get('fait') is True,w)
+    pg.click('[data-ck="cv"]');pg.wait_for_timeout(500)
+    check('même temps : modifiée ailleurs, rien n’est écrasé et on prévient',pg.evaluate("(window.CONFLITS||[]).includes('cv')") and not pg.evaluate("W.some(x=>x&&x.id==='cv')") and 'en même temps' in pg.inner_text('#toast') and pg.get_attribute('[data-ck="cv"]','aria-pressed')=='false',pg.inner_text('#toast'))
+    pg.evaluate("window.FAKE_FAIL=true");pg.click('[data-ck="a"]');pg.wait_for_timeout(300)
+    check('journal d’erreurs : un enregistrement raté est noté (sans le contenu du chantier)',pg.evaluate("(window.ERR||[]).some(e=>e.ou==='enregistrement'&&/fetch/.test(e.message)&&!('data' in e))"),pg.evaluate("JSON.stringify(window.ERR||[])"))
+    check('même temps : aucune erreur',not pg.errs,pg.errs[:1])
     b.close()
 os.remove(page_path);os.remove(vide_path)
 ko=[r for r in res if not r[1]]
