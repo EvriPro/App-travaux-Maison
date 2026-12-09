@@ -538,6 +538,14 @@ with sync_playwright() as p:
         pg.click('#notReg [data-noff]');pg.wait_for_timeout(300)
         check('réglages : désactiver supprime l’abonnement',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1]==='delete')&&!window.__SUB") and 'Activer les notifications' in pg.inner_text('#notReg'))
     if T('notifications'):
+        # --- le bouton ne reste jamais muet : refus, navigateur qui ne répond pas (Samsung Internet)
+        pg=new(b);pg.add_init_script(INIT_PUSH+";Notification.requestPermission=async()=>'denied'");go(pg,'#bord');pg.wait_for_timeout(300)
+        pg.click('#wNext .nnote [data-non]');pg.wait_for_timeout(300)
+        check('notifications : refusées depuis Ma semaine, un message le dit à l’écran','bloquées' in pg.inner_text('#toastT'))
+        pg=new(b);pg.add_init_script(INIT_PUSH+";window.__DELAI=0.02;Object.defineProperty(navigator,'userAgent',{get:()=>'Mozilla/5.0 (Linux; Android 10; K) SamsungBrowser/31.0 Chrome/148.0.0.0 Mobile'});navigator.serviceWorker.ready=new Promise(()=>{})");go(pg,'#reglages');pg.wait_for_timeout(300)
+        pg.click('#notReg [data-non]');pg.wait_for_timeout(800)
+        check('notifications : navigateur qui ne répond pas, le bouton revient avec un message et l’erreur est notée','Chrome' in pg.inner_text('#notReg') and 'Activer les notifications' in pg.inner_text('#notReg') and pg.evaluate("(window.ERR||[]).some(r=>r.ou==='notifications:sw')"),pg.inner_text('#notReg')[:300])
+    if T('notifications'):
         # --- notifications proposées d'office aux nouveaux utilisateurs
         ab="(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1].endpoint==='https://push.example/abc')"
         g=new(b);g.add_init_script(INIT_PUSH);g.goto(UV);g.wait_for_timeout(500);g.click('[data-newproj]');g.wait_for_timeout(150);g.fill('#gNom','Appart');g.click('#gNext');g.wait_for_timeout(300)
