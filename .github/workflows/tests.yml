@@ -1,0 +1,49 @@
+# Tests de HomeSoon, lancés tout seuls à chaque proposition de modification (PR) et à chaque mise en ligne (main).
+# Aucune donnée réelle : l'app tourne sur des données d'exemple, et la base sur un Postgres local qui imite Supabase.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  app:
+    name: HomeSoon (écrans)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/run.py
+  base:
+    name: Base (qui voit quoi)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres local
+        run: |
+          PG=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          sudo mkdir -p /tmp/pgdata && sudo chown postgres /tmp/pgdata
+          sudo -u postgres $PG/initdb -D /tmp/pgdata -A trust -U postgres >/dev/null
+          sudo -u postgres $PG/pg_ctl -D /tmp/pgdata -o "-p 5499 -k /tmp -c listen_addresses=" -l /tmp/pg.log start
+      - name: Schéma (comme en prod)
+        run: |
+          P="psql -h /tmp -p 5499 -U postgres -q -v ON_ERROR_STOP=1"
+          cd supabase
+          $P -f tests/shim.sql
+          $P -f foyers.sql
+          $P -f tests/storageshim.sql
+          $P -f rappels_photos.sql
+          $P -v ON_ERROR_STOP=0 -f notifications_fuseau.sql   # la partie pg_cron n'existe pas en local
+          $P -f securite_fiabilite.sql
+          $P -f securite_fiabilite.sql   # relançable sans risque
+      - run: python3 supabase/tests/rls_test.py
+      - run: python3 supabase/tests/rls_rappels_photos.py
+      - run: python3 supabase/tests/rls_securite.py
