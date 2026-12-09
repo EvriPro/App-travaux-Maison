@@ -131,6 +131,7 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - SoonAi au centre, une bulle, et devant lui des **cartes**. Sans demande : les cartes du jour, calculées dans HomeSoon (aucun appel à l'IA) : prochaine tâche, commandes urgentes, un retard, l'artisan de la semaine, budget dépassé. Chantier vide : ajouter des pièces, régler les heures.
 - Une demande (champ, photo ou idée toute prête) passe par la même fonction et la même conversation que la fenêtre SoonAi. Ses propositions deviennent des cartes cochées : « Garder » applique seulement les cochées (annulable), « Tout écarter » n'écrit rien.
 - « Signaler cette réponse » reste sous chaque réponse affichée (exigence Google).
+- SoonAi t'emmène au bon endroit : HomeSoon repère dans la question et la réponse la pièce, la tâche, l'achat ou le budget cités (`aiGo`), ouvre l'écran tout seul quand c'est précis (pas pour une réponse générale, ni quand il y a des propositions), entoure l'élément (`.aihl`) et garde SoonAi en petit (`#aiPeek`) avec « ← Revenir » (le retour du téléphone aussi). L'historique note où l'on était (`ou`). Rien n'est écrit, rien côté serveur.
 
 ## Android (Play Store)
 - L'app Android est une TWA (Bubblewrap) qui ouvre le site : aucune logique propre, rien à réécrire. Guide : `android/LISEZMOI.md`.
