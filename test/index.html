@@ -3083,19 +3083,32 @@ async function notifCheck(){if(notif.checked||!FOYER)return;notif.checked=true;i
   /* Autorisation déjà donnée sur cet appareil (souvent à l'installation sur Android) : on abonne d'office, sauf si on a désactivé ici. */
   if(pushOk()&&!notif.sub&&canWrite&&Notification.permission==='granted'&&!LS.get('hs_notif_off')&&!(isIOS&&!standalone()))notifOn(true)}
 const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
-async function notifOn(auto){if(!sb||!FOYER)return;LS.set('hs_notif_off','');if(isIOS&&!standalone()){location.hash='#reglages';setTimeout(()=>$('notReg').scrollIntoView({block:'center'}),150);return}
-  notif.busy=true;notif.msg='';drawNotif();
-  try{const perm=await Notification.requestPermission();
-    if(perm!=='granted'){notif.msg=perm==='denied'?'Les notifications sont bloquées pour HomeSoon sur cet appareil. Autorise-les dans les réglages du navigateur (le cadenas à côté de l’adresse, ou Réglages → Notifications sur iPhone), puis réessaie.':'Tu n’as pas encore autorisé les notifications.';return}
-    const r=await swReg();await navigator.serviceWorker.ready;
-    const s=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+/* Chaque étape a un délai : si le navigateur ne répond jamais (ex. Samsung Internet), on le dit au lieu de laisser le bouton muet.
+   Les messages s'affichent aussi en bas de l'écran, car on peut avoir touché « Activer » depuis Ma semaine. Chaque échec est noté dans le journal d'erreurs. */
+const isSamsung=/SamsungBrowser/i.test(navigator.userAgent);
+const avantDelai=(p,ms,code)=>{let t;return Promise.race([p,new Promise((_,ko)=>{t=setTimeout(()=>ko(Object.assign(new Error(code),{code})),ms*(window.__DELAI||1))})]).finally(()=>clearTimeout(t))};
+function swActif(r){if(r.active)return Promise.resolve(r);const w=r.installing||r.waiting;
+  if(!w)return avantDelai(navigator.serviceWorker.ready,10000,'sw');
+  return avantDelai(new Promise(ok=>w.addEventListener('statechange',()=>{if(w.state==='activated')ok(r)})),10000,'sw')}
+async function notifOn(auto){if(!sb||!FOYER||notif.busy)return;LS.set('hs_notif_off','');if(isIOS&&!standalone()){location.hash='#reglages';setTimeout(()=>$('notReg').scrollIntoView({block:'center'}),150);return}
+  const dire=m=>{notif.msg=m;if(!auto)toast(m)};
+  if(!pushOk()){dire('Ce navigateur ne gère pas les notifications. Sur Android, ouvre HomeSoon dans Chrome.');drawNotif();return}
+  notif.busy=true;notif.msg='';drawNotif();let etape='permission';
+  try{const pp=Notification.requestPermission(),attente=setTimeout(()=>{if(etape==='permission'&&notif.busy){notif.msg='Ton navigateur attend ta réponse : regarde en haut ou en bas de l’écran, puis touche « Autoriser ».';drawNotif()}},6000);
+    const perm=await avantDelai(pp,60000,'permission');clearTimeout(attente);
+    if(perm!=='granted'){dire(perm==='denied'?'Les notifications sont bloquées pour HomeSoon sur cet appareil. Autorise-les dans les réglages du navigateur (le cadenas à côté de l’adresse, ou Réglages → Notifications sur iPhone), puis réessaie.':'Tu n’as pas encore autorisé les notifications.');return}
+    etape='sw';const r=await avantDelai(swReg(),10000,'sw');await swActif(r);
+    etape='abonnement';const s=(await r.pushManager.getSubscription())||await avantDelai(r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)}),20000,'abonnement');
     const j=s.toJSON(),pers=notifPersOf();
-    const {error}=await sb.from('abonnements').upsert({endpoint:j.endpoint,foyer_id:FOYER,personne:pers,p256dh:j.keys.p256dh,auth:j.keys.auth,fuseau:fuseau(),heure:notifHeure()},{onConflict:'endpoint'});
+    etape='enregistrement';const {error}=await sb.from('abonnements').upsert({endpoint:j.endpoint,foyer_id:FOYER,personne:pers,p256dh:j.keys.p256dh,auth:j.keys.auth,fuseau:fuseau(),heure:notifHeure()},{onConflict:'endpoint'});
     if(error)throw error;
     if(!notifActif()){const d={actif:true,depuis:today()};if(await save('reglages','notifs',d))notifsReg=d}
     notif.sub=s;LS.set('hs_notif_vu','1');prepRappels(true);
     toast(`Notifications activées : ton programme arrivera chaque matin à ${notifH()}.${auto?' Tu peux les couper dans Réglages.':''}`,null,{label:'M’envoyer un essai',fn:notifEssai})}
-  catch(e){console.error(e);notif.msg='Les notifications n’ont pas pu être activées sur cet appareil. Réessaie, ou dis-le à SoonAi.'}
+  catch(e){console.error(e);journal('notifications:'+etape,(e&&(e.name+': '+e.message))||e);
+    dire(etape==='permission'?'Ton navigateur n’a pas répondu à la demande d’autorisation. Réessaie.'
+      :isSamsung&&etape!=='enregistrement'?'Samsung Internet n’a pas réussi à activer les notifications. Ouvre HomeSoon dans Chrome pour les recevoir chaque matin.'
+      :'Les notifications n’ont pas pu être activées sur cet appareil. Réessaie, ou dis-le à SoonAi.')}
   finally{notif.busy=false;drawNotif();render()}}
 async function notifOff(){const s=notif.sub;if(!s)return;notif.busy=true;drawNotif();
   try{await sb.from('abonnements').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}catch(e){console.error(e)}
