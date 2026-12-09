@@ -59,6 +59,10 @@ Exception assumée : le **planning** est regroupé par **Personne** par défaut,
 
 - Interface claire et sobre (blanc, gris), police Inter seule
 - Laiton foncé : bouton principal et élément actif uniquement
+- Fond et traits légèrement chauds (blanc cassé, pas gris froid) ; le chantier choisi et l'onglet actif sont en laiton, jamais en noir
+- Arrondis : cartes 14 px, boutons et champs 10 px, pastilles rondes ; cartes avec une ombre très légère (`--sh`, `--sh2`)
+- Barres d'avancement en laiton ; le vert reste pour « fait »
+- Étiquettes en minuscules dans une petite pastille teintée (`--tint`), jamais en MAJUSCULES
 - Rouge : en retard / bloqué · Ambre : en attente, à vérifier · Vert : fait
 - Une couleur par personne (bleu, violet, sarcelle, orange, framboise, olive, brun, indigo), dans l'ordre des Réglages
 
