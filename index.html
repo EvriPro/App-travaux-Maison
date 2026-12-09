@@ -581,6 +581,18 @@ label.socd.off{opacity:.55}label.socd.off .son{text-decoration:line-through}
 .soimg{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 8px;margin-bottom:6px;font-size:13.5px;box-shadow:0 2px 8px #0000000f}
 .soimg[hidden]{display:none}.soimg img{width:44px;height:44px;object-fit:cover;border-radius:6px}.soimg button{margin-left:auto;border:0;background:none;text-decoration:underline;color:var(--mute)}
 @media(max-width:600px){.somasc{width:130px;height:130px}}
+.aihl{outline:3px solid var(--yel)!important;outline-offset:2px;border-radius:10px;box-shadow:0 0 0 8px #e5c48f55!important;animation:aiHl 1.2s ease-out 2}
+@keyframes aiHl{50%{box-shadow:0 0 0 14px #e5c48f22}}
+.aipeek{position:fixed;right:20px;bottom:20px;z-index:26;width:min(380px,calc(100vw - 20px));background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 12px 32px #0004;padding:10px 14px 12px}
+.aipeek[hidden]{display:none}body.aipeek .aifab{visibility:hidden}
+.aipk{display:flex;align-items:center;gap:6px;font-size:14px}.aipk b{color:var(--yel2)}.aipk small{color:var(--mute)}.aipk .x{margin-left:auto;border:0;background:none;font-size:22px;line-height:1;color:var(--mute);padding:2px 6px}
+.aipk .aimh{width:26px;height:26px;margin:0}
+#aiPkT{margin:6px 0 10px;font-size:14.5px;max-height:32vh;overflow:auto}.aipo{font-weight:600}
+.aipa{display:flex;gap:8px}.aipa button{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 14px;font-size:14.5px}.aipa .pri{background:var(--yel);border-color:var(--yel);color:var(--onacc);font-weight:600;flex:1}
+.aisep{display:block;text-align:center;font-size:12px;color:var(--mute);margin:6px 0}
+.aigo{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.aigo button{border:0;background:none;padding:0;color:var(--yel);font-weight:600;font-size:13.5px;text-align:left}
+.sogo{border:2px solid var(--yel)}.sogr{display:flex;align-items:center;gap:10px}.sogr .son{flex:1}.sogr .pri{height:40px;border:0;border-radius:10px;background:var(--yel);color:var(--onacc);font-weight:600;padding:0 16px}
+@media(max-width:600px){.aipeek{left:10px;right:10px;width:auto;bottom:calc(72px + env(safe-area-inset-bottom))}}
 .aimh{display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:8px}.aimh svg{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.hlp.in .hlpm,.hlp.in .hlpb,.masc .mface{animation:none}}
 @media(max-width:600px){.hlp{right:8px;bottom:calc(70px + env(safe-area-inset-bottom))}.hlpm{width:64px;height:64px}.hlpb{margin-bottom:34px}}
@@ -1129,6 +1141,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <div class="acts"><button value="no" id="cNo" style="margin-left:auto">Annuler</button><button value="ok" class="pri" id="cOk">Confirmer</button></div>
   </form>
 </dialog>
+<div id="aiPeek" class="aipeek" role="status" aria-live="polite" hidden><div class="aipk"><span class="aimh"></span><b>SoonAi</b><small>la conversation continue</small><button type="button" class="x" id="aiPkX" aria-label="Fermer">×</button></div><p id="aiPkT"></p><div class="aipa"><button type="button" id="aiPkBack">← Revenir</button><button type="button" class="pri" id="aiPkMore">Continuer avec SoonAi</button></div></div>
 <button type="button" class="aifab" id="aiBtn" data-only2="bord taches achats reglages" aria-label="Parler à SoonAi" title="SoonAi"></button>
 <section id="aiDlg" class="aidlg" role="dialog" aria-label="SoonAi" hidden>
   <div class="aihd"><h2><span class="aimh" id="aiFace"></span>SoonAi</h2><button type="button" class="x" id="aiClose" aria-label="Réduire">–</button></div>
@@ -1759,11 +1772,11 @@ function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d
     return{why,exc:{du:o.du,au,qui:q,h},lbl:`Heures ${au===o.du?'le '+fmtD(o.du):'du '+fmtD(o.du)+' au '+fmtD(au)} : ${h} h par jour pour ${q||'tout le monde'}`}}}
   return null}
 function aiDraw(){const L=$('aiLog');$('aiFace').innerHTML=mascot(aiBusy?'reflechit':'content',false);
-  L.innerHTML=aiLog.map((m,i)=>`<div class="aim ${m.r}">${m.img?`<img src="${esc(m.img)}" alt="Ta photo">`:''}${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}${m.q?`<button type="button" class="aisig" data-aisig="${i}" ${m.sig?'disabled':''}>${m.sig?'Signalée, merci':'Signaler cette réponse'}</button>`:''}</div>`).join('')+(aiBusy?'<div class="aim a busy">SoonAi réfléchit…</div>':'')
+  L.innerHTML=aiLog.map((m,i)=>`${aiSep(m,i)}<div class="aim ${m.r}">${m.img?`<img src="${esc(m.img)}" alt="Ta photo">`:''}${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}${m.q?`<button type="button" class="aisig" data-aisig="${i}" ${m.sig?'disabled':''}>${m.sig?'Signalée, merci':'Signaler cette réponse'}</button>`:''}${aiGoH(m,i)}</div>`).join('')+(aiBusy?'<div class="aim a busy">SoonAi réfléchit…</div>':'')
     +(aiProps.length?`<div class="aiprops"><p class="hint">Propositions : rien n’est changé tant que tu n’appliques pas.</p>${aiProps.map((p,i)=>`<label class="aip"><input type="checkbox" data-aip="${i}" ${p.on?'checked':''}><span><b>${esc(p.lbl)}</b>${p.why?`<small>${esc(p.why)}</small>`:''}</span></label>`).join('')}
       <div class="aiact"><button type="button" class="pri" id="aiApply">Appliquer (${aiProps.filter(p=>p.on).length})</button><button type="button" id="aiDrop">Ignorer</button></div></div>`:'');
   $('aiEx').hidden=aiLog.length>0;L.scrollTop=L.scrollHeight;if(view()==='soonai'&&!$('vSoon').hidden)renderSoon(plan(cur))}
-function openAI(){if(!canWrite)return;aiDraw();$('aiDlg').hidden=false;$('aiBtn').hidden=true;document.body.classList.add('aiopen');$('aiIn').focus()}
+function openAI(){if(!canWrite)return;aiPeekHide();aiDraw();$('aiDlg').hidden=false;$('aiBtn').hidden=true;document.body.classList.add('aiopen');$('aiIn').focus()}
 function closeAI(){$('aiDlg').hidden=true;document.body.classList.remove('aiopen');render()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aiDlg').hidden&&!document.querySelector('dialog[open]'))closeAI()});
 /* Photo pour SoonAi : réduite (1280 px), envoyée avec le message, jamais enregistrée. */
@@ -1777,7 +1790,7 @@ async function aiPhoto(f){if(!f||!/^image\//.test(f.type))return;const blob=awai
   if(blob.size>3.5e6){toast('Photo trop lourde : essaie une photo plus petite.');return}
   const data=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=ko;r.readAsDataURL(blob)}).catch(()=>'');
   if(!data)return;if(aiImg)URL.revokeObjectURL(aiImg.url);aiImg={data,type:blob.type||'image/jpeg',url:URL.createObjectURL(blob)};aiImgDraw();$('aiIn').focus()}
-async function aiSend(msg){msg=msg.trim();const img=aiImg;if(!msg&&img)msg=AI_PHOTO_Q;if(!msg||aiBusy)return;aiLog.push({r:'u',t:msg,img:img&&img.url});aiImg=null;aiImgDraw();aiProps=[];aiBusy=true;$('aiIn').value='';aiDraw();
+async function aiSend(msg){msg=msg.trim();const img=aiImg;if(!msg&&img)msg=AI_PHOTO_Q;if(!msg||aiBusy)return;aiLog.push({r:'u',t:msg,img:img&&img.url,ou:aiOu()});aiImg=null;aiImgDraw();aiProps=[];aiBusy=true;$('aiIn').value='';aiDraw();
   let res=null,err='';
   try{const body={outils:Object.keys(AI_OP).filter(aiOk),message:msg,historique:aiLog.slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.img?'(photo envoyée) '+m.t:m.t})),contexte:aiCtx()};if(img)body.image={media_type:img.type,data:img.data};
     const r=sb&&sb.functions?await sb.functions.invoke(ASSIST_FN,{body}):{error:{message:'indisponible'}};
@@ -1793,7 +1806,8 @@ async function aiSend(msg){msg=msg.trim();const img=aiImg;if(!msg&&img)msg=AI_PH
     const ps=(Array.isArray(res.propositions)?res.propositions:[]).slice(0,15).map(o=>{const c=aiCheck(o);return c&&Object.assign(c,{op:o.op,raw:o})}).filter(Boolean);ps.forEach(p=>p.on=true);aiProps=ps;
     const drop=(res.propositions||[]).length-ps.length;if(drop>0)aiLog.push({r:'a',t:`(${drop} proposition${drop>1?'s':''} écartée${drop>1?'s':''} car incohérente${drop>1?'s':''} avec ton chantier.)`})}
   else aiLog.push({r:'a e',t:err});
-  aiDraw()}
+  let go=null;if(res)for(let i=aiLog.length-1;i>=0;i--)if(aiLog[i].q===msg){const a=aiLog[i];a.go=aiGo(msg,a.t);if(!aiProps.length&&a.go.auto)go={a,g:a.go[0]};break}
+  aiDraw();if(go)aiGoOpen(go.g,go.a)}
 async function aiApply(){const ps=aiProps.filter(p=>p.on);if(!ps.length)return;
   const made=[],touched=new Map(),excs=[];
   let projPrev=null,projP=null;
@@ -1881,7 +1895,8 @@ function renderSoon(pl){
     const N=aiProps.length,mot=nt===N?'tâche':'changement';html=`<p class="sohd">Je te propose <b>${N} ${mot}${N>1?'s':''}</b>${nt>1?', dans l’ordre':''}. Décoche ce que tu ne veux pas.</p>`+aiProps.map(soProp).join('')
       +`<div class="sokeep"><button type="button" class="pri" id="soKeep" ${n?'':'disabled'}>${soKeepTxt()}</button><small>Rien n’est changé tant que tu ne cliques pas. Tout reste annulable.</small><button type="button" class="lk" id="soDrop">Tout écarter</button></div>`;
     key='p'+aiLog.length}
-  else{html=j.out.map(soCard).join('');key='j'+j.out.map(c=>c.ed||c.h).join()}
+  else{const ga=q?rep.find(m=>m.go&&m.go.length):null,gi=ga?aiLog.indexOf(ga):-1;
+    html=(ga?ga.go.map((g,k)=>`<div class="socd sogo" style="--i:${k}"><div class="sok">${ic(g.k==='budget'?'eur':g.k==='achat'?'achat':g.k==='piece'?'piece':'cal')}<span>${g.k==='budget'?'Budget':g.k==='achat'?'Achat':g.k==='piece'?'Pièce':'Tâche'}</span></div><div class="sogr"><span class="son">${esc(g.lbl)}</span><button type="button" class="pri" data-aigo="${gi}:${k}">Ouvrir</button></div></div>`).join(''):'')+j.out.map(soCard).join('');key='j'+gi+j.out.map(c=>c.ed||c.h).join()}
   cd.innerHTML=html;cd.classList.toggle('anim',key!==soKey);soKey=key;
   $('soBot').hidden=!canWrite||aiProps.length>0;$('soFrm').querySelector('.pri').disabled=aiBusy;
   $('soSug').innerHTML=aiBusy||aiProps.length?'':(tasks.length?SO_SUG:SO_VIDE.map(x=>[x])).map(([t,m])=>`<button type="button" data-sosug="${esc(m||t)}">${esc(t)}</button>`).join('')}
@@ -1906,6 +1921,53 @@ $('vSoon').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
     const on=[...document.querySelectorAll('#soCards label.socd:not(.off)')];on.forEach((c,i)=>{c.style.animationDelay=i*60+'ms';c.classList.add('fly')});
     const go=async()=>{soHi=Date.now();await aiApply();soRep=true;render();setTimeout(()=>{if(view()==='soonai')render()},8100)};
     if(matchMedia('(prefers-reduced-motion:reduce)').matches)go();else setTimeout(go,380+on.length*60)}});
+
+/* ---------- SoonAi t'emmène au bon endroit ----------
+   Après une réponse, HomeSoon repère dans la question et la réponse la pièce, la tâche, l'achat ou le budget dont parle SoonAi,
+   ouvre tout seul l'écran qui le montre (l'élément est entouré), et SoonAi continue en petit : « ← Revenir » ramène où l'on était
+   (le bouton retour du téléphone aussi). Rien n'est écrit, rien n'est demandé au serveur. */
+let aiBack=null,aiNav=false;
+const aiOu=()=>{const v=view();return v==='soonai'?'sur l’accueil':v==='taches'?(pieceOpen?'dans '+pieceOpen:'dans Pièces'):v==='bord'?'dans Ma semaine':v==='achats'?'dans Budget':v==='reglages'?'dans Réglages':''};
+const AI_BUD=/(^|[^a-z])(budget|couts?|couter|coute|coutera|combien|prix|depenses?|euros?)([^a-z]|$)|€/;
+function aiHas(s,x){const n=norm(x);if(n.length<2)return false;if(n.length>=4)return s.includes(n);return new RegExp('(^|[^a-z0-9])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)').test(s)}
+function aiGo(q,t){const Q=norm(q),T=norm(t),out=[],add=g=>{if(!out.some(o=>o.k===g.k&&o.id===g.id))out.push(g)};
+  const it=x=>x.cat==='Achat'?{k:'achat',id:x.id,lbl:x.titre}:{k:'tache',id:x.id,lbl:x.titre};
+  const items=tasks.filter(x=>x.titre&&norm(x.titre).length>=6).sort((a,b)=>b.titre.length-a.titre.length);
+  const qR=rooms().filter(r=>r.n&&aiHas(Q,r.n)),tR=rooms().filter(r=>r.n&&aiHas(T,r.n)),qI=items.filter(x=>aiHas(Q,x.titre)),tI=items.filter(x=>aiHas(T,x.titre));
+  if(AI_BUD.test(Q))add({k:'budget',lbl:'Budget'});
+  for(const x of qI)add(it(x));
+  for(const r of qR)add({k:'piece',id:r.n,lbl:r.n});
+  for(const x of tI)if(!qR.length||qR.some(r=>r.n===x.piece))add(it(x));
+  for(const r of tR)add({k:'piece',id:r.n,lbl:r.n});
+  if(AI_BUD.test(T))add({k:'budget',lbl:'Budget'});
+  const r=out.slice(0,3);r.auto=!!r.length&&(AI_BUD.test(Q)||qI.length>0||qR.length>0||tI.length+tR.length===1);return r}
+function aiGoOpen(g,a){if(!g)return;const t=g.id&&g.k!=='piece'?tasks.find(x=>x.id===g.id):null;if((g.k==='tache'||g.k==='achat')&&!t)return;
+  const gs=a&&a.go||[],hl=g.k==='piece'?(gs.find(o=>(o.k==='tache'||o.k==='achat')&&(tasks.find(x=>x.id===o.id)||{}).piece===g.id)||{}).id:g.k==='budget'?(gs.find(o=>o.k==='achat')||{}).id:g.id;
+  const h=g.k==='budget'||g.k==='achat'?'#achats':'#taches',pc=g.k==='piece'?g.id:g.k==='tache'?t.piece:pieceOpen;
+  if(!aiBack||aiBack.done)aiBack={hash:location.hash||'#soonai',piece:pieceOpen,moved:location.hash!==h};
+  if(!$('aiDlg').hidden){$('aiDlg').hidden=true;document.body.classList.remove('aiopen')}
+  if(a)a.ouvert=g.lbl;pieceOpen=pc;
+  if(location.hash===h){render();scrollTo(0,0)}else{aiNav=true;location.hash=h}
+  setTimeout(()=>{const box=h==='#achats'?$('vAchats'):$('list');let el=null;
+    if(hl)for(const b of box.querySelectorAll('[data-ed]'))if(b.dataset.ed===hl){el=b.closest('.lr,.it,.pa,.task')||b;break}
+    for(const o of document.querySelectorAll('.aihl'))o.classList.remove('aihl');
+    if(el){el.classList.add('aihl');el.scrollIntoView({block:'center',behavior:'smooth'})}
+    aiPeek(a,g,!!el)},280)}
+function aiPeek(a,g,vu){const p=$('aiPeek');if(!a){p.hidden=true;return}
+  $('aiPkT').innerHTML=(g?`<span class="aipo">${g.k==='budget'?'Voici le budget.':`Voici « ${esc(g.lbl)} ».`}${vu&&g.k==='piece'?' J’ai entouré ce dont je parle.':''}</span> `:'')+esc(a.t).replace(/\n/g,'<br>');
+  $('aiPkBack').hidden=!aiBack;p.hidden=false;document.body.classList.add('aipeek');$('aiPkT').scrollTop=0}
+function aiPeekHide(){$('aiPeek').hidden=true;document.body.classList.remove('aipeek')}
+function aiRetour(){const b=aiBack;aiPeekHide();for(const o of document.querySelectorAll('.aihl'))o.classList.remove('aihl');if(!b)return;b.done=true;
+  if(b.moved&&location.hash!==b.hash)history.back();else{pieceOpen=b.piece;if(location.hash!==b.hash)location.hash=b.hash;else render()}}
+addEventListener('hashchange',()=>{if(aiNav){aiNav=false;return}
+  if(aiBack&&!aiBack.done&&location.hash===aiBack.hash){aiBack.done=true;pieceOpen=aiBack.piece;render()}
+  aiPeekHide()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aigo]');if(!b)return;const[i,j]=b.dataset.aigo.split(':').map(Number),a=aiLog[i];if(a&&a.go)aiGoOpen(a.go[j],a)});
+$('aiPkX').addEventListener('click',aiPeekHide);
+$('aiPkBack').addEventListener('click',aiRetour);
+$('aiPkMore').addEventListener('click',()=>{aiPeekHide();openAI()});
+function aiSep(m,i){if(m.r!=='u'||!m.ou)return'';for(let k=i-1;k>=0;k--)if(aiLog[k].r==='u')return aiLog[k].ou===m.ou?'':`<span class="aisep">${esc(m.ou)}</span>`;return`<span class="aisep">${esc(m.ou)}</span>`}
+const aiGoH=(m,i)=>m.go&&m.go.length?`<span class="aigo">${m.go.map((g,j)=>`<button type="button" data-aigo="${i}:${j}">↗ ${esc(g.lbl)}${m.ouvert===g.lbl?' (ouvert)':''}</button>`).join('')}</span>`:'';
 
 /* Signaler une réponse de SoonAi (choquante, fausse, dangereuse) : gardée dans docs/signalements pour être relue. */
 async function aiSignaler(m){if(!m||m.sig)return;
@@ -2090,7 +2152,7 @@ const INTRO={accueil:'Salut, moi c’est SoonAi ! Je t’aide à mener tes trava
   taches:'Chaque pièce a ses tâches, rangées dans l’ordre des travaux. Ouvre une pièce pour voir le détail, ou ajoute-en une.',
   achats:'Ici, ce qu’il faut acheter, avant quand le commander, et ce que ça coûte. Note ce que tu paies pour suivre ton budget.',
   reglages:'Ici, ce qui ne change pas souvent : le chantier, l’argent, l’ordre des pièces. Clique sur les ⓘ si tu as un doute.'};
-$('aiBtn').innerHTML=mascot('content');$('aiFace').innerHTML=mascot('content',false);
+$('aiBtn').innerHTML=mascot('content');$('aiFace').innerHTML=mascot('content',false);document.querySelector('#aiPeek .aimh').innerHTML=mascot('content',false);
 let hlpTimer=0;
 function showHelp(html,o={}){const h=$('hlp'),host=document.querySelector('dialog[open]')||document.body;if(h.parentNode!==host)host.appendChild(h);
   $('hlpM').innerHTML=mascot(o.expr||'content');$('hlpT').innerHTML=html;$('hlpAi').hidden=!canWrite||!!o.noai;
