@@ -287,7 +287,7 @@ with sync_playwright() as p:
         else:check('« je rattrape » visible quand le rythme est bas',False)
     if T('budget'):
         # --- achats et budget pour débutant
-        go(pg,'#bord');check('achats : date limite de commande','à commander aujourd’hui' in pg.inner_text('#wBuy') or 'en retard' in pg.inner_text('#wBuy') or 'à commander avant le' in pg.inner_text('#wBuy'))
+        go(pg,'#bord');check('achats : date limite de commande',any(x in pg.inner_text('#wAtt') for x in ('à commander aujourd’hui','dès que possible','à commander avant le')))
         check('Ma semaine : budget payé sur budget probable','payés sur' in pg.inner_text('#wFin'))
         pg.click('#wBuy [data-sacyc] >> nth=0');pg.wait_for_timeout(300)  # « Livraisons attendues » : commandé → reçu
         check('achat reçu : l’app propose de noter le prix payé','prix payé' in pg.inner_text('#toast') or 'Payé' in pg.inner_text('#toast'))
@@ -348,7 +348,7 @@ with sync_playwright() as p:
         pg.click('#tabR');pg.wait_for_timeout(300);pg.fill('#sArg','100');pg.fill('#sRent','100');n=nw(pg);pg.click('#sFrm .pri');pg.wait_for_timeout(300)
         check('argent : enregistré sur le chantier',nw(pg)==n+1 and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).data.rentree')==100)
         pg.click('#tabB');pg.wait_for_timeout(300);pg.click('#wFin [data-help="fin"]');pg.wait_for_timeout(400);t=pg.inner_text('#hlpT');pg.keyboard.press('Escape')
-        check('argent : l’achat en attente dit quand l’argent sera là, la date de ce qui est prêt ne bouge pas',pg.inner_text('#wFin .fin')==fin0 and 'argent là le' in pg.inner_text('#wBuy .attl'),pg.inner_text('#wBuy')[:300])
+        check('argent : l’achat en attente dit quand l’argent sera là, la date de ce qui est prêt ne bouge pas',pg.inner_text('#wFin .fin')==fin0 and 'quand l’argent sera là' in pg.text_content('#wAtt'),pg.text_content('#wAtt')[:300])
         pg.click('#tabA');pg.wait_for_timeout(300);check('argent : l’achat se commande quand l’argent sera là','quand l’argent sera là' in pg.inner_text('#shop'))
         pg.click('#tabR');pg.wait_for_timeout(300);pg.fill('#sRent','');pg.click('#sFrm .pri');pg.wait_for_timeout(300)
         pg.click('#tabB');pg.wait_for_timeout(300);check('argent : sans rentrées, ce qui manque est affiché','Il manque environ' in pg.inner_text('#wFin'),pg.inner_text('#wFin'))
@@ -407,8 +407,8 @@ with sync_playwright() as p:
         check('seul sur le projet : pas de barres « sans personne »',v.locator('#gantt .gb.free').count()==0 and not v.is_visible('#gFree'))
         check('pas d’annonce « Nouveau » sur un projet neuf','Nouveau' not in v.inner_text('#wFin'))
         check('la date de fin compte les tâches qui attendent un achat','bloqu' not in v.inner_text('#wFin') and v.locator('#wBuy li').count()>=3,v.locator('#wBuy li').count())
-        check('tout attend un achat : Ma semaine le dit et propose de commander','Rien n’est prêt pour l’instant' in v.inner_text('#wNext') and v.locator('#wNext .avant [data-acmd]').count()>=1)
-        v.locator('#wNext .avant [data-acmd]').first.click();v.wait_for_timeout(300);v.click('#cmdFrm .pri');v.wait_for_timeout(500)
+        check('tout attend un achat : Ma semaine le dit et propose de commander','Rien n’est prêt pour l’instant' in v.inner_text('#wNext') and v.locator('#wAtt .avant [data-acmd]').count()>=1)
+        v.locator('#wAtt .avant [data-acmd]').first.click();v.wait_for_timeout(300);v.click('#cmdFrm .pri');v.wait_for_timeout(500)
         check('Ma semaine : « Comment s’y prendre ? » sous la prochaine tâche',v.locator('#wNext .nxa').count()==1,v.inner_text('#wNext')[:200])
         check('compte vide : aucune erreur',not v.errs,v.errs[:1])
     if T('nouveau'):
@@ -627,9 +627,9 @@ with sync_playwright() as p:
         pg=new(b);go(pg,'#taches');pg.click('.pcard[data-piece="Cuisine"]');pg.wait_for_timeout(300)
         check('pièce : « Il te faut avant » sous la tâche qui attend un achat','Il te faut avant' in pg.inner_text('#list'))
         pg=new(b);go(pg,'#bord')
-        check('Ma semaine : « Commander … pour pouvoir … » avec 2 boutons',pg.locator('#wNext .avant [data-acmd]').count()>=1 and 'pour pouvoir' in pg.inner_text('#wNext .avant'))
-        check('Ma semaine : « En attente d’un achat », hors planning','En attente d’un achat' in pg.inner_text('#wBuy') and 'Installer la porte' in pg.inner_text('#wBuy .attl') and 'fin de ce qui est prêt' in pg.inner_text('#wFin').lower())
-        n=nw(pg);pg.locator('#wNext .avant [data-acmd]').first.click();pg.wait_for_timeout(300)
+        check('Ma semaine : « Commander … pour pouvoir … » avec 2 boutons',pg.locator('#wAtt .avant [data-acmd]').count()>=1 and 'pour pouvoir' in pg.inner_text('#wAtt .avant'))
+        check('Ma semaine en trois zones : à ton attention, c’est prévu, en attente (hors planning)',pg.is_visible('#zAtt') and pg.is_visible('#zOk') and pg.is_visible('#zWait') and 'Installer la porte' in pg.inner_text('#zWait .attl') and 'Installer la porte' not in pg.inner_text('#gantt') and 'fin de ce qui est prévu' in pg.inner_text('#wFin').lower())
+        n=nw(pg);pg.locator('#wAtt .avant [data-acmd]').first.click();pg.wait_for_timeout(300)
         check('« C’est commandé » : date de livraison et tâches qui entrent dans le planning, rien d’écrit avant de valider',pg.evaluate("document.getElementById('cmdDlg').open") and 'Installer la porte' in pg.inner_text('#cmdP') and nw(pg)==n)
         pg.click('#cmdFrm .pri');pg.wait_for_timeout(300)
         check('« C’est commandé » enregistre l’achat comme commandé, avec sa livraison',nw(pg)==n+1 and pg.evaluate('W[W.length-1].data.sa')=='commande' and bool(pg.evaluate('W[W.length-1].data.liv')) and 'ajoutée' in pg.inner_text('#toast'))

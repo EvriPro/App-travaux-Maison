@@ -807,6 +807,19 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 .addf{height:26px;width:26px;border:1px dashed var(--line);border-radius:13px;background:none;color:var(--mute);font-size:14px;padding:0;cursor:pointer}
 .fourl .chp{white-space:normal;height:auto;min-height:26px;line-height:1.3;padding-top:3px;padding-bottom:3px;text-align:left}
 .four .ecat{height:auto;min-height:28px;line-height:1.3;padding:3px 4px 3px 10px}
+.zone{margin-top:22px;border-radius:16px;padding:2px 10px 12px;position:relative}
+.zone .zh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:10px 4px 0;font-size:17px}
+.zone .zh i{width:12px;height:12px;border-radius:99px;flex:none}.zone .zh small{flex-basis:100%;color:var(--mute);font-size:13.5px;padding-left:20px}
+.zone .zn{font-size:13px;font-weight:700;border-radius:99px;padding:1px 8px;color:#fff}
+.zone>.bcard,.zone .wkgrid>.bcard{margin-top:10px}
+.zatt{background:color-mix(in srgb,var(--amb) 9%,transparent);border:1px solid color-mix(in srgb,var(--amb) 30%,transparent)}.zatt .zh i,.zatt .zn{background:var(--amb)}
+.zok{background:color-mix(in srgb,var(--ok) 6%,transparent);border:1px solid color-mix(in srgb,var(--ok) 22%,transparent)}.zok .zh i{background:var(--ok)}
+.zwait{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mute) 7%,transparent) 0 8px,transparent 8px 16px);border:1.5px dashed color-mix(in srgb,var(--mute) 40%,transparent)}.zwait .zh i,.zwait .zn{background:var(--mute)}
+.zwait .bcard{opacity:.92}
+.atto{list-style:none;margin:4px 0 0;padding:0}.atto>li{padding:10px 0 10px 12px;border-bottom:1px solid var(--line);box-shadow:inset 3px 0 0 var(--amb)}.atto>li.urg{box-shadow:inset 3px 0 0 var(--red)}.atto>li:last-child{border-bottom:0}
+.atto .ath{display:flex;justify-content:space-between;gap:8px;font-weight:700}.atto .ath em{font-style:normal;white-space:nowrap}.atto .wh{font-size:13.5px;font-weight:600;color:var(--amb)}.atto li.urg .wh{color:var(--red)}
+.atto small{display:block;color:var(--mute);font-size:13.5px}.atto .sab{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.atto .sab button{border:1px solid var(--line);background:var(--card);border-radius:10px;height:40px;padding:0 14px;font-weight:600;color:var(--ink)}.atto .sab button.pri{background:var(--yel);border-color:var(--yel);color:var(--onacc)}
 .attl{list-style:none;margin:6px 0 0;padding:0}.attl li{border:1.5px dashed color-mix(in srgb,var(--yel) 45%,var(--line));border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--tday)}
 .attl .ath{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700}.attl .ath span{display:flex;gap:6px;align-items:center}.attl .ath em{font-style:normal;white-space:nowrap}
 .attl small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}.attl .cps{margin-top:6px}.attl .sab{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
@@ -940,12 +953,16 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 <section id="vBord" hidden>
   <div class="wrap">
     <div id="bWarn"></div>
+    <div class="zone zatt" id="zAtt" hidden><div class="zh"><i></i><b>À ton attention</b><span class="zn" id="zAttN"></span><small>à faire de ton côté, dans les jours qui viennent</small></div>
+      <section class="bcard" id="wAtt" aria-label="À ton attention"></section>
+      <div id="surv" class="bcard"><div class="dh"><h2>À surveiller</h2></div><div id="bAlerts"></div></div>
+    </div>
+    <div class="zone zok" id="zOk"><div class="zh"><i></i><b>C’est prévu</b><small>ce qui peut vraiment se faire, jour par jour</small></div>
     <div class="wkgrid">
       <section class="bcard wk1" id="wNext" aria-label="Ta prochaine étape"></section>
       <section class="bcard wk2" id="wFin" aria-label="Date de fin"></section>
     </div>
     <section class="bcard" id="wRooms" aria-label="Où en sont les pièces" hidden></section>
-    <section class="bcard" id="wBuy" aria-label="Achats à prévoir" hidden></section>
     <div class="bcard" id="pCard"><div class="dh" id="planning"><h2>Planning</h2><span id="dPlan"></span></div>
     <p class="gfree" id="gFree" hidden></p>
     <div class="gbar">
@@ -967,9 +984,10 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     </details></div>
     <div class="dgrid">
       <div id="dSec" class="bcard" hidden><div class="dh"><h2 id="dTitle">Aujourd’hui</h2><span><span id="dToday"></span> <button type="button" class="lk back" id="dBack" data-day="" aria-label="Fermer le détail du jour">✕ Fermer</button></span></div><div id="capT"></div><div id="lToday"></div></div>
-      <div id="surv" class="bcard"><div class="dh"><h2>À surveiller</h2></div><div id="bAlerts"></div></div>
     </div>
-    <div class="dgrid">
+    </div>
+    <div class="zone zwait" id="zWait" hidden><div class="zh"><i></i><b>En attente</b><span class="zn" id="zWaitN"></span><small>rien à faire ici : ça entre dans le planning dès que l’achat est commandé</small></div>
+      <section class="bcard" id="wBuy" aria-label="En attente"></section>
     </div>
   </div>
 </section>
@@ -2348,7 +2366,7 @@ function alertsOf(pl,list,achats,per,each){
     else if(r.liv&&t.date&&t.date<r.liv)out.push({k:'r',l:'Conflit',t,txt:`prévue le ${fmtD(t.date)}, mais la livraison est prévue le ${fmtD(r.liv)}`,o:1});
     if(r.st==='horizon')out.push({k:'',l:'Pas planifiée',t,txt:'pas assez d’heures prévues dans les 2 ans à venir',o:4});
     if(r.st==='nodispo')out.push({k:'',l:'Pas planifiée',t,txt:'aucun Homie n’a d’heures pour l’instant',o:4});}
-  const sd=list.filter(t=>(pl.res.get(t.id)||{}).est);
+  const sd=list.filter(t=>(r=>r.est&&r.st!=='attente')(pl.res.get(t.id)||{}));
   if(each)for(const t of sd)out.push({k:'',l:'À estimer',t,txt:'comptée 2 h dans le planning en attendant',o:5});
   else if(sd.length)out.push({k:'',l:'À estimer',t:sd[0],txt:sd.length>1?`et ${sd.length-1} autre${sd.length>2?'s':''} : ajoute une durée pour les planifier`:'ajoute une durée pour la planifier',o:5});
   for(const a of achats){if(a.fait||a.sa==='recu')continue;
@@ -2457,14 +2475,14 @@ function renderBord(pl){
   $('dPlan').textContent=hh(tot)+' prévues sur la période'+(f.att?` · ${f.att} tâche${f.att>1?'s':''} en attente d’un achat, hors planning`:'')+(pl.cal.n>=2&&Math.abs(pl.cal.g-1)>.05?` · durées ${pl.cal.g>1?'allongées':'raccourcies'} de ${Math.round(Math.abs(pl.cal.g-1)*100)} % d’après le temps vraiment passé jusqu’ici`:'');
   /* alertes */
   /* les tâches bloquées et les livraisons sont déjà dans « Achats à prévoir » */
-  {const al=alertsOf(pl,todo,[],per,true).filter(a=>a.l!=='Bloquée');$('surv').hidden=!al.length;
+  {const al=alertsOf(pl,todo,[],per,true).filter(a=>a.l!=='Bloquée');$('surv').hidden=!al.length;$('zAtt').hidden=$('surv').hidden&&$('wAtt').hidden;$('zAttN').textContent=(Number($('zAttN').dataset.n||0)+al.length)||'';
   $('bAlerts').innerHTML=alertHTML(al,false,alAll?999:8,canWrite);}
 }
 /* ---------- Ma semaine ---------- */
 const moi=()=>{const m=LS.get('hs_moi_'+cur)||'';return people().some(p=>p.nom===m)?m:''};
 function weekHTML(pl,f,W){
   const td=pl.td,me=moi(),P=people(),vide=!tasks.length;
-  for(const id of['wFin','wRooms','wBuy','pCard','surv'])if(vide)$(id).hidden=true;else if(id==='wFin'||id==='pCard')$(id).hidden=false;
+  for(const id of['wFin','wRooms','wBuy','pCard','surv','wAtt','zAtt','zWait'])if(vide)$(id).hidden=true;else if(id==='wFin'||id==='pCard')$(id).hidden=false;
   if(vide){const hOk=!!dispo||!!Object.keys(dispoBy).length;
     $('wNext').innerHTML=`<div class="dh"><h2>Pour démarrer</h2></div><ol class="start">
       <li><b>Ajoute tes pièces.</b> Pour chaque pièce, HomeSoon propose la liste des tâches et des achats, dans le bon ordre.${canWrite?'<br><button type="button" class="add" data-newroom2>+ Ajouter une pièce</button>':''}</li>
@@ -2476,18 +2494,12 @@ function weekHTML(pl,f,W){
   const dl=d=>d===td?'aujourd’hui':d===addD(td,1)?'demain':fmtJ(d);
   const chips=`<div class="wch" role="group" aria-label="Pour qui">${['',...P.map(p=>p.nom)].map(n=>`<button type="button" data-moi="${esc(n)}" aria-pressed="${me===n}">${n?badge(n)+' '+esc(n):'Tout le monde'}</button>`).join('')}</div>`;
   const n0=nexts[0],r0=n0&&pl.res.get(n0.t.id);
-  /* Avant tout : un achat à commander maintenant pour ne pas bloquer un travail */
-  const avant=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande'&&!(f=>f&&(f.manque||f.d>td))(fondsDe(a.id))&&(cmdUrg(a)||((x=>x&&x<=td)(cmdAvant(a))))).map(a=>({a,deb:tasks.filter(t=>!t.fait&&needs(t,a.id)),c:cmdAvant(a)})).filter(x=>x.deb.length).sort((x,y)=>(x.c||'').localeCompare(y.c||'')).slice(0,4);
-  const avG=[];for(const x of avant){const g=avG.find(y=>y.t.id===x.deb[0].id);if(g)g.l.push(x);else avG.push({t:x.deb[0],l:[x]})}
-  const quoi=a=>/^(acheter|achat)\s+/i.test(a.titre)?a.titre.replace(/^(acheter|achat)\s+/i,''):'« '+a.titre+' »';
-  const avantH=avant.length&&canWrite?`<div class="avant">${avG.map(({t,l})=>{const r=pl.res.get(t.id),c=l.map(x=>x.c).filter(Boolean).sort()[0],auj=c&&c<=td;
-    return`<div class="flow${auj?' urg':''}"><div class="flh">${ic('achat')}<span>${c&&c<td?'En retard · à commander dès que possible':auj?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander'}</span></div>${l.map(({a})=>`<div class="fli"><div class="flt"><b>${esc(quoi(a).replace(/^./,m=>m.toUpperCase()))}</b>${num(a.pe)?`<em>${eur(num(a.pe))}</em>`:''}</div><div class="flb"><button type="button" class="pri" data-acmd="${esc(a.id)}">C’est commandé</button><button type="button" class="lk" data-arecu="${esc(a.id)}">Je l’ai déjà</button></div></div>`).join('')}<div class="flp">${ic('lock')}<span>pour pouvoir <b>${esc(t.titre)}</b>${r&&r.start?` · vers le ${fmtJ(r.start).replace(/^\S+ /,'')}`:''}</span></div></div>`}).join('')}</div>`:'';
-  $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}${notifNote()}${avantH}`+(n0?`
+  $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}${notifNote()}`+(n0?`
     <div class="nx"><div class="cps">${chipP(n0.t.piece)}<span class="chp mt">${ic('cal')}${dl(n0.d)}</span><span class="chp mt">${ic('clock')}${r0&&r0.est?'≈ 2 h (à estimer)':hh(r0?r0.h:mid(n0.t))}</span>${me?'':chipW(n0.who)}</div>
       <h3><button type="button" class="nxt" data-ed="${esc(n0.t.id)}" title="Ouvrir la tâche">${esc(n0.t.titre)}</button></h3>
       <div class="nxb">${canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}" title="La tâche passe au jour suivant, le planning se recale">Pas maintenant</button><button type="button" data-bloque="${esc(n0.t.id)}">C’est bloqué</button>`:''}</div>${(a=>a?`<details class="nxa"><summary>Comment s’y prendre ?</summary><div class="aide">${aideHTML(a)}</div></details>`:'')(aideOf(n0.t))}</div>
     ${nexts.length>1?`<div class="nxs"><span class="nxh">Et après</span><ul>${nexts.slice(1).map(n=>`<li><button type="button" data-ed="${esc(n.t.id)}"><span class="nxt">${esc(n.t.titre)}</span><span class="nxm">${n.t.piece?esc(n.t.piece)+' · ':''}${dl(n.d)}</span></button></li>`).join('')}</ul></div>`:''}`
-    :`<p class="empty" style="padding:12px 0">${f.att&&!f.e?'Rien n’est prêt pour l’instant : chaque tâche attend un achat. Dès qu’un achat est commandé, ses tâches entrent dans le planning.':W.some(t=>!t.fait)?'Rien de prévu prochainement. Vérifie les heures de tes Homies (Mes chantiers).':'Tout est fait. Bravo !'}</p>`);
+    :`<p class="empty" style="padding:12px 0">${f.att&&!f.e?'Rien n’est prêt pour l’instant : chaque tâche attend un achat. Commande-les (« À ton attention », plus haut) : leurs tâches entreront dans le planning.':W.some(t=>!t.fait)?'Rien de prévu prochainement. Vérifie les heures de tes Homies (Mes chantiers).':'Tout est fait. Bravo !'}</p>`);
   /* 2. La date de fin, qui se recale toute seule */
   const ry=pl.ry,fp=finOf(plan(cur,{prevu:true}),W.filter(t=>!t.fait)),late=ry.ok&&ry.r<.95&&fp.e&&f.e&&f.e>fp.e,fast=ry.ok&&ry.r>1.05;
   const ok=LS.get('hs_ryok_'+cur)===f.e;
@@ -2509,14 +2521,14 @@ function weekHTML(pl,f,W){
   $('wFin').innerHTML=`<div class="dh"><h2>Objectif <button type="button" class="info" data-help="fin" aria-label="Pourquoi cette date ?">i</button></h2></div>
     <div class="goal">
       <div class="ring" role="img" aria-label="${pct} % du travail fait"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="rt"/><circle cx="50" cy="50" r="42" class="rv" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${pct}<small>%</small></b><span>fait</span></div>
-      <div class="gd"><span class="glab">${f.att?'Fin de ce qui est prêt':'Fin des travaux'}</span><p class="fin">${f.far?'dans plus de 2 ans':f.e?fmtJ(f.e):f.att?'en attente d’achats':W.some(t=>!t.fait)?'à estimer':'terminé 🎉'}</p>${cd?`<span class="cd">${cd}</span>`:''}</div>
+      <div class="gd"><span class="glab">${f.att?'Fin de ce qui est prévu':'Fin des travaux'}</span><p class="fin">${f.far?'dans plus de 2 ans':f.e?fmtJ(f.e):f.att?'en attente d’achats':W.some(t=>!t.fait)?'à estimer':'terminé 🎉'}</p>${cd?`<span class="cd">${cd}</span>`:''}</div>
     </div>
     <div class="gkpis">
       <a class="gkpi" href="#taches"><span class="kl">Travail</span><b>${hh(hDone)}</b><span class="ks">sur ${hh(hTot)}</span></a>
       <a class="gkpi${over?' bad':''}" href="#achats"><span class="kl">Budget</span><b>${bud?eur(paid):'—'}</b><span class="ks">${bud?`payés sur ${eur(bud)}`:'pas encore de prix'}</span>${bud?`<i class="kbar"><i style="width:${bp}%"></i></i>`:''}</a>
       <div class="gkpi"><span class="kl">7 jours</span><b>${hh(wk7)}</b><span class="ks">prévues</span></div>
     </div>
-    ${f.att?(()=>{const h=W.filter(t=>!t.fait&&(pl.res.get(t.id)||{}).st==='attente').reduce((s,t)=>s+pl.res.get(t.id).h,0);return`<p class="why">${ic('lock')}<span>${f.att} tâche${f.att>1?'s':''} (${hh(h)}) attend${f.att>1?'ent':''} un achat : ${f.att>1?'elles entrent':'elle entre'} dans le planning dès que l’achat est commandé.</span></p>`})():''}
+    ${f.att?(()=>{const h=W.filter(t=>!t.fait&&(pl.res.get(t.id)||{}).st==='attente').reduce((s,t)=>s+pl.res.get(t.id).h,0);return`<p class="why">${ic('lock')}<span>${f.att} tâche${f.att>1?'s':''} (${hh(h)}) attend${f.att>1?'ent':''} un achat : ${f.att>1?'elles entrent':'elle entre'} dans le planning dès que l’achat est commandé. <a href="#zWait" class="lk">Voir « En attente »</a></span></p>`})():''}
     ${over?`<p class="why warn">${ic('achat')}<span>Le budget probable dépasse ton plafond de ${eur(bud-plaf)}.</span></p>`:''}
     ${argW.m?`<p class="why warn">${ic('achat')}<span>Il manque environ ${eur(argW.m)} pour financer tout le chantier : les achats concernés sont marqués « pas encore financé ».</span></p>`:''}
     ${late&&!ok?(()=>{const dj=Math.max(1,Math.round((new Date(f.e)-new Date(fp.e))/864e5));HELP.recul=`Si vous teniez toutes vos heures, ce serait le <b>${fmtJ(fp.e)}</b>${/\.$/.test(fmtJ(fp.e))?'':'.'} Ces dernières semaines, vous en avez fait <b>${Math.round(ry.r*100)} %</b> : j’en tiens compte pour la suite.<br><br>Pas de panique, c’est fait pour ça. Tu peux ajouter des heures avec « Je rattrape », ou simplement continuer à ton rythme.`;
@@ -2541,15 +2553,29 @@ function weekHTML(pl,f,W){
   /* Plus rien de prêt bientôt : dire quel achat commander, et avant quand */
   const trou=(()=>{if(!attA.length||!f.e||f.e>addD(td,30))return'';const x=attA.find(x=>{const F=fondsDe(x.a.id);return!(F&&(F.manque||F.d>td))});if(!x)return'';const by=addD(f.e,1-delai(x.a));
     return`<div class="sai">${mascot('inquiet',false)}<p><b>Plus rien de prêt après le ${fmtJ(f.e).replace(/\.$/,'')}.</b> Commande « ${esc(x.a.titre)} » ${by<=td?'dès que possible':'d’ici le '+fmtJ(by)} pour que la suite ne s’arrête pas.</p></div>`})();
-  $('wBuy').hidden=!items.length;
-  $('wBuy').innerHTML=(attA.length?`<div class="dh"><h2>En attente d’un achat</h2><span>pas encore dans le planning</span></div><ul class="attl">`+attA.slice(0,8).map(({a,dd,h})=>`<li>
-    <div class="ath"><span>${ic('achat')}${esc(a.titre)}</span>${num(a.pe)?`<em>${eur(num(a.pe))}</em>`:''}</div>
-    <small>pour ${dd.length} tâche${dd.length>1?'s':''} · ${hh(h)}${(c=>c?' · '+c:'')(cmdTxt(a))}</small>
-    <span class="cps">${argT(a)}${chipP(a.piece)}<span class="lnkl lock" style="flex-basis:100%">${ic('lock')} ${dd.map(chipT).join('')}</span></span>
-    ${canWrite?`<div class="sab"><button type="button" class="pri" data-acmd="${esc(a.id)}">C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">Je l’ai déjà</button></div>`:''}</li>`).join('')+'</ul>'+trou:'')
-    +(cmdI.length?`<div class="dh"><h2>Livraisons attendues</h2><span>les tâches sont planifiées après la livraison</span></div><ul class="buy">`+cmdI.slice(0,6).map(({a,deb})=>`<li>
+  /* Trois zones : « À ton attention » (ce que tu dois faire : commander, relancer), « C'est prévu » (le planning),
+     « En attente » (ce qui n'est pas encore planifiable : rien à faire d'autre que la commande, déjà listée plus haut). */
+  const lateL=cmdI.filter(x=>x.a.liv&&x.a.liv<td);
+  const attO=attA.map(x=>{const F=fondsDe(x.a.id),c=x.c,att=F&&(F.manque||F.d>td);return{...x,F,urg:!att&&c&&c<=addD(td,3),later:att}}).sort((x,y)=>(x.later-y.later)||(x.c||'9999').localeCompare(y.c||'9999')||x.o-y.o);
+  const nAtt=attO.filter(x=>!x.later).length+lateL.length;
+  const ordH=({a,dd,h,c,F,urg,later})=>`<li class="${urg?'urg':''}"><div class="ath"><span>${esc(a.titre)}</span>${num(a.pe)?`<em>${eur(num(a.pe))}</em>`:''}</div>
+    <span class="wh">${later?(F.manque?'pas encore financé':`à commander à partir du ${fmtJ(F.d)}, quand l’argent sera là`):c?(c<td?'à commander dès que possible':c===td?'à commander aujourd’hui':'à commander avant le '+fmtJ(c)):'à commander'}</span>
+    <small>pour pouvoir faire ${dd.length} tâche${dd.length>1?'s':''} (${hh(h)}) : ${dd.slice(0,3).map(t=>esc(t.titre)).join(', ')}${dd.length>3?'…':''}</small>
+    ${canWrite&&!later?`<div class="sab"><button type="button" class="pri" data-acmd="${esc(a.id)}">C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">Je l’ai déjà</button></div>`:''}</li>`;
+  $('wAtt').hidden=!attO.length&&!lateL.length;
+  $('wAtt').innerHTML=`${trou}<div class="dh"><h2>À commander</h2><span>le planning en a besoin</span></div><ul class="atto avant">`+attO.filter(x=>!x.later).map(ordH).join('')
+    +lateL.map(({a})=>`<li class="urg"><div class="ath"><span>${esc(a.titre)}</span></div><span class="wh">livraison en retard (prévue le ${fmtJ(a.liv)})</span><small>relance le fournisseur, ou note la nouvelle date</small>${canWrite?`<div class="sab"><button type="button" data-arecu="${esc(a.id)}">C’est arrivé</button><button type="button" data-ed="${esc(a.id)}">Nouvelle date</button></div>`:''}</li>`).join('')+'</ul>'
+    +(attO.some(x=>x.later)?`<details class="ghelp"><summary>Plus tard, quand l’argent sera là (${attO.filter(x=>x.later).length})</summary><ul class="atto">${attO.filter(x=>x.later).map(ordH).join('')}</ul></details>`:'');
+  const nW=attA.reduce((s,x)=>s+x.dd.length,0);
+  $('wBuy').hidden=!attA.length&&!cmdI.length;
+  $('wBuy').innerHTML=(attA.length?`<div class="dh"><h2>Pas encore planifié</h2><span>${nW} tâche${nW>1?'s':''}, en attente d’un achat</span></div><ul class="attl">`+attA.map(({a,dd,h})=>`<li>
+    <div class="ath"><span>${ic('lock')}Attend « ${esc(a.titre)} »</span><em>${hh(h)}</em></div>
+    <span class="cps"><span class="lnkl lock" style="flex-basis:100%">${dd.map(chipT).join('')}</span></span></li>`).join('')+'</ul>':'')
+    +(cmdI.length?`<div class="dh"><h2>Commandé, en route</h2><span>planifié après la livraison</span></div><ul class="buy">`+cmdI.slice(0,6).map(({a,deb})=>`<li>
     <button type="button" class="sach ${a.sa||'todo'}" data-sacyc="${esc(a.id)}" ${canWrite?'':'disabled'} title="Changer le statut">${a.sa==='commande'?'Commandé':'À commander'}</button>
-    <span class="cps">${chipA(a)}${chipP(a.piece)}${a.sa==='commande'&&a.liv?`<span class="chp mt">${ic('cal')}livré le ${fmtJ(a.liv)}</span>`:`${a.sa==='commande'?`<span class="chp mt">${ic('cal')}date de livraison à noter (comptée vers le ${fmtJ(addD(td,delai(a)))})</span>`:`<span class="chp mt${cmdUrg(a)?' urg':''}">${ic('cal')}${cmdTxt(a)||'à commander'}${cmdAvant(a)?'':` : livraison comptée vers le ${fmtJ(addD(td,delai(a)))}`}</span>`}`}<span class="lnkl lock" style="flex-basis:100%">pour ${deb.map(chipT).join('')}</span></span></li>`).join('')+'</ul>':'');
+    <span class="cps">${chipA(a)}${chipP(a.piece)}${a.liv?`<span class="chp mt${a.liv<td?' urg':''}">${ic('cal')}livré le ${fmtJ(a.liv)}</span>`:`<span class="chp mt">${ic('cal')}date de livraison à noter (comptée vers le ${fmtJ(addD(td,delai(a)))})</span>`}<span class="lnkl lock" style="flex-basis:100%">pour ${deb.map(chipT).join('')}</span></span></li>`).join('')+'</ul>':'');
+  $('zWaitN').textContent=nW||'';$('zWait').hidden=$('wBuy').hidden;
+  $('zAttN').dataset.n=nAtt;$('zAttN').textContent=nAtt||'';
 }
 
 /* ---------- Planning façon Gantt ---------- */
