@@ -924,11 +924,11 @@ with sync_playwright() as p:
         check('SoonAi montre : aucune erreur',not pg.errs,pg.errs[:1])
     if T('foyer'):
         # --- Mon foyer : voir, retirer, annuler une invitation, quitter
-        FY="window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};window.FAKE_RPC={membres_du_foyer:()=>[{user_id:'u-moi',email:'alex@exemple.be',role:'proprio',moi:true},{user_id:'u-noa',email:'noa@exemple.be',role:'membre',moi:false}]};window.FAKE_INV=[{email:'sam@exemple.be'}];"
+        FY="window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};window.FAKE_RPC={membres_du_foyer:()=>[{user_id:'u-moi',email:'alex@exemple.be',role:'proprio',moi:true},{user_id:'u-noa',email:'noa@exemple.be',role:'membre',moi:false}]};window.FAKE_INV=[{email:'sam@exemple.be',created_at:'2026-12-04T10:00:00+00:00'}];"
         pg=new(b);pg.add_init_script(FY);go(pg,'#accueil')
         pg.evaluate("document.getElementById('acct').open=true");pg.click('#bInv');pg.wait_for_timeout(300)
         t=pg.inner_text('#fyList')
-        check('mon foyer : les membres et l’invitation en attente sont listés','alex@exemple.be' in t and '(toi)' in t and 'noa@exemple.be' in t and 'Invitation en attente' in t,t)
+        check('mon foyer : les membres et l’invitation en attente sont listés','alex@exemple.be' in t and '(toi)' in t and 'noa@exemple.be' in t and 'Invitation en attente' in t and '18 déc' in t,t)
         check('mon foyer : on ne peut pas se retirer soi-même',pg.locator('#fyList [data-fyout]').count()==1)
         pg.click('#fyList [data-fyout]');pg.wait_for_timeout(150);check('retirer : demande confirmation',pg.evaluate("document.getElementById('cDlg').open") and 'noa@exemple.be' in pg.inner_text('#cM'))
         pg.click('#cOk');pg.wait_for_timeout(300)
@@ -942,6 +942,22 @@ with sync_playwright() as p:
         pg.click('#fyQuit');pg.wait_for_timeout(150);pg.click('#cNo');pg.wait_for_timeout(150)
         check('quitter : rien sans confirmation',not pg.evaluate("RPC.some(r=>r[0]==='quitter_foyer')"))
         check('mon foyer : aucune erreur',not pg.errs,pg.errs[:1])
+        # --- Invitation reçue (11 déc.) : elle se propose, on garde son foyer tant qu'on n'a pas dit oui
+        IV=("window.FAKE_FOYER={foyer_id:'f-moi',role:'proprio'};window.FAKE_RPC={mes_invitations:()=>sessionStorage.getItem('acc')?[]:[{foyer_id:'f-sam',foyer:'Chez Sam',par:'sam@exemple.be',expire:'2026-12-18'}],"
+            "accepter_invitation:a=>{sessionStorage.setItem('acc',a.f);return null},refuser_invitation:a=>{sessionStorage.setItem('ref',a.f);return null}};")
+        pg=new(b);pg.add_init_script(IV);go(pg,'#accueil');pg.wait_for_timeout(400)
+        m=pg.inner_text('#ivDlg') if pg.evaluate("document.getElementById('ivDlg').open") else ''
+        check('invitation reçue : HomeSoon la propose (qui, quel foyer, jusqu’à quand)','sam@exemple.be' in m and 'Chez Sam' in m and '18 déc' in m,m[:200])
+        check('invitation reçue : prévient que ses chantiers actuels seront effacés',pg.is_visible('#ivW') and 'effacé' in pg.inner_text('#ivW'))
+        pg.click('#ivLater');pg.wait_for_timeout(200)
+        check('« Plus tard » : rien n’est accepté ni refusé',not pg.evaluate("document.getElementById('ivDlg').open") and not pg.evaluate("sessionStorage.getItem('acc')||sessionStorage.getItem('ref')"))
+        go(pg,'#accueil');pg.wait_for_timeout(400);pg.click('#ivNo');pg.wait_for_timeout(300)
+        check('« Non merci » : l’invitation est refusée',pg.evaluate("sessionStorage.getItem('ref')")=='f-sam' and not pg.evaluate("sessionStorage.getItem('acc')"))
+        go(pg,'#accueil');pg.wait_for_timeout(400);pg.click('#ivOk');pg.wait_for_timeout(900)
+        check('« Rejoindre » : accepte l’invitation et recharge HomeSoon',pg.evaluate("sessionStorage.getItem('acc')")=='f-sam' and not pg.evaluate("document.getElementById('ivDlg').open"))
+        h=new(b);h.add_init_script(FY);go(h,'#accueil');h.wait_for_timeout(400)
+        check('sans invitation : aucune fenêtre',not h.evaluate("document.getElementById('ivDlg').open"))
+        check('invitation reçue : aucune erreur',not pg.errs and not h.errs,(pg.errs+h.errs)[:1])
     if T('fiabilite'):
         # --- Corbeille
         CB="window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};window.FAKE_CORB=[{collection:'tasks',id:'dz',supprime_le:'2026-12-04T10:00:00+00:00',data:{projet:'p1',piece:'Cuisine',pieceOrdre:1,titre:'Poser la hotte',cat:'Électricité',min:2,max:2,qui:'',ordre:9,fait:false}},{collection:'tasks',id:'a',supprime_le:'2026-12-03T10:00:00+00:00',data:{projet:'p1',piece:'Cuisine',titre:'Poser les plinthes'}}];"

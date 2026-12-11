@@ -1187,6 +1187,14 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <div class="acts"><button value="no" id="cNo" style="margin-left:auto">Annuler</button><button value="ok" class="pri" id="cOk">Confirmer</button></div>
   </form>
 </dialog>
+<dialog id="ivDlg">
+  <form class="frm" method="dialog">
+    <h2 id="ivT">Une invitation pour toi</h2>
+    <p class="hint full" id="ivM" style="font-size:16px;color:var(--ink)"></p>
+    <p class="hint full err" id="ivW" hidden></p>
+    <div class="acts"><button value="no" id="ivNo">Non merci</button><button value="later" id="ivLater" style="margin-left:auto">Plus tard</button><button value="ok" class="pri" id="ivOk">Rejoindre</button></div>
+  </form>
+</dialog>
 <div id="aiPeek" class="aipeek" role="status" aria-live="polite" hidden><div class="aipk"><span class="aimh"></span><b>SoonAi</b><small>la conversation continue</small><button type="button" class="x" id="aiPkX" aria-label="Fermer">×</button></div><p id="aiPkT"></p><div class="aipa"><button type="button" id="aiPkBack">← Revenir</button><button type="button" class="pri" id="aiPkMore">Continuer avec SoonAi</button></div></div>
 <button type="button" class="aifab" id="aiBtn" data-only2="bord taches achats reglages" aria-label="Parler à SoonAi" title="SoonAi"></button>
 <section id="aiDlg" class="aidlg" role="dialog" aria-label="SoonAi" hidden>
@@ -1217,7 +1225,7 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
     <h2>Mon foyer</h2>
     <div class="full fyl" id="fyList"></div>
     <div class="full" id="invZone"><h3 class="fyh">Inviter quelqu’un</h3>
-    <p class="hint">La personne verra et modifiera tous tes chantiers, comme toi. Elle doit créer son compte HomeSoon avec cette adresse.</p>
+    <p class="hint">Si elle accepte, la personne verra et modifiera tous tes chantiers, comme toi. HomeSoon lui proposera de rejoindre ton foyer quand elle l’ouvrira avec cette adresse (invitation valable 14 jours).</p>
     <label>Son adresse e-mail<input id="invMail" type="email" autocomplete="off" placeholder="prenom@exemple.be"></label></div>
     <p class="hint full" id="invMsg" role="status"></p>
     <div class="acts"><button type="button" class="lk" id="fyQuit" hidden>Quitter ce foyer</button><button type="button" id="invCancel" style="margin-left:auto">Fermer</button><button class="pri" type="submit" id="invOk">Inviter</button></div>
@@ -3501,10 +3509,10 @@ $('lLink').addEventListener('click',async()=>{
 let fyMb=null,fyInv=[];
 async function drawFoyer(){const L=$('fyList'),pro=ROLE==='proprio';
   const r=await sb.rpc('membres_du_foyer');fyMb=!r.error&&Array.isArray(r.data)?r.data:null;
-  fyInv=[];if(pro){const i=await sb.from('invitations').select('email').eq('foyer_id',FOYER);if(!i.error&&Array.isArray(i.data))fyInv=i.data}
+  fyInv=[];if(pro){const i=await sb.from('invitations').select('email,created_at').eq('foyer_id',FOYER);if(!i.error&&Array.isArray(i.data))fyInv=i.data}
   if(!fyMb){L.innerHTML='';$('fyQuit').hidden=true}  /* base pas encore à jour : seulement l'invitation, comme avant */
   else{L.innerHTML=fyMb.map(m=>`<div class="fyr"><span class="fym">${esc(m.email||'')}${m.moi?' <small>(toi)</small>':''}<br><small>${m.role==='proprio'?'Propriétaire du foyer':'Membre'}</small></span>${pro&&!m.moi?`<button type="button" data-fyout="${esc(m.user_id)}" data-fymail="${esc(m.email||'')}">Retirer</button>`:''}</div>`).join('')+
-    fyInv.map(i=>`<div class="fyr"><span class="fym">${esc(i.email)}<br><small>Invitation en attente</small></span><button type="button" data-fyinv="${esc(i.email)}">Annuler</button></div>`).join('');
+    fyInv.map(i=>`<div class="fyr"><span class="fym">${esc(i.email)}<br><small>Invitation en attente${i.created_at?' · valable jusqu’au '+fmtD(addD(String(i.created_at).slice(0,10),14)):''}</small></span><button type="button" data-fyinv="${esc(i.email)}">Annuler</button></div>`).join('');
     $('fyQuit').hidden=fyMb.length<2}
   $('invZone').hidden=$('invOk').hidden=!pro}
 $('bInv').addEventListener('click',()=>{$('invMail').value='';$('invMsg').textContent='';$('invMsg').className='hint full';$('fyList').innerHTML='';$('invZone').hidden=$('invOk').hidden=ROLE!=='proprio';$('fyQuit').hidden=true;$('invDlg').showModal();drawFoyer().catch(e=>console.error(e))});
@@ -3529,8 +3537,21 @@ $('invFrm').addEventListener('submit',async e=>{e.preventDefault();if(ROLE!=='pr
   const {error}=await sb.rpc('inviter',{adresse:mail});
   if(error){$('invMsg').className='hint full err';$('invMsg').textContent=error.message||'L’invitation n’a pas pu être envoyée.';return}
   $('invMail').value='';$('invMsg').className='hint full';$('invMsg').textContent='';
-  toast('Invitation enregistrée : la personne rejoindra ton foyer en créant son compte avec cette adresse.');
+  toast('Invitation enregistrée : quand cette personne ouvrira HomeSoon avec cette adresse, on lui proposera de rejoindre ton foyer. Valable 14 jours.');
   if(fyMb)drawFoyer();else $('invDlg').close()});
+/* ---------- Invitation reçue : elle se propose, ne s'impose pas (on garde son foyer tant qu'on n'a pas dit oui) ---------- */
+async function invitationRecue(){if(!sb||!FOYER)return;
+  const r=await sb.rpc('mes_invitations');const iv=!r.error&&Array.isArray(r.data)?r.data[0]:null;if(!iv||!iv.foyer_id)return;
+  const n=projects.filter(p=>!p.archive).length,t=all.length;
+  $('ivM').textContent=`${iv.par||'Quelqu’un'} t’invite à rejoindre son foyer « ${iv.foyer||'Mon foyer'} » sur HomeSoon : vous verrez et modifierez les mêmes chantiers.`+(iv.expire?` L’invitation est valable jusqu’au ${fmtD(String(iv.expire).slice(0,10))}.`:'');
+  $('ivW').hidden=!t;$('ivW').textContent=t?`Attention : en rejoignant ce foyer, tu quittes le tien, et ce qu’il contient (${n>1?n+' chantiers':'ton chantier'}, ${t} tâche${t>1?'s':''} et achat${t>1?'s':''}) sera effacé.`:'';
+  const d=$('ivDlg');d.returnValue='';d.showModal();$('ivLater').focus();
+  const v=await new Promise(res=>d.addEventListener('close',()=>res(d.returnValue),{once:true}));
+  if(v==='ok'){const {error}=await sb.rpc('accepter_invitation',{f:iv.foyer_id});
+    if(error){toast(error.message||'Tu n’as pas pu rejoindre ce foyer. Réessaie.');return}
+    try{for(const k of Object.keys(localStorage))if(k.startsWith('hs_moi_')||k==='hs_notif_pers')localStorage.removeItem(k)}catch(_){}
+    location.reload()}
+  else if(v==='no'){const {error}=await sb.rpc('refuser_invitation',{f:iv.foyer_id});toast(error?'Ça n’a pas marché. Réessaie plus tard.':'Invitation refusée.')}}
 /* ---------- Corbeille : ce qui a été supprimé ces 30 derniers jours, à remettre d'un clic ---------- */
 let corb=null,corbT=0;
 async function loadCorb(force){if(!sb||!FOYER||!canWrite)return;if(!force&&Date.now()-corbT<20000)return drawCorb();corbT=Date.now();
@@ -3606,7 +3627,7 @@ function start(){
   if(started)return;started=true;canWrite=true;
   document.body.classList.remove('out');$('login').hidden=true;
   $('sync').textContent='Chargement des tâches…';render();
-  monFoyer().then(()=>{loadAll();
+  monFoyer().then(()=>{Promise.resolve(loadAll()).then(invitationRecue).catch(e=>console.error(e));
     const rt={event:'*',schema:'public',table:'docs'};if(FOYER)rt.filter='foyer_id=eq.'+FOYER;
     sb.channel('docs-changes').on('postgres_changes',rt,scheduleReload).subscribe()});
   sb.auth.getUser().then(({data})=>{const md=data&&data.user&&data.user.user_metadata;if(md&&md.soonai&&typeof md.soonai==='object'){aiCfg={...AI_DEF,...md.soonai};if(view()==='reglages')drawAiSw()}const m=(data&&data.user&&data.user.email)||'';$('acctMail').textContent=m?'Connecté : '+m:'';$('acctI').textContent=(m[0]||'?').toUpperCase()});
