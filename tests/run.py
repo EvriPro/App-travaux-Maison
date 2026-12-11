@@ -863,6 +863,36 @@ with sync_playwright() as p:
         q=h.evaluate("W.flat().map(w=>w&&(w.data||w)).filter(d=>d&&d.titre&&d.qui).map(d=>d.qui)")
         check('Homie renommé dans le guide : ses tâches et ses notifications suivent','Alexandre' in q and 'Alex' not in q and h.evaluate("(window.RPC||[]).some(x=>x[0]==='renommer_homie'&&x[1].nouveau==='Alexandre')"),q[:5])
         check('correctifs du 9 déc. : aucune erreur',not pg.errs and not h.errs,(pg.errs+h.errs)[:1])
+        # --- Tests exploratoires du 11 déc. : limite SoonAi par compte (60 demandes par jour, voir supabase/durcissement.sql)
+        pg=new(b,390,844);go(pg,'#soonai')
+        pg.evaluate("window.FAKE_ASSIST_ERR={status:429,error:'Limite du jour atteinte'}")
+        pg.fill('#soIn','Où en est la cuisine ?');pg.press('#soIn','Enter');pg.wait_for_timeout(900)
+        check('SoonAi : la limite du jour est expliquée (60 demandes, retour demain)','limite de SoonAi pour aujourd’hui' in pg.inner_text('body'))
+        pg.evaluate("window.FAKE_ASSIST_ERR={status:429,error:'Trop de demandes'}")
+        pg.fill('#soIn','Et le salon ?');pg.press('#soIn','Enter');pg.wait_for_timeout(900)
+        check('SoonAi : « très sollicité » reste pour la limite de Claude',  'très sollicité' in pg.inner_text('body'))
+        check('limite SoonAi : aucune erreur',not pg.errs,pg.errs[:1])
+        # --- Tests exploratoires du 11 déc. : textes piégés (un membre du foyer qui écrit du code dans un nom) et données abîmées
+        X='<img src=x onerror=\"window.PWN=(window.PWN||0)+1\">'
+        PIEGE="window.FAKE_EXTRA="+json.dumps([
+          {'collection':'tasks','id':'x1"><b>','data':{'projet':'p1','piece':'"><svg onload="window.PWN=1">','pieceOrdre':1,'titre':X,'cat':X,'min':2,'max':3,'qui':X,'ordre':1,'notes':X}},
+          {'collection':'tasks','id':'x2','data':{'projet':'p1','piece':'Cuisine','titre':"');window.PWN=1;//",'cat':'Achat','qui':'','ordre':2,'magasin':X,'pe':50}},
+          {'collection':'reglages','id':'dispo','data':{'personnes':[{'nom':X,'h':[2,2,2,2,2,3,6]},{'nom':'Noa','h':[2,2,2,2,2,6,6]}],'exc':[]}},
+          {'collection':'tasks','id':'n1','data':None},{'collection':'tasks','id':'n2','data':[1,2]},
+          {'collection':'tasks','id':'n4','data':{'projet':'p1','piece':'Cuisine','titre':'Abîmée','min':'abc','max':-5,'ordre':'x','qui':42,'date':'2026-13-45'}},
+          {'collection':'tasks','id':'c1','data':{'projet':'p1','piece':'Salon','titre':'Boucle A','min':1,'max':1,'attend':'c2'}},
+          {'collection':'tasks','id':'c2','data':{'projet':'p1','piece':'Salon','titre':'Boucle B','min':1,'max':1,'attend':'c1','cat':'Achat'}},
+          {'collection':'tasks','id':'c5','data':{'projet':'p1','piece':'Salon','titre':'Énorme','min':1e9,'max':1e12,'photos':[None,{'p':5},'x']}},
+          {'collection':'projets','id':'p3','data':None}])
+        pg=new(b);pg.add_init_script(PIEGE)
+        for hh in ['#accueil','#bord','#taches','#planning','#achats','#reglages','#soonai','#maison','#maison/'+X]:
+            go(pg,hh)
+            for sel in ['[data-ed]','[data-pcard]','.pcard']:
+                if pg.locator(sel).count():
+                    try:pg.locator(sel).first.click(timeout=800);pg.wait_for_timeout(150);pg.keyboard.press('Escape')
+                    except Exception:pass
+        check('textes piégés : aucun code exécuté, sur aucun écran',pg.evaluate('window.PWN||0')==0)
+        check('données abîmées (vides, en boucle, énormes) : aucun écran ne plante',not pg.errs,pg.errs[:2])
     if T('soonai'):
         # --- SoonAi t'emmène au bon endroit : ouvre l'écran, entoure l'élément, « ← Revenir », historique avec les lieux
         pg=new(b,390,844);pg.add_init_script("localStorage.setItem('hs_intro_off','1')");go(pg,'#soonai')

@@ -12,11 +12,11 @@ su(f"delete from storage.objects; delete from public.rappels; delete from public
 fa=q("select foyer_id from membres",A)[1];fb=q("select foyer_id from membres",B)[1]
 check('deux foyers distincts',fa and fb and fa!=fb)
 # abonnements
-check('A s’abonne pour son foyer',q(f"insert into abonnements(endpoint,foyer_id,personne,p256dh,auth) values ('https://push/a','{fa}','Alex','k','s')",A)[0])
-check('l’abonnement de A est bien à A',su("select user_id from abonnements where endpoint='https://push/a'")[1]==A)
+check('A s’abonne pour son foyer',q(f"insert into abonnements(endpoint,foyer_id,personne,p256dh,auth) values ('https://fcm.googleapis.com/fcm/send/a','{fa}','Alex','k','s')",A)[0])
+check('l’abonnement de A est bien à A',su("select user_id from abonnements where endpoint='https://fcm.googleapis.com/fcm/send/a'")[1]==A)
 check('B ne voit pas l’abonnement de A',q("select count(*) from abonnements",B)[1]=='0')
-check('B ne peut pas s’abonner au foyer de A',not q(f"insert into abonnements(endpoint,foyer_id,p256dh,auth) values ('https://push/b','{fa}','k','s')",B)[0])
-check('B ne peut pas se faire passer pour A',not q(f"insert into abonnements(endpoint,user_id,foyer_id,p256dh,auth) values ('https://push/b2','{A}','{fb}','k','s')",B)[0])
+check('B ne peut pas s’abonner au foyer de A',not q(f"insert into abonnements(endpoint,foyer_id,p256dh,auth) values ('https://fcm.googleapis.com/fcm/send/b','{fa}','k','s')",B)[0])
+check('B ne peut pas se faire passer pour A',not q(f"insert into abonnements(endpoint,user_id,foyer_id,p256dh,auth) values ('https://fcm.googleapis.com/fcm/send/b2','{A}','{fb}','k','s')",B)[0])
 q("delete from abonnements",B)
 check('B ne peut pas supprimer l’abonnement de A',su("select count(*) from abonnements")[1]=='1')
 check('un visiteur non connecté ne voit aucun abonnement',not q("select count(*) from abonnements",None,'anon')[0])

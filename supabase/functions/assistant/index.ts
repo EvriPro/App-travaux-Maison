@@ -57,6 +57,19 @@ async function connecte(req: Request): Promise<boolean> {
   return !!(u && u.id);
 }
 
+/* Limite par compte (60 demandes par jour, voir durcissement.sql) : sans elle, un seul compte pourrait faire
+   tourner SoonAi en boucle et vider le crédit de la clé Claude. La base compte avec la connexion de la personne. */
+async function quotaOk(req: Request): Promise<boolean> {
+  const url = Deno.env.get("SUPABASE_URL");
+  const r = await fetch(`${url}/rest/v1/rpc/soonai_compter`, {
+    method: "POST",
+    headers: { authorization: req.headers.get("authorization") ?? "", apikey: req.headers.get("apikey") ?? "", "content-type": "application/json" },
+    body: "{}",
+  }).catch(() => null);
+  if (!r || !r.ok) { console.error("compteur SoonAi indisponible", r?.status); return true; } // panne du compteur : on ne bloque pas
+  return (await r.json().catch(() => true)) !== false;
+}
+
 const IMG_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const IMG_MAX = 5_000_000; // caractères base64, soit environ 3,7 Mo d'image
 
@@ -67,6 +80,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST uniquement" }, 405);
   if (!(await connecte(req))) return json({ error: "Connexion requise" }, 401);
   if (!KEY) return json({ error: "Clé API absente" }, 500);
+  if (!(await quotaOk(req))) return json({ error: "Limite du jour atteinte", texte: "J’ai déjà beaucoup travaillé pour toi aujourd’hui ! Reviens demain, je serai en forme." }, 429);
   let body: { message?: string; historique?: { role: string; content: string }[]; contexte?: unknown; image?: { media_type?: string; data?: string } };
   try { body = await req.json(); } catch { return json({ error: "Requête illisible" }, 400); }
   const message = String(body.message ?? "").slice(0, 2000).trim();
