@@ -72,7 +72,7 @@ def en_meme_temps(u1,f1,u2,f2):
     t=threading.Thread(target=lambda:subprocess.run(['psql','-h','/tmp','-p','5499','-U','postgres','-qtA','-c',sql1],capture_output=True));t.start()
     time.sleep(0.5);r2=q(f"select {f2}",u2);t.join();return r2
 def foyer_avec_C():
-    fa,_=depart();q("select inviter('c@test.be')",A);su(f"insert into auth.users(id,email) values ('{C}','c@test.be')");return fa
+    fa,_=depart();q("select inviter('c@test.be')",A);su(f"insert into auth.users(id,email) values ('{C}','c@test.be')");q(f"select accepter_invitation('{fa}')",C);return fa
 orphelins="select count(*) from foyers f where not exists(select 1 from membres m where m.foyer_id=f.id)"
 for f1,f2 in [('supprimer_mon_compte()','supprimer_mon_compte()'),('supprimer_mon_compte()','quitter_foyer()'),('quitter_foyer()','supprimer_mon_compte()'),('quitter_foyer()','quitter_foyer()')]:
     fa=foyer_avec_C();su(f"insert into docs(foyer_id,collection,id,data) values ('{fa}','tasks','t','{{}}')")
@@ -89,4 +89,21 @@ check('ménage de la nuit : un vieux foyer sans personne est effacé, les autres
 fa=foyer_avec_C()
 check('après tout ça : le propriétaire supprime son compte, C devient propriétaire',q("select supprimer_mon_compte()",A)[0] and su(f"select role from membres where user_id='{C}'")[1]=='proprio')
 check('après tout ça : le dernier membre part, le foyer est effacé',q("select supprimer_mon_compte()",C)[0] and su(f"select count(*) from foyers where id='{fa}'")[1]=='0')
+# --- Invitations (11 déc.) : elles se proposent, ne s'imposent plus, et expirent après 14 jours
+fa,fb=depart();q(f"select inviter('v@test.be')",A)
+su(f"insert into auth.users(id,email) values ('{D}','v@test.be')")
+check('invitation glissée avant l’inscription : la personne garde son propre foyer',q("select mon_foyer()",D)[1] not in ('',fa))
+ok(f"insert into docs(foyer_id,collection,id,data) values ((select mon_foyer()),'tasks','secret','{{\"titre\":\"à moi\"}}')",D)
+check('… et A ne voit rien de ce qu’elle y met',q("select count(*) from docs where id='secret'",A)[1]=='0')
+check('elle peut dire « Non merci »',ok(f"select refuser_invitation('{fa}')",D) and q("select count(*) from mes_invitations()",D)[1]=='0')
+check('refuser l’invitation d’un autre foyer n’efface rien chez lui',ok(f"select inviter('z@test.be')",B) and ok(f"select refuser_invitation('{fb}')",D) and su("select count(*) from invitations where email='z@test.be'")[1]=='1')
+q(f"select inviter('v@test.be')",A);su("update invitations set created_at=now()-interval '15 days' where email='v@test.be'")
+check('invitation de plus de 14 jours : plus proposée, plus acceptable',q("select count(*) from mes_invitations()",D)[1]=='0' and refuse(f"select accepter_invitation('{fa}')",D))
+check('renvoyer l’invitation la prolonge',ok("select inviter('v@test.be')") and q("select count(*) from mes_invitations()",D)[1]=='1')
+su("select public.entretien_nuit()");su("update invitations set created_at=now()-interval '15 days' where email='z@test.be'");su("select public.entretien_nuit()")
+check('ménage de la nuit : les invitations de plus de 14 jours sont effacées, les autres restent',su("select count(*) from invitations where email='z@test.be'")[1]=='0' and su("select count(*) from invitations where email='v@test.be'")[1]=='1')
+fd=q("select mon_foyer()",D)[1]
+check('accepter : on rejoint le foyer et l’ancien foyer, resté seul, est effacé',ok(f"select accepter_invitation('{fa}')",D) and q("select mon_foyer()",D)[1]==fa and su(f"select count(*) from foyers where id='{fd}'")[1]=='0')
+check('accepter alors qu’on partage son foyer avec d’autres est refusé (rien n’est effacé)',ok(f"select inviter('a@test.be')",B) and refuse(f"select accepter_invitation('{fb}')",A) and q("select mon_foyer()",A)[1]==fa)
+check('une invitation non confirmée ne se voit pas',su("insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-0000000000e1','w@test.be',null)")[0] and ok("select inviter('w@test.be')") and q("select count(*) from mes_invitations()",'00000000-0000-0000-0000-0000000000e1')[1]=='0')
 print(f"\n{sum(res)}/{len(res)} tests réussis");sys.exit(0 if all(res) else 1)

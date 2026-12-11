@@ -49,6 +49,8 @@ jobs:
           $P -f securite_fiabilite.sql   # relançable sans risque
           $P -f durcissement.sql
           $P -f durcissement.sql   # relançable sans risque
+          $P -f invitations_accord.sql
+          $P -f invitations_accord.sql   # relançable sans risque
       - run: python3 supabase/tests/rls_test.py
       - run: python3 supabase/tests/rls_rappels_photos.py
       - run: python3 supabase/tests/rls_securite.py
