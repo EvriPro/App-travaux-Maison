@@ -28,8 +28,9 @@ THEMES={
  'correctifs':'bugs déjà corrigés (revues et tests exploratoires) : à ne pas voir revenir',
  'android':'Play Store : manifeste, icônes, fichiers servis',
  'fiabilite':'corbeille, modifications en même temps, journal d’erreurs',
+ 'chargement':'fichiers de HomeSoon : tous présents, empreintes à jour, copie sur le téléphone (hors ligne)',
 }
-# Mots qui, dans les lignes changées de index.html, désignent un thème (pour --auto)
+# Mots qui, dans les lignes changées de index.html, assets/app.css et assets/js/*.js, désignent un thème (pour --auto)
 MOTS={
  'accueil':r'accueil|addProj|data-card|hWeek|pdn|mLegal|mSite',
  'semaine':r'#bord|wNext|wFin|wRooms|rattrape|surv',
@@ -61,8 +62,10 @@ if '--auto' in args:
     for f in fichiers:
         if f in('tests/fake.js','tests/fake_vide.js') or f.startswith('assets/vendor'):tout=True
         if f in('manifest.webmanifest','sw.js','.well-known/assetlinks.json') or f.startswith('icons/'):CHOIX.add('android')
-    if 'index.html' in fichiers:
-        lignes='\n'.join(l[1:] for l in git('diff','-U0',base,'--','index.html').splitlines() if l[:1] in '+-' and l[:3] not in('+++','---'))
+        if f in('index.html','sw.js','tools/versions.py','tools/build_test.py') or f.startswith('assets/'):CHOIX.add('chargement')
+    code=[f for f in fichiers if f=='index.html' or f=='assets/app.css' or (f.startswith('assets/js/') and f.endswith('.js'))]
+    if code:
+        lignes='\n'.join(l[1:] for l in git('diff','-U0',base,'--',*code).splitlines()+[f'+{l}' for f in code if f not in git('ls-files',f) for l in open(os.path.join(ROOT,f),encoding='utf-8')] if l[:1] in '+-' and l[:3] not in('+++','---'))
         for k,r in MOTS.items():
             if re.search(r,lignes):CHOIX.add(k)
     if 'tests/run.py' in fichiers:  # les thèmes dont les tests ont changé
@@ -100,6 +103,7 @@ src=open(os.path.join(ROOT,'index.html'),encoding='utf-8').read()
 src=re.sub(r'<script src="assets/vendor/supabase-js-[\d.]+\.js"></script>','<script src="fake.js"></script>',src)
 assert '<script src="fake.js"></script>' in src,'balise de la bibliothèque Supabase introuvable dans index.html'
 src=re.sub(r'<link[^>]*fonts\.googleapis[^>]*>','',src)
+src=re.sub(r'(src|href)="assets/',r'\1="../assets/',src)   # la page d'essai est écrite dans tests/ : les fichiers de HomeSoon sont un dossier plus haut
 SUF=f'_{os.getpid()}' if SEUL else ''   # un fichier par morceau quand plusieurs tournent en même temps
 page_path=os.path.join(HERE,f'_page{SUF}.html');open(page_path,'w',encoding='utf-8').write(src)
 vide_path=os.path.join(HERE,f'_vide{SUF}.html');open(vide_path,'w',encoding='utf-8').write(src.replace('<script src="fake.js"></script>','<script src="fake_vide.js"></script>'))
@@ -783,6 +787,34 @@ with sync_playwright() as p:
         check('manifeste : start_url et scope relatifs (marche à la racine d’un domaine)',mf['start_url']=='./' and mf['scope']=='./')
         check('notifications : petite icône monochrome (pas un carré blanc sur Android)','icon-mono.png' in open(os.path.join(ROOT,'sw.js'),encoding='utf-8').read())
         check('GitHub Pages : .nojekyll présent (sinon /.well-known/ n’est pas publié)',os.path.exists(os.path.join(ROOT,'.nojekyll')))
+    if T('chargement'):
+        # --- Fichiers de HomeSoon (11 déc.) : index.html ne garde que la page ; l'apparence est dans assets/app.css,
+        # le code dans assets/js/*.js, chargés dans l'ordre. Chaque adresse porte l'empreinte de son contenu (tools/versions.py).
+        html=open(os.path.join(ROOT,'index.html'),encoding='utf-8').read()
+        refs=re.findall(r'(?:src|href)="(assets/[^"?]+)',html)
+        check('fichiers : tout ce que index.html charge existe',refs and all(os.path.exists(os.path.join(ROOT,r)) for r in refs),[r for r in refs if not os.path.exists(os.path.join(ROOT,r))])
+        js=sorted(f for f in os.listdir(os.path.join(ROOT,'assets','js')) if f.endswith('.js'))
+        check('fichiers : chaque fichier de assets/js est chargé par index.html',all(f'assets/js/{f}' in refs for f in js),[f for f in js if f'assets/js/{f}' not in refs])
+        check('fichiers : pas de code ni de style resté dans index.html (hors enregistrement du service worker)',not re.search(r'<style',html) and len(re.findall(r'<script>',html))<=1)
+        sys.path.insert(0,os.path.join(ROOT,'tools'));import versions
+        check('fichiers : empreintes à jour dans index.html (sinon : python3 tools/versions.py)',versions.a_jour(html)==html)
+        tst=open(os.path.join(ROOT,'test','index.html'),encoding='utf-8').read()
+        check('version d’essai : test/ reconstruite avec les mêmes fichiers (sinon : python3 tools/build_test.py)',re.findall(r'(?:src|href)="\.\./(assets/[^"]+)',tst)==re.findall(r'(?:src|href)="(assets/[^"]+)',html))
+        # copie sur le téléphone : servie par un petit serveur local, comme GitHub Pages
+        import http.server,threading,functools,socket
+        class Calme(http.server.SimpleHTTPRequestHandler):
+            def log_message(self,*a):pass
+        srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Calme,directory=ROOT));threading.Thread(target=srv.serve_forever,daemon=True).start()
+        UL=f'http://127.0.0.1:{srv.server_address[1]}/'
+        ctx=b.new_context();pg=ctx.new_page();errs=[];pg.on('pageerror',lambda x:errs.append(str(x)))
+        pg.route('https://**',lambda r:r.abort())   # ni Supabase ni polices : seulement les fichiers de HomeSoon
+        pg.goto(UL);pg.evaluate("navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready)");pg.wait_for_timeout(300)
+        vus=[];pg.on('response',lambda r:r.url.startswith(UL+'assets/') and vus.append(r.from_service_worker))
+        pg.reload();pg.wait_for_timeout(600)
+        check('téléphone : au 2e lancement, les fichiers viennent de la copie (sans attendre le réseau)',vus and all(vus),vus)
+        ctx.set_offline(True);pg.reload();pg.wait_for_timeout(600)
+        check('téléphone : HomeSoon s’ouvre hors ligne (écran de connexion, aucune erreur)',pg.is_visible('#login') and not errs,errs[:1])
+        ctx.close();srv.shutdown()
     if T('telephone'):
         # --- ergonomie sur téléphone
         pg=new(b,390,844);go(pg,'#bord')

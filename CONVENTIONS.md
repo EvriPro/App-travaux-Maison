@@ -128,8 +128,13 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 
 ## Données et versions
 - Rien n'est écrit en base sans une action de l'utilisateur (sauf les messages `rappels`, préparés une fois les notifications activées par quelqu'un du foyer).
-- Version d'essai : `tools/build_test.py` construit `test/` (base HomeSoon Test, titre « [TEST] »). La prod est à la racine.
+- Version d'essai : `tools/build_test.py` construit `test/` (base HomeSoon Test, titre « [TEST] »). La prod est à la racine. `test/` reprend les fichiers de `assets/` de la racine.
 - Tests : voir « Tests » plus bas.
+
+## Fichiers
+- `index.html` ne garde que la page (les écrans et les fenêtres). L'apparence est dans `assets/app.css`, le code dans `assets/js/`, en 11 fichiers par sujet, chargés dans cet ordre par `index.html` : `base` (réglages de connexion, outils communs, étapes, dates, heures), `calculs` (planning, argent, dates de fin), `modeles` (nouvelle pièce, prix, aide), `soonai`, `interface` (guide, fenêtres, Homies, mascotte), `pieces`, `ecrans` (accueil, Ma semaine, planning, budget), `enregistrement`, `maison` (carnet, fiche d'une tâche, photos), `reglages` (notifications, Réglages, export), `connexion` (connexion, foyer, corbeille, démarrage : toujours en dernier).
+- Ce sont des scripts ordinaires qui partagent les mêmes noms : une fonction d'un fichier peut appeler celle d'un autre. Seule règle : ce qui s'exécute **au chargement** (hors d'une fonction) ne peut utiliser que ce qui est déclaré dans un fichier précédent. Un nouveau fichier s'ajoute dans `index.html` à sa place.
+- **Après toute modification de `assets/`** : `python3 tools/build_test.py` (met aussi à jour les empreintes `?v=` de `index.html`, via `tools/versions.py`). Le téléphone garde une copie de chaque fichier et ne la retélécharge que si son empreinte change (`sw.js`) : HomeSoon s'ouvre vite, aussi hors ligne. Une empreinte oubliée fait échouer les tests (thème `chargement`).
 
 ## SoonAi en grand (accueil du chantier)
 - Page `#soonai`, premier onglet : c'est là qu'on arrive en ouvrant un chantier (et par défaut quand on revient dans HomeSoon).

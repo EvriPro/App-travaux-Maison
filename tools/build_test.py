@@ -3,8 +3,13 @@ toujours branchée sur la base de test. La prod (…/App-travaux-Maison/) n'est 
 test/ a son propre service worker et son propre manifeste : l'icône « [TEST] HomeSoon » ouvre la version d'essai."""
 import os,sys,json
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import versions
+if len(sys.argv)<=1:  # la prod d'abord : empreintes des fichiers de assets/ à jour dans index.html
+    p=os.path.join(R,'index.html');h=open(p,encoding='utf-8').read();n=versions.a_jour(h)
+    if n!=h:open(p,'w',encoding='utf-8').write(n);print('index.html : empreintes mises à jour')
 src=open(sys.argv[1] if len(sys.argv)>1 else os.path.join(R,'index.html'),encoding='utf-8').read()
-src=src.replace('href="icons/','href="../icons/').replace('src="assets/','src="../assets/')
+src=src.replace('href="icons/','href="../icons/').replace('src="assets/','src="../assets/').replace('href="assets/','href="../assets/')
 src=src.replace('<title>','<title>[TEST] ',1).replace('content="HomeSoon">','content="[TEST] HomeSoon">')
 os.makedirs(os.path.join(R,'test'),exist_ok=True)
 open(os.path.join(R,'test','index.html'),'w',encoding='utf-8').write(src)
