@@ -47,6 +47,9 @@ jobs:
           $P -v ON_ERROR_STOP=0 -f notifications_fuseau.sql   # la partie pg_cron n'existe pas en local
           $P -f securite_fiabilite.sql
           $P -f securite_fiabilite.sql   # relançable sans risque
+          $P -f durcissement.sql
+          $P -f durcissement.sql   # relançable sans risque
       - run: python3 supabase/tests/rls_test.py
       - run: python3 supabase/tests/rls_rappels_photos.py
       - run: python3 supabase/tests/rls_securite.py
+      - run: python3 supabase/tests/rls_exploratoire.py   # attaques essayées le 11 déc. : doivent rester bloquées

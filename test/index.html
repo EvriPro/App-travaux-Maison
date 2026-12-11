@@ -1855,7 +1855,7 @@ async function aiSend(msg){msg=msg.trim();const img=aiImg;if(!msg&&img)msg=AI_PH
       err=s===404||/indisponible/i.test(r.error.message||'')?'SoonAi n’est pas encore branché sur ce site.'
         :!s?'SoonAi est injoignable : vérifie ta connexion, puis réessaie.'
         :s===401?'SoonAi ne te reconnaît pas : déconnecte-toi puis reconnecte-toi.'
-        :s===429?'SoonAi est très sollicité : réessaie dans quelques minutes.'
+        :s===429?(/limite du jour/i.test(d)?'Tu as atteint la limite de SoonAi pour aujourd’hui (60 demandes). Il sera de retour demain.':'SoonAi est très sollicité : réessaie dans quelques minutes.')
         :'SoonAi n’est pas disponible pour l’instant. Réessaie dans un moment.'}
     else res=r.data}catch(e){console.error(e);err='SoonAi n’a pas pu répondre. Vérifie ta connexion.'}
   aiBusy=false;
@@ -2811,7 +2811,9 @@ async function loadAll(){
     const r=await qd.order('collection').order('id').range(i,i+999);if(r.error){error=r.error;break}const d=r.data||[];data=data.concat(d);if(d.length<1000)break}
   if(error){console.error(error);journal('chargement',error.message);const exp=/JWT|auth|401|403/i.test(error.message||'');$('sync').textContent=exp?'Ta connexion a expiré : reconnecte-toi (Mon compte → Se déconnecter, puis reconnecte-toi).':'Impossible de charger tes données. Vérifie ta connexion internet puis recharge la page.';toast(exp?'Ta connexion a expiré.':'Impossible de charger tes données.',null,{label:exp?'Me reconnecter':'Recharger',fn:exp?async()=>{await sb.auth.signOut();location.reload()}:()=>location.reload()});return}
   VER.clear();noteVer(data);
-  all=data.filter(r=>r.collection==='tasks').map(r=>({...r.data,id:r.id}));
+  /* Une fiche abîmée (photo vide, liste qui n'en est pas une…) ne doit jamais empêcher d'ouvrir HomeSoon (tests exploratoires du 11 déc.). */
+  all=data.filter(r=>r.collection==='tasks').map(r=>{const t={...(r.data&&typeof r.data==='object'&&!Array.isArray(r.data)?r.data:{}),id:r.id};
+    if(t.photos!==undefined)t.photos=Array.isArray(t.photos)?t.photos.filter(p=>p&&typeof p.p==='string'):[];return t});
   projects=data.filter(r=>r.collection==='projets').map(r=>({...r.data,id:r.id}));
   const dz=data.find(r=>r.collection==='reglages'&&r.id==='dispo');dispo=dz&&dz.data&&Array.isArray(dz.data.personnes)?{exc:[],...dz.data}:null;
   etapesBy={};etpC.clear();for(const r of data)if(r.collection==='reglages'&&r.id.startsWith('etapes_')&&r.data&&Array.isArray(r.data.etapes))etapesBy[r.id.slice(7)]=r.data.etapes;

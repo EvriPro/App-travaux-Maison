@@ -149,7 +149,7 @@ Trois niveaux, du plus rapide au plus complet. Une modification avance avec le p
 
 1. **Pendant le travail : la série rapide (10 à 30 s).** Après chaque changement, lancer seulement le socle et les thèmes touchés :
    `python3 tests/run.py pieces budget` (liste des thèmes : `python3 tests/run.py --liste`), ou `python3 tests/run.py --auto`, qui choisit les thèmes d'après ce qui a changé par rapport à main. Le **socle** (toujours lancé) ouvre les 7 écrans sur ordinateur et téléphone : aucune erreur, rien d'écrit.
-   - Base (`supabase/*.sql`) : `supabase/tests/*.py` sur le Postgres local (voir `tests.yml`, job « base »). Android (`tools/android.py`, manifeste, icônes) : `python3 tests/test_android.py` et le thème `android`.
+   - Base (`supabase/*.sql`) : `supabase/tests/*.py` sur le Postgres local (voir `tests.yml`, job « base »). `tests/shim.sql` donne, comme Supabase, tous les droits par défaut aux nouvelles tables : `durcissement.sql` (lancé en dernier) les resserre, et `rls_exploratoire.py` rejoue les attaques du 11 déc. (TRUNCATE, tailles, adresses de notification, départs en même temps, quota SoonAi). Toute nouvelle table : l'ajouter à ses tests de droits. Android (`tools/android.py`, manifeste, icônes) : `python3 tests/test_android.py` et le thème `android`.
    - `tests/fake.js` touché : tout relancer (`python3 tests/run.py`).
    - Un test qui échoue : ne relancer que son thème pendant la correction.
 2. **Avant de proposer : tout (environ 1 min).** `python3 tests/run.py` lance tous les thèmes en 4 morceaux à la fois. GitHub le refait tout seul sur chaque PR (`.github/workflows/tests.yml`, avec la base et Android) : une PR ne se fusionne que verte. Dans le cloud de Claude : `PW_CHROME=/opt/pw-browsers/chromium`.
