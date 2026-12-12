@@ -826,3 +826,31 @@ ol.start button{margin-top:8px;height:40px;padding:0 14px;border-radius:6px;bord
 .dtab .x{width:40px;height:40px;border:0;background:none;color:var(--red);font-size:18px}
 .dtab .addr{height:40px;border:1px dashed var(--line);background:none;border-radius:6px;padding:0 12px;margin-top:6px}
 .frm h3{grid-column:1/-1;margin:8px 0 0;font-size:18px}
+
+/* Ma maison : export PDF (le récapitulatif). À l'écran, #printDoc est caché ; à l'impression, il est seul visible. */
+.mpdf{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;font-size:14px;box-shadow:var(--sh)}.mpdf:hover{background:var(--hov)}
+#printDoc{display:none}
+@page{size:A4;margin:14mm 13mm 16mm;@bottom-right{content:"page " counter(page) "/" counter(pages);font:8pt Inter,sans-serif;color:#9b958c}}
+@media print{
+  body.impr{background:#fff!important;color-scheme:light}
+  body.impr>*:not(#printDoc){display:none!important}
+  body.impr #printDoc{display:block;font:9.5pt/1.4 Inter,system-ui,sans-serif;color:#1f1f1f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printDoc .rlogo{display:flex;gap:6px;align-items:center;font-weight:700;font-size:11pt}#printDoc .rlogo:before{content:"";width:12px;height:12px;border-radius:4px;background:#8a6a3c}
+  #printDoc h1{font-size:16pt;margin:8px 0 2px;letter-spacing:-.01em}#printDoc header p{margin:0 0 12px;color:#5e5a54}
+  #printDoc h2{font-size:12pt;margin:18px 0 8px}
+  #printDoc table{width:100%;border-collapse:collapse;font-size:8.6pt}
+  #printDoc thead{display:table-header-group}#printDoc tr{break-inside:avoid}
+  #printDoc th{text-align:left;font-size:7.8pt;color:#5e5a54;font-weight:600;border-bottom:1.5px solid #1f1f1f;padding:4px}
+  #printDoc td{padding:4px;border-bottom:1px solid #e8e2d7;vertical-align:top}
+  #printDoc .rn{text-align:right;white-space:nowrap}#printDoc .rc{text-align:center}
+  #printDoc .rpc td{background:#f3ede3;font-weight:700;color:#6f5430;border-bottom:0;break-after:avoid}
+  #printDoc .rk{color:#5e5a54}#printDoc .rsm{font-size:8pt;margin:6px 0 0}
+  #printDoc td .amb{background:#fff6e5;color:#9a5b00;border-radius:99px;padding:0 6px}#printDoc td .fini{color:#9b958c}
+  #printDoc .rtot{display:flex;justify-content:space-between;font-weight:700;font-size:11pt;padding:6px 4px;border-top:1.5px solid #1f1f1f}
+  #printDoc .rann{break-before:page}
+  #printDoc .rph{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  #printDoc figure{margin:0;break-inside:avoid}#printDoc figure img{width:100%;height:42mm;object-fit:cover;border-radius:6px;background:#efe9de;display:block}
+  #printDoc figcaption{font-size:7.5pt;color:#5e5a54;margin-top:3px}#printDoc figcaption b{display:block;color:#1f1f1f}
+  #printDoc .rart{break-inside:avoid;border:1px solid #e8e2d7;border-radius:8px;padding:4px 12px;margin-top:16px}#printDoc .rart h2{margin:8px 0 4px}#printDoc .rart p{margin:4px 0}
+  #printDoc footer{margin-top:16px;font-size:7.5pt;color:#9b958c;border-top:1px solid #e8e2d7;padding-top:6px}
+}

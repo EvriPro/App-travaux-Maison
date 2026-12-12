@@ -121,6 +121,7 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - Champs facultatifs : achat `ref` (référence, couleur) ; achat reçu ou artisan `gar` (garanti jusqu'au, AAAA-MM-JJ) ; artisan `artNom`, `artTel`. Garantie en ambre à 60 jours de la fin.
 - Données propres, dans `reglages/maison` : la note d'une pièce (`notes:{<pièce en minuscules>:texte}`) et `chantier` (id du chantier coché « C'est ma maison » dans Réglages › Le chantier). Les pièces de ce chantier sont toutes dans le carnet, même vides, dans son ordre, avant les autres.
 - Les photos sont aussi possibles sur un achat (facture, étiquette).
+- **Export PDF** (bouton « Exporter en PDF » de Ma maison, pensé pour l'assurance) : le récapitulatif, un tableau par pièce des matériaux reçus et des artisans (Quoi · Marque, réf. ou artisan · Posé / acheté · Garanti jusqu'au · Prix · Photo), le total des prix (payés, sinon estimés : `prevu`), puis les photos (au plus 60) et les artisans. HTML construit dans `#printDoc`, seul visible à l'impression (`body.impr`) ; le PDF vient de l'impression du navigateur (« Enregistrer en PDF »). Aucun serveur, rien d'écrit.
 
 ## Photos et notifications
 - Photos : stockage privé Supabase `photos/<foyer>/<tâche>/<horodatage>.jpg` ; la tâche garde `photos:[{p,d}]`. Réduites à 1600 px avant l'envoi.
