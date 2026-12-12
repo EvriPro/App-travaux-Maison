@@ -57,12 +57,13 @@ Exception assumée : le **planning** est regroupé par **Personne** par défaut,
 
 ## Couleurs
 
-- Charte du 12 déc. 2026 (maquettes : ergonomie/nouvelle-charte/ dans les fichiers du projet)
-- Polices : titres en Space Grotesk (`--ft`), texte en Nunito (`--fb`), fichiers dans assets/fonts (aucune police chargée depuis Google)
-- Bleu encre (`--yel`, le nom vient de l'ancienne charte) : bouton principal et élément actif uniquement ; le chantier choisi et l'onglet actif sont en bleu, jamais en noir
-- Terre cuite (`--acc2`) : barres d'avancement, logo, trait sous le bandeau du haut ; le vert reste pour « fait »
-- Fond blanc cassé chaud, traits beige rosé, texte bleu-noir
-- Arrondis : cartes 20 px sans bord avec une ombre douce (`--sh`, `--sh2`), boutons en pastille (99 px), champs 10 px
+- Charte du 12 déc. 2026, « terre cuite et bleu nuit » (maquettes : ergonomie/nouvelle-charte/ dans les fichiers du projet)
+- Police : Nunito partout (`--ft` titres, épais 800 ; `--fb` texte), fichier dans assets/fonts (aucune police chargée depuis Google)
+- Terre cuite (`--yel`, le nom vient de l'ancienne charte) : bouton principal et élément actif uniquement ; le chantier choisi et l'onglet actif sont en terre cuite, jamais en noir
+- Bandeau du haut bleu nuit (`--top`), texte blanc, logo terre cuite clair (`--logo`)
+- Barres d'avancement en bleu (`--acc2`) ; le vert reste pour « fait »
+- Fond blanc cassé rosé, traits beige rosé, texte bleu-noir
+- Arrondis : cartes 16 px avec un bord fin et une ombre très légère (`--sh`, `--sh2`), boutons et champs 12 px (10 px pour les petits), pastilles rondes
 - Étiquettes en minuscules dans une petite pastille teintée (`--tint`), jamais en MAJUSCULES
 - Rouge : en retard / bloqué · Ambre : en attente, à vérifier · Vert : fait
 - Une couleur par personne (bleu, violet, sarcelle, orange, framboise, olive, brun, indigo), dans l'ordre des Réglages
