@@ -57,11 +57,12 @@ Exception assumée : le **planning** est regroupé par **Personne** par défaut,
 
 ## Couleurs
 
-- Interface claire et sobre (blanc, gris), police Inter seule
-- Laiton foncé : bouton principal et élément actif uniquement
-- Fond et traits légèrement chauds (blanc cassé, pas gris froid) ; le chantier choisi et l'onglet actif sont en laiton, jamais en noir
-- Arrondis : cartes 14 px, boutons et champs 10 px, pastilles rondes ; cartes avec une ombre très légère (`--sh`, `--sh2`)
-- Barres d'avancement en laiton ; le vert reste pour « fait »
+- Charte du 12 déc. 2026 (maquettes : ergonomie/nouvelle-charte/ dans les fichiers du projet)
+- Polices : titres en Space Grotesk (`--ft`), texte en Nunito (`--fb`), fichiers dans assets/fonts (aucune police chargée depuis Google)
+- Bleu encre (`--yel`, le nom vient de l'ancienne charte) : bouton principal et élément actif uniquement ; le chantier choisi et l'onglet actif sont en bleu, jamais en noir
+- Terre cuite (`--acc2`) : barres d'avancement, logo, trait sous le bandeau du haut ; le vert reste pour « fait »
+- Fond blanc cassé chaud, traits beige rosé, texte bleu-noir
+- Arrondis : cartes 20 px sans bord avec une ombre douce (`--sh`, `--sh2`), boutons en pastille (99 px), champs 10 px
 - Étiquettes en minuscules dans une petite pastille teintée (`--tint`), jamais en MAJUSCULES
 - Rouge : en retard / bloqué · Ambre : en attente, à vérifier · Vert : fait
 - Une couleur par personne (bleu, violet, sarcelle, orange, framboise, olive, brun, indigo), dans l'ordre des Réglages
