@@ -1,10 +1,10 @@
 -- HomeSoon : bascule de la PROD vers les foyers.
--- À lancer UNE fois, dans le SQL Editor du projet « evri-profetta7@live.be's Project » (To-Do Budget),
+-- À lancer UNE fois, dans le SQL Editor du projet « proprio@exemple.be's Project » (To-Do Budget),
 -- après avoir fait l'export CSV. Tout se fait d'un bloc : si une ligne échoue, rien n'est changé.
 --
 -- Ce que fait le script :
 --   1. copie de sécurité de toutes vos données dans la table docs_sauvegarde_20261206 ;
---   2. crée votre foyer « Maison » : le compte evri-profetta7@live.be en est propriétaire,
+--   2. crée votre foyer « Maison » : le compte proprio@exemple.be en est propriétaire,
 --      tous les autres comptes existants y sont ajoutés comme membres (personne ne perd l'accès) ;
 --   3. rattache toutes les lignes existantes à ce foyer ;
 --   4. remplace les règles « tout compte connecté voit tout » par « chacun ne voit que son foyer ».
@@ -44,8 +44,8 @@ create table public.invitations (
 do $$
 declare f uuid; proprio uuid;
 begin
-  select id into proprio from auth.users where lower(email) = 'evri-profetta7@live.be';
-  if proprio is null then raise exception 'Compte evri-profetta7@live.be introuvable : rien n''a été changé.'; end if;
+  select id into proprio from auth.users where lower(email) = 'proprio@exemple.be';
+  if proprio is null then raise exception 'Compte proprio@exemple.be introuvable : rien n''a été changé.'; end if;
   insert into public.foyers(nom) values ('Maison') returning id into f;
   insert into public.membres(foyer_id, user_id, role) values (f, proprio, 'proprio');
   insert into public.membres(foyer_id, user_id, role, created_at)

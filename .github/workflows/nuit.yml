@@ -1,0 +1,108 @@
+# Tests de la nuit : la série complète et les vérifications longues, chaque nuit à 2 h 30 (heure de Bruxelles).
+# Si quelque chose ne va plus, un ticket « Tests de la nuit » est ouvert sur le dépôt et attribué au propriétaire
+# (GitHub prévient par e-mail) ; il se referme tout seul la nuit où tout redevient vert.
+# Méthode : CONVENTIONS.md, « Tests ».
+name: Tests de la nuit
+on:
+  schedule:
+    - cron: '30 2 * * *'
+      timezone: 'Europe/Brussels'
+  workflow_dispatch:
+  pull_request:   # seulement quand on modifie les tests de la nuit eux-mêmes
+    paths: ['.github/workflows/nuit.yml', 'tests/en_ligne.py']
+permissions:
+  contents: read
+concurrency:
+  group: nuit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  habituels:
+    name: Les tests de chaque modification
+    uses: ./.github/workflows/tests.yml
+
+  un_par_un:
+    name: HomeSoon, tout l'un après l'autre
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/run.py --un-par-un
+
+  repetes:
+    name: HomeSoon, 3 fois de suite (tests fragiles)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - run: python -m playwright install --with-deps chromium
+      - name: 3 passages
+        run: |
+          ko=0
+          for i in 1 2 3; do
+            python tests/run.py > passage$i.txt 2>&1 || ko=1
+            echo "Passage $i : $(tail -1 passage$i.txt)"
+          done
+          if [ $ko = 1 ]; then
+            echo "Tests qui ont échoué au moins une fois (fragiles s'ils réussissent ailleurs) :"
+            grep -h '^FAIL' passage*.txt | sort | uniq -c | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+  en_ligne:
+    name: HomeSoon et le site, en ligne
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/en_ligne.py
+
+  alerte:
+    name: Prévenir
+    needs: [habituels, un_par_un, repetes, en_ligne]
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          RESULTATS: ${{ toJSON(needs) }}
+        with:
+          script: |
+            const noms = {habituels: 'les tests de chaque modification (écrans et base)', un_par_un: 'HomeSoon, tout l’un après l’autre',
+                          repetes: 'HomeSoon, 3 fois de suite (un test « fragile » réussit puis échoue)', en_ligne: 'HomeSoon et le site, tels qu’ils sont en ligne'};
+            const res = JSON.parse(process.env.RESULTATS);
+            const rates = Object.entries(res).filter(([, v]) => v.result !== 'success').map(([k]) => noms[k] || k);
+            const lien = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const titre = 'Tests de la nuit : quelque chose ne va plus';
+            const {owner, repo} = context.repo;
+            const ouverts = (await github.rest.issues.listForRepo({owner, repo, state: 'open', per_page: 100}))
+              .data.filter(i => i.title === titre && !i.pull_request);
+            const jour = new Date().toLocaleDateString('fr-BE', {timeZone: 'Europe/Brussels', day: 'numeric', month: 'long'});
+            if (rates.length) {
+              const corps = `Nuit du ${jour} : ce qui a échoué\n\n${rates.map(r => '- ' + r).join('\n')}\n\nLe détail : ${lien}\n\n` +
+                'Rien n’a été modifié ni mis en ligne. Pour corriger, demande à Claude : « Corrige les tests de la nuit » ' +
+                '(la méthode est dans CONVENTIONS.md, « Tests »).';
+              if (ouverts.length) await github.rest.issues.createComment({owner, repo, issue_number: ouverts[0].number, body: corps});
+              else await github.rest.issues.create({owner, repo, title: titre, body: corps, assignees: [owner]});
+              core.setFailed(rates.join(' ; '));
+            } else {
+              for (const i of ouverts) {
+                await github.rest.issues.createComment({owner, repo, issue_number: i.number, body: `Nuit du ${jour} : tout est revenu au vert. ${lien}`});
+                await github.rest.issues.update({owner, repo, issue_number: i.number, state: 'closed'});
+              }
+            }

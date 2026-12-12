@@ -10,6 +10,6 @@ create policy "Membres connectés : lecture" on public.docs for select to authen
 create policy "Membres connectés : modification" on public.docs for update to authenticated using (true) with check (true);
 create policy "Membres connectés : suppression" on public.docs for delete to authenticated using (true);
 grant all on public.docs to authenticated;
-insert into auth.users(id,email) values ('00000000-0000-0000-0000-0000000000e1','evri-profetta7@live.be'),('00000000-0000-0000-0000-0000000000c1','cass@x.be'),('00000000-0000-0000-0000-0000000000a1','vieux@x.be');
+insert into auth.users(id,email) values ('00000000-0000-0000-0000-0000000000e1','proprio@exemple.be'),('00000000-0000-0000-0000-0000000000c1','deux@x.be'),('00000000-0000-0000-0000-0000000000a1','vieux@x.be');
 insert into public.docs(collection,id,data) select 'tasks','t'||g,jsonb_build_object('titre','tâche '||g) from generate_series(1,50) g;
 insert into public.docs(collection,id,data) values ('reglages','dispo','{}'),('projets','p1','{"nom":"Maison"}');

@@ -8,3 +8,5 @@ android/*
 !android/assetlinks.json
 *.keystore
 *.jks
+tests/_page*.html
+tests/_vide*.html

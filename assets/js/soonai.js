@@ -1,0 +1,268 @@
+/* HomeSoon — SoonAi : l’assistant, SoonAi en grand (accueil du chantier), « SoonAi t’emmène », signaler une réponse.
+   Fichier 4 sur 11 : ils se chargent dans l’ordre de index.html (voir CONVENTIONS.md, « Fichiers »). */
+/* ---------- Assistant ---------- */
+/* L'assistant ne modifie rien lui-même : la fonction serveur « assistant » (supabase/functions/assistant) renvoie un texte et
+   des propositions ; HomeSoon les vérifie, les montre en cartes, et ne les écrit qu'au clic sur « Appliquer » (annulable). */
+const ASSIST_FN='rapid-action'; /* nom de la fonction dans Supabase › Edge Functions */
+let aiLog=[],aiProps=[],aiBusy=false;
+/* Ce que SoonAi a le droit de proposer : un réglage par utilisateur (métadonnées de son compte Supabase). */
+const AI_FAM=[['taches','Tâches','ajouter, modifier, décaler, marquer comme fait'],['fournitures','Fournitures','ajouter ce qu’il faut acheter pour une tâche'],['achats','Achats','statut, prix estimé, magasin, délai de livraison'],['heures','Heures des Homies','absences, journées de rattrapage'],['argent','Argent','argent disponible, rentrées par mois, plafond, marge']];
+const AI_DEF={taches:true,fournitures:true,achats:true,heures:true,argent:false};
+let aiCfg={...AI_DEF};
+const AI_OP={ajouter_tache:'taches',modifier_tache:'taches',marquer_fait:'taches',ajouter_fourniture:'fournitures',statut_achat:'achats',modifier_achat:'achats',exception_heures:'heures',regler_argent:'argent'};
+const aiOk=op=>!!aiCfg[AI_OP[op]];
+const aiAchStat=a=>a.sa==='recu'||a.fait?'reçu':a.sa==='commande'?'commandé':'à acheter';
+function aiCtx(){const P=plan(cur).res,p=curProj()||{},fin=[...tasks].filter(t=>!t.fait).map(t=>(P.get(t.id)||{}).end||'').sort().pop()||'';
+  const tk=tasks.filter(t=>t.cat!=='Achat'),ac=tasks.filter(t=>t.cat==='Achat');
+  return{aujourdhui:today(),chantier:p.nom||'',piece_ouverte:pieceOpen||'',fin_estimee:fin,peut_proposer:AI_FAM.filter(f=>aiCfg[f[0]]).map(f=>f[1]),
+    argent:{disponible:num(p.argent),rentrees_par_mois:num(p.rentree),plafond:num(p.plafond),marge_imprevus_pct:margeOf(p),budget_probable:budgetOf(cur).prob,deja_paye:budgetOf(cur).paid},
+    personnes:people().map(x=>({nom:x.nom,heures_lun_dim:x.h})),exceptions_heures:dsp().exc||[],
+    etapes:etapes(cur).map(e=>e.n),pieces:rooms().map(r=>r.n),
+    taches:tk.map(t=>{const r=P.get(t.id)||{},e=etapeOf(t);return{id:t.id,piece:t.piece,titre:t.titre,etape:e>=0?etapeNom(e):'',heures:[num(t.min),num(t.max)],qui:t.art?'Un artisan':t.qui||'',
+      fait:!!t.fait,fait_le:t.fait?t.faitLe||'':'',jour_fixe:t.date||'',pas_avant:t.debut||'',fournitures:besoins(t),debut_prevu:t.fait?'':r.start||'',fin_prevue:t.fait?'':r.end||'',note:t.note||''}}),
+    achats:ac.map(a=>({id:a.id,piece:a.piece,titre:a.titre,statut:aiAchStat(a),livraison:a.liv||'',prix_estime:num(a.pe),paye:num(a.pp),magasin:a.mag||'',delai_jours:delai(a),a_commander_avant:cmdAvant(a)||'',pour:tk.filter(t=>needs(t,a.id)).map(t=>t.id)}))}}
+/* Vérifie une proposition et prépare son application. Renvoie null si elle n'est pas valable. */
+function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||''),H=x=>{const v=num(x);return v>0&&v<=200?v:0},
+  why=o.pourquoi?String(o.pourquoi).slice(0,200):'',noms=people().map(p=>p.nom);
+  const qui=q=>!q?'':norm(q)==='un artisan'?'art':noms.find(n=>norm(n)===norm(q))||null;
+  if(!aiOk(o.op))return null;
+  switch(o.op){
+  case'ajouter_tache':{const titre=String(o.titre||'').trim().slice(0,120),piece=String(o.piece||'').trim().slice(0,60);if(!titre||!piece)return null;
+    const mn=H(o.min)||1,mx=Math.max(mn,H(o.max)||mn),q=qui(o.qui);if(q===null)return null;
+    const fs=(Array.isArray(o.fournitures)?o.fournitures:[]).slice(0,8).map(f=>({titre:String(f&&f.titre||'').trim().slice(0,120),pe:Math.max(0,Math.min(100000,num(f&&f.prix)))})).filter(f=>f.titre);
+    return{why,fs,lbl:`Ajouter « ${titre} » dans ${piece} (${fmtH(mn,mx)}${q&&q!=='art'?', '+q:q==='art'?', artisan':''}${isD(o.jour_fixe)?', le '+fmtD(o.jour_fixe):''})${fs.length?' avec '+fs.map(f=>f.titre+(f.pe?' (≈ '+eur(f.pe)+')':'')).join(', '):''}`,
+      mk:()=>{const r=rooms().find(x=>norm(x.n)===norm(piece)),n=tasks.filter(t=>norm(t.piece)===norm(piece));
+        return{id:newId('t'),projet:cur,piece:r?r.n:piece,pieceOrdre:r?r.o:Math.max(0,...tasks.map(t=>num(t.pieceOrdre)))+1,titre,cat:guessCat(titre),min:mn,max:mx,qui:q&&q!=='art'?q:'',art:q==='art',
+          date:isD(o.jour_fixe)?o.jour_fixe:'',debut:isD(o.pas_avant)?o.pas_avant:'',note:'',hr:0,attend:'',attends:[],mag:'',sa:'',pe:0,pp:0,liv:'',fait:false,faitLe:'',ordre:Math.max(0,...n.map(t=>num(t.ordre)))+1}}}}
+  case'modifier_tache':{const t=T(o.id);if(!t||t.cat==='Achat')return null;const nx={},d=[];
+    if(H(o.min)||H(o.max)){nx.min=H(o.min)||num(t.min);nx.max=Math.max(nx.min,H(o.max)||num(t.max));d.push(fmtH(nx.min,nx.max))}
+    if(o.qui!==undefined){const q=qui(o.qui);if(q===null)return null;nx.qui=q==='art'?'':q;nx.art=q==='art';d.push(q==='art'?'confiée à un artisan':q?'pour '+q:'n’importe qui')}
+    if(o.jour_fixe!==undefined&&(isD(o.jour_fixe)||o.jour_fixe===''||o.jour_fixe===null)){nx.date=isD(o.jour_fixe)?o.jour_fixe:'';d.push(nx.date?'le '+fmtD(nx.date):'sans jour fixé')}
+    if(o.pas_avant!==undefined&&(isD(o.pas_avant)||o.pas_avant===''||o.pas_avant===null)){nx.debut=isD(o.pas_avant)?o.pas_avant:'';d.push(nx.debut?'pas avant le '+fmtD(nx.debut):'sans date de début')}
+    if(o.titre){nx.titre=String(o.titre).trim().slice(0,120);d.push(`renommée « ${nx.titre} »`)}
+    if(!d.length)return null;return{why,t,nx,lbl:`« ${t.titre} » : ${d.join(', ')}`}}
+  case'ajouter_fourniture':{const t=T(o.tache_id),titre=String(o.titre||'').trim().slice(0,120);if(!t||t.cat==='Achat'||!titre)return null;const pe=Math.max(0,Math.min(100000,num(o.prix)));
+    return{why,t,lbl:`Fourniture pour « ${t.titre} » : ${titre}${pe?' (≈ '+eur(pe)+')':''}`,
+      mk:()=>({id:newId('t'),projet:cur,piece:t.piece,pieceOrdre:t.pieceOrdre,titre,cat:'Achat',min:0,max:0,qui:'',art:false,date:'',debut:'',note:'',hr:0,attend:'',attends:[],mag:'',sa:'',pe,pp:0,liv:'',fait:false,faitLe:'',ordre:num(t.ordre)-.5})}}
+  case'statut_achat':{const a=T(o.id);if(!a||a.cat!=='Achat')return null;const s={commande:'commande',recu:'recu',a_acheter:''}[o.statut];if(s===undefined)return null;
+    const nx={sa:s,fait:s==='recu',faitLe:s==='recu'?today():''};if(s==='commande')nx.liv=isD(o.livraison)?o.livraison:a.liv||'';
+    return{why,t:a,nx,lbl:`« ${a.titre} » : ${s==='recu'?'reçu':s==='commande'?'commandé'+(nx.liv?', livraison le '+fmtD(nx.liv):''):'à acheter'}`}}
+  case'modifier_achat':{const a=T(o.id);if(!a||a.cat!=='Achat')return null;const nx={},d=[];
+    if(o.prix!==undefined){const v=Math.max(0,Math.min(100000,num(o.prix)));nx.pe=v;d.push('prix estimé '+eur(v))}
+    if(o.magasin!==undefined){nx.mag=String(o.magasin||'').trim().slice(0,60);d.push(nx.mag?'chez '+nx.mag:'sans magasin')}
+    if(o.delai_jours!==undefined){const v=Math.round(num(o.delai_jours));if(v<0||v>365)return null;nx.del=v;d.push('délai '+v+' j')}
+    if(o.livraison!==undefined&&a.sa==='commande'){nx.liv=isD(o.livraison)?o.livraison:'';d.push(nx.liv?'livraison le '+fmtD(nx.liv):'livraison inconnue')}
+    if(!d.length)return null;return{why,t:a,nx,lbl:`Achat « ${a.titre} » : ${d.join(', ')}`}}
+  case'regler_argent':{const p=curProj();if(!p)return null;const nx={},d=[],m=x=>Math.max(0,Math.min(10000000,num(x)));
+    if(o.disponible!==undefined){nx.argent=m(o.disponible);d.push('argent disponible '+eur(nx.argent))}
+    if(o.rentrees_par_mois!==undefined){nx.rentree=m(o.rentrees_par_mois);d.push(eur(nx.rentree)+' de rentrées par mois')}
+    if(o.plafond!==undefined){nx.plafond=m(o.plafond);d.push(nx.plafond?'plafond '+eur(nx.plafond):'sans plafond')}
+    if(o.marge_pct!==undefined){nx.marge=Math.min(100,Math.round(m(o.marge_pct)));d.push('marge '+nx.marge+' %')}
+    if(!d.length)return null;return{why,proj:p,nx,lbl:`Argent du chantier : ${d.join(', ')}`}}
+  case'marquer_fait':{const t=T(o.id);if(!t||t.fait)return null;const a=t.cat==='Achat';return{why,t,nx:a?{fait:true,faitLe:today(),sa:'recu'}:{fait:true,faitLe:today()},lbl:`« ${t.titre} » : ${a?'reçu':'fait'}`}}
+  case'exception_heures':{if(!isD(o.du)||num(o.h)>16)return null;const au=isD(o.au)&&o.au>=o.du?o.au:o.du,q=qui(o.qui);if(q===null||q==='art')return null;const h=Math.max(0,Math.min(24,num(o.h)));
+    return{why,exc:{du:o.du,au,qui:q,h},lbl:`Heures ${au===o.du?'le '+fmtD(o.du):'du '+fmtD(o.du)+' au '+fmtD(au)} : ${h} h par jour pour ${q||'tout le monde'}`}}}
+  return null}
+function aiDraw(){const L=$('aiLog');$('aiFace').innerHTML=mascot(aiBusy?'reflechit':'content',false);
+  L.innerHTML=aiLog.map((m,i)=>`${aiSep(m,i)}<div class="aim ${m.r}">${m.img?`<img src="${esc(m.img)}" alt="Ta photo">`:''}${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}${m.q?`<button type="button" class="aisig" data-aisig="${i}" ${m.sig?'disabled':''}>${m.sig?'Signalée, merci':'Signaler cette réponse'}</button>`:''}${aiGoH(m,i)}</div>`).join('')+(aiBusy?'<div class="aim a busy">SoonAi réfléchit…</div>':'')
+    +(aiProps.length?`<div class="aiprops"><p class="hint">Propositions : rien n’est changé tant que tu n’appliques pas.</p>${aiProps.map((p,i)=>`<label class="aip"><input type="checkbox" data-aip="${i}" ${p.on?'checked':''}><span><b>${esc(p.lbl)}</b>${p.why?`<small>${esc(p.why)}</small>`:''}</span></label>`).join('')}
+      <div class="aiact"><button type="button" class="pri" id="aiApply">Appliquer (${aiProps.filter(p=>p.on).length})</button><button type="button" id="aiDrop">Ignorer</button></div></div>`:'');
+  $('aiEx').hidden=aiLog.length>0;L.scrollTop=L.scrollHeight;if(view()==='soonai'&&!$('vSoon').hidden)renderSoon(plan(cur))}
+function openAI(){if(!canWrite)return;aiPeekHide();aiDraw();$('aiDlg').hidden=false;$('aiBtn').hidden=true;document.body.classList.add('aiopen');$('aiIn').focus()}
+function closeAI(){$('aiDlg').hidden=true;document.body.classList.remove('aiopen');render()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aiDlg').hidden&&!document.querySelector('dialog[open]'))closeAI()});
+/* Photo pour SoonAi : réduite (1280 px), envoyée avec le message, jamais enregistrée. */
+let aiImg=null;
+const AI_BILAN='Fais-moi le bilan de la semaine : ce qu’on a fait ces 7 derniers jours, ce qui a glissé et pourquoi, et les 3 choses les plus importantes pour la semaine qui vient.';
+const AI_PHOTO_Q='Qu’est-ce que tu vois sur cette photo, et qu’est-ce que je dois faire ?';
+function aiImgDraw(){const el=$('aiImg');el.hidden=!aiImg;el.innerHTML=aiImg?`<img src="${esc(aiImg.url)}" alt="Photo à envoyer"><span>Photo prête : écris ta question ou envoie directement.</span><button type="button" data-aiimgx>Retirer</button>`:'';
+  {const so=$('soImg');so.hidden=!aiImg;so.innerHTML=aiImg?`<img src="${esc(aiImg.url)}" alt="Photo à envoyer"><span>Photo prête : écris ta question ou envoie directement.</span><button type="button" data-soimgx>Retirer</button>`:''}
+  $('aiIn').placeholder=aiImg?'Ex. C’est grave, cette fissure ?':'Ex. On a trouvé une fuite sous la baignoire'}
+async function aiPhoto(f){if(!f||!/^image\//.test(f.type))return;const blob=await shrink(f,1280);
+  if(blob.size>3.5e6){toast('Photo trop lourde : essaie une photo plus petite.');return}
+  const data=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=ko;r.readAsDataURL(blob)}).catch(()=>'');
+  if(!data)return;if(aiImg)URL.revokeObjectURL(aiImg.url);aiImg={data,type:blob.type||'image/jpeg',url:URL.createObjectURL(blob)};aiImgDraw();$('aiIn').focus()}
+async function aiSend(msg){msg=msg.trim();const img=aiImg;if(!msg&&img)msg=AI_PHOTO_Q;if(!msg||aiBusy)return;aiLog.push({r:'u',t:msg,img:img&&img.url,ou:aiOu()});aiImg=null;aiImgDraw();aiProps=[];aiBusy=true;$('aiIn').value='';aiDraw();
+  let res=null,err='';
+  try{const body={outils:Object.keys(AI_OP).filter(aiOk),message:msg,historique:aiLog.slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.img?'(photo envoyée) '+m.t:m.t})),contexte:aiCtx()};if(img)body.image={media_type:img.type,data:img.data};
+    const r=sb&&sb.functions?await sb.functions.invoke(ASSIST_FN,{body}):{error:{message:'indisponible'}};
+    if(r.error){const s=r.error.context&&r.error.context.status;let d='';try{d=s?((await r.error.context.json()).error||''):''}catch(e){}console.error('assistant',s,r.error.message,d);
+      err=s===404||/indisponible/i.test(r.error.message||'')?'SoonAi n’est pas encore branché sur ce site.'
+        :!s?'SoonAi est injoignable : vérifie ta connexion, puis réessaie.'
+        :s===401?'SoonAi ne te reconnaît pas : déconnecte-toi puis reconnecte-toi.'
+        :s===429?(/limite du jour/i.test(d)?'Tu as atteint la limite de SoonAi pour aujourd’hui (60 demandes). Il sera de retour demain.':'SoonAi est très sollicité : réessaie dans quelques minutes.')
+        :'SoonAi n’est pas disponible pour l’instant. Réessaie dans un moment.'}
+    else res=r.data}catch(e){console.error(e);err='SoonAi n’a pas pu répondre. Vérifie ta connexion.'}
+  aiBusy=false;
+  if(res){const np=Array.isArray(res.propositions)&&res.propositions.length;aiLog.push({r:'a',q:msg,ph:!!img,t:String(res.texte||'').slice(0,3000)||(np?'Voici ce que je propose :':'Oups, je n’ai pas réussi à formuler ma réponse. Peux-tu reposer ta question autrement ?')});
+    const ps=(Array.isArray(res.propositions)?res.propositions:[]).slice(0,15).map(o=>{const c=aiCheck(o);return c&&Object.assign(c,{op:o.op,raw:o})}).filter(Boolean);ps.forEach(p=>p.on=true);aiProps=ps;
+    const drop=(res.propositions||[]).length-ps.length;if(drop>0)aiLog.push({r:'a',t:`(${drop} proposition${drop>1?'s':''} écartée${drop>1?'s':''} car incohérente${drop>1?'s':''} avec ton chantier.)`})}
+  else aiLog.push({r:'a e',t:err});
+  let go=null;if(res)for(let i=aiLog.length-1;i>=0;i--)if(aiLog[i].q===msg){const a=aiLog[i];a.go=aiGo(msg,a.t);if(!aiProps.length&&a.go.auto)go={a,g:a.go[0]};break}
+  aiDraw();if(go)aiGoOpen(go.g,go.a)}
+async function aiApply(){const ps=aiProps.filter(p=>p.on);if(!ps.length)return;
+  const made=[],touched=new Map(),excs=[];
+  let projPrev=null,projP=null;
+  for(const p of ps){
+    if(p.exc){excs.push(p.exc);continue}
+    if(p.proj){projP=p.proj;if(!projPrev)projPrev=clean(p.proj);Object.assign(p.proj,p.nx);continue}
+    if(p.mk){const o=p.mk();made.push(o);all.push(o);
+      if(p.fs&&p.fs.length){const fa=p.fs.map((f,i)=>({...o,id:newId('t'),titre:f.titre,cat:'Achat',min:0,max:0,qui:'',art:false,date:'',debut:'',pe:f.pe,ordre:num(o.ordre)-.5+i*.01}));
+        made.push(...fa);all.push(...fa);o.attends=fa.map(a=>a.id);o.attend=o.attends[0]}
+      if(p.t){if(!touched.has(p.t))touched.set(p.t,clean(p.t));const ids=[...besoins(p.t),o.id];p.t.attends=ids;p.t.attend=ids[0]}}
+    else if(p.t){if(!touched.has(p.t))touched.set(p.t,clean(p.t));Object.assign(p.t,p.nx)}}
+  const prevD=dispo;
+  if(excs.length){const d=JSON.parse(JSON.stringify(dsp()));delete d.defaut;delete d.ancien;d.exc=[...(d.exc||[]),...excs].sort((a,b)=>a.du.localeCompare(b.du));dispo={...d,g:true}}
+  aiProps=[];render();aiDraw();
+  const list=[...made,...touched.keys()];
+  const okT=list.length?await writeMany(list):true,okD=excs.length&&okT?await save('reglages','dispo',dispo):true,okP=projP&&okT&&okD?await save('projets',projP.id,clean(projP)):true;
+  const back=async()=>{all=all.filter(t=>!made.includes(t));for(const[t,o]of touched){for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)}if(excs.length)dispo=prevD;render();
+    if(touched.size)await writeMany([...touched.keys()]);for(const t of made)await write(t.id,null,true);if(excs.length&&prevD)await save('reglages','dispo',prevD);if(projP&&projPrev){for(const k of Object.keys(projP))if(k!=='id')delete projP[k];Object.assign(projP,projPrev);render();await save('projets',projP.id,projPrev)}};
+  if(!okT||!okD||!okP){await back();return}
+  aiLog.push({r:'a',t:`C’est appliqué : ${ps.length} changement${ps.length>1?'s':''}. Le planning est recalculé.`});aiDraw();
+  toast(`SoonAi : ${ps.length} changement${ps.length>1?'s':''} appliqué${ps.length>1?'s':''}`,back)}
+$('aiFrm').addEventListener('submit',e=>{e.preventDefault();aiSend($('aiIn').value)});
+$('aiPh').addEventListener('change',e=>{aiPhoto(e.target.files[0]);e.target.value=''});
+$('aiIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSend($('aiIn').value)}});
+$('aiDlg').addEventListener('click',e=>{const b=e.target.closest('button,input[data-aip]');if(!b)return;
+  if(b.dataset.aip!==undefined){aiProps[b.dataset.aip].on=b.checked;$('aiApply').textContent=`Appliquer (${aiProps.filter(p=>p.on).length})`}
+  else if(b.dataset.aiex!==undefined)aiSend(b.textContent);
+  else if(b.dataset.aibilan!==undefined)aiSend(AI_BILAN);else if(b.dataset.aiphoto!==undefined)$('aiPh').click();
+  else if(b.dataset.aiimgx!==undefined){URL.revokeObjectURL(aiImg.url);aiImg=null;aiImgDraw()}
+  else if(b.dataset.aisig!==undefined)aiSignaler(aiLog[b.dataset.aisig]);
+  else if(b.id==='aiApply')aiApply();else if(b.id==='aiDrop'){aiProps=[];aiDraw()}else if(b.id==='aiClose')closeAI()});
+$('aiBtn').addEventListener('click',openAI);
+/* ---------- SoonAi en grand : l'accueil du chantier (#soonai) ----------
+   SoonAi au centre pose devant lui des cartes : celles du jour (calculées ici, sans IA, donc sans coût), ou, après une demande,
+   ses propositions à cocher. Rien ne change sans un clic : « Garder » applique les cartes cochées (annulable, comme dans la
+   fenêtre SoonAi, qui partage la même conversation). */
+let soRep=false,soHi=0,soKey='';
+const SO_OP={ajouter_tache:['t','cal','Nouvelle tâche'],modifier_tache:['t','cal','Tâche à changer'],marquer_fait:['g','cal','C’est fait'],ajouter_fourniture:['a','achat','À acheter'],
+  statut_achat:['a','achat','Achat'],modifier_achat:['a','achat','Achat'],exception_heures:['g','clock','Heures des Homies'],regler_argent:['a','eur','Argent']};
+const SO_VIDE=['Refaire la salle de bain','Repeindre le salon','Rénover la cuisine'];
+const SO_SUG=[['Le bilan de ma semaine',AI_BILAN],['On a pris du retard : que faire ?'],['Qu’est-ce que je dois commander ?']];
+/* Les cartes du jour : la prochaine tâche, les commandes urgentes, un retard, l'artisan qui vient, le budget. */
+function soJour(pl){const td=pl.td,me=moi(),out=[],W=tasks.filter(t=>t.cat!=='Achat'),todo=W.filter(t=>!t.fait);
+  const dl=d=>d===td?'aujourd’hui':d===addD(td,1)?'demain':fmtJ(d);
+  let n0=null;for(let i=0;i<60&&!n0;i++){const d=addD(td,i);for(const x of pl.days.get(d)||[]){if(x.t.projet!==cur||x.who==='Artisan'||(me&&x.who!==me))continue;n0={t:x.t,d};break}}
+  if(n0){const r=pl.res.get(n0.t.id);out.push({k:'t',ic:'cal',h:`À faire ${dl(n0.d)} · ${r&&r.est?'≈ 2 h':hh(r?r.h:mid(n0.t))}`,n:n0.t.titre,d:n0.t.piece||'',ed:n0.t.id,
+    b:canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}">Pas maintenant</button>`:''})}
+  const av=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande'&&!(f=>f&&(f.manque||f.d>td))(fondsDe(a.id))&&(cmdUrg(a)||((x=>x&&x<=td)(cmdAvant(a)))))
+    .map(a=>({a,deb:tasks.filter(t=>!t.fait&&needs(t,a.id)),c:cmdAvant(a)})).filter(x=>x.deb.length).sort((x,y)=>(x.c||'').localeCompare(y.c||''));
+  for(const{a,deb,c}of av.slice(0,2))out.push({k:c&&c<td?'r':'a',ic:'achat',h:c&&c<td?'À commander, en retard':c===td?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander',
+    n:a.titre,d:`pour pouvoir « ${deb[0].titre} »${num(a.pe)?' · ≈ '+eur(num(a.pe)):''}`,ed:a.id,
+    b:canWrite?`<button type="button" class="pri" data-acmd="${esc(a.id)}">C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">Je l’ai déjà</button>`:''});
+  for(const a of alertsOf(pl,todo,tasks.filter(isAchat),7,false).filter(a=>a.k==='r'&&a.l!=='Bloquée'&&!out.some(o=>o.ed===a.t.id)).slice(0,1))
+    out.push({k:'r',ic:'clock',h:a.l,n:a.t.titre,d:a.txt,ed:a.t.id,b:`<button type="button" data-ed="${esc(a.t.id)}">Ouvrir</button>`});
+  for(let i=0;i<7;i++){const d=addD(td,i),x=(pl.days.get(d)||[]).find(x=>x.t.projet===cur&&x.who==='Artisan'&&!x.t.fait);
+    if(x){out.push({k:'g',ic:'tool',h:'Un artisan · '+dl(d),n:x.t.titre,d:'Pense à confirmer qu’il vient.',ed:x.t.id,b:`<button type="button" data-ed="${esc(x.t.id)}">Ouvrir</button>`});break}}
+  if(!tasks.length&&canWrite){out.push({k:'t',ic:'piece',h:'Ou à ta façon',n:'Ajoute tes pièces',d:'Pour chaque pièce, HomeSoon propose les tâches et les achats, dans le bon ordre.',b:'<button type="button" data-newroom2>+ Ajouter une pièce</button>'});
+    if(!dispo&&!Object.keys(dispoBy).length)out.push({k:'g',ic:'clock',h:'Tes Homies',n:'Qui travaille, et combien d’heures ?',d:`Pour l’instant, je compte ${people().map(x=>x.nom).join(' et ')} : 2 h en semaine, 6 h le week-end.`,b:'<button type="button" data-dispo>Régler les heures</button>'})}
+  const p=curProj()||{},B=budgetOf(cur),pf=num(p.plafond);
+  if(pf&&B.prob>pf)out.push({k:'a',ic:'eur',h:'Budget dépassé',n:`${eur(B.prob)} prévus pour ${eur(pf)}`,d:'Regarde ce qui peut attendre.',b:`<button type="button" data-sogo="#achats">Voir le budget</button>`});
+  return{out,n0,todo}}
+function soBonjour(j){const P=people(),me=moi(),nm=me||(P.length===1?P[0].nom:''),hi=`Salut${nm?' '+esc(nm):''} !`;
+  if(!tasks.length)return`${hi} Ce chantier est encore vide. Dis-moi ce que tu veux faire, par exemple « refaire la salle de bain » : je te propose les tâches dans l’ordre, avec ce qu’il faut acheter.`;
+  if(!j.todo.length)return`${hi} Tout est fait sur ce chantier, bravo ! Une nouvelle idée ? Dis-la-moi.`;
+  const c=j.out.length-(j.n0?1:0);
+  return`${hi} ${j.n0?`Prochaine étape : <b>${esc(j.n0.t.titre)}</b>.`:'Rien de prévu prochainement : vérifie les heures de tes Homies.'}${c>0?` Et ${c===1?'une chose':c+' choses'} à ne pas oublier.`:''}`}
+const soCard=(c,i)=>`<div class="socd" style="--i:${i}"><div class="sok ${c.k}">${ic(c.ic)}<span>${esc(c.h)}</span></div>${c.ed?`<button type="button" class="son" data-ed="${esc(c.ed)}" title="Ouvrir">${esc(c.n)}</button>`:`<span class="son">${esc(c.n)}</span>`}${c.d?`<div class="sod">${esc(c.d)}</div>`:''}${c.b?`<div class="sob">${c.b}</div>`:''}</div>`;
+function soProp(p,i){const k=SO_OP[p.op]||['t','cal','Proposition'],o=p.raw||{};let n=p.lbl,d=p.why||'';
+  if(p.op==='ajouter_tache'){n=String(o.titre||'').trim();const mn=num(o.min)>0?num(o.min):1;d=[o.piece,fmtH(mn,Math.max(mn,num(o.max))),o.qui].filter(Boolean).map(esc).join(' · ')+(p.fs&&p.fs.length?` · <span class="c">${p.fs.map(f=>'🛒 '+esc(f.titre)+(f.pe?' ≈ '+eur(f.pe):'')).join(', ')}</span>`:'')+(p.why?`<br>${esc(p.why)}`:'')}
+  else d=esc(d);
+  return`<label class="socd${p.on?'':' off'}" style="--i:${i}"><input type="checkbox" data-sop="${i}" ${p.on?'checked':''}><span><span class="sok ${k[0]}">${ic(k[1])}<span>${esc(k[2])}</span></span><span class="son">${esc(n)}</span>${d?`<span class="sod">${d}</span>`:''}</span></label>`}
+function renderSoon(pl){
+  const st=$('soStage'),cd=$('soCards'),iu=aiLog.map(m=>m.r).lastIndexOf('u'),q=iu>=0&&(soRep||aiBusy||aiProps.length)?aiLog[iu]:null,
+    rep=q?aiLog.slice(iu+1).filter(m=>m.r!=='u'):[],err=rep.some(m=>m.r.includes('e')),fete=Date.now()-soHi<8000;
+  const face=aiBusy?'reflechit':err?'inquiet':fete?'bravo':'content';
+  const pose=aiBusy?'reflechit':err?'inquiet':fete?'bravo':aiProps.length?'tend':'salut';
+  let bub,bb='';
+  if(aiBusy)bub='Je réfléchis…';
+  else if(q&&rep.length){const l=rep[rep.length-1],vu=/^C’est appliqué/.test(l.t)?[l]:rep;bub=vu.map(m=>esc(m.t).replace(/\n/g,'<br>')).join('<br>');const a=vu.find(m=>m.q);
+    bb=`${aiProps.length?'':'<button type="button" data-sook>C’est noté</button>'}${a?`<button type="button" class="aisig" data-sosig="${aiLog.indexOf(a)}" ${a.sig?'disabled':''}>${a.sig?'Signalée, merci':'Signaler cette réponse'}</button>`:''}`}
+  else bub=null;
+  const j=soJour(pl);if(bub===null)bub=soBonjour(j);
+  st.innerHTML=`${q?`<div class="soq">${q.img?`<img src="${esc(q.img)}" alt="Ta photo">`:''}${esc(q.t===AI_BILAN?'Le bilan de ma semaine':q.t)}</div>`:''}<div class="sobub${err?' e':''}" aria-live="polite"><div>${bub}</div>${bb?`<div class="sobb">${bb}</div>`:''}</div><div class="somasc${aiBusy?' busy':''}">${mascotAssis(face,pose,fete?2:1)}</div>`;
+  let html,key;
+  if(aiProps.length){const n=aiProps.filter(p=>p.on).length,nt=aiProps.filter(p=>p.op==='ajouter_tache').length;
+    const N=aiProps.length,mot=nt===N?'tâche':'changement';html=`<p class="sohd">Je te propose <b>${N} ${mot}${N>1?'s':''}</b>${nt>1?', dans l’ordre':''}. Décoche ce que tu ne veux pas.</p>`+aiProps.map(soProp).join('')
+      +`<div class="sokeep"><button type="button" class="pri" id="soKeep" ${n?'':'disabled'}>${soKeepTxt()}</button><small>Rien n’est changé tant que tu ne cliques pas. Tout reste annulable.</small><button type="button" class="lk" id="soDrop">Tout écarter</button></div>`;
+    key='p'+aiLog.length}
+  else{const ga=q?rep.find(m=>m.go&&m.go.length):null,gi=ga?aiLog.indexOf(ga):-1;
+    html=(ga?ga.go.map((g,k)=>`<div class="socd sogo" style="--i:${k}"><div class="sok">${ic(g.k==='budget'?'eur':g.k==='achat'?'achat':g.k==='piece'?'piece':'cal')}<span>${g.k==='budget'?'Budget':g.k==='achat'?'Achat':g.k==='piece'?'Pièce':'Tâche'}</span></div><div class="sogr"><span class="son">${esc(g.lbl)}</span><button type="button" class="pri" data-aigo="${gi}:${k}">Ouvrir</button></div></div>`).join(''):'')+j.out.map(soCard).join('');key='j'+gi+j.out.map(c=>c.ed||c.h).join()}
+  cd.innerHTML=html;cd.classList.toggle('anim',key!==soKey);soKey=key;
+  $('soBot').hidden=!canWrite||aiProps.length>0;$('soFrm').querySelector('.pri').disabled=aiBusy;
+  $('soSug').innerHTML=aiBusy||aiProps.length?'':(tasks.length?SO_SUG:SO_VIDE.map(x=>[x])).map(([t,m])=>`<button type="button" data-sosug="${esc(m||t)}">${esc(t)}</button>`).join('')}
+function soKeepTxt(){const ps=aiProps.filter(p=>p.on),n=ps.length,t=ps.filter(p=>p.op==='ajouter_tache').length;
+  return!n?'Rien de coché':t===n?`Garder ${n>1?'ces '+n+' tâches':'cette tâche'}`:`Garder ${n>1?'ces '+n+' changements':'ce changement'}`}
+function soAsk(m){if(!canWrite||aiBusy)return;soRep=true;$('soIn').value='';soFit();aiSend(m)}
+function soFit(){const t=$('soIn');t.style.height='';t.style.height=Math.min(140,t.scrollHeight)+'px'}
+$('soFrm').addEventListener('submit',e=>{e.preventDefault();soAsk($('soIn').value)});
+$('soIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();soAsk($('soIn').value)}});
+$('soIn').addEventListener('input',soFit);
+$('soPh').addEventListener('change',e=>{aiPhoto(e.target.files[0]);e.target.value=''});
+$('vSoon').addEventListener('change',e=>{const c=e.target.closest('[data-sop]');if(!c)return;const p=aiProps[c.dataset.sop];if(!p)return;p.on=c.checked;
+  c.closest('.socd').classList.toggle('off',!c.checked);const k=$('soKeep');k.textContent=soKeepTxt();k.disabled=!aiProps.some(p=>p.on)});
+$('vSoon').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sosug!==undefined)soAsk(b.dataset.sosug);
+  else if(b.dataset.sogo)location.hash=b.dataset.sogo;
+  else if(b.dataset.sook!==undefined){soRep=false;render()}
+  else if(b.dataset.sosig!==undefined)aiSignaler(aiLog[b.dataset.sosig]);
+  else if(b.dataset.soimgx!==undefined&&aiImg){URL.revokeObjectURL(aiImg.url);aiImg=null;aiImgDraw()}
+  else if(b.id==='soDrop'){aiProps=[];soRep=false;render()}
+  else if(b.id==='soKeep'){if(!aiProps.some(p=>p.on))return;b.disabled=true;
+    const on=[...document.querySelectorAll('#soCards label.socd:not(.off)')];on.forEach((c,i)=>{c.style.animationDelay=i*60+'ms';c.classList.add('fly')});
+    const go=async()=>{soHi=Date.now();await aiApply();soRep=true;render();setTimeout(()=>{if(view()==='soonai')render()},8100)};
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)go();else setTimeout(go,380+on.length*60)}});
+
+/* ---------- SoonAi t'emmène au bon endroit ----------
+   Après une réponse, HomeSoon repère dans la question et la réponse la pièce, la tâche, l'achat ou le budget dont parle SoonAi,
+   ouvre tout seul l'écran qui le montre (l'élément est entouré), et SoonAi continue en petit : « ← Revenir » ramène où l'on était
+   (le bouton retour du téléphone aussi). Rien n'est écrit, rien n'est demandé au serveur. */
+let aiBack=null,aiNav=false;
+const aiOu=()=>{const v=view();return v==='soonai'?'sur l’accueil':v==='taches'?(pieceOpen?'dans '+pieceOpen:'dans Pièces'):v==='bord'?'dans Ma semaine':v==='achats'?'dans Budget':v==='reglages'?'dans Réglages':''};
+const AI_BUD=/(^|[^a-z])(budget|couts?|couter|coute|coutera|combien|prix|depenses?|euros?)([^a-z]|$)|€/;
+function aiHas(s,x){const n=norm(x);if(n.length<2)return false;if(n.length>=4)return s.includes(n);return new RegExp('(^|[^a-z0-9])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)').test(s)}
+function aiGo(q,t){const Q=norm(q),T=norm(t),out=[],add=g=>{if(!out.some(o=>o.k===g.k&&o.id===g.id))out.push(g)};
+  const it=x=>x.cat==='Achat'?{k:'achat',id:x.id,lbl:x.titre}:{k:'tache',id:x.id,lbl:x.titre};
+  const items=tasks.filter(x=>x.titre&&norm(x.titre).length>=6).sort((a,b)=>b.titre.length-a.titre.length);
+  const qR=rooms().filter(r=>r.n&&aiHas(Q,r.n)),tR=rooms().filter(r=>r.n&&aiHas(T,r.n)),qI=items.filter(x=>aiHas(Q,x.titre)),tI=items.filter(x=>aiHas(T,x.titre));
+  if(AI_BUD.test(Q))add({k:'budget',lbl:'Budget'});
+  for(const x of qI)add(it(x));
+  for(const r of qR)add({k:'piece',id:r.n,lbl:r.n});
+  for(const x of tI)if(!qR.length||qR.some(r=>r.n===x.piece))add(it(x));
+  for(const r of tR)add({k:'piece',id:r.n,lbl:r.n});
+  if(AI_BUD.test(T))add({k:'budget',lbl:'Budget'});
+  const r=out.slice(0,3);r.auto=!!r.length&&(AI_BUD.test(Q)||qI.length>0||qR.length>0||tI.length+tR.length===1);return r}
+function aiGoOpen(g,a){if(!g)return;const t=g.id&&g.k!=='piece'?tasks.find(x=>x.id===g.id):null;if((g.k==='tache'||g.k==='achat')&&!t)return;
+  const gs=a&&a.go||[],hl=g.k==='piece'?(gs.find(o=>(o.k==='tache'||o.k==='achat')&&(tasks.find(x=>x.id===o.id)||{}).piece===g.id)||{}).id:g.k==='budget'?(gs.find(o=>o.k==='achat')||{}).id:g.id;
+  const h=g.k==='budget'||g.k==='achat'?'#achats':'#taches',pc=g.k==='piece'?g.id:g.k==='tache'?t.piece:pieceOpen;
+  if(!aiBack||aiBack.done)aiBack={hash:location.hash||'#soonai',piece:pieceOpen,moved:location.hash!==h};
+  if(!$('aiDlg').hidden){$('aiDlg').hidden=true;document.body.classList.remove('aiopen')}
+  if(a)a.ouvert=g.lbl;pieceOpen=pc;
+  if(location.hash===h){render();scrollTo(0,0)}else{aiNav=true;location.hash=h}
+  setTimeout(()=>{const box=h==='#achats'?$('vAchats'):$('list');let el=null;
+    if(hl)for(const b of box.querySelectorAll('[data-ed]'))if(b.dataset.ed===hl){el=b.closest('.lr,.it,.pa,.task')||b;break}
+    for(const o of document.querySelectorAll('.aihl'))o.classList.remove('aihl');
+    if(el){el.classList.add('aihl');el.scrollIntoView({block:'center',behavior:'smooth'})}
+    aiPeek(a,g,!!el)},280)}
+function aiPeek(a,g,vu){const p=$('aiPeek');if(!a){p.hidden=true;return}
+  $('aiPkT').innerHTML=(g?`<span class="aipo">${g.k==='budget'?'Voici le budget.':`Voici « ${esc(g.lbl)} ».`}${vu&&g.k==='piece'?' J’ai entouré ce dont je parle.':''}</span> `:'')+esc(a.t).replace(/\n/g,'<br>');
+  $('aiPkBack').hidden=!aiBack;p.hidden=false;document.body.classList.add('aipeek');$('aiPkT').scrollTop=0}
+function aiPeekHide(){$('aiPeek').hidden=true;document.body.classList.remove('aipeek')}
+function aiRetour(){const b=aiBack;aiPeekHide();for(const o of document.querySelectorAll('.aihl'))o.classList.remove('aihl');if(!b)return;b.done=true;
+  if(b.moved&&location.hash!==b.hash)history.back();else{pieceOpen=b.piece;if(location.hash!==b.hash)location.hash=b.hash;else render()}}
+addEventListener('hashchange',()=>{if(aiNav){aiNav=false;return}
+  if(aiBack&&!aiBack.done&&location.hash===aiBack.hash){aiBack.done=true;pieceOpen=aiBack.piece;render()}
+  aiPeekHide()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aigo]');if(!b)return;const[i,j]=b.dataset.aigo.split(':').map(Number),a=aiLog[i];if(a&&a.go)aiGoOpen(a.go[j],a)});
+$('aiPkX').addEventListener('click',aiPeekHide);
+$('aiPkBack').addEventListener('click',aiRetour);
+$('aiPkMore').addEventListener('click',()=>{aiPeekHide();openAI()});
+function aiSep(m,i){if(m.r!=='u'||!m.ou)return'';for(let k=i-1;k>=0;k--)if(aiLog[k].r==='u')return aiLog[k].ou===m.ou?'':`<span class="aisep">${esc(m.ou)}</span>`;return`<span class="aisep">${esc(m.ou)}</span>`}
+const aiGoH=(m,i)=>m.go&&m.go.length?`<span class="aigo">${m.go.map((g,j)=>`<button type="button" data-aigo="${i}:${j}">↗ ${esc(g.lbl)}${m.ouvert===g.lbl?' (ouvert)':''}</button>`).join('')}</span>`:'';
+
+/* Signaler une réponse de SoonAi (choquante, fausse, dangereuse) : gardée dans docs/signalements pour être relue. */
+async function aiSignaler(m){if(!m||m.sig)return;
+  const ok=await save('signalements',newId('s'),{le:new Date().toISOString(),question:String(m.q).slice(0,2000),reponse:String(m.t).slice(0,3000),photo:!!m.ph});
+  if(ok){m.sig=true;aiDraw();toast('Merci : la réponse est signalée, elle sera relue.')}}

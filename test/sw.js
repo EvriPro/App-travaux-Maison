@@ -1,10 +1,14 @@
 // Service worker de HomeSoon : rend HomeSoon installable et affiche les notifications du matin.
-// Réseau d'abord pour les fichiers du site (toujours la dernière version),
-// copie de secours si le téléphone est hors ligne.
+// Deux façons de servir les fichiers du site :
+// - index.html, manifeste… : réseau d'abord (toujours la dernière version), copie de secours si le téléphone est hors ligne ;
+// - les fichiers « immuables » : une adresse avec ?v= (empreinte de son contenu, voir tools/versions.py) ou la
+//   bibliothèque de assets/vendor/ (numéro de version dans son nom). Leur contenu ne change jamais : la copie du
+//   téléphone sert tout de suite, sans attendre le réseau. Une modification change l'empreinte, donc l'adresse,
+//   et le nouveau fichier est téléchargé une fois ; l'ancienne copie est alors jetée.
 // Les appels à Supabase et aux autres sites ne passent pas par ici.
 const TEST = self.location.pathname.includes('/test/');
 const PFX = TEST ? 'homesoon-test-' : 'homesoon-v';
-const CACHE = PFX + (TEST ? '1' : '1');
+const CACHE = PFX + (TEST ? '2' : '2');
 const ROOT = new URL(TEST ? '../' : './', self.location);
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -17,9 +21,28 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+const immuable = (u) => u.searchParams.has('v') || u.pathname.includes('/assets/vendor/');
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const u = new URL(req.url);
+  if (req.method !== 'GET' || u.origin !== self.location.origin) return;
+  if (immuable(u)) {
+    e.respondWith(
+      caches.open(CACHE).then((c) => c.match(req).then((copie) => copie || fetch(req).then((res) => {
+        if (res.ok) {
+          c.put(req, res.clone());
+          // les versions précédentes du même fichier ne serviront plus
+          c.keys().then((ks) => ks.forEach((k) => {
+            const v = new URL(k.url);
+            if (v.pathname === u.pathname && v.search !== u.search) c.delete(k);
+          }));
+        }
+        return res;
+      })))
+    );
+    return;
+  }
   e.respondWith(
     fetch(req)
       .then((res) => {

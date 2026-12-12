@@ -1,0 +1,1 @@
+Nunito (nunito-latin.woff2) : police libre sous licence SIL Open Font License 1.1 (https://openfontlicense.org), copiées depuis Google Fonts (sous-ensemble latin) pour ne rien charger chez Google à l'ouverture de l'app.

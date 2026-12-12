@@ -1,0 +1,178 @@
+/* HomeSoon — Nouvelle pièce (modèles de travaux), prix indicatifs, aide pour débutant.
+   Fichier 3 sur 11 : ils se chargent dans l’ordre de index.html (voir CONVENTIONS.md, « Fichiers »). */
+/* ---------- Nouvelle pièce : quelle pièce, puis quels travaux ----------
+   Une pièce (RT) coche par défaut des briques de travaux (BR). Chaque brique cochée produit ses tâches et ses fournitures,
+   avec des durées pour un débutant et des prix indicatifs (milieu de gamme, à corriger avec les vrais prix). Une brique confiée
+   à un artisan : ses tâches passent « artisan », et sa main-d'œuvre estimée va sur la première. Une ligne :
+   {k:clé d'aide, t:titre, c:catégorie, h:[min,max] heures, a:[clés des fournitures attendues], pe:prix estimé, art}. */
+const rH=x=>x<4?Math.max(.5,Math.round(x*2)/2):Math.round(x);
+const H=(a,b)=>[rH(a),rH(Math.max(a,b))];
+const eu=x=>Math.round(x/10)*10;
+const geo=s=>{const per=4*Math.sqrt(Math.max(1,s));return{per,murs:Math.max(0,per*2.5-2)}}; /* pièce à peu près carrée, 2,5 m sous plafond, une porte */
+const qte=s=>Math.max(1,Math.ceil(s));
+const BR=[
+  {k:'demol',n:'Tout casser / vider',d:'Enlever l’ancien revêtement, les meubles, les sanitaires…'},
+  {k:'plomb',n:'Plomberie',d:'Arrivées d’eau et évacuations'},
+  {k:'elec',n:'Électricité',d:'Prises, interrupteurs, éclairage'},
+  {k:'cuis',n:'Installer une cuisine',d:'Meubles, plan de travail, électroménager',q:[['ml','Longueur des meubles bas','n',3,'m'],['em','Électroménager neuf','c','oui',[['oui','Oui'],['non','Non, je garde le mien']]]]},
+  {k:'sanit',n:'Installer les sanitaires',d:'Douche, baignoire, lavabo, WC',q:[['eq','Douche ou baignoire','c','douche',[['douche','Une douche'],['bain','Une baignoire'],['aucun','Ni l’une ni l’autre']]],['vasque','Lavabo / meuble vasque','c','oui',[['oui','Oui'],['non','Non']]],['wc','WC','c','aucun',[['aucun','Pas de WC'],['susp','WC suspendu'],['pose','WC posé au sol']]]]},
+  {k:'carr',n:'Carrelage',d:'Au sol et/ou aux murs',q:[['zone','Où','c','sol',[['sol','Au sol'],['sol_zone','Au sol et autour de la douche ou baignoire'],['sol_murs','Au sol et sur tous les murs'],['zone','Seulement autour de la douche ou baignoire']]]]},
+  {k:'sol',n:'Changer le sol',d:'Stratifié ou vinyle à clipser, plinthes'},
+  {k:'prep',n:'Préparer les murs',d:'Reboucher, enduire, poncer',q:[['etat','État des murs','c','bon',[['bon','Bon : quelques trous'],['abime','Abîmé : fissures, vieux papier peint']]]]},
+  {k:'peint',n:'Peindre',d:'Murs et plafond',q:[['plaf','Le plafond aussi','c','oui',[['oui','Oui'],['non','Non']]]]},
+  {k:'portes',n:'Changer les portes',d:'Portes intérieures',q:[['np','Nombre de portes','n',1,'']]}
+];
+const RT=[
+  {k:'sdb',n:'Salle de bain',s:6,b:['demol','plomb','elec','sanit','carr','peint'],a:{carr:{zone:'sol_zone'}}},
+  {k:'sde',n:'Salle d’eau',s:4,b:['demol','plomb','elec','sanit','carr','peint'],a:{carr:{zone:'sol_zone'}}},
+  {k:'wc',n:'WC',s:2,b:['demol','plomb','sanit','peint'],a:{sanit:{eq:'aucun',vasque:'non',wc:'susp'}}},
+  {k:'cuis',n:'Cuisine',s:10,b:['demol','elec','plomb','cuis','peint']},
+  {k:'ch',n:'Chambre',s:12,b:['prep','peint','sol']},
+  {k:'salon',n:'Salon',s:25,b:['prep','peint','sol']},
+  {k:'bureau',n:'Bureau',s:10,b:['prep','peint','sol','elec']},
+  {k:'buand',n:'Buanderie',s:6,b:['plomb','elec','carr','peint']},
+  {k:'hall',n:'Hall / entrée',s:6,b:['prep','peint','sol']},
+  {k:'garage',n:'Garage',s:20,b:['elec','peint'],a:{peint:{plaf:'non'}}},
+  {k:'ext',n:'Extérieur',s:20,b:[]},
+  {k:'autre',n:'Autre',s:12,b:[]}
+];
+const brQ=(rt,b,k)=>{const R=RT.find(x=>x.k===rt)||{},o=R.a&&R.a[b];if(o&&o[k]!==undefined)return o[k];const q=((BR.find(x=>x.k===b)||{}).q||[]).find(x=>x[0]===k);return q?q[3]:''};
+/* Prix indicatifs (milieu de gamme, Belgique, fin 2026), tous ici pour être relus une fois par an (penser à l'année affichée dans « Nouvelle pièce »).
+   mat = fournitures (€), art = main-d'œuvre d'un artisan (€). Les quantités viennent de genPiece. */
+const PRIX={annee:2026,
+  mat:{benne:250,sacs:40,plomb_gros:150,plomb:80,elec_base:80,elec_m2:4,enduit_base:30,enduit_m2:1.5,sol_m2:28,plinthe_m:5,carr_m2:38,
+    cuis_m:450,plan_m:120,electromenager:1500,credence_m:60,baignoire:450,douche:600,vasque:400,wc_susp:350,wc_pose:180,habillage:40,porte:180,
+    peint_min:40,peint_l:12,peint_l_humide:14},
+  art:{demol_m2:40,plomb_gros:1000,plomb:500,elec_base:300,elec_m2:15,prep_m2:8,peint_m2:12,sol_m2:20,carr_m2:45,
+    douche:600,bain:500,vasque:200,wc_susp:400,wc_pose:150,cuis_m:250,porte:120}};
+function genPiece(rt,s,B,ans,art){s=Math.max(1,num(s)||1);
+  const g=geo(s),r=[],has=k=>B.has(k),q=(b,k)=>{const x=(ans[b]||{})[k];return x===undefined||x===''?brQ(rt,b,k):x};
+  const sa=has('sanit')?{eq:q('sanit','eq'),v:q('sanit','vasque')==='oui',wc:q('sanit','wc')}:{eq:'aucun',v:false,wc:'aucun'};
+  const wet=['sdb','sde','wc','buand'].includes(rt)||has('sanit'),zone=has('carr')?q('carr','zone'):'',solC=!!zone&&zone!=='zone';
+  const mz=zone==='sol_murs'?g.murs:zone==='sol_zone'||zone==='zone'?(sa.eq!=='aucun'?5:3):0,T=(solC?s:0)+mz,mursP=Math.max(0,g.murs-mz);
+  const lab={},add=(b,o)=>{o.b=b;if(o.c!=='Achat'&&art.has(b)){o.art=true;if(!lab[b]){lab[b]=1;o.pe=eu(LAB[b]())}}r.push(o)};
+  const A=PRIX.art,M=PRIX.mat;
+  const LAB={demol:()=>s*A.demol_m2,plomb:()=>wet||has('cuis')?A.plomb_gros:A.plomb,elec:()=>A.elec_base+s*A.elec_m2,prep:()=>mursP*A.prep_m2,peint:()=>(mursP+(q('peint','plaf')==='oui'?s:0))*A.peint_m2,sol:()=>s*A.sol_m2,carr:()=>T*A.carr_m2,
+    sanit:()=>(sa.eq==='douche'?A.douche:sa.eq==='bain'?A.bain:0)+(sa.v?A.vasque:0)+(sa.wc==='susp'?A.wc_susp:sa.wc==='pose'?A.wc_pose:0),cuis:()=>num(q('cuis','ml'))*A.cuis_m,portes:()=>Math.max(1,num(q('portes','np')))*A.porte};
+  if(has('demol')){const big=s>=8;add('demol',{k:'a_benne',t:big?'Location d’une benne et sacs à gravats':'Sacs à gravats',c:'Achat',pe:big?M.benne:M.sacs});
+    add('demol',{k:'demol',t:'Démolir l’existant',c:'Démolition',h:H(Math.max(2,s*.8),Math.max(4,s*1.5)),a:['a_benne']})}
+  if(has('plomb')){const gros=sa.eq!=='aucun'||sa.wc!=='aucun'||has('cuis');add('plomb',{k:'a_plomb',t:'Tuyaux, raccords et évacuations',c:'Achat',pe:gros?M.plomb_gros:M.plomb});
+    add('plomb',{k:'plomb',t:'Plomberie : arrivées et évacuations',c:'Plomberie',h:gros?[6,10]:[2,4],a:['a_plomb']})}
+  if(has('elec')){add('elec',{k:'a_elec',t:wet?'Prises, interrupteurs et éclairage étanche':'Prises, interrupteurs et éclairage',c:'Achat',pe:eu(M.elec_base+s*M.elec_m2)});
+    add('elec',{k:'elec',t:'Électricité : prises et éclairage',c:'Électricité',h:H(2+s*.15,4+s*.25),a:['a_elec']})}
+  if(has('prep')&&mursP>1){const ab=q('prep','etat')==='abime';if(ab)add('prep',{k:'a_enduit',t:'Enduit de rebouchage et de lissage, abrasifs',c:'Achat',pe:eu(M.enduit_base+mursP*M.enduit_m2)});
+    add('prep',{k:'prep',t:'Préparer les murs : reboucher, poncer',c:'Peinture',h:H(Math.max(1,mursP*(ab?.15:.07)),Math.max(2,mursP*(ab?.3:.12))),a:ab?['a_enduit']:[]})}
+  if(has('sol')&&!solC){add('sol',{k:'a_sol',t:`Sol ${qte(s*1.1)} m² (chute comprise) et sous-couche`,c:'Achat',pe:eu(s*1.1*M.sol_m2)});add('sol',{k:'a_plinthes',t:`Plinthes ${qte(g.per)} m`,c:'Achat',pe:eu(qte(g.per)*M.plinthe_m)});
+    add('sol',{k:'sol',t:'Poser le sol',c:'Sols',h:H(s*.5,s*.8),a:['a_sol']});add('sol',{k:'plinthes',t:'Poser les plinthes',c:'Menuiserie',h:H(g.per*.15,g.per*.25),a:['a_plinthes']})}
+  if(has('carr')&&T>0){add('carr',{k:'a_carr',t:`Carrelage ${qte(T*1.1)} m² (chute comprise), colle et joints`,c:'Achat',pe:eu(T*1.1*M.carr_m2)});
+    if(solC)add('carr',{k:'ragr',t:'Ragréage du sol',c:'Sols',h:H(Math.max(2,s*.3),Math.max(3,s*.5))});
+    if(wet&&(mz>0||solC))add('carr',{k:'etanch',t:'Étanchéité sous carrelage',c:'Carrelage',h:H(2,Math.max(3,mz*.3)),a:['a_carr']});
+    add('carr',{k:'carr',t:'Poser le carrelage',c:'Carrelage',h:H(T*.8,T*1.3),a:['a_carr']});
+    add('carr',{k:'joints',t:'Faire les joints',c:'Carrelage',h:H(Math.max(1,T*.15),Math.max(2,T*.25))})}
+  if(has('cuis')){const m=Math.max(1,num(q('cuis','ml'))),em=q('cuis','em')==='oui';
+    if(!has('demol'))add('cuis',{k:'demont',t:'Démonter l’ancienne cuisine',c:'Démolition',h:H(Math.max(2,m),Math.max(4,m*2))});
+    add('cuis',{k:'a_meubles',t:`Meubles de cuisine (${m} m)`,c:'Achat',pe:eu(m*M.cuis_m)});add('cuis',{k:'a_plan',t:`Plan de travail ${qte(m)} m`,c:'Achat',pe:eu(qte(m)*M.plan_m)});
+    if(em)add('cuis',{k:'a_em',t:'Électroménager',c:'Achat',pe:M.electromenager});add('cuis',{k:'a_cred',t:`Crédence ${qte(m)} m`,c:'Achat',pe:eu(qte(m)*M.credence_m)});
+    add('cuis',{k:'meubles',t:'Monter les meubles',c:'Menuiserie',h:H(m*2.5,m*4),a:['a_meubles']});add('cuis',{k:'plan',t:'Poser le plan de travail',c:'Menuiserie',h:H(3+m*.3,5+m*.5),a:['a_plan']});
+    if(em)add('cuis',{k:'em',t:'Installer l’électroménager',c:'Équipements',h:[2,4],a:['a_em']});add('cuis',{k:'cred',t:'Poser la crédence',c:'Équipements',h:H(Math.max(2,m),Math.max(3,m*1.5)),a:['a_cred']})}
+  if(has('sanit')){
+    if(sa.eq!=='aucun'){const b=sa.eq==='bain';add('sanit',{k:b?'a_bain':'a_douche',t:b?'Baignoire, tablier et mitigeur':'Douche : receveur, paroi et mitigeur',c:'Achat',pe:b?M.baignoire:M.douche});
+      add('sanit',{k:b?'bain':'douche',t:b?'Installer la baignoire':'Installer la douche',c:'Sanitaires',h:b?[4,6]:[3,5],a:[b?'a_bain':'a_douche']})}
+    if(sa.v){add('sanit',{k:'a_vasque',t:'Meuble vasque et robinetterie',c:'Achat',pe:M.vasque});add('sanit',{k:'vasque',t:'Installer le meuble vasque',c:'Sanitaires',h:[2,4],a:['a_vasque']})}
+    if(sa.wc!=='aucun'){const su=sa.wc==='susp';add('sanit',{k:'a_wc',t:su?'WC suspendu et bâti':'WC à poser',c:'Achat',pe:su?M.wc_susp:M.wc_pose});
+      if(su)add('sanit',{k:'a_habil',t:'Plaques hydrofuges pour habiller le bâti',c:'Achat',pe:M.habillage});
+      add('sanit',{k:su?'bati':'wcpose',t:su?'Installer le bâti et le WC':'Poser le WC',c:'Sanitaires',h:su?[5,8]:[2,3],a:su?['a_wc','a_habil']:['a_wc']})}}
+  if(has('portes')){const np=Math.max(1,Math.round(num(q('portes','np'))));add('portes',{k:'a_portes',t:`${np} porte${np>1?'s':''} intérieure${np>1?'s':''} avec huisserie`,c:'Achat',pe:np*M.porte});
+    add('portes',{k:'portes',t:np>1?'Poser les portes':'Poser la porte',c:'Menuiserie',h:H(np*3,np*5),a:['a_portes']})}
+  if(has('peint')){const pl=q('peint','plaf')==='oui',pa=mursP+(pl?s:0);
+    if(pa>1){add('peint',{k:'a_peint',t:`${wet?'Peinture pièce humide':'Peinture'} ${qte(pa*2/10)} L et sous-couche`,c:'Achat',pe:eu(Math.max(M.peint_min,pa*2/10*(wet?M.peint_l_humide:M.peint_l)))});
+      if(pl)add('peint',{k:'plaf',t:'Peindre le plafond',c:'Peinture',h:H(Math.max(1,s*.25),Math.max(2,s*.4)),a:['a_peint']});
+      if(mursP>1)add('peint',{k:'murs',t:'Peindre les murs',c:'Peinture',h:H(Math.max(1,mursP*.12),Math.max(2,mursP*.2)),a:['a_peint']})}}
+  if(has('sanit')||(has('carr')&&wet))r.push({k:'silic',t:'Joints silicone et finitions',c:'Finitions',h:[1,2],b:'sanit'});
+  return r}
+/* État de la fenêtre */
+let rmT='',rmB=new Set(),rmArt=new Set(),rmAns={},rmNomAuto=true;
+function openRoomDlg(){if(!canWrite)return;rmT='';rmB=new Set();rmArt=new Set();rmAns={};rmNomAuto=true;$('rmNom').value='';$('rmS').value='';drawRoom();$('roomDlg').showModal()}
+const nomLibre=n=>{const R=rooms().map(r=>norm(r.n));if(!R.includes(norm(n)))return n;let i=2;while(R.includes(norm(n+' '+i)))i++;return n+' '+i};
+function drawRoom(){
+  $('rmTypes').innerHTML=RT.map(x=>`<button type="button" data-rt="${x.k}" class="${x.k===rmT?'on':''}" aria-pressed="${x.k===rmT}">${esc(x.n)}</button>`).join('');
+  $('rmMore').hidden=!rmT;if(!rmT){$('rmSum').textContent='';$('rmPrev').innerHTML='';return}
+  $('rmBr').innerHTML=BR.map(b=>{const on=rmB.has(b.k),a=rmAns[b.k]||{};
+    return`<div class="rb${on?' on':''}"><label class="rbh"><input type="checkbox" data-rb="${b.k}" ${on?'checked':''}><span><b>${esc(b.n)}</b><small>${esc(b.d)}</small></span></label>
+      ${on?`<div class="rbq"><div class="seg2" role="group" aria-label="Qui fait ${esc(b.n.toLowerCase())}"><button type="button" data-rba="${b.k}" data-v="0" class="${rmArt.has(b.k)?'':'on'}">Moi</button><button type="button" data-rba="${b.k}" data-v="1" class="${rmArt.has(b.k)?'on':''}">Un artisan</button></div>
+        ${(b.q||[]).map(([k,l,ty,def,o])=>{const v=a[k]!==undefined?a[k]:brQ(rmT,b.k,k);return`<label>${esc(l)}${ty==='n'?`<span class="qn"><input data-rq="${b.k}|${k}" type="number" min="1" step="1" inputmode="decimal" value="${esc(v)}"> ${o}</span>`
+          :`<select data-rq="${b.k}|${k}">${o.map(([x,t])=>`<option value="${x}" ${x===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`}</label>`}).join('')}</div>`:''}</div>`}).join('');
+  drawTpl()}
+function rmRows(){return genPiece(rmT,$('rmS').value,rmB,rmAns,rmArt)}
+function drawTpl(){if(!rmT)return;const r=rmB.size?rmRows():[];
+  if(!r.length){$('rmPrev').innerHTML='';$('rmSum').innerHTML=rmB.size?'':'Aucun travail coché : la pièce sera créée vide, et tu ajouteras toi-même ses tâches.';return}
+  const w=r.filter(l=>l.c!=='Achat'),mn=w.filter(l=>!l.art).reduce((s,l)=>s+l.h[0],0),mx=w.filter(l=>!l.art).reduce((s,l)=>s+l.h[1],0),e0=r.reduce((s,l)=>s+num(l.pe),0),art=w.filter(l=>l.art).length;
+  $('rmPrev').innerHTML='<ul>'+r.map(l=>`<li>${l.c==='Achat'?'<span class="ach">Achat</span> ':''}${esc(l.t)}${l.art?' <span class="ach">Artisan</span>':''}${l.c!=='Achat'&&!l.art?` <small>${fmtH(l.h[0],l.h[1])}</small>`:''}${l.pe?` <small>≈ ${eur(l.pe)}</small>`:''}</li>`).join('')+'</ul>';
+  $('rmSum').innerHTML=`<b>${w.length} tâches</b>${mx?`, ${fmtH(mn,mx)} de travail pour toi`:''}${art?` (+ ${art} chez un artisan)`:''} · <b>budget indicatif ≈ ${eur(e0)}</b>`}
+$('rmTypes').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;const x=RT.find(y=>y.k===b.dataset.rt);rmT=x.k;rmB=new Set(x.b);rmArt=new Set();rmAns={};
+  $('rmS').value=x.s;if(rmNomAuto)$('rmNom').value=nomLibre(x.n);drawRoom()});
+$('rmNom').addEventListener('input',()=>{rmNomAuto=!$('rmNom').value.trim()});
+$('rmS').addEventListener('input',drawTpl);
+$('rmBr').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.rb){t.checked?rmB.add(t.dataset.rb):rmB.delete(t.dataset.rb);drawRoom()}
+  else if(t.dataset.rq){const[b,k]=t.dataset.rq.split('|');(rmAns[b]=rmAns[b]||{})[k]=t.type==='number'?num(t.value):t.value;drawTpl()}});
+$('rmBr').addEventListener('input',e=>{const t=e.target;if(t.dataset.rq&&t.type==='number'){const[b,k]=t.dataset.rq.split('|');(rmAns[b]=rmAns[b]||{})[k]=num(t.value);drawTpl()}});
+$('rmBr').addEventListener('click',e=>{const b=e.target.closest('[data-rba]');if(!b)return;b.dataset.v==='1'?rmArt.add(b.dataset.rba):rmArt.delete(b.dataset.rba);drawRoom()});
+$('rmCancel').addEventListener('click',()=>$('roomDlg').close());
+$('roomFrm').addEventListener('submit',async e=>{e.preventDefault();if(!rmT){$('rmTypes').querySelector('button').focus();return}
+  const nom=$('rmNom').value.trim();if(!nom)return;
+  if(rooms().some(x=>norm(x.n)===norm(nom))){alertMsg('Cette pièce existe déjà.');return}
+  const r=rmB.size?rmRows():[],po=Math.max(0,...tasks.map(t=>num(t.pieceOrdre)))+1;
+  $('roomDlg').close();
+  if(!r.length){pieceOpen=nom;render();openDlg(null,{piece:nom});return}
+  const ids={},list=[];for(const l of r)ids[l.k]=newId('t');
+  r.forEach((l,i)=>{const ach=l.c==='Achat',att=(l.a||[]).map(k=>ids[k]).filter(Boolean);
+    list.push({id:ids[l.k],projet:cur,piece:nom,pieceOrdre:po,titre:l.t,cat:l.c,min:ach?0:l.h[0],max:ach?0:l.h[1],qui:'',art:!!l.art,aide:l.k,date:'',debut:'',note:'',hr:0,attend:att[0]||'',attends:att,mag:'',sa:'',pe:num(l.pe),pp:0,liv:'',fait:false,faitLe:'',ordre:i+1})});
+  all.push(...list);pieceOpen=nom;render();
+  if(await writeMany(list))toast(`« ${nom} » créée : ${list.filter(t=>t.cat!=='Achat').length} tâches et ${list.filter(t=>t.cat==='Achat').length} achats avec des prix indicatifs — ajuste ce qui ne te correspond pas`,async()=>{all=all.filter(t=>!list.includes(t));render();for(const t of list)await write(t.id,null,true)});
+  else{all=all.filter(t=>!list.includes(t));render()}});
+/* ---------- Aide pour débutant : comment s'y prendre, piège classique ---------- */
+/* Clé : t.aide (tâches créées par un modèle) ; sinon le titre exact d'une tâche de modèle. */
+const AIDE={
+  demol:['Coupe l’eau et l’électricité de la pièce avant de commencer. Gants, lunettes, masque, et des sacs à gravats solides : prévois une benne ou des allers-retours à la déchetterie.','Casser un tuyau ou une gaine cachés dans le mur : repère leur passage avant de taper.'],
+  demont:['Coupe l’eau et l’électricité, vide les meubles, puis démonte du haut vers le bas : meubles hauts, plan de travail, meubles bas.','Laisser un tuyau ouvert : bouche les arrivées et l’évacuation dès que l’évier est enlevé.'],
+  demwc:['Coupe l’eau, vide la chasse et la cuvette (éponge), dévisse, puis bouche l’évacuation avec un chiffon pour bloquer les odeurs.','Oublier les seaux et la serpillière : il reste toujours de l’eau.'],
+  plomb:['Fais un plan de ce qui va où (arrivées, évacuations, hauteurs) avant d’acheter. Le multicouche à sertir ou à visser est le plus simple pour un débutant.','Une pente d’évacuation trop faible : vise environ 1 à 3 cm par mètre. Teste l’étanchéité avant de refermer quoi que ce soit.'],
+  elec:['Coupe le disjoncteur et vérifie l’absence de courant avec un testeur. Dans une salle de bain, les zones autour de la douche ont des règles strictes (protection, distances).','Travailler sans couper au tableau. Si tu doutes, fais vérifier par un électricien : c’est aussi une question d’assurance.'],
+  ragr:['Primaire d’accrochage la veille, puis ragréage versé d’un coup et étalé à la lisseuse. Compte un jour de séchage avant de marcher dessus, plus avant de carreler.','Préparer trop de mélange : il prend en 20 à 30 minutes. Travaille par sacs.'],
+  etanch:['Applique le kit d’étanchéité (souvent deux couches avec une bande d’angle) au sol et sur les murs de la zone de douche, en remontant d’au moins 10 cm.','Oublier les angles et les traversées de tuyaux : c’est là que l’eau passe.'],
+  carr:['Commence par tracer un axe au milieu de la pièce et pose à sec une rangée pour voir les coupes. Colle étalée au peigne, sur le sol et au dos des grands carreaux. Débutant : compte environ 1 m² par heure.','Vérifie le niveau à chaque rang. Une erreur se rattrape tout de suite, pas le lendemain.'],
+  joints:['Attends au moins 24 h après la pose. Mélange le joint, remplis en diagonale avec une raclette, puis nettoie à l’éponge humide bien essorée, par petites zones.','Laisser sécher le voile de joint sur les carreaux : nettoie dans l’heure.'],
+  douche:['Pose le receveur de niveau sur un lit de mortier ou des pieds réglables, raccorde la bonde, teste à l’eau avant de fixer la paroi.','Une bonde mal serrée : la fuite ne se voit qu’une fois tout refermé. Teste longtemps.'],
+  bain:['Mets la baignoire de niveau sur ses pieds, raccorde vidage et trop-plein, remplis-la pour tester, puis fais le joint silicone baignoire pleine.','Faire le silicone baignoire vide : il se déchire dès qu’on la remplit.'],
+  vasque:['Fixe le meuble au mur (chevilles adaptées au mur), puis la vasque, le robinet et le siphon. Joint silicone en dernier.','Percer sans vérifier les tuyaux et câbles dans le mur.'],
+  peint:['Protège le sol, scotche les bords, une sous-couche puis deux couches. Dans une pièce humide, prends une peinture spéciale pièces humides.','Repeindre trop tôt : respecte le temps de séchage écrit sur le pot.'],
+  silic:['Nettoie et sèche bien, scotche de chaque côté, pose le cordon d’un geste, lisse au doigt mouillé d’eau savonneuse, retire le scotch tout de suite.','Silicone sur un support humide ou poussiéreux : il moisit ou se décolle.'],
+  meubles:['Monte d’abord tous les caissons, puis trace une ligne de niveau au mur. Pose les meubles bas d’un coin vers l’autre, en réglant les pieds, puis les meubles hauts.','Fixer les meubles hauts sur un mur creux sans chevilles adaptées.'],
+  plan:['Mesure deux fois, découpe la vasque et la plaque au gabarit fourni, protège les découpes avec du silicone ou du vernis.','Couper du mauvais côté : avec une scie sauteuse, on coupe le plan à l’envers pour ne pas faire éclater le dessus.'],
+  em:['Lis la notice d’encastrement de chaque appareil (aérations, prises). La plaque et le four ont souvent besoin d’une ligne électrique dédiée.','Brancher un four et une plaque sur la même prise.'],
+  cred:['Panneau ou carrelage, pose de bas en haut en partant du plan de travail, avec un petit jeu (cale) au-dessus du plan.','Oublier de découper la place des prises avant de coller.'],
+  prep:['Lessive les murs, rebouche les trous à l’enduit, laisse sécher, ponce, dépoussière. Un mur bien préparé, c’est la moitié du résultat.','Peindre sur un enduit pas sec ou pas poncé : chaque défaut se verra.'],
+  plaf:['Toujours le plafond avant les murs. Rouleau sur perche, bandes parallèles à la fenêtre, croisées puis lissées dans le sens de la lumière.','Peindre en plein soleil ou avec un rouleau qui sèche : traces garanties.'],
+  murs:['Commence par les angles et les bords au pinceau, puis le rouleau par bandes verticales, sans attendre que les bords sèchent.','Trop étirer la peinture pour économiser : deux couches bien chargées valent mieux.'],
+  sol:['Laisse les lames 48 h dans la pièce avant la pose. Sous-couche, première rangée contre le mur le plus droit, avec des cales de dilatation tout autour.','Coller les lames contre les murs : le sol gonfle et se soulève.'],
+  plinthes:['Coupe les angles à 45° avec une boîte à onglets, colle ou visse au mur, pas au sol.','Fixer la plinthe au sol flottant : il ne peut plus bouger.'],
+  bati:['Fixe le bâti au sol et au mur, de niveau et à la bonne hauteur, raccorde et teste la chasse avant d’habiller avec les plaques hydrofuges.','Habiller avant d’avoir testé : une fuite oblige à tout redémonter.'],
+  wcpose:['Raccorde l’évacuation avec une pipe adaptée, fixe la cuvette au sol, puis le réservoir et l’arrivée d’eau. Joint silicone autour du pied.','Serrer trop fort les vis de la cuvette : la céramique casse.'],
+  prot:['Vide la pièce ou regroupe les meubles au centre sous une bâche. Protège le sol, démonte les caches des prises, scotche les bords.','Un scotch bas de gamme qui arrache la peinture ou laisse passer.'],
+  a_carr:['Prends tout le carrelage du même lot (même numéro sur les cartons) et garde un carton de côté pour les réparations.','Acheter juste la surface : il faut 10 % de plus pour les coupes et la casse.'],
+  a_peint:['Une sous-couche, puis la peinture de finition. Mat pour les plafonds, velours ou satiné pour les murs qu’on lave.','Comparer au prix du pot plutôt qu’au rendement (m² par litre) écrit dessus.'],
+  a_sol:['Prends la surface plus 10 %, une sous-couche adaptée, et vérifie que tout vient du même lot.','Oublier les barres de seuil et les plinthes assorties.'],
+  a_meubles:['Fais un plan coté avec les arrivées d’eau, les prises et la fenêtre. Beaucoup de magasins le font gratuitement en ligne ou au comptoir.','Commander sans vérifier les délais : une cuisine peut mettre plusieurs semaines.'],
+  a_douche:['Vérifie la place de l’évacuation existante avant de choisir le receveur. Un receveur extra-plat demande souvent de rehausser ou d’encastrer.','Une paroi trop courte : l’eau finit par terre.'],
+  portes:['Vérifie le sens d’ouverture et la largeur (souvent 73 ou 83 cm) avant de commander. Pose l’huisserie d’aplomb avec des cales et de la mousse, puis la porte et les chambranles.','Une huisserie pas d’aplomb : la porte se ferme toute seule ou frotte.'],
+  a_wc:['Mesure l’entraxe de l’évacuation et la place disponible. Un pack bâti complet évite les mauvaises surprises.','Oublier la plaque de commande, souvent vendue à part.']
+};
+/* Les anciennes tâches retrouvent leur aide par leur titre (titres des modèles d'avant, puis ceux d'aujourd'hui). */
+const AIDE_T=(()=>{const m={};for(const[t,k]of[['Carrelage ou peinture','peint'],['Peinture','peint'],['Plomberie : eau et évacuation','plomb'],['Plomberie','plomb'],['Électricité : prises et interrupteurs','elec'],['Démonter l’ancien WC','demwc'],['Protéger et préparer','prot']])m[norm(t)]=k;
+  const all=new Set(BR.map(b=>b.k)),vs=[{},{sanit:{eq:'bain',wc:'pose'}},{sanit:{wc:'susp'},carr:{zone:'sol_murs'}}];
+  for(const x of RT)for(const a of vs)for(const B of[all,new Set([...all].filter(k=>k!=='carr'))])for(const l of genPiece(x.k,10,B,a,new Set()))if(l.c!=='Achat'&&!m[norm(l.t)])m[norm(l.t)]=l.k;
+  return m})();
+const aideOf=t=>{const k=t&&(t.aide||AIDE_T[norm(t.titre||'')]);return k&&AIDE[k]?AIDE[k]:null};
+const aideHTML=a=>`<p><b>La méthode</b> ${esc(a[0])}</p><p><b>Piège classique</b> ${esc(a[1])}</p>`;
+function drawAide(t){const a=t&&t.id?aideOf(t):null;$('fAide').hidden=!a;$('fAide').open=false;$('fAideT').innerHTML=a?aideHTML(a):''}

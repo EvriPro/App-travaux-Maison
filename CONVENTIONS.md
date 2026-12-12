@@ -15,7 +15,7 @@ Pour que les menus restent cohérents, toute l'interface suit la même hiérarch
 
 À l'écran (et dans les réponses de l'assistant), on dit toujours **HomeSoon**, jamais « l'app » ni « l'application ».
 
-La mascotte et l'assistant s'appellent **SoonAi** (casque de chantier laiton à écran). Il parle à la première personne, tutoie, encourage.
+La mascotte et l'assistant s'appellent **SoonAi** (casque de chantier laiton à écran). Il parle à la première personne, tutoie, encourage. Sur l'accueil du chantier (onglet SoonAi), il est en entier (`mascotAssis`) : assis sur sa caisse à outils, gilet orange, la liste du jour sur les genoux ; ses bras suivent la situation (coucou, réfléchit, tend sa liste, bravo, aïe). Partout ailleurs (bulle en bas à droite, explications), la tête seule (`mascot`).
 
 Les personnes qui travaillent sur les chantiers (avec leurs heures) s'appellent les **Homies** : « Tes Homies », « + Un Homie ». « Personne » au sens de « nobody » reste tel quel (« personne n'est désigné »).
 
@@ -36,7 +36,7 @@ Les **achats** sont des tâches particulières (catégorie « Achat »), rattach
 | Endroit | Ordre |
 |---|---|
 | Fil d'Ariane | Mes chantiers / Chantier |
-| Onglets du projet | Ma semaine · Pièces · Budget · Réglages |
+| Onglets du projet | SoonAi · Ma semaine · Pièces · Budget · Réglages |
 | Réglages | 1. Le chantier · 2. Les pièces · 3. Les Homies et leurs heures · notifications · SoonAi |
 | Fiche d'une tâche | Tâche · Pièce · Personne · Durée, puis « Plus de détails » (Catégorie, Date imposée, À commencer à partir du, Achat attendu, Temps passé, Achat & budget, Note) |
 | Liste des tâches | groupée par Pièce ; colonnes Tâche · Personne · Durée · Date |
@@ -57,10 +57,16 @@ Exception assumée : le **planning** est regroupé par **Personne** par défaut,
 
 ## Couleurs
 
-- Interface claire et sobre (blanc, gris), police Inter seule
-- Laiton foncé : bouton principal et élément actif uniquement
+- Charte du 12 déc. 2026, « terre cuite et bleu nuit » (maquettes : ergonomie/nouvelle-charte/ dans les fichiers du projet)
+- Police : Nunito partout (`--ft` titres, épais 800 ; `--fb` texte), fichier dans assets/fonts (aucune police chargée depuis Google)
+- Terre cuite (`--yel`, le nom vient de l'ancienne charte) : bouton principal et élément actif uniquement ; le chantier choisi et l'onglet actif sont en terre cuite, jamais en noir
+- Bandeau du haut bleu nuit (`--top`), texte blanc, logo terre cuite clair (`--logo`)
+- Barres d'avancement en bleu (`--acc2`) ; le vert reste pour « fait »
+- Fond blanc cassé rosé, traits beige rosé, texte bleu-noir
+- Arrondis : cartes 16 px avec un bord fin et une ombre très légère (`--sh`, `--sh2`), boutons et champs 12 px (10 px pour les petits), pastilles rondes
+- Étiquettes en minuscules dans une petite pastille teintée (`--tint`), jamais en MAJUSCULES
 - Rouge : en retard / bloqué · Ambre : en attente, à vérifier · Vert : fait
-- Une couleur par personne (bleu, violet, sarcelle, orange), dans l'ordre des Réglages
+- Une couleur par personne (bleu, violet, sarcelle, orange, framboise, olive, brun, indigo), dans l'ordre des Réglages
 
 ## Repères visuels des concepts
 
@@ -98,6 +104,8 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 ## Fournitures
 - Les fournitures d'une tâche se notent dans la tâche (bloc « Fournitures » de la fiche). Données : `t.attends[]` (l'ancien `t.attend` reste lu, jamais migré automatiquement). Lire via `besoins(t)` / `needs(t,aid)`.
 - Dans une pièce, elles s'affichent sous la ligne de la tâche (encadré `.kitw` › `.kit`, cartes `.pa`) ; un achat relié à aucune tâche propose « Pour quel travail ? ».
+- **Le planning ne compte que ce qui est prêt** : une tâche dont un achat n'est pas encore commandé (ni reçu) n'est pas planifiée (`r.st==='attente'`), pas plus que ce qui vient après elle dans sa pièce (étape suivante, ou plus loin dans la même étape). Pas de livraison « supposée » pour un achat pas commandé. La date de fin devient « Fin de ce qui est prêt ». Un achat commandé sans date de livraison compte toujours son délai.
+- Ma semaine en **trois zones** (couleur + titre) : **À ton attention** (ambre : achats à commander avec leur date limite, livraisons en retard, « À surveiller » ; « plus tard, quand l'argent sera là » replié), **C'est prévu** (vert : prochaine étape, objectif « Fin de ce qui est prévu », pièces, planning), **En attente** (hachuré gris : tâches pas encore planifiées, groupées par achat, sans bouton ; achats commandés en route). Une action n'apparaît que dans « À ton attention ». « C'est commandé » ouvre `#cmdDlg` : date de livraison et aperçu des tâches qui entrent dans le planning, avant de valider. `plan(…,{dispo:true})` fait comme si tout était là : il sert à « à commander avant le » et à `fonds()`.
 
 ## Débutant d'abord
 - Ce qu'un débutant n'a pas besoin de régler va sous « Plus d'options » (fiche) ou « Réglages avancés ». Un écran vide affiche une phrase et un bouton, jamais des tableaux vides.
@@ -115,6 +123,7 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - Champs facultatifs : achat `ref` (référence, couleur) ; achat reçu ou artisan `gar` (garanti jusqu'au, AAAA-MM-JJ) ; artisan `artNom`, `artTel`. Garantie en ambre à 60 jours de la fin.
 - Données propres, dans `reglages/maison` : la note d'une pièce (`notes:{<pièce en minuscules>:texte}`) et `chantier` (id du chantier coché « C'est ma maison » dans Réglages › Le chantier). Les pièces de ce chantier sont toutes dans le carnet, même vides, dans son ordre, avant les autres.
 - Les photos sont aussi possibles sur un achat (facture, étiquette).
+- **Export PDF** (bouton « Exporter en PDF » de Ma maison, pensé pour l'assurance) : le récapitulatif, un tableau par pièce des matériaux reçus et des artisans (Quoi · Marque, réf. ou artisan · Posé / acheté · Garanti jusqu'au · Prix · Photo), le total des prix (payés, sinon estimés : `prevu`), puis les photos (au plus 60) et les artisans. HTML construit dans `#printDoc`, seul visible à l'impression (`body.impr`) ; le PDF vient de l'impression du navigateur (« Enregistrer en PDF »). Aucun serveur, rien d'écrit.
 
 ## Photos et notifications
 - Photos : stockage privé Supabase `photos/<foyer>/<tâche>/<horodatage>.jpg` ; la tâche garde `photos:[{p,d}]`. Réduites à 1600 px avant l'envoi.
@@ -122,12 +131,42 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 
 ## Données et versions
 - Rien n'est écrit en base sans une action de l'utilisateur (sauf les messages `rappels`, préparés une fois les notifications activées par quelqu'un du foyer).
-- Version d'essai : `tools/build_test.py` construit `test/` (base HomeSoon Test, titre « [TEST] »). La prod est à la racine.
-- Tests : `python3 tests/run.py` (HomeSoon, données d'exemple) et `supabase/tests/*.py` (règles d'accès, Postgres local). `python3 tests/test_android.py` : configuration Android.
-- `python3 tests/test_android.py` : configuration Android.
+- Version d'essai : `tools/build_test.py` construit `test/` (base HomeSoon Test, titre « [TEST] »). La prod est à la racine. `test/` reprend les fichiers de `assets/` de la racine.
+- Tests : voir « Tests » plus bas.
+
+## Fichiers
+- `index.html` ne garde que la page (les écrans et les fenêtres). L'apparence est dans `assets/app.css`, le code dans `assets/js/`, en 11 fichiers par sujet, chargés dans cet ordre par `index.html` : `base` (réglages de connexion, outils communs, étapes, dates, heures), `calculs` (planning, argent, dates de fin), `modeles` (nouvelle pièce, prix, aide), `soonai`, `interface` (guide, fenêtres, Homies, mascotte), `pieces`, `ecrans` (accueil, Ma semaine, planning, budget), `enregistrement`, `maison` (carnet, fiche d'une tâche, photos), `reglages` (notifications, Réglages, export), `connexion` (connexion, foyer, corbeille, démarrage : toujours en dernier).
+- Ce sont des scripts ordinaires qui partagent les mêmes noms : une fonction d'un fichier peut appeler celle d'un autre. Seule règle : ce qui s'exécute **au chargement** (hors d'une fonction) ne peut utiliser que ce qui est déclaré dans un fichier précédent. Un nouveau fichier s'ajoute dans `index.html` à sa place.
+- **Après toute modification de `assets/`** : `python3 tools/build_test.py` (met aussi à jour les empreintes `?v=` de `index.html`, via `tools/versions.py`). Le téléphone garde une copie de chaque fichier et ne la retélécharge que si son empreinte change (`sw.js`) : HomeSoon s'ouvre vite, aussi hors ligne. Une empreinte oubliée fait échouer les tests (thème `chargement`).
+
+## SoonAi en grand (accueil du chantier)
+- Page `#soonai`, premier onglet : c'est là qu'on arrive en ouvrant un chantier (et par défaut quand on revient dans HomeSoon).
+- SoonAi au centre, une bulle, et devant lui des **cartes**. Sans demande : les cartes du jour, calculées dans HomeSoon (aucun appel à l'IA) : prochaine tâche, commandes urgentes, un retard, l'artisan de la semaine, budget dépassé. Chantier vide : ajouter des pièces, régler les heures.
+- Une demande (champ, photo ou idée toute prête) passe par la même fonction et la même conversation que la fenêtre SoonAi. Ses propositions deviennent des cartes cochées : « Garder » applique seulement les cochées (annulable), « Tout écarter » n'écrit rien.
+- « Signaler cette réponse » reste sous chaque réponse affichée (exigence Google).
+- SoonAi t'emmène au bon endroit : HomeSoon repère dans la question et la réponse la pièce, la tâche, l'achat ou le budget cités (`aiGo`), ouvre l'écran tout seul quand c'est précis (pas pour une réponse générale, ni quand il y a des propositions), entoure l'élément (`.aihl`) et garde SoonAi en petit (`#aiPeek`) avec « ← Revenir » (le retour du téléphone aussi). L'historique note où l'on était (`ou`). Rien n'est écrit, rien côté serveur.
 
 ## Android (Play Store)
 - L'app Android est une TWA (Bubblewrap) qui ouvre le site : aucune logique propre, rien à réécrire. Guide : `android/LISEZMOI.md`.
 - Adresse : evripro.github.io/App-travaux-Maison/, identifiant `io.github.evripro.homesoon` (définitif). `tools/android.py [--empreinte …]` écrit `android/twa-manifest.json` et `android/assetlinks.json` ; ce dernier se publie dans le dépôt EvriPro.github.io, à la racine du domaine.
 - Chemins toujours relatifs (`./`, `icons/…`) : HomeSoon doit marcher à la racine d'un domaine comme sous `/App-travaux-Maison/`.
 - Exigences Google à ne pas casser : « Supprimer mon compte » dans Mon compte (efface aussi les photos du foyer s'il disparaît), « Signaler cette réponse » sous chaque réponse de SoonAi (`docs/signalements`), icône monochrome pour les notifications (`icons/icon-mono.png`).
+
+## Tests : vite pendant le travail, tout la nuit
+Trois niveaux, du plus rapide au plus complet. Une modification avance avec le premier, la proposition (PR) passe le deuxième, la nuit fait le troisième.
+
+1. **Pendant le travail : la série rapide (10 à 30 s).** Après chaque changement, lancer seulement le socle et les thèmes touchés :
+   `python3 tests/run.py pieces budget` (liste des thèmes : `python3 tests/run.py --liste`), ou `python3 tests/run.py --auto`, qui choisit les thèmes d'après ce qui a changé par rapport à main. Le **socle** (toujours lancé) ouvre les 7 écrans sur ordinateur et téléphone : aucune erreur, rien d'écrit.
+   - Base (`supabase/*.sql`) : `supabase/tests/*.py` sur le Postgres local (voir `tests.yml`, job « base »). `tests/shim.sql` donne, comme Supabase, tous les droits par défaut aux nouvelles tables : `durcissement.sql` (lancé en dernier) les resserre, et `rls_exploratoire.py` rejoue les attaques du 11 déc. (TRUNCATE, tailles, adresses de notification, départs en même temps, quota SoonAi). Toute nouvelle table : l'ajouter à ses tests de droits. Android (`tools/android.py`, manifeste, icônes) : `python3 tests/test_android.py` et le thème `android`.
+   - `tests/fake.js` touché : tout relancer (`python3 tests/run.py`).
+   - Un test qui échoue : ne relancer que son thème pendant la correction.
+2. **Avant de proposer : tout (environ 1 min).** `python3 tests/run.py` lance tous les thèmes en 4 morceaux à la fois. GitHub le refait tout seul sur chaque PR (`.github/workflows/tests.yml`, avec la base et Android) : une PR ne se fusionne que verte. Dans le cloud de Claude : `PW_CHROME=/opt/pw-browsers/chromium`.
+3. **La nuit, 2 h 30 heure de Bruxelles : les vérifications longues** (`.github/workflows/nuit.yml`) :
+   - les tests de chaque PR, plus HomeSoon tout l'un après l'autre (`--un-par-un`, le plus stable) ;
+   - HomeSoon 3 fois de suite, pour repérer les tests fragiles (qui réussissent puis échouent) ;
+   - `tests/en_ligne.py` : HomeSoon (prod et test/) et le site vitrine FR/EN/NL tels qu'ils sont en ligne : ils s'ouvrent sans erreur, tous les fichiers et liens internes répondent, les guides PDF sont là, la version en ligne est bien celle de main.
+   - **Alerte** : si quelque chose échoue, un ticket « Tests de la nuit : quelque chose ne va plus » est ouvert et attribué au propriétaire du dépôt (e-mail de GitHub) ; les nuits suivantes y ajoutent un commentaire, et il se referme tout seul quand tout redevient vert. Lancer à la main : onglet Actions › Tests de la nuit › Run workflow.
+   - Au début de chaque fil de travail sur HomeSoon : regarder s'il y a un ticket « Tests de la nuit » ouvert, et le corriger d'abord.
+
+**Ajouter des tests** : dans `tests/run.py`, sous le bloc `if T('<thème>'):` qui convient (ou un nouveau thème déclaré dans `THEMES`, avec ses mots repères dans `MOTS` pour `--auto`). Chaque bloc doit pouvoir tourner seul : il ouvre sa propre page (`pg=new(b)` puis `go(pg,…)`), et ce qui sert à plusieurs thèmes se déclare avant le premier bloc. Vérifier avec `python3 tests/run.py --seul <thème>`.
+Ce qui est long (plusieurs minutes), dépend d'Internet ou du site en ligne va dans `nuit.yml`, pas dans les tests de chaque PR.
