@@ -57,11 +57,13 @@ Exception assumée : le **planning** est regroupé par **Personne** par défaut,
 
 ## Couleurs
 
-- Interface claire et sobre (blanc, gris), police Inter seule
-- Laiton foncé : bouton principal et élément actif uniquement
-- Fond et traits légèrement chauds (blanc cassé, pas gris froid) ; le chantier choisi et l'onglet actif sont en laiton, jamais en noir
-- Arrondis : cartes 14 px, boutons et champs 10 px, pastilles rondes ; cartes avec une ombre très légère (`--sh`, `--sh2`)
-- Barres d'avancement en laiton ; le vert reste pour « fait »
+- Charte du 12 déc. 2026, « terre cuite et bleu nuit » (maquettes : ergonomie/nouvelle-charte/ dans les fichiers du projet)
+- Police : Nunito partout (`--ft` titres, épais 800 ; `--fb` texte), fichier dans assets/fonts (aucune police chargée depuis Google)
+- Terre cuite (`--yel`, le nom vient de l'ancienne charte) : bouton principal et élément actif uniquement ; le chantier choisi et l'onglet actif sont en terre cuite, jamais en noir
+- Bandeau du haut bleu nuit (`--top`), texte blanc, logo terre cuite clair (`--logo`)
+- Barres d'avancement en bleu (`--acc2`) ; le vert reste pour « fait »
+- Fond blanc cassé rosé, traits beige rosé, texte bleu-noir
+- Arrondis : cartes 16 px avec un bord fin et une ombre très légère (`--sh`, `--sh2`), boutons et champs 12 px (10 px pour les petits), pastilles rondes
 - Étiquettes en minuscules dans une petite pastille teintée (`--tint`), jamais en MAJUSCULES
 - Rouge : en retard / bloqué · Ambre : en attente, à vérifier · Vert : fait
 - Une couleur par personne (bleu, violet, sarcelle, orange, framboise, olive, brun, indigo), dans l'ordre des Réglages
