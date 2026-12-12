@@ -30,14 +30,14 @@ const chantierDe=t=>{const n=projects.length>1?(projects.find(p=>p.id===t.projet
 function renderMaison(){const el=$('vMaison'),h=location.hash,pk=h.startsWith('#maison/')?(()=>{try{return decodeURIComponent(h.slice(8))}catch(e){return h.slice(8)}})():'',R=maison();
   if(pk){const r=R.find(x=>x.k===norm(pk).trim());el.innerHTML=r?fichePiece(r):`<a class="mback" href="#maison">← Ma maison</a><p class="empty">Cette pièce n’a encore rien dans le carnet.</p>`;phHydrate(el);return}
   const G=garanties(),bt=G.filter(t=>garEtat(t)==='bientot').length;
-  let b=`<div class="ph"><div class="h3">Ma maison</div></div><p class="pint">Tout ce que tes chantiers ont laissé, pièce par pièce : ce qui a été fait, les matériaux, les artisans, les garanties. Ça se remplit tout seul dès qu’une tâche est cochée ou qu’un achat est reçu.</p>`;
+  let b=`<div class="ph"><div class="h3">Ma maison</div>${R.length?`<button type="button" class="mpdf" id="mPdf" title="Un tableau de tes équipements, garanties et prix, à enregistrer en PDF (pour l’assurance)">⤓ Exporter en PDF</button>`:''}</div><p class="pint">Tout ce que tes chantiers ont laissé, pièce par pièce : ce qui a été fait, les matériaux, les artisans, les garanties. Ça se remplit tout seul dès qu’une tâche est cochée ou qu’un achat est reçu.</p>`;
   if(!R.length){el.innerHTML=b+`<div class="guide"><p><b>Ton carnet est encore vide.</b> Coche une tâche faite, ou passe un achat à « Reçu » : il arrive ici, rangé dans sa pièce.</p></div>`;return}
   b+=`<div class="seg mtabs" role="group" aria-label="Ma maison"><button type="button" data-mtab="pieces" aria-pressed="${mTab==='pieces'}">Pièces</button><button type="button" data-mtab="gar" aria-pressed="${mTab==='gar'}">Garanties${G.length?` (${G.length})`:''}</button></div>`;
   if(mTab==='gar')b+=G.length?`<div class="mlist">${G.map(t=>mRow(t,esc(t.titre)+garChip(t),[esc(t.piece),t.mag?esc(t.mag):'',t.art?quiDe(t):'',t.ref?'réf. '+esc(t.ref):''].filter(Boolean).join(' · '))).join('')}</div>`
       :`<p class="empty">Aucune garantie notée. Dans la fiche d’un achat reçu, remplis « Garanti jusqu’au » : HomeSoon te prévient deux mois avant la fin.</p>`;
   else b+=`<div class="pgrid2">${R.map(r=>{const ph=r.photos[r.photos.length-1],gb=r.mats.concat(r.arts).filter(t=>garEtat(t)==='bientot').length,an=r.last?r.last.slice(0,4):'';
       return`<button type="button" class="mcard" data-mpiece="${esc(r.n)}"><span class="mth">${ph?`<img data-ph="${esc(ph.p.p)}" alt="">`:ic('piece')}</span><span><b>${esc(r.n)}</b>
-        <small>${[an?'Travaux en '+an:'',r.faits.length?r.faits.length+' travau'+(r.faits.length>1?'x':'')+' fait'+(r.faits.length>1?'s':''):'',r.mats.length?r.mats.length+' matériau'+(r.mats.length>1?'x':''):'',r.arts.length?r.arts.length+' artisan'+(r.arts.length>1?'s':''):''].filter(Boolean).join(' · ')||'Rien de fini pour l’instant'}</small>
+        <small>${[an?'Travaux en '+an:'',r.faits.length?r.faits.length+(r.faits.length>1?' travaux faits':' travail fait'):'',r.mats.length?r.mats.length+' matériau'+(r.mats.length>1?'x':''):'',r.arts.length?r.arts.length+' artisan'+(r.arts.length>1?'s':''):''].filter(Boolean).join(' · ')||'Rien de fini pour l’instant'}</small>
         ${gb?`<small class="amb">${gb} garantie${gb>1?'s':''} finit bientôt</small>`:''}</span></button>`}).join('')}</div>`+(bt?'':'');
   el.innerHTML=b;phHydrate(el)}
 function fichePiece(r){const note=((maisonReg||{}).notes||{})[r.k]||'',P=r.photos;
@@ -52,10 +52,41 @@ function fichePiece(r){const note=((maisonReg||{}).notes||{})[r.k]||'',P=r.photo
   if(!r.faits.length&&!r.mats.length&&!r.arts.length&&!P.length)b+=`<p class="empty">Rien de fini dans cette pièce pour l’instant. Dès qu’une tâche est cochée ou qu’un achat est reçu, il arrive ici.</p>`;
   b+=`<div class="msec">Note</div><div class="mnote">${canWrite?`<textarea id="mNote" data-mk="${esc(r.k)}" placeholder="ex. Robinet d’arrêt derrière la trappe, sous le lavabo">${esc(note)}</textarea><div class="acts"><button type="button" class="pri" id="mNoteS">Enregistrer la note</button></div>`:`<p>${esc(note)||'—'}</p>`}</div>`;
   return b}
+/* ---------- Export PDF : le récapitulatif (pour l'assurance) ----------
+   Une page imprimable (#printDoc) : un tableau par pièce des matériaux reçus et des artisans (référence, garantie, prix), le total,
+   puis les photos et les artisans. Le PDF vient de l'impression du navigateur (« Enregistrer en PDF ») : aucun serveur, rien d'écrit. */
+function recapRows(){return maison().map(r=>({n:r.n,l:r.mats.concat(r.arts.filter(t=>!r.mats.includes(t))),apres:r.photos.length?r.photos[r.photos.length-1]:null})).filter(r=>r.l.length||r.apres)}
+const recapGar=t=>{const e=garEtat(t);return e?`<span class="${e==='bientot'?'amb':e==='fini'?'fini':''}">${e==='fini'?'finie le ':''}${esc(dateAn(t.gar))}</span>`:'—'};
+const recapQui=t=>t.cat==='Achat'?[t.mag,t.ref?'réf. '+t.ref:''].filter(Boolean).map(esc).join(' · '):(t.artNom?esc(t.artNom):'Un artisan');
+function recapHtml(){const P=recapRows(),td=today(),mc=(maisonReg||{}).chantier,mn=(projects.find(p=>p.id===mc)||{}).nom||'';
+  let tot=0,sans=0;const ph=[],arts=new Map();
+  let rows='';for(const r of P){if(!r.l.length)continue;rows+=`<tr class="rpc"><td colspan="6">${esc(r.n)}</td></tr>`;
+    for(const t of r.l){const v=prevu(t);if(v)tot+=v;else sans++;
+      for(const x of t.photos||[])ph.push({t,p:x,pc:r.n});
+      if(t.art&&(t.artNom||t.artTel)){const k=norm((t.artNom||'')+'|'+(t.artTel||''));if(!arts.has(k))arts.set(k,{n:t.artNom||'Un artisan',tel:t.artTel||'',pc:new Set()});arts.get(k).pc.add(r.n)}
+      rows+=`<tr><td>${esc(t.titre)}</td><td class="rk">${recapQui(t)}</td><td>${moisAn(t.faitLe)||'—'}</td><td>${recapGar(t)}</td><td class="rn">${v?eur(v):'—'}</td><td class="rc">${(t.photos||[]).length?'✓':'—'}</td></tr>`}}
+  for(const r of P)if(r.apres&&!ph.some(x=>x.p.p===r.apres.p.p))ph.push({t:r.apres.t,p:r.apres.p,pc:r.n,ap:true});
+  const PH_MAX=60,phs=ph.slice(0,PH_MAX);
+  let b=`<header><div class="rlogo">HomeSoon</div><h1>Récapitulatif des travaux et équipements</h1><p>${mn?esc(mn)+' · ':''}arrêté au ${esc(dateAn(td))}</p></header>`;
+  b+=rows?`<table><thead><tr><th>Quoi</th><th>Marque, réf. ou artisan</th><th>Posé / acheté</th><th>Garanti jusqu’au</th><th class="rn">Prix</th><th class="rc">Photo</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="rtot"><span>Total des travaux et équipements notés</span><span>${eur(tot)}</span></div>
+    <p class="rk rsm">Prix payés, ou estimés quand le prix payé n’a pas été noté.${sans?` ${sans} élément${sans>1?'s':''} sans prix.`:''} Garanties en ambre : elles finissent dans moins de deux mois.</p>`
+    :`<p class="rk">Aucun matériau reçu ni artisan noté pour l’instant.</p>`;
+  if(phs.length)b+=`<section class="rann"><h2>Photos${ph.length>PH_MAX?` (les ${PH_MAX} premières)`:''}</h2><div class="rph">${phs.map(x=>`<figure><img data-ph="${esc(x.p.p)}" alt=""><figcaption><b>${esc(x.t.titre)}</b>${esc(x.pc)}${x.ap?' · après':''} · ${esc(dateAn(String(x.p.d||'').slice(0,10)))}</figcaption></figure>`).join('')}</div></section>`;
+  if(arts.size)b+=`<section class="rart"><h2>Artisans</h2>${[...arts.values()].map(a=>`<p><b>${esc(a.n)}</b>${a.tel?' · '+esc(a.tel):''}<span class="rk"> · ${[...a.pc].map(esc).join(', ')}</span></p>`).join('')}</section>`;
+  return b+`<footer>Fait avec HomeSoon le ${esc(dateAn(td))}</footer>`}
+async function exportPdf(){let el=$('printDoc');if(!el){el=document.createElement('div');el.id='printDoc';document.body.appendChild(el)}
+  el.innerHTML=recapHtml();const im=[...el.querySelectorAll('img[data-ph]')];
+  if(im.length){toast('Préparation du PDF…');await phHydrate(el);
+    await Promise.race([Promise.all(im.map(i=>i.complete||!i.src?0:new Promise(r=>{i.onload=i.onerror=r}))),new Promise(r=>setTimeout(r,8000))])}
+  const t0=document.title;document.title='HomeSoon - recapitulatif de la maison - '+today();document.body.classList.add('impr');
+  const fin=()=>{document.body.classList.remove('impr');document.title=t0;window.removeEventListener('afterprint',fin)};
+  window.addEventListener('afterprint',fin);window.print()} /* body.impr n'agit qu'à l'impression : s'il reste (afterprint manqué), l'écran ne change pas. */
 function mOpen(id){const t=all.find(x=>x.id===id);if(!t)return;if(t.projet&&t.projet!==cur){cur=t.projet;pickCur()}openDlg(id)}
 $('vMaison').addEventListener('click',async e=>{if(e.target.closest('[data-tel]'))return;
-  const b=e.target.closest('[data-mtab],[data-mpiece],[data-mopen],#mNoteS');if(!b)return;
-  if(b.dataset.mtab){mTab=b.dataset.mtab;renderMaison()}
+  const b=e.target.closest('[data-mtab],[data-mpiece],[data-mopen],#mNoteS,#mPdf');if(!b)return;
+  if(b.id==='mPdf')exportPdf();
+  else if(b.dataset.mtab){mTab=b.dataset.mtab;renderMaison()}
   else if(b.dataset.mpiece!==undefined)location.hash='#maison/'+encodeURIComponent(b.dataset.mpiece);
   else if(b.dataset.mopen)mOpen(b.dataset.mopen);
   else if(b.id==='mNoteS'){const k=$('mNote').dataset.mk,v=$('mNote').value.trim().slice(0,2000),prev=maisonReg,d={...(maisonReg||{}),notes:{...((maisonReg||{}).notes||{})}};
