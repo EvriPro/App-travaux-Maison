@@ -90,6 +90,30 @@ function genPiece(rt,s,B,ans,art){s=Math.max(1,num(s)||1);
       if(mursP>1)add('peint',{k:'murs',t:'Peindre les murs',c:'Peinture',h:H(Math.max(1,mursP*.12),Math.max(2,mursP*.2)),a:['a_peint']})}}
   if(has('sanit')||(has('carr')&&wet))r.push({k:'silic',t:'Joints silicone et finitions',c:'Finitions',h:[1,2],b:'sanit'});
   return r}
+/* ---------- Nouvelle tâche : HomeSoon devine la durée et les fournitures ----------
+   D'après le titre (mots repères → une ligne des modèles de pièce) et la pièce (son type → surface habituelle),
+   genPiece donne la durée pour un débutant et les fournitures de cette ligne. Une tâche déjà faite ou estimée
+   avec le même titre passe avant : c'est votre rythme à vous. */
+const DEV=[[/plafond/,'peint','plaf'],[/peind|peintur/,'peint','murs'],[/rebouch|endui|ponc|prepar\w* (les )?mur/,'prep','prep'],
+  [/ragrea/,'carr','ragr'],[/etanch/,'carr','etanch'],[/silicone/,'sanit','silic'],[/joint/,'carr','joints'],[/carrel/,'carr','carr'],
+  [/plinthe/,'sol','plinthes'],[/parquet|stratifi|vinyle|\bsols?\b/,'sol','sol'],[/tout (casser|demolir|enlever)|vider la piece|demolir l.existant/,'demol','demol'],
+  [/porte/,'portes','portes'],[/electromenager|four\b|lave-|frigo/,'cuis','em'],[/electri|prises?\b|interrupt|eclairage|luminaire/,'elec','elec'],
+  [/plomb|tuyau|evacuation|arrivee/,'plomb','plomb'],[/baignoire/,'sanit','bain'],[/douche/,'sanit','douche'],[/vasque|lavabo/,'sanit','vasque'],
+  [/\bwc\b|toilette/,'sanit','wcpose'],[/plan de travail/,'cuis','plan'],[/credence/,'cuis','cred'],[/meubles? de cuisine|cuisine/,'cuis','meubles']];
+const RTG=[[/salle de bain|sdb/,'sdb'],[/salle d.eau|douche/,'sde'],[/\bwc\b|toilette/,'wc'],[/cuisine/,'cuis'],[/chambre/,'ch'],[/salon|sejour|living/,'salon'],
+  [/bureau/,'bureau'],[/buanderie/,'buand'],[/hall|entree|couloir|palier/,'hall'],[/garage/,'garage'],[/jardin|terrasse|exterieur|facade/,'ext']];
+function devine(titre,piece,sauf){const n=norm(titre);if(n.length<4)return null;
+  const prev=all.filter(x=>x.id!==sauf&&x.cat!=='Achat'&&norm(x.titre)===n&&(num(x.max)||num(x.hr))).sort((a,b)=>(b.faitLe||'').localeCompare(a.faitLe||''))[0];
+  const r=DEV.find(([re])=>re.test(n)),np=norm(piece),rt=(RTG.find(([re])=>re.test(np))||[0,'autre'])[1],R=RT.find(x=>x.k===rt);
+  let h=null,src='',four=[];
+  if(prev){h=num(prev.hr)&&prev.fait?[num(prev.hr),num(prev.hr)]:[num(prev.min),num(prev.max)];src=prev.fait&&num(prev.hr)?'le temps passé la dernière fois':'ce que tu avais prévu pour « '+prev.titre+' »'+(prev.piece?' ('+prev.piece+')':'')}
+  if(r){const[,b,k]=r,ans={};
+    if(b==='sanit')ans.sanit={eq:k==='douche'?'douche':k==='bain'?'bain':'aucun',vasque:k==='vasque'?'oui':'non',wc:k==='wcpose'?'pose':'aucun'};
+    if(b==='peint')ans.peint={plaf:k==='plaf'?'oui':'non'};if(b==='carr'&&!['sdb','sde'].includes(rt))ans.carr={zone:'sol'};
+    const L=genPiece(rt,R.s,new Set(k==='silic'?['sanit','carr']:[b]),ans,new Set()),l=L.find(x=>x.k===(k==='plaf'?'plaf':k));
+    if(l){if(!h&&l.h){h=l.h;src='nos modèles ('+(rt==='autre'?'pièce':rt==='wc'?R.n:R.n.toLowerCase())+' d’environ '+R.s+' m²)'}
+      four=L.filter(x=>(l.a||[]).includes(x.k)).map(x=>({titre:x.t,pe:num(x.pe)}))}}
+  return h||four.length?{h,src,four}:null}
 /* État de la fenêtre */
 let rmT='',rmB=new Set(),rmArt=new Set(),rmAns={},rmNomAuto=true;
 function openRoomDlg(){if(!canWrite)return;rmT='';rmB=new Set();rmArt=new Set();rmAns={};rmNomAuto=true;$('rmNom').value='';$('rmS').value='';drawRoom();$('roomDlg').showModal()}

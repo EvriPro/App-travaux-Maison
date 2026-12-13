@@ -110,6 +110,7 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 ## Débutant d'abord
 - Ce qu'un débutant n'a pas besoin de régler va sous « Plus d'options » (fiche) ou « Réglages avancés ». Un écran vide affiche une phrase et un bouton, jamais des tableaux vides.
 - À l'écran on parle d'**étape**, jamais de catégorie. La catégorie (`t.cat`) reste interne : choisir une étape enregistre une catégorie de cette étape (`catPour`).
+- **Fiche d'une tâche** : on remplit « quoi » et « où » ; durée, qui, quand et « à acheter » sont un résumé en lignes (`#fSum .ln`), chacune s'ouvre sur place avec « changer » (`lnOpen`). Pour une nouvelle tâche, `devine(titre, pièce)` (modeles.js) propose la durée (même titre déjà estimé d'abord, sinon la ligne de modèle `DEV` et la surface habituelle du type de pièce `RTG`) et les fournitures, cochées d'avance (un achat de la pièce qui y ressemble est repris). Ce qu'on a choisi à la main n'est plus deviné.
 - Modèles de pièce (`TPL`) : questions → lignes `{k,t,c,h,a,pe,art}`. Durées pour un débutant, prix indicatifs. `t.aide` = clé dans `AIDE` (« la méthode » / « piège classique ») ; les anciennes tâches retrouvent leur aide par leur titre (`AIDE_T`).
 
 ## Argent
