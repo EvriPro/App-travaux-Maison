@@ -118,7 +118,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.rattrape!==undefined){const t=today(),sat=addD(t,(5-wd(t)+7)%7||7);openHomies({exc:{du:sat,au:sat,qui:'',h:6},msg:'Une journée de rattrapage a été ajoutée samedi prochain : ajuste-la puis enregistre.'})}
   else if(b.dataset.later!==undefined){const t=all.find(x=>x.id===b.dataset.later);if(!t)return;const r=plan(cur).res.get(t.id),st=(r&&r.start)||today(),nd=addD(st>today()?st:today(),1);
     change(t,t.date?{date:nd}:{debut:nd},`« ${t.titre} » repoussée au ${fmtJ(nd)} — le planning s’est recalé`)}
-  else if(b.dataset.bloque!==undefined||b.dataset.addf!==undefined){openDlg(b.dataset.bloque||b.dataset.addf);$('fFourIn').focus()}
+  else if(b.dataset.bloque!==undefined||b.dataset.addf!==undefined){openDlg(b.dataset.bloque||b.dataset.addf);lnOpen('four');$('fFourIn').focus()}
   else if(b.dataset.relie){const [aid,tid]=b.dataset.relie.split('|'),a=all.find(x=>x.id===aid),t=all.find(x=>x.id===tid);if(!a||!t||!canWrite)return;
     const ids=[...besoins(t).filter(x=>x!==aid),aid];change(t,{attends:ids,attend:ids[0]},`« ${a.titre} » : il faut l’avoir avant « ${t.titre} »`)}
   else if(b.dataset.relmenu){const a=all.find(x=>x.id===b.dataset.relmenu);if(!a||!canWrite)return;closeMenus();const ts=all.filter(t=>t.projet===cur&&t.piece===a.piece&&t.cat!=='Achat'&&!t.fait);

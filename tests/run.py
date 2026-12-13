@@ -244,7 +244,7 @@ with sync_playwright() as p:
         pg.click('#fEtp [data-chetp]');pg.wait_for_timeout(100);check('« changer » ouvre le choix de l’étape',pg.is_visible('#fEtpS'))
         pg.select_option('#fEtpS','e2');check('étape choisie → catégorie de cette étape','Murs' in pg.inner_text('#fEtp') and pg.input_value('#fCat')=='Isolation',pg.input_value('#fCat'))
         pg.select_option('#fEtpS','e3');check('retour à Sols',pg.input_value('#fCat')=='Sols')
-        pg.fill('#fMin','3');pg.fill('#fMax','4');n=nw(pg);pg.click('#frm .pri');pg.wait_for_timeout(300)
+        pg.click('[data-lnc="dur"]');pg.fill('#fMin','3');pg.fill('#fMax','4');n=nw(pg);pg.click('#frm .pri');pg.wait_for_timeout(300)
         check('nouvelle tâche enregistrée dans la pièce',nw(pg)==n+1 and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).data.piece')=='Cuisine')
         # --- nouvelle pièce : quelle pièce, puis quels travaux
         pg.click('[data-piece=""]');pg.wait_for_timeout(150);pg.click('#addBtn');pg.wait_for_timeout(100)
@@ -273,6 +273,36 @@ with sync_playwright() as p:
         check('autre : rien de coché, pièce vide annoncée','vide' in pg.inner_text('#rmSum'))
         n=nw(pg);pg.click('#roomFrm .pri');pg.wait_for_timeout(300)
         check('pièce vide : la fiche d’une nouvelle tâche s’ouvre, rien d’écrit',pg.evaluate("document.getElementById('dlg').open") and nw(pg)==n);pg.click('#bCancel')
+    if T('pieces'):
+        # --- nouvelle tâche : HomeSoon devine la durée et les fournitures, résumé en lignes « changer »
+        pg=new(b,390,844);go(pg,'#bord');pg.evaluate("openDlg(null)");pg.wait_for_timeout(150)
+        check('fiche courte : durée, qui, quand repliés en lignes',not pg.is_visible('#fDurP') and not pg.is_visible('#fWhen') and not pg.is_visible('#fFourIn') and pg.inner_text('#fSumWhen')=='Dès que possible')
+        pg.fill('#fTitre','Peindre les murs');pg.click('#fPieceC [data-pc="Salon"]');pg.wait_for_timeout(100)
+        mn,mx=float(pg.input_value('#fMin') or 0),float(pg.input_value('#fMax') or 0)
+        check('durée devinée d’après le titre et la pièce',0<mn<=mx and 'modèles' in pg.inner_text('#fSumDurS') and 'h' in pg.inner_text('#fSumDur'),(mn,mx,pg.inner_text('#fSumDurS')))
+        sg=pg.locator('#fFourL [data-fs]')
+        check('fournitures proposées, cochées d’avance',sg.count()==1 and sg.is_checked() and 'Peinture' in pg.inner_text('#fFourL'),pg.inner_text('#fFourL'))
+        pg.click('[data-lnc="dur"]');pg.click('#fDurP [data-dur="2"]');pg.wait_for_timeout(50)
+        check('durée choisie : la ligne se referme et suit',not pg.is_visible('#fDurP') and pg.inner_text('#fSumDur')=='2 h' and pg.inner_text('#fSumDurS')=='')
+        pg.fill('#fTitre','Peindre le plafond');pg.wait_for_timeout(50)
+        check('une durée choisie à la main n’est plus devinée',pg.input_value('#fMin')=='2' and pg.input_value('#fMax')=='2')
+        n=nw(pg);pg.click('#frm .pri');pg.wait_for_timeout(300)
+        w=pg.evaluate('W[W.length-1]');rows=w if isinstance(w,list) else [w]
+        t=[r['data'] for r in rows if r['data']['cat']!='Achat'];a=[r for r in rows if r['data']['cat']=='Achat']
+        check('fourniture cochée créée aux achats, avec son prix indicatif, et reliée',nw(pg)==n+1 and len(t)==1 and len(a)==1 and a[0]['data']['pe']>0 and t[0]['attends']==[a[0]['id']],json.dumps(w)[:400])
+        pg.evaluate("openDlg(null)");pg.wait_for_timeout(100);pg.fill('#fTitre','Peindre les murs');pg.click('#fPieceC [data-pc="Salon"]');pg.wait_for_timeout(50)
+        sg=pg.locator('#fFourL [data-fs]');check('déjà dans les achats de la pièce : repris, pas doublé',sg.count()==1 and '≈' not in pg.inner_text('#fFourL') and 'nouvelle' not in pg.inner_text('#fFourL'),pg.inner_text('#fFourL'))
+        m2=pg.input_value('#fMin')
+        sg.first.uncheck();pg.wait_for_timeout(50);n=nw(pg);pg.click('#frm .pri');pg.wait_for_timeout(300)
+        w=pg.evaluate('W[W.length-1]');rows=w if isinstance(w,list) else [w]
+        check('fourniture décochée : rien de relié',nw(pg)==n+1 and len(rows)==1 and rows[0]['data']['attends']==[],json.dumps(w)[:300])
+        pg.evaluate("openDlg(null)");pg.wait_for_timeout(100);pg.fill('#fTitre','Peindre les murs');pg.click('#fPieceC [data-pc="Cuisine"]');pg.wait_for_timeout(50)
+        check('même titre déjà estimé : sa durée passe avant les modèles',pg.input_value('#fMin')==m2 and 'avais prévu pour « Peindre les murs » (Salon)' in pg.inner_text('#fSumDurS'),pg.inner_text('#fSumDurS'))
+        pg.fill('#fTitre','Ranger le grenier');pg.wait_for_timeout(50)
+        check('titre inconnu : « je ne sais pas », aucune fourniture inventée',pg.input_value('#fMin')=='' and pg.inner_text('#fSumDur')=='Je ne sais pas' and pg.locator('#fFourL [data-fs]').count()==0)
+        pg.click('#bCancel');pg.evaluate("openDlg('c')");pg.wait_for_timeout(100)
+        check('tâche existante : rien n’est deviné, le résumé montre ses valeurs',pg.inner_text('#fSumT').startswith('Les détails') and pg.locator('#fFourL [data-fs]').count()==0)
+        check('fiche sans erreur',not pg.errs,pg.errs)
     if T('budget'):
         # --- budget
         go(pg,'#achats');check('budget : groupé par pièce par défaut',pg.get_attribute('[data-g=piece]','aria-pressed')=='true')
@@ -333,7 +363,7 @@ with sync_playwright() as p:
         ctx=pg.inner_text('#fCtx');check('achat non commandé : la tâche attend hors du planning','Pas encore dans le planning' in ctx and 'Acheter la porte' in ctx and 'Prévue' not in ctx,ctx)
         pg.keyboard.press('Escape');pg.wait_for_timeout(200);go(pg,'#taches');pg.click('.pcard[data-piece="Entrée"]');pg.wait_for_timeout(200);pg.click('#list .tt[data-ed="g"]');pg.wait_for_timeout(200)
         # --- artisan
-        pg.select_option('#fQui','__art');n=nw(pg);pg.click('#frm .pri');pg.wait_for_timeout(300)
+        pg.click('[data-lnc="qui"]');pg.select_option('#fQui','__art');n=nw(pg);pg.click('#frm .pri');pg.wait_for_timeout(300)
         check('fiche : « un artisan » enregistré',nw(pg)==n+1 and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).data.art')==True and pg.evaluate('(x=>Array.isArray(x)?x[0]:x)(W[W.length-1]).data.qui')=='')
         pg.click('#tabB');pg.wait_for_timeout(400);pg.select_option('#gPer','30');pg.wait_for_timeout(200)
         check('planning : ligne Artisan',any('Artisan' in x for x in pg.eval_on_selector_all('#gantt .gl','e=>e.map(x=>x.textContent)')))
@@ -446,7 +476,7 @@ with sync_playwright() as p:
         q.click('#vReg [data-help="reglages"]');q.wait_for_timeout(500)
         check('ⓘ : la mascotte arrive avec sa bulle',q.is_visible('#hlp') and 'règle une fois' in q.inner_text('#hlpT') and q.locator('#hlpM svg').count()==1)
         q.click('#hlpOk');q.wait_for_timeout(100);check('« Compris » ferme la bulle',not q.is_visible('#hlp'))
-        q.evaluate("openDlg('c')");q.wait_for_timeout(200);q.click('#dlg [data-help="duree"]');q.wait_for_timeout(400)
+        q.evaluate("openDlg('c')");q.wait_for_timeout(200);q.click('[data-lnc="dur"]');q.click('#dlg [data-help="duree"]');q.wait_for_timeout(400)
         check('ⓘ dans une fiche : la bulle s’affiche au-dessus de la fiche',q.is_visible('#hlp') and q.evaluate("document.getElementById('hlp').parentNode.id")=='dlg')
         q.keyboard.press('Escape');q.wait_for_timeout(100);check('Échap ferme la bulle, pas la fiche',not q.is_visible('#hlp') and q.evaluate("document.getElementById('dlg').open"))
         r=new(b);r.goto(U+'#bord');r.wait_for_timeout(400);r.evaluate("localStorage.removeItem('hs_intro_off');localStorage.removeItem('hs_intro_bord');introFor('bord')");r.wait_for_timeout(1200)
@@ -457,10 +487,10 @@ with sync_playwright() as p:
     if T('telephone'):
         # --- choix visibles et téléphone
         c=new(b);c.goto(U+'#bord');c.wait_for_timeout(500);c.evaluate("openDlg('c')");c.wait_for_timeout(200)
-        pl=c.locator('#fQui + .pills button')
+        c.click('[data-lnc="qui"]');pl=c.locator('#fQui + .pills button')
         check('fiche : la personne se choisit en pastilles',pl.count()==4 and pl.nth(0).inner_text()=='N’importe qui',pl.all_inner_texts())
         c.click('#fQui + .pills button >> text=Alex');check('pastille : la valeur suit',c.input_value('#fQui')=='Alex' and 'on' in pl.nth(1).get_attribute('class'))
-        c.select_option('#fQui','__art');c.wait_for_timeout(50);check('menu changé par le code : la pastille suit','on' in pl.nth(3).get_attribute('class'))
+        c.click('[data-lnc="qui"]');c.select_option('#fQui','__art');c.wait_for_timeout(50);check('menu changé par le code : la pastille suit','on' in pl.nth(3).get_attribute('class'))
         m=new(b,390,844);m.goto(U+'#bord');m.wait_for_timeout(500)
         bb=m.locator('#tabT').bounding_box()
         check('téléphone : onglets en bas de l’écran',bb and bb['y']>760,bb)
@@ -740,9 +770,9 @@ with sync_playwright() as p:
             nav(pg,'#reglages');pg.evaluate("document.getElementById('regAv').open=true");pg.wait_for_timeout(100)
             [x for x in pg.locator('#rList [data-rn]').all() if x.input_value()==old][0].fill(new)
             pg.click('#rFrm .pri');pg.wait_for_timeout(200);pg.click('#cOk');pg.wait_for_timeout(400)
-        pg=new(b);go(pg,'#taches');pg.evaluate("openDlg('d')");pg.wait_for_timeout(200);pg.click('[data-when="jour"]');pg.fill('#fDate','2027-01-14');pg.click('#bSave');pg.wait_for_timeout(300);nav(pg,'#bord')
+        pg=new(b);go(pg,'#taches');pg.evaluate("openDlg('d')");pg.wait_for_timeout(200);pg.click('[data-lnc="when"]');pg.click('[data-when="jour"]');pg.fill('#fDate','2027-01-14');pg.click('#bSave');pg.wait_for_timeout(300);nav(pg,'#bord')
         check('dates : l’année est écrite quand ce n’est pas l’année en cours','2027' in pg.inner_text('#wFin') and '2026' not in pg.inner_text('#wNext'),pg.inner_text('#wFin')[:120])
-        pg.evaluate("openDlg('d')");pg.wait_for_timeout(200);pg.fill('#fDate','2099-12-31');pg.click('#bSave');pg.wait_for_timeout(300);nav(pg,'#bord')
+        pg.evaluate("openDlg('d')");pg.wait_for_timeout(200);pg.click('[data-lnc="when"]');pg.fill('#fDate','2099-12-31');pg.click('#bSave');pg.wait_for_timeout(300);nav(pg,'#bord')
         check('dates : très loin, « dans N ans » plutôt que des centaines de mois','ans' in pg.inner_text('#wFin .cd') and 'mois' not in pg.inner_text('#wFin .cd'),pg.inner_text('#wFin .cd'))
         pg=new(b);go(pg,'#achats');e=pg.locator('[data-env="Salon"]');e.fill('3000');e.press('Enter');pg.wait_for_timeout(200);pg.click('body');pg.wait_for_timeout(300)
         renomme(pg,'Salon','Séjour');nav(pg,'#achats');rows=pg.locator('table.rooms tbody tr').all_inner_texts()

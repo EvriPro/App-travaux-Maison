@@ -720,6 +720,23 @@ dialog:has(>.dlx) .frm h2{padding-right:40px}
 .acts .del{color:var(--red);margin-right:auto}
 fieldset.fs{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 fieldset.fs legend{padding:0 6px;font-weight:600;font-size:14px}
+/* Fiche tâche : résumé en lignes (durée, qui, quand, à acheter), chacune s'ouvre sur place pour la changer */
+.fsum{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.fsumt{background:var(--hov);padding:8px 12px;font-size:13.5px;font-weight:700;color:var(--yel2)}
+.fsum .ln{border-top:1px solid var(--line);padding:9px 12px}.fsum .ln:first-of-type{border-top:0}
+.fsum .ln[hidden]{display:none}
+.lnh{display:flex;align-items:flex-start;gap:10px}
+.lnk{width:74px;flex:none;color:var(--mute);font-size:14px;padding-top:2px}
+.lnv{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lnv>b{font-weight:700}
+.lnv>small{color:var(--mute);font-size:13px;line-height:1.35}.lnv>small:empty{display:none}
+.fsum .lnc{flex:none;color:var(--yel2);font-weight:700;font-size:14px;text-decoration:underline;text-decoration-color:currentColor;padding:4px 0}
+.lnb{display:none;margin:10px 0 2px;gap:10px;flex-direction:column}.ln.open .lnb{display:flex}.ln.open{background:light-dark(#fffaf6,#20232b)}
+.lnb>label{display:flex;flex-direction:column;gap:4px;font-size:14px}.lnb>label[hidden]{display:none}
+.lnb .durx{margin-top:0}.lnb .hint{margin:0}.lnsel{gap:0!important}
+.fourl{display:flex;flex-wrap:wrap;gap:6px}.fourl:empty{display:none}
+.fsum .ecat{height:auto;min-height:28px;line-height:1.3;padding:3px 4px 3px 10px}
+.fsum .ecat.fsug{display:flex;flex-direction:row;align-items:flex-start;gap:8px;padding:6px 10px 6px 8px;border-radius:10px;cursor:pointer;font-weight:600}.fsum .ecat.fsug small{font-weight:400;color:var(--mute)}.fsum .ecat.fsug input{flex:none;width:18px!important;height:18px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--yel)}
+.ecat.fsug.off{opacity:.6}.ecat.fsug.off small{display:none}
 fieldset .full{grid-column:1/-1}
 .frm label small{font-size:13px}
 .fs.dur .hint{margin:0}
