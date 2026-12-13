@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HomeSoon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23b0502c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=35cd01a626">
+<link rel="stylesheet" href="assets/app.css?v=2b93824ded">
 </head>
 <body class="out">
 
@@ -380,6 +380,7 @@
     <div class="full"><p class="rmh">1. Quelle pièce ?</p><div class="rtg" id="rmTypes"></div></div>
     <div class="full rmmore" id="rmMore" hidden>
       <div class="rmrow"><label>Son nom<input id="rmNom" maxlength="40"></label><label>Surface au sol<span class="qn"><input id="rmS" type="number" min="1" step="1" inputmode="decimal"> m²</span></label></div>
+      <div class="rmmes"><label>Hauteur sous plafond<span class="qn"><input id="rmH" type="number" min="1.5" max="10" step="0.05" inputmode="decimal"> m</span></label><label>Portes<span class="qn"><input id="rmPo" type="number" min="0" max="20" step="1" inputmode="numeric"></span></label><label>Fenêtres<span class="qn"><input id="rmFe" type="number" min="0" max="30" step="1" inputmode="numeric"></span></label></div>
       <p class="rmh">2. Qu’est-ce que tu veux y faire ? <button type="button" class="info" data-help="travaux" aria-label="Explication">i</button></p>
       <p class="hint">Les cases habituelles pour cette pièce sont déjà cochées. Décoche ce qui ne te concerne pas, et dis ce que tu confies à un artisan.</p>
       <div class="rbs" id="rmBr"></div>
@@ -387,6 +388,18 @@
       <div class="tplv" id="rmPrev"></div>
     </div>
     <div class="acts"><button type="button" id="rmCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Créer la pièce</button></div>
+  </form>
+</dialog>
+<dialog id="mesDlg" class="mesdlg">
+  <form id="mesFrm" class="frm">
+    <h2 id="mesT">Mesures</h2>
+    <p class="hint full">HomeSoon s’en sert pour calculer la durée et les quantités à acheter des nouvelles tâches de cette pièce.</p>
+    <label>Surface au sol<span class="qn"><input id="mS" type="number" min="0" step="0.5" inputmode="decimal"> m²</span></label>
+    <label>Hauteur sous plafond<span class="qn"><input id="mH" type="number" min="1.5" max="10" step="0.05" inputmode="decimal"> m</span></label>
+    <label>Portes<span class="qn"><input id="mPo" type="number" min="0" max="20" step="1" inputmode="numeric"></span></label>
+    <label>Fenêtres<span class="qn"><input id="mFe" type="number" min="0" max="30" step="1" inputmode="numeric"></span></label>
+    <p class="hint full" id="mCalc"></p>
+    <div class="acts"><button type="button" id="mCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
 <dialog id="invDlg">
@@ -425,16 +438,16 @@
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastY" class="alt" hidden></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
 
 <script src="assets/vendor/supabase-js-2.120.0.js"></script>
-<script src="assets/js/base.js?v=eb4d5e6109"></script>
+<script src="assets/js/base.js?v=a1631127ca"></script>
 <script src="assets/js/calculs.js?v=c6ee8db067"></script>
-<script src="assets/js/modeles.js?v=59826ed613"></script>
+<script src="assets/js/modeles.js?v=6968c801bc"></script>
 <script src="assets/js/soonai.js?v=a15622d041"></script>
 <script src="assets/js/interface.js?v=84bbd19cd4"></script>
-<script src="assets/js/pieces.js?v=01153cebba"></script>
+<script src="assets/js/pieces.js?v=707a62f0ee"></script>
 <script src="assets/js/ecrans.js?v=5588cd3e22"></script>
 <script src="assets/js/enregistrement.js?v=fdbc69be45"></script>
 <script src="assets/js/maison.js?v=5d24b966d3"></script>
-<script src="assets/js/reglages.js?v=6881f13baa"></script>
+<script src="assets/js/reglages.js?v=e8f5954de5"></script>
 <script src="assets/js/connexion.js?v=7fabb50d9c"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>

@@ -8,7 +8,31 @@
 const rH=x=>x<4?Math.max(.5,Math.round(x*2)/2):Math.round(x);
 const H=(a,b)=>[rH(a),rH(Math.max(a,b))];
 const eu=x=>Math.round(x/10)*10;
-const geo=s=>{const per=4*Math.sqrt(Math.max(1,s));return{per,murs:Math.max(0,per*2.5-2)}}; /* pièce à peu près carrée, 2,5 m sous plafond, une porte */
+/* Mesures d'une pièce (projets.mes[nom]) : s surface au sol (m²), h hauteur sous plafond (m), po portes, fe fenêtres.
+   Ce qui n'est pas noté prend la valeur habituelle : 2,5 m, une porte, une fenêtre sauf WC, hall, garage et extérieur. */
+const MES0={h:2.5,po:1,fe:1},FE0={wc:0,hall:0,garage:0,ext:0};
+const mesDe=(m,rt)=>{m=m||{};const v=(k,d)=>m[k]===undefined||m[k]===''||m[k]===null?d:num(m[k]);return{s:v('s',0),h:v('h',MES0.h)||MES0.h,po:v('po',MES0.po),fe:v('fe',rt in FE0?FE0[rt]:MES0.fe)}};
+/* pièce à peu près carrée ; murs = périmètre × hauteur, moins les portes (≈ 2 m²) et les fenêtres (≈ 1,5 m²) */
+const geo=(s,m)=>{const M=mesDe(m),per=4*Math.sqrt(Math.max(1,s));return{per,murs:Math.max(0,per*M.h-M.po*2-M.fe*1.5)}};
+const fmtM2=x=>String(+num(x).toFixed(1)).replace('.',',')+' m²',fmtNb=x=>String(+num(x).toFixed(2)).replace('.',',');
+async function saveMes(nom,m){const p=curProj();if(!p||!canWrite)return false;const prev=p.mes,M={...(p.mes||{})};
+  for(const k of Object.keys(M))if(norm(k)===norm(nom))delete M[k];if(m)M[nom]=m;p.mes=M;render();
+  if(await save('projets',p.id,clean(p)))return true;p.mes=prev;render();return false}
+/* En haut d'une pièce : ses mesures, ou de quoi les noter */
+function mesHTML(nom){const m=mesPiece(nom),M=m&&num(m.s)?mesDe(m):null,pl=(n,w)=>n+' '+w+(n>1?'s':'');
+  if(M)return`<p class="pmes">${ic('regle')}<span>${fmtM2(M.s)} · ${fmtNb(M.h)} m sous plafond · ${pl(M.po,'porte')} · ${pl(M.fe,'fenêtre')}</span>${canWrite?'<button type="button" class="lk" data-mes>changer</button>':''}</p>`;
+  return canWrite?`<p class="pmes">${ic('regle')}<button type="button" class="lk" data-mes>Noter ses mesures</button><small>pour des durées et des achats calculés pour cette pièce</small></p>`:''}
+let mesNom='';
+function openMes(nom){if(!canWrite)return;mesNom=nom;const m=mesPiece(nom)||{},rt=(RTG.find(([re])=>re.test(norm(nom)))||[0,'autre'])[1],R=RT.find(x=>x.k===rt),M=mesDe(m,rt);
+  $('mesT').textContent='Mesures : '+nom;$('mS').value=num(m.s)||'';$('mS').placeholder=R.s;$('mH').value=fmtNb(M.h).replace(',','.');$('mPo').value=M.po;$('mFe').value=M.fe;mesCalc();$('mesDlg').showModal();$('mS').focus()}
+const mesLu=()=>({s:num($('mS').value),h:num($('mH').value)||MES0.h,po:Math.max(0,Math.round(num($('mPo').value))),fe:Math.max(0,Math.round(num($('mFe').value)))});
+function mesCalc(){const m=mesLu();$('mCalc').textContent=m.s?`Ça fait environ ${fmtM2(geo(m.s,m).murs)} de murs (portes et fenêtres déduites) et ${fmtM2(m.s)} de plafond.`:'Note au moins la surface au sol : le reste a déjà une valeur habituelle.'}
+$('mesFrm').addEventListener('input',mesCalc);
+$('mCancel').addEventListener('click',()=>$('mesDlg').close());
+$('mesFrm').addEventListener('submit',async e=>{e.preventDefault();const m=mesLu();$('mesDlg').close();
+  if(await saveMes(mesNom,m.s?m:null))toast(m.s?'Mesures enregistrées : les nouvelles tâches de cette pièce s’en servent':'Mesures effacées')});
+document.addEventListener('click',e=>{if(e.target.closest('[data-mes]')&&pieceOpen)openMes(pieceOpen)});
+const mesPiece=(nom,pid=cur)=>{const p=projects.find(x=>x.id===pid)||{},M=p.mes||{};return M[nom]||M[Object.keys(M).find(k=>norm(k)===norm(nom))]||null};
 const qte=s=>Math.max(1,Math.ceil(s));
 const BR=[
   {k:'demol',n:'Tout casser / vider',d:'Enlever l’ancien revêtement, les meubles, les sanitaires…'},
@@ -45,8 +69,8 @@ const PRIX={annee:2026,
     peint_min:40,peint_l:12,peint_l_humide:14},
   art:{demol_m2:40,plomb_gros:1000,plomb:500,elec_base:300,elec_m2:15,prep_m2:8,peint_m2:12,sol_m2:20,carr_m2:45,
     douche:600,bain:500,vasque:200,wc_susp:400,wc_pose:150,cuis_m:250,porte:120}};
-function genPiece(rt,s,B,ans,art){s=Math.max(1,num(s)||1);
-  const g=geo(s),r=[],has=k=>B.has(k),q=(b,k)=>{const x=(ans[b]||{})[k];return x===undefined||x===''?brQ(rt,b,k):x};
+function genPiece(rt,s,B,ans,art,m){s=Math.max(1,num(s)||1);
+  const g=geo(s,m||{fe:rt in FE0?FE0[rt]:1}),r=[],has=k=>B.has(k),q=(b,k)=>{const x=(ans[b]||{})[k];return x===undefined||x===''?brQ(rt,b,k):x};
   const sa=has('sanit')?{eq:q('sanit','eq'),v:q('sanit','vasque')==='oui',wc:q('sanit','wc')}:{eq:'aucun',v:false,wc:'aucun'};
   const wet=['sdb','sde','wc','buand'].includes(rt)||has('sanit'),zone=has('carr')?q('carr','zone'):'',solC=!!zone&&zone!=='zone';
   const mz=zone==='sol_murs'?g.murs:zone==='sol_zone'||zone==='zone'?(sa.eq!=='aucun'?5:3):0,T=(solC?s:0)+mz,mursP=Math.max(0,g.murs-mz);
@@ -104,19 +128,19 @@ const RTG=[[/salle de bain|sdb/,'sdb'],[/salle d.eau|douche/,'sde'],[/\bwc\b|toi
   [/bureau/,'bureau'],[/buanderie/,'buand'],[/hall|entree|couloir|palier/,'hall'],[/garage/,'garage'],[/jardin|terrasse|exterieur|facade/,'ext']];
 function devine(titre,piece,sauf){const n=norm(titre);if(n.length<4)return null;
   const prev=all.filter(x=>x.id!==sauf&&x.cat!=='Achat'&&norm(x.titre)===n&&(num(x.max)||num(x.hr))).sort((a,b)=>(b.faitLe||'').localeCompare(a.faitLe||''))[0];
-  const r=DEV.find(([re])=>re.test(n)),np=norm(piece),rt=(RTG.find(([re])=>re.test(np))||[0,'autre'])[1],R=RT.find(x=>x.k===rt);
+  const r=DEV.find(([re])=>re.test(n)),np=norm(piece),rt=(RTG.find(([re])=>re.test(np))||[0,'autre'])[1],R=RT.find(x=>x.k===rt),mp=mesPiece(piece),ms=mp&&num(mp.s);
   let h=null,src='',four=[];
   if(prev){h=num(prev.hr)&&prev.fait?[num(prev.hr),num(prev.hr)]:[num(prev.min),num(prev.max)];src=prev.fait&&num(prev.hr)?'le temps passé la dernière fois':'ce que tu avais prévu pour « '+prev.titre+' »'+(prev.piece?' ('+prev.piece+')':'')}
   if(r){const[,b,k]=r,ans={};
     if(b==='sanit')ans.sanit={eq:k==='douche'?'douche':k==='bain'?'bain':'aucun',vasque:k==='vasque'?'oui':'non',wc:k==='wcpose'?'pose':'aucun'};
     if(b==='peint')ans.peint={plaf:k==='plaf'?'oui':'non'};if(b==='carr'&&!['sdb','sde'].includes(rt))ans.carr={zone:'sol'};
-    const L=genPiece(rt,R.s,new Set(k==='silic'?['sanit','carr']:[b]),ans,new Set()),l=L.find(x=>x.k===(k==='plaf'?'plaf':k));
-    if(l){if(!h&&l.h){h=l.h;src='nos modèles ('+(rt==='autre'?'pièce':rt==='wc'?R.n:R.n.toLowerCase())+' d’environ '+R.s+' m²)'}
+    const L=genPiece(rt,ms||R.s,new Set(k==='silic'?['sanit','carr']:[b]),ans,new Set(),ms?mp:null),l=L.find(x=>x.k===(k==='plaf'?'plaf':k));
+    if(l){if(!h&&l.h){h=l.h;src=ms?'tes mesures de la pièce ('+fmtM2(ms)+')':'nos modèles ('+(rt==='autre'?'pièce':rt==='wc'?R.n:R.n.toLowerCase())+' d’environ '+R.s+' m²)'}
       four=L.filter(x=>(l.a||[]).includes(x.k)).map(x=>({titre:x.t,pe:num(x.pe)}))}}
   return h||four.length?{h,src,four}:null}
 /* État de la fenêtre */
 let rmT='',rmB=new Set(),rmArt=new Set(),rmAns={},rmNomAuto=true;
-function openRoomDlg(){if(!canWrite)return;rmT='';rmB=new Set();rmArt=new Set();rmAns={};rmNomAuto=true;$('rmNom').value='';$('rmS').value='';drawRoom();$('roomDlg').showModal()}
+function openRoomDlg(){if(!canWrite)return;rmT='';rmB=new Set();rmArt=new Set();rmAns={};rmNomAuto=true;$('rmNom').value='';$('rmS').value='';$('rmH').value='';$('rmPo').value='';$('rmFe').value='';drawRoom();$('roomDlg').showModal()}
 const nomLibre=n=>{const R=rooms().map(r=>norm(r.n));if(!R.includes(norm(n)))return n;let i=2;while(R.includes(norm(n+' '+i)))i++;return n+' '+i};
 function drawRoom(){
   $('rmTypes').innerHTML=RT.map(x=>`<button type="button" data-rt="${x.k}" class="${x.k===rmT?'on':''}" aria-pressed="${x.k===rmT}">${esc(x.n)}</button>`).join('');
@@ -127,16 +151,17 @@ function drawRoom(){
         ${(b.q||[]).map(([k,l,ty,def,o])=>{const v=a[k]!==undefined?a[k]:brQ(rmT,b.k,k);return`<label>${esc(l)}${ty==='n'?`<span class="qn"><input data-rq="${b.k}|${k}" type="number" min="1" step="1" inputmode="decimal" value="${esc(v)}"> ${o}</span>`
           :`<select data-rq="${b.k}|${k}">${o.map(([x,t])=>`<option value="${x}" ${x===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`}</label>`}).join('')}</div>`:''}</div>`}).join('');
   drawTpl()}
-function rmRows(){return genPiece(rmT,$('rmS').value,rmB,rmAns,rmArt)}
+const rmMes=()=>({s:num($('rmS').value),h:$('rmH').value===''?MES0.h:num($('rmH').value),po:$('rmPo').value===''?MES0.po:num($('rmPo').value),fe:$('rmFe').value===''?(rmT in FE0?FE0[rmT]:1):num($('rmFe').value)});
+function rmRows(){return genPiece(rmT,$('rmS').value,rmB,rmAns,rmArt,rmMes())}
 function drawTpl(){if(!rmT)return;const r=rmB.size?rmRows():[];
   if(!r.length){$('rmPrev').innerHTML='';$('rmSum').innerHTML=rmB.size?'':'Aucun travail coché : la pièce sera créée vide, et tu ajouteras toi-même ses tâches.';return}
   const w=r.filter(l=>l.c!=='Achat'),mn=w.filter(l=>!l.art).reduce((s,l)=>s+l.h[0],0),mx=w.filter(l=>!l.art).reduce((s,l)=>s+l.h[1],0),e0=r.reduce((s,l)=>s+num(l.pe),0),art=w.filter(l=>l.art).length;
   $('rmPrev').innerHTML='<ul>'+r.map(l=>`<li>${l.c==='Achat'?'<span class="ach">Achat</span> ':''}${esc(l.t)}${l.art?' <span class="ach">Artisan</span>':''}${l.c!=='Achat'&&!l.art?` <small>${fmtH(l.h[0],l.h[1])}</small>`:''}${l.pe?` <small>≈ ${eur(l.pe)}</small>`:''}</li>`).join('')+'</ul>';
   $('rmSum').innerHTML=`<b>${w.length} tâches</b>${mx?`, ${fmtH(mn,mx)} de travail pour toi`:''}${art?` (+ ${art} chez un artisan)`:''} · <b>budget indicatif ≈ ${eur(e0)}</b>`}
 $('rmTypes').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;const x=RT.find(y=>y.k===b.dataset.rt);rmT=x.k;rmB=new Set(x.b);rmArt=new Set();rmAns={};
-  $('rmS').value=x.s;if(rmNomAuto)$('rmNom').value=nomLibre(x.n);drawRoom()});
+  $('rmS').value=x.s;$('rmH').value=MES0.h;$('rmPo').value=MES0.po;$('rmFe').value=x.k in FE0?FE0[x.k]:1;if(rmNomAuto)$('rmNom').value=nomLibre(x.n);drawRoom()});
 $('rmNom').addEventListener('input',()=>{rmNomAuto=!$('rmNom').value.trim()});
-$('rmS').addEventListener('input',drawTpl);
+for(const id of['rmS','rmH','rmPo','rmFe'])$(id).addEventListener('input',drawTpl);
 $('rmBr').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.rb){t.checked?rmB.add(t.dataset.rb):rmB.delete(t.dataset.rb);drawRoom()}
   else if(t.dataset.rq){const[b,k]=t.dataset.rq.split('|');(rmAns[b]=rmAns[b]||{})[k]=t.type==='number'?num(t.value):t.value;drawTpl()}});
@@ -147,7 +172,7 @@ $('roomFrm').addEventListener('submit',async e=>{e.preventDefault();if(!rmT){$('
   const nom=$('rmNom').value.trim();if(!nom)return;
   if(rooms().some(x=>norm(x.n)===norm(nom))){alertMsg('Cette pièce existe déjà.');return}
   const r=rmB.size?rmRows():[],po=Math.max(0,...tasks.map(t=>num(t.pieceOrdre)))+1;
-  $('roomDlg').close();
+  $('roomDlg').close();if(num($('rmS').value)&&rmT!=='ext')saveMes(nom,rmMes());
   if(!r.length){pieceOpen=nom;render();openDlg(null,{piece:nom});return}
   const ids={},list=[];for(const l of r)ids[l.k]=newId('t');
   r.forEach((l,i)=>{const ach=l.c==='Achat',att=(l.a||[]).map(k=>ids[k]).filter(Boolean);

@@ -251,8 +251,8 @@ with sync_playwright() as p:
         check('nouvelle pièce : on choisit d’abord la pièce',pg.locator('#rmTypes button').count()==12 and not pg.is_visible('#rmMore'))
         pg.click('[data-rt="sdb"]');pg.wait_for_timeout(100)
         check('salle de bain : nom et travaux habituels préremplis',pg.input_value('#rmNom')=='Salle de bain' and pg.locator('#rmBr input[data-rb]:checked').count()==6 and pg.input_value('#rmS')=='6')
-        n=nw(pg);pg.click('#roomFrm .pri');pg.wait_for_timeout(400);L=pg.evaluate('W[W.length-1]')
-        check('salle de bain : tâches et fournitures en une écriture',nw(pg)==n+1 and len(L)>=15,len(L))
+        n=nw(pg);pg.click('#roomFrm .pri');pg.wait_for_timeout(400);L=pg.evaluate('[...W].reverse().find(Array.isArray)')
+        check('salle de bain : tâches et fournitures en une écriture (+ ses mesures)',nw(pg)==n+2 and len(L)>=15 and pg.evaluate("curProj().mes['Salle de bain'].s")==6,len(L))
         hs=pg.eval_on_selector_all('#list .rh2 h3','e=>e.map(x=>x.textContent)')
         check('modèle : étapes dans l’ordre, toutes les fournitures reliées',hs==['Démolition','Plomberie et électricité','Sols','Carrelage','Menuiserie et équipements','Peinture','Finitions et nettoyage'],hs)
         check('modèle : prix indicatifs et quantités',all(x['data']['pe']>0 for x in L if x['data']['cat']=='Achat') and any('m²' in x['data']['titre'] for x in L))
@@ -266,13 +266,13 @@ with sync_playwright() as p:
         t1=pg.inner_text('#rmSum');pg.check('[data-rb="portes"]');pg.wait_for_timeout(100);pg.fill('[data-rq="portes|np"]','2');pg.dispatch_event('[data-rq="portes|np"]','input');pg.wait_for_timeout(100)
         pg.click('[data-rba="peint"][data-v="1"]');pg.wait_for_timeout(100)
         check('bureau : le résumé suit les cases et l’artisan',pg.inner_text('#rmSum')!=t1 and 'Poser les portes' in pg.inner_text('#rmPrev') and 'artisan' in pg.inner_text('#rmPrev').lower(),pg.inner_text('#rmSum'))
-        n=nw(pg);pg.click('#roomFrm .pri');pg.wait_for_timeout(400);L=pg.evaluate('W[W.length-1]')
+        n=nw(pg);pg.click('#roomFrm .pri');pg.wait_for_timeout(400);L=pg.evaluate('[...W].reverse().find(Array.isArray)')
         pm=[x['data'] for x in L if x['data']['titre'] in('Peindre les murs','Peindre le plafond')]
         check('bureau : peinture confiée à un artisan et chiffrée, portes ajoutées',pm and all(x['art'] for x in pm) and sum(x['pe'] for x in pm)>0 and any(x['data']['titre']=='2 portes intérieures avec huisserie' for x in L),pm)
         pg.click('[data-piece=""]');pg.wait_for_timeout(150);pg.click('#addBtn');pg.click('[data-rt="autre"]');pg.fill('#rmNom','Cave');pg.wait_for_timeout(50)
         check('autre : rien de coché, pièce vide annoncée','vide' in pg.inner_text('#rmSum'))
         n=nw(pg);pg.click('#roomFrm .pri');pg.wait_for_timeout(300)
-        check('pièce vide : la fiche d’une nouvelle tâche s’ouvre, rien d’écrit',pg.evaluate("document.getElementById('dlg').open") and nw(pg)==n);pg.click('#bCancel')
+        check('pièce vide : la fiche d’une nouvelle tâche s’ouvre, seules ses mesures sont écrites',pg.evaluate("document.getElementById('dlg').open") and nw(pg)==n+1 and pg.evaluate("W[W.length-1].collection")=='projets');pg.click('#bCancel')
     if T('pieces'):
         # --- nouvelle tâche : HomeSoon devine la durée et les fournitures, résumé en lignes « changer »
         pg=new(b,390,844);go(pg,'#bord');pg.evaluate("openDlg(null)");pg.wait_for_timeout(150)
@@ -303,6 +303,30 @@ with sync_playwright() as p:
         pg.click('#bCancel');pg.evaluate("openDlg('c')");pg.wait_for_timeout(100)
         check('tâche existante : rien n’est deviné, le résumé montre ses valeurs',pg.inner_text('#fSumT').startswith('Les détails') and pg.locator('#fFourL [data-fs]').count()==0)
         check('fiche sans erreur',not pg.errs,pg.errs)
+    if T('pieces'):
+        # --- mesures des pièces : notées une fois, elles servent aux durées et aux quantités
+        pg=new(b,390,844);go(pg,'#taches');pg.click('[data-piece="Salon"]');pg.wait_for_timeout(200)
+        check('pièce sans mesures : « Noter ses mesures »','Noter ses mesures' in pg.inner_text('.pmes'))
+        pg.click('[data-mes]');pg.wait_for_timeout(100);pg.fill('#mS','18');pg.fill('#mH','2.7');pg.fill('#mPo','1');pg.fill('#mFe','2');pg.wait_for_timeout(50)
+        check('mesures : surface des murs calculée (portes et fenêtres déduites)','40,8 m² de murs' in pg.inner_text('#mCalc'),pg.inner_text('#mCalc'))
+        n=nw(pg);pg.click('#mesFrm .pri');pg.wait_for_timeout(300)
+        w=pg.evaluate('W[W.length-1]');w=w[0] if isinstance(w,list) else w
+        check('mesures enregistrées avec le chantier',nw(pg)==n+1 and w['collection']=='projets' and w['data']['mes']['Salon']=={'s':18,'h':2.7,'po':1,'fe':2},json.dumps(w)[:300])
+        check('pièce : les mesures s’affichent en haut','18 m² · 2,7 m sous plafond · 1 porte · 2 fenêtres' in pg.inner_text('.pmes'),pg.inner_text('.pmes'))
+        pg.click('#addBtn');pg.wait_for_timeout(150);pg.fill('#fTitre','Peindre les murs');pg.wait_for_timeout(50)
+        mx=float(pg.input_value('#fMax') or 0)
+        check('nouvelle tâche : durée et peinture calculées avec les mesures de la pièce','tes mesures de la pièce (18 m²)' in pg.inner_text('#fSumDurS') and 0<mx<10 and 'Peinture 9 L' in pg.inner_text('#fFourL'),(pg.inner_text('#fSumDurS'),mx,pg.inner_text('#fFourL')))
+        pg.click('#bCancel');pg.click('[data-mes]');pg.wait_for_timeout(100)
+        check('mesures : la fenêtre reprend les valeurs notées',pg.input_value('#mS')=='18' and pg.input_value('#mH')=='2.7' and pg.input_value('#mFe')=='2')
+        pg.fill('#mS','');n=nw(pg);pg.click('#mesFrm .pri');pg.wait_for_timeout(300)
+        check('surface vidée : mesures effacées','Salon' not in (pg.evaluate("curProj().mes")) and 'Noter ses mesures' in pg.inner_text('.pmes'))
+        pg.click('[data-piece=""]');pg.wait_for_timeout(150);pg.click('#addBtn');pg.wait_for_timeout(100);pg.click('[data-rt="ch"]');pg.wait_for_timeout(100)
+        check('nouvelle pièce : hauteur, portes et fenêtres préremplies',pg.input_value('#rmH')=='2.5' and pg.input_value('#rmPo')=='1' and pg.input_value('#rmFe')=='1')
+        t0=pg.inner_text('#rmPrev');pg.fill('#rmS','14');pg.fill('#rmH','3');pg.wait_for_timeout(100)
+        check('nouvelle pièce : l’aperçu suit les mesures',pg.inner_text('#rmPrev')!=t0)
+        pg.click('#roomFrm .pri');pg.wait_for_timeout(400)
+        check('nouvelle pièce : ses mesures sont gardées',pg.evaluate("JSON.stringify(curProj().mes['Chambre'])")=='{"s":14,"h":3,"po":1,"fe":1}',pg.evaluate("JSON.stringify(curProj().mes)"))
+        check('mesures sans erreur',not pg.errs,pg.errs)
     if T('budget'):
         # --- budget
         go(pg,'#achats');check('budget : groupé par pièce par défaut',pg.get_attribute('[data-g=piece]','aria-pressed')=='true')
@@ -321,7 +345,10 @@ with sync_playwright() as p:
         else:check('« je rattrape » visible quand le rythme est bas',False)
     if T('budget'):
         # --- achats et budget pour débutant
-        go(pg,'#bord');check('achats : date limite de commande',any(x in pg.inner_text('#wAtt') for x in ('à commander aujourd’hui','dès que possible','à commander avant le')))
+        go(pg,'#bord')
+        try:pg.wait_for_function("['à commander aujourd’hui','dès que possible','à commander avant le'].some(x=>document.getElementById('wAtt').innerText.includes(x))",timeout=5000)  # machine chargée : Ma semaine peut s'afficher un peu plus tard
+        except Exception:pass
+        check('achats : date limite de commande',any(x in pg.inner_text('#wAtt') for x in ('à commander aujourd’hui','dès que possible','à commander avant le')))
         check('Ma semaine : budget payé sur budget probable','payés sur' in pg.inner_text('#wFin'))
         pg.click('#wBuy [data-sacyc] >> nth=0');pg.wait_for_timeout(300)  # « Livraisons attendues » : commandé → reçu
         check('achat reçu : l’app propose de noter le prix payé','prix payé' in pg.inner_text('#toast') or 'Payé' in pg.inner_text('#toast'))
@@ -775,7 +802,9 @@ with sync_playwright() as p:
         pg.evaluate("openDlg('d')");pg.wait_for_timeout(200);pg.click('[data-lnc="when"]');pg.fill('#fDate','2099-12-31');pg.click('#bSave');pg.wait_for_timeout(300);nav(pg,'#bord')
         check('dates : très loin, « dans N ans » plutôt que des centaines de mois','ans' in pg.inner_text('#wFin .cd') and 'mois' not in pg.inner_text('#wFin .cd'),pg.inner_text('#wFin .cd'))
         pg=new(b);go(pg,'#achats');e=pg.locator('[data-env="Salon"]');e.fill('3000');e.press('Enter');pg.wait_for_timeout(200);pg.click('body');pg.wait_for_timeout(300)
-        renomme(pg,'Salon','Séjour');nav(pg,'#achats');rows=pg.locator('table.rooms tbody tr').all_inner_texts()
+        pg.evaluate("saveMes('Salon',{s:18,h:2.5,po:1,fe:1})");pg.wait_for_timeout(200)
+        renomme(pg,'Salon','Séjour')
+        check('renommer une pièce : ses mesures suivent',pg.evaluate("JSON.stringify(curProj().mes)")=='{"Séjour":{"s":18,"h":2.5,"po":1,"fe":1}}',pg.evaluate("JSON.stringify(curProj().mes)"));nav(pg,'#achats');rows=pg.locator('table.rooms tbody tr').all_inner_texts()
         check('renommer une pièce : son enveloppe de budget suit',not any(r.startswith('Salon') for r in rows) and any(r.startswith('Séjour') and '3' in r for r in rows),rows)
         pg=new(b);go(pg,'#maison/Cuisine');pg.fill('#mNote','Robinet sous évier');pg.click('#mNoteS');pg.wait_for_timeout(300)
         renomme(pg,'Cuisine','Cuisine ouverte');nav(pg,'#maison/Cuisine%20ouverte')
