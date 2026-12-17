@@ -235,7 +235,7 @@ async function shrink(file,m=1600){try{const bmp=await createImageBitmap(file),k
 $('photoIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0],t=all.find(x=>x.id===phFor);if(!f||!t||!photosOk())return;
   toast('Envoi de la photo…');const blob=await shrink(f),path=`${FOYER}/${t.id}/${Date.now()}.jpg`;
   const {error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
-  if(error){console.error(error);toast('La photo n’a pas pu être envoyée. Vérifie ta connexion et réessaie.');return}
+  if(error){console.error(error);const m=String(error.message||'');toast(/maximum allowed size|too large|413/i.test(m)?'Cette photo est trop lourde (2 Mo au plus).':/row-level security|policy|403/i.test(m)?'La photo n’a pas pu être envoyée : ton foyer a peut-être atteint 300 photos. Supprime celles qui ne servent plus.':'La photo n’a pas pu être envoyée. Vérifie ta connexion et réessaie.');return}
   try{PH.set(path,{u:URL.createObjectURL(blob),exp:Date.now()+3300e3})}catch(e){}
   const old=t.photos;t.photos=[...(t.photos||[]),{p:path,d:today()}];render();if($('dlg').open&&editId===t.id)drawPhotos(t);
   if(await write(t.id,clean(t)))toast('📷 Photo ajoutée à « '+t.titre+' »');else{t.photos=old;render()}});
