@@ -669,7 +669,9 @@ label:has(>select.selx){position:relative}
   .acct .acctT{display:none}.acct summary{padding:0 4px}
   .cp .add:not([hidden]){position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:26;width:56px;height:56px;border-radius:50%;padding:0;font-size:0;box-shadow:0 6px 18px #0003}
   .cp .add:not([hidden])::before{content:'+';font-size:30px;font-weight:400;line-height:1}
-  body:has(.top .tabs:not([hidden])) .toast{bottom:calc(72px + env(safe-area-inset-bottom))!important}
+  body:has(.top .tabs:not([hidden])):not(.aiopen) .toast{bottom:calc(72px + env(safe-area-inset-bottom))!important}
+  /* SoonAi ouvert : le bandeau (« Annuler ») passe en haut, au-dessus de la fenêtre, jamais étiré dessous */
+  body.aiopen .toast{z-index:36}
   .aidlg{z-index:35}
   .rmdlg .rbq label{grid-template-columns:1fr;gap:4px}
   dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:16px 16px 0 0;max-height:92dvh;padding-top:14px;overflow:auto}

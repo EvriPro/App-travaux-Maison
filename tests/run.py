@@ -422,8 +422,8 @@ with sync_playwright() as p:
         pg.click('#tabR');pg.wait_for_timeout(300);pg.fill('#sArg','');pg.click('#sFrm .pri');pg.wait_for_timeout(300)
         pg.click('#tabB');pg.wait_for_timeout(300);check('argent : vide = comme avant',pg.inner_text('#wFin .fin')==fin0 and 'argent' not in pg.inner_text('#wFin'))
     if T('soonai'):
-        # --- assistant : propose, l'utilisateur applique
-        go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)
+        # --- assistant : propose, l'utilisateur applique (sa propre page : avant, il reprenait celle, en téléphone, du thème d'avant)
+        pg=new(b);go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)
         check('assistant : fenêtre ouverte avec exemples',pg.is_visible('#aiDlg') and pg.locator('#aiEx button').count()==6)
         check('assistant : fenêtre en bas à droite, la page reste utilisable',not pg.is_visible('#aiBtn') and pg.evaluate("(r=>r.right>innerWidth-40&&r.bottom>innerHeight-40)(document.getElementById('aiDlg').getBoundingClientRect())") and pg.locator('dialog[open]').count()==0)
         pg.fill('#aiIn','test');pg.press('#aiIn','Enter');pg.wait_for_timeout(300)
@@ -779,6 +779,13 @@ with sync_playwright() as p:
         pg.check('#sMa');pg.click('#sFrm .pri');pg.wait_for_timeout(300)
         d=pg.evaluate("(W.flat().filter(w=>w&&w.collection==='reglages'&&w.id==='maison').pop()||{}).data")
         check('Réglages : cocher enregistre le chantier comme « ma maison »',d=={'chantier':'p1'},d)
+    if T('correctifs'):
+        # --- Tests de la nuit du 14 au 18 déc. : sur téléphone, le bandeau « Annuler » était étiré sous la fenêtre SoonAi, impossible à toucher
+        pg=new(b,390,844);go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)
+        pg.evaluate("toast('Propositions de SoonAi appliquées',()=>{window.__annule=1})");pg.wait_for_timeout(100)
+        bt=pg.evaluate("(r=>({t:r.top,h:r.height}))(document.getElementById('toast').getBoundingClientRect())")
+        pg.click('#toastB',timeout=3000);pg.wait_for_timeout(100)
+        check('téléphone, SoonAi ouvert : « Annuler » en haut, petit, et touchable',bt['t']<60 and bt['h']<90 and pg.evaluate('window.__annule')==1,bt)
     if T('correctifs'):
         # --- Correctifs de la revue du 8 déc.
         PX="window.FAKE_EXTRA=[{collection:'tasks',id:'px',data:{projet:'p1',piece:'Cuisine',pieceOrdre:1,titre:'Démolir l’existant',aide:'demol',cat:'Démolition',min:2,max:2,qui:'',ordre:9,fait:false,photos:[{p:'f/px/1.jpg',d:'2026-12-01'}]}}]"
