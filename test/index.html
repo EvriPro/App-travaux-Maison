@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="[TEST] HomeSoon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23b0502c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/app.css?v=e775d5f99d">
+<link rel="stylesheet" href="../assets/app.css?v=44dee0ae84">
 </head>
 <body class="out">
 
@@ -402,6 +402,25 @@
     <div class="acts"><button type="button" id="mCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
+<dialog id="planDlg" class="plandlg">
+  <form id="planFrm" class="frm">
+    <h2 id="plT">Plan</h2>
+    <fieldset id="plEdit" class="pled">
+      <div class="pills full" id="plFormes" role="group" aria-label="Forme de la pièce"><button type="button" data-f="r">▭ Rectangle</button><button type="button" data-f="l">⌐ En L</button></div>
+      <div class="plcotes full" id="plCotes"></div>
+      <label class="plh">Hauteur sous plafond<span class="qn"><input id="plH" type="number" min="1.5" max="10" step="0.01" inputmode="decimal"> m</span></label>
+    </fieldset>
+    <div class="pldes full" id="plDessin"></div>
+    <p class="hint full err" id="plErr" hidden></p>
+    <div class="plres full" id="plRes"></div>
+    <fieldset id="plEdit2" class="pled full">
+      <div class="plh3">Portes et fenêtres<small>Touche un mur sur le plan, puis ajoute. « Depuis le coin » : depuis le coin marqué d’un point, en faisant le tour de la pièce dans le sens des aiguilles d’une montre.</small></div>
+      <div id="plOuv"></div>
+      <div class="pladd"><button type="button" data-padd="p">+ Porte</button><button type="button" data-padd="f">+ Fenêtre</button></div>
+    </fieldset>
+    <div class="acts"><button type="button" id="plDel" class="dang">Effacer le plan</button><button type="button" id="plCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit" id="plSave">Enregistrer</button></div>
+  </form>
+</dialog>
 <dialog id="invDlg">
   <form id="invFrm" class="frm">
     <h2>Mon foyer</h2>
@@ -440,13 +459,13 @@
 <script src="../assets/vendor/supabase-js-2.120.0.js"></script>
 <script src="../assets/js/base.js?v=a1631127ca"></script>
 <script src="../assets/js/calculs.js?v=4d800d2dd4"></script>
-<script src="../assets/js/modeles.js?v=6968c801bc"></script>
+<script src="../assets/js/modeles.js?v=705399bcc9"></script>
 <script src="../assets/js/soonai.js?v=a15622d041"></script>
 <script src="../assets/js/interface.js?v=ac62265ca7"></script>
 <script src="../assets/js/pieces.js?v=707a62f0ee"></script>
 <script src="../assets/js/ecrans.js?v=7ae96bf10e"></script>
 <script src="../assets/js/enregistrement.js?v=072f87bae5"></script>
-<script src="../assets/js/maison.js?v=657c7e8c6c"></script>
+<script src="../assets/js/maison.js?v=afa86cad19"></script>
 <script src="../assets/js/reglages.js?v=e8f5954de5"></script>
 <script src="../assets/js/connexion.js?v=e2ac657f2b"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>

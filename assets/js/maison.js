@@ -40,11 +40,14 @@ function renderMaison(){const el=$('vMaison'),h=location.hash,pk=h.startsWith('#
         <small>${[an?'Travaux en '+an:'',r.faits.length?r.faits.length+(r.faits.length>1?' travaux faits':' travail fait'):'',r.mats.length?r.mats.length+' matériau'+(r.mats.length>1?'x':''):'',r.arts.length?r.arts.length+' artisan'+(r.arts.length>1?'s':''):''].filter(Boolean).join(' · ')||'Rien de fini pour l’instant'}</small>
         ${gb?`<small class="amb">${gb} garantie${gb>1?'s':''} finit bientôt</small>`:''}</span></button>`}).join('')}</div>`+(bt?'':'');
   el.innerHTML=b;phHydrate(el)}
+/* Le plan d'une pièce dans le carnet : celui du chantier « C'est ma maison » d'abord, sinon du premier chantier qui en a un */
+const planMaison=n=>{const ch=(maisonReg||{}).chantier;for(const p of[...projects].sort((a,b)=>(b.id===ch)-(a.id===ch))){const m=mesPiece(n,p.id);if(m&&m.plan&&planCoins(m.plan))return m}return null};
 function fichePiece(r){const note=((maisonReg||{}).notes||{})[r.k]||'',P=r.photos;
   let b=`<a class="mback" href="#maison">← Ma maison</a><h2 class="mfh">${esc(r.n)}</h2>`;
   if(P.length){const ph=(x,l)=>`<button type="button" class="phx" data-phopen="${esc(x.t.id)}|${esc(x.p.p)}" title="${esc(x.t.titre)} · ${esc(fmtJ(x.p.d))}"><img data-ph="${esc(x.p.p)}" alt="Photo : ${esc(x.t.titre)}">${l?`<span>${l}</span>`:''}</button>`;
     b+=P.length>1?`<div class="mph">${ph(P[0],'Avant')}${ph(P[P.length-1],'Après')}</div>`:`<div class="mph">${ph(P[0],'')}</div>`;
     if(P.length>2)b+=`<div class="phs">${P.slice(1,-1).map(x=>ph(x,'')).join('')}</div>`}
+  const PL=planMaison(r.n);if(PL){const h=mesDe(PL).h;b+=`<div class="msec">Plan</div><div class="mplan">${planSVG(PL.plan,{h,w:340,hh:230})}<div class="plres">${planRes(planCalc(PL.plan,h),h)}</div></div>`}
   const sec=(t,l)=>l.length?`<div class="msec">${t}</div><div class="mlist">${l.join('')}</div>`:'';
   b+=sec('Travaux faits',r.faits.map(t=>mRow(t,esc(t.titre),[moisAn(t.faitLe),quiDe(t),chantierDe(t)].filter(Boolean).join(' · '))));
   b+=sec('Matériaux',r.mats.map(t=>mRow(t,esc(t.titre)+garChip(t),[t.mag?esc(t.mag):'',num(t.pp)||num(t.pe)?eur(num(t.pp)||num(t.pe)):'',t.ref?'réf. '+esc(t.ref):'',moisAn(t.faitLe)].filter(Boolean).join(' · '))));
