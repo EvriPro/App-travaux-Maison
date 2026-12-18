@@ -21,19 +21,28 @@ const geo=(s,m)=>{const M=mesDe(m),c=m&&m.plan?planCalc(m.plan,M.h):null;if(c)re
    d:distance depuis le coin où commence le mur, l:largeur, ht:hauteur}, tout en mètres. Les coins se calculent (planCoins).
    Enregistrer un plan remet aussi s, h, po, fe à jour : le reste de HomeSoon les lit comme avant, et geo() prend
    le vrai tour de la pièce et les vraies ouvertures au lieu d'une pièce « à peu près carrée ». */
-const OUV0={p:{l:.83,ht:2.04},f:{l:1.2,ht:1.25}},PL_MAX=12;
-function planCoins(P){const[A,B,a,b]=((P&&P.d)||[]).map(num);if(!(A>0&&B>0&&A<=100&&B<=100))return null;
+const OUV0={p:{l:.83,ht:2.04},f:{l:1.2,ht:1.25}},PL_MAX=16;
+/* Forme « Dessiner » (f:'c') : c = les coins posés au doigt, dans l'ordre, en mètres (z:false tant que la pièce n'est pas fermée,
+   jamais enregistré). Les coins sont ramenés contre (0,0) sauf pour l'éditeur (brut), qui garde la place sur le quadrillage. */
+const segCroise=(a,b,c,d)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
+function planLibre(P){const c=((P&&P.c)||[]).map(p=>[num(p[0]),num(p[1])]),n=c.length;if(n<3)return{e:'peu'};if(P.z===false)return{e:'ouvert'};if(n>PL_MAX)return{e:'trop'};
+  let s=0;c.forEach((p,i)=>{const q=c[(i+1)%n];s+=p[0]*q[1]-q[0]*p[1]});if(s/2<.05)return{e:s<0?'sens':'plat'};
+  for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(segCroise(c[i],c[(i+1)%n],c[j],c[(j+1)%n]))return{e:'croise'}}
+  if(c.some((p,i)=>murLong(c,i)<.05))return{e:'plat'};return{c}}
+function planCoins(P,brut){if(P&&P.f==='c'){const r=planLibre(P);if(!r.c)return null;if(brut)return r.c;const x0=Math.min(...r.c.map(p=>p[0])),y0=Math.min(...r.c.map(p=>p[1]));return r.c.map(p=>[p[0]-x0,p[1]-y0])}
+  const[A,B,a,b]=((P&&P.d)||[]).map(num);if(!(A>0&&B>0&&A<=100&&B<=100))return null;
   if(P.f==='l')return a>0&&b>0&&a<A&&b<B?[[0,0],[A,0],[A,B-b],[A-a,B-b],[A-a,B],[0,B]]:null;
   return[[0,0],[A,0],[A,B],[0,B]]}
 const murLong=(C,i)=>{const p=C[i],q=C[(i+1)%C.length];return Math.hypot(q[0]-p[0],q[1]-p[1])};
-function planCalc(P,h){const C=planCoins(P);if(!C)return null;h=num(h)||MES0.h;let s=0,per=0;
+function planCalc(P,h,brut){const C=planCoins(P,brut);if(!C)return null;h=num(h)||MES0.h;let s=0,per=0;
   C.forEach((p,i)=>{const q=C[(i+1)%C.length];s+=p[0]*q[1]-q[0]*p[1];per+=murLong(C,i)});s=Math.abs(s)/2;
   const O=(P.o||[]).filter(o=>o.m<C.length),PO=O.filter(o=>o.t==='p'),ouv=O.reduce((x,o)=>x+num(o.l)*Math.min(h,num(o.ht)),0),murs=Math.max(0,per*h-ouv);
   return{C,s,per,murs,plinthes:Math.max(0,per-PO.reduce((x,o)=>x+num(o.l),0)),peint:Math.ceil(murs*2/10),po:PO.length,fe:O.length-PO.length}}
 /* Le dessin : cotes dehors, n° des murs dedans (o.edit), portes qui s'ouvrent vers l'intérieur, fenêtres en bleu */
-function planSVG(P,o={}){const c=planCalc(P,o.h);if(!c)return'';const C=c.C,X=Math.max(...C.map(p=>p[0])),Y=Math.max(...C.map(p=>p[1]));
-  const W=o.w||320,Hh=o.hh||220,m=o.mini?4:40,k=Math.min((W-2*m)/X,(Hh-2*m)/Y),ox=(W-k*X)/2,oy=(Hh-k*Y)/2,T=p=>[ox+k*p[0],oy+k*p[1]],f=x=>x.toFixed(1),sw=o.mini?2:5;
+function planSVG(P,o={}){const c=planCalc(P,o.h,!!o.k);if(!c)return'';const C=c.C,X=Math.max(...C.map(p=>p[0])),Y=Math.max(...C.map(p=>p[1]));
+  const W=o.w||320,Hh=o.hh||220,m=o.mini?4:40,k=o.k||Math.min((W-2*m)/X,(Hh-2*m)/Y),ox=o.k?o.ox:(W-k*X)/2,oy=o.k?o.oy:(Hh-k*Y)/2,T=p=>[ox+k*p[0],oy+k*p[1]],f=x=>x.toFixed(1),sw=o.mini?2:5;
   let s=`<svg class="plsvg${o.mini?' mini':''}" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="Plan : ${fmtM2(c.s)}"><polygon points="${C.map(p=>T(p).map(f).join(',')).join(' ')}" class="plsol" stroke-width="${sw}"/>`,top='';
+  const pris=[];
   C.forEach((p,i)=>{const q=C[(i+1)%C.length],L=murLong(C,i),u=[(q[0]-p[0])/L,(q[1]-p[1])/L],n=[u[1],-u[0]],A=T(p),B=T(q),M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
     if(o.sel===i)s+=`<line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" class="plsel"/><circle cx="${f(A[0])}" cy="${f(A[1])}" r="5" class="plcoin"/>`;
     for(const x of(P.o||[]).filter(x=>x.m===i)){const d=Math.max(0,Math.min(num(x.d),L-num(x.l))),a=T([p[0]+u[0]*d,p[1]+u[1]*d]),b=T([p[0]+u[0]*(d+num(x.l)),p[1]+u[1]*(d+num(x.l))]),r=k*num(x.l);
@@ -42,26 +51,32 @@ function planSVG(P,o={}){const c=planCalc(P,o.h);if(!c)return'';const C=c.C,X=Ma
       else if(!o.mini){const pts=[];for(let j=0;j<=12;j++){const t=j/12*Math.PI/2;pts.push(f(a[0]+r*(Math.cos(t)*u[0]-Math.sin(t)*n[0]))+','+f(a[1]+r*(Math.cos(t)*u[1]-Math.sin(t)*n[1])))}
         s+=`<polyline points="${pts.join(' ')}" class="plarc"/><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${pts[12].split(',')[0]}" y2="${pts[12].split(',')[1]}" class="plporte"/>`}}
     if(o.edit)s+=`<line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" class="plhit" data-w="${i}"><title>Mur ${i+1}</title></line>`;
-    if(!o.mini){const t=fmtNb(L)+' m',w=t.length*7+10,v=P.f==='l'&&(i===2||i===3)?(i===2?.3:.7):.5,G=[A[0]+(B[0]-A[0])*v,A[1]+(B[1]-A[1])*v],e=Math.abs(n[0])*(w/2+6)+Math.abs(n[1])*15,tx=G[0]+n[0]*e,ty=G[1]+n[1]*e;
+    if(!o.mini){const t=fmtNb(L)+' m',w=t.length*7+10,e=Math.abs(n[0])*(w/2+6)+Math.abs(n[1])*15,
+      /* la cote se met au milieu du mur, ou un peu à côté si elle chevauche une autre (coins rentrants) */
+      pos=v=>{const tx=A[0]+(B[0]-A[0])*v+n[0]*e,ty=A[1]+(B[1]-A[1])*v+n[1]*e;return[tx,ty,pris.reduce((x,r)=>x+Math.max(0,Math.min(r[0]+r[2]/2,tx+w/2)-Math.max(r[0]-r[2]/2,tx-w/2))*Math.max(0,Math.min(r[1]+10,ty+10)-Math.max(r[1]-10,ty-10)),0)+Math.abs(v-.5)*40]},
+      [tx,ty]=[.5,.35,.65,.2,.8].map(pos).sort((a,b)=>a[2]-b[2])[0];pris.push([tx,ty,w]);
       top+=`<g class="plcote${o.sel===i?' on':''}"${o.edit?` data-w="${i}"`:''}><rect x="${f(tx-w/2)}" y="${f(ty-10)}" width="${w}" height="20" rx="6"/><text x="${f(tx)}" y="${f(ty+4.5)}">${t}</text></g>`;
       if(o.edit)top+=`<g class="plnum"><circle cx="${f(M[0]-n[0]*16)}" cy="${f(M[1]-n[1]*16)}" r="9"/><text x="${f(M[0]-n[0]*16)}" y="${f(M[1]-n[1]*16+4)}">${i+1}</text></g>`}});
-  if(!o.mini){const cx=C.reduce((x,p)=>x+p[0],0)/C.length,cy=C.reduce((x,p)=>x+p[1],0)/C.length,Q=T(P.f==='l'?[num(P.d[0]-P.d[2])/2,num(P.d[1])/2]:[cx,cy]);top+=`<text x="${f(Q[0])}" y="${f(Q[1]+6)}" class="plm2">${fmtM2(c.s)}</text>`}
-  return s+top+'</svg>'}
+  if(!o.mini){const cx=C.reduce((x,p)=>x+p[0],0)/C.length,cy=C.reduce((x,p)=>x+p[1],0)/C.length,Q=T(P.f==='l'?[num(P.d[0]-P.d[2])/2,num(P.d[1])/2]:P.f==='c'?centre(C):[cx,cy]);top+=`<text x="${f(Q[0])}" y="${f(Q[1]+6)}" class="plm2">${fmtM2(c.s)}</text>`}
+  return s+top+(o.extra||'')+'</svg>'}
 const planRes=(c,h)=>`<div class="plr"><span>Sol et plafond</span><b>${fmtM2(c.s)}</b></div><div class="plr"><span>Murs<small>portes et fenêtres déduites, ${fmtNb(h)} m de haut</small></span><b>${fmtM2(c.murs)}</b></div>
     <div class="plr"><span>Plinthes<small>le tour de la pièce sans le passage des portes</small></span><b>${fmtNb(Math.round(c.plinthes*10)/10)} m</b></div>
     <div class="plr"><span>Peinture des murs<small>2 couches, 10 m² par litre</small></span><b>≈ ${c.peint} L</b></div>`;
+const centre=C=>{let a=0,x=0,y=0;C.forEach((p,i)=>{const q=C[(i+1)%C.length],f=p[0]*q[1]-q[0]*p[1];a+=f;x+=(p[0]+q[0])*f;y+=(p[1]+q[1])*f});return a?[x/3/a,y/3/a]:C[0]};
 const planDe=nom=>{const m=mesPiece(nom);return m&&m.plan&&planCoins(m.plan)?m:null};
 /* ---------- Fenêtre « Plan de la pièce » ---------- */
 let plNom='',plP=null,plSel=0;
 const plLab={r:['Longueur','Largeur'],l:['Longueur','Largeur','Coin en moins : longueur','Coin en moins : profondeur']};
 function openPlan(nom,lecture){mesNom=plNom=nom;const m=mesPiece(nom)||{},P=m.plan||{};
-  plP={f:P.f==='l'?'l':'r',d:[...(P.d||[])],o:(P.o||[]).map(x=>({...x}))};plSel=0;$('plT').textContent='Plan : '+nom;$('plH').value=fmtNb(mesDe(m).h).replace(',','.');
+  plP={f:['l','c'].includes(P.f)?P.f:'r',d:[...(P.d||[])],c:(P.c||[]).map(p=>[...p]),o:(P.o||[]).map(x=>({...x}))};if(plP.f==='c')plLibreVue(1);plSel=0;$('plT').textContent='Plan : '+nom;$('plH').value=fmtNb(mesDe(m).h).replace(',','.');
   if(!m.plan){for(let i=0;i<(m.po===undefined?1:num(m.po));i++)plAjout('p',2,true);for(let i=0;i<num(m.fe);i++)plAjout('f',0,true)}
   $('plDel').hidden=!m.plan||lecture;$('plSave').hidden=!!lecture;$('plCancel').textContent=lecture?'Fermer':'Annuler';$('plEdit').disabled=$('plEdit2').disabled=!!lecture;$('planDlg').classList.toggle('lecture',!!lecture);plForme();$('planDlg').showModal()}
 const voirPlan=nom=>openPlan(nom,true);
 function plForme(){$('plFormes').querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===plP.f));
-  $('plCotes').innerHTML=plLab[plP.f].map((t,i)=>`<label>${t}<span class="qn"><input data-d="${i}" type="number" min="0.1" max="100" step="0.01" inputmode="decimal" value="${plP.d[i]===undefined||plP.d[i]===null?'':plP.d[i]}"> m</span></label>`).join('');plOuv();plDraw()}
-function plOuv(){const C=planCoins(plP),nm=i=>'Mur '+(i+1)+(C?' ('+fmtNb(murLong(C,i))+' m)':''),N=C?C.length:plP.f==='l'?6:4,cpt={p:0,f:0};
+  $('plCotes').classList.toggle('libre',plP.f==='c');
+  $('plCotes').innerHTML=plP.f==='c'?`<p class="hint">Touche le quadrillage pour poser les coins, un par un, puis touche le premier coin pour fermer la pièce. Fais glisser un coin pour le déplacer (au cm près, les cotes suivent).</p>
+    <div class="pltools"><button type="button" data-lib="undo">↶ Retirer le dernier coin</button><button type="button" data-lib="raz">Tout effacer</button><span class="plzoom"><button type="button" data-lib="moins" aria-label="Voir plus grand">−</button><button type="button" data-lib="plus" aria-label="Voir de plus près">+</button></span></div>`:plLab[plP.f].map((t,i)=>`<label>${t}<span class="qn"><input data-d="${i}" type="number" min="0.1" max="100" step="0.01" inputmode="decimal" value="${plP.d[i]===undefined||plP.d[i]===null?'':plP.d[i]}"> m</span></label>`).join('');plOuv();plDraw()}
+function plOuv(){const C=planCoins(plP),nm=i=>'Mur '+(i+1)+(C?' ('+fmtNb(murLong(C,i))+' m)':''),N=C?C.length:plP.f==='l'?6:plP.f==='c'?Math.max(3,plP.c.length):4,cpt={p:0,f:0};
   $('plOuv').innerHTML=plP.o.map((x,j)=>`<div class="plo" data-o="${j}"><b>${x.t==='p'?'Porte':'Fenêtre'} ${++cpt[x.t]}</b>
     <label class="plmur">Sur le<select data-k="m">${Array.from({length:N},(_,i)=>`<option value="${i}"${x.m===i?' selected':''}>${nm(i)}</option>`).join('')}</select></label>
     <label>Largeur<span class="qn"><input data-k="l" type="number" min="0.3" max="10" step="0.01" inputmode="decimal" value="${x.l}"> m</span></label>
@@ -74,16 +89,57 @@ function plPlacer(){const C=planCoins(plP);if(!C)return;for(const x of plP.o){if
   const L=murLong(C,x.m),autres=plP.o.filter(y=>y!==x&&y.m===x.m&&y.d!==null&&y.d!==''),pris=autres.map(y=>[num(y.d),num(y.d)+num(y.l)]).sort((a,b)=>a[0]-b[0]);
   let best=null,deb=0;for(const[a,b]of[...pris,[L,L]]){if(a-deb>=num(x.l)&&(!best||a-deb>best[1]-best[0]))best=[deb,a];deb=Math.max(deb,b)}
   x.d=Math.round(((best?(best[0]+best[1])/2:L/2)-num(x.l)/2)*100)/100;if(x.d<0)x.d=0}}
-function plErr(c){if(!c)return plP.f==='l'?'Note les quatre cotes : le coin en moins doit être plus petit que la pièce.':'Note la longueur et la largeur de la pièce.';
+const LIB_E={peu:'Touche le quadrillage pour poser les coins de la pièce (au moins 3).',ouvert:'Touche le premier coin (le rond terre cuite) pour fermer la pièce.',trop:'Pas plus de '+PL_MAX+' coins par pièce.',croise:'Deux murs se croisent : déplace un coin.',plat:'Deux coins sont au même endroit : déplace ou retire un coin.',sens:'Deux murs se croisent : déplace un coin.'};
+function plErr(c){if(!c&&plP.f==='c')return LIB_E[planLibre(plP).e]||'';if(!c)return plP.f==='l'?'Note les quatre cotes : le coin en moins doit être plus petit que la pièce.':'Note la longueur et la largeur de la pièce.';
   const h=num($('plH').value)||MES0.h;for(const x of plP.o){const L=murLong(c.C,x.m),nm=(x.t==='p'?'La porte':'La fenêtre')+' du mur '+(x.m+1);
     if(!(num(x.l)>0&&num(x.ht)>0))return nm+' : note sa largeur et sa hauteur.';if(num(x.d)+num(x.l)>L+.005)return nm+' dépasse du mur ('+fmtNb(L)+' m).';if(num(x.ht)>h+.005)return nm+' est plus haute que le plafond.'}
   if(plP.o.length>40)return'Pas plus de 40 portes et fenêtres par pièce.';return''}
 function plDraw(){plPlacer();const h=num($('plH').value)||MES0.h,c=planCalc(plP,h),e=plErr(c);
   plP.o.forEach((x,j)=>{const i=document.querySelector(`.plo[data-o="${j}"] [data-k="d"]`);if(i&&i.value===''&&x.d!==null)i.value=x.d});
-  $('plDessin').innerHTML=c?planSVG(plP,{h,edit:1,sel:plSel,w:340,hh:plP.f==='l'?250:230}):`<p class="plvide">${ic('regle')} Le plan se dessine dès que les cotes sont notées.</p>`;
-  $('plErr').textContent=e;$('plErr').hidden=!e;
+  $('plDessin').innerHTML=plP.f==='c'?plLibreSVG(h,c):c?planSVG(plP,{h,edit:1,sel:plSel,w:340,hh:plP.f==='l'?250:230}):`<p class="plvide">${ic('regle')} Le plan se dessine dès que les cotes sont notées.</p>`;
+  $('plErr').textContent=e;$('plErr').hidden=!e;$('plErr').classList.toggle('err',!(plP.f==='c'&&['peu','ouvert'].includes(planLibre(plP).e)));
   $('plRes').innerHTML=c?planRes(c,h):''}
-$('plFormes').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||b.dataset.f===plP.f)return;const mp=plP.f==='r'?[0,1,4,5]:[0,1,1,2,2,3];plP.f=b.dataset.f;plP.d=plP.d.slice(0,2);plP.o.forEach(x=>{x.m=mp[x.m]||0;x.d=null});plSel=mp[plSel]||0;plForme()});
+$('plFormes').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||b.dataset.f===plP.f)return;const f=b.dataset.f;
+  /* vers « Dessiner » : la forme déjà tapée devient des coins qu'on peut déplacer, portes et fenêtres restent où elles sont */
+  if(f==='c'){const C=plP.f!=='c'&&planCoins(plP);plP.c=C?C.map(p=>[p[0]+.5,p[1]+.5]):[];plP.z=C?true:false;plP.f='c';if(!C)plP.o.forEach(x=>{x.d=null});plLibreVue(1);plForme();return}
+  const mp=plP.f==='r'?[0,1,4,5]:plP.f==='l'?[0,1,1,2,2,3]:[];plP.f=f;plP.d=plP.d.slice(0,2);plP.o.forEach(x=>{x.m=mp[x.m]||0;x.d=null});plSel=mp[plSel]||0;plForme()});
+/* ---------- Forme « Dessiner » : le quadrillage, les coins posés et déplacés au doigt ----------
+   Un carreau = 50 cm ; on s'accroche aux 10 cm, et à l'alignement du coin d'avant et du premier (murs bien droits). */
+const LIB_Z=[4,6,8,10,14,20,30];let plZ=8,plDrag=null;
+const plK=()=>(340-20)/plZ;
+function plLibreVue(ajuste){if(!ajuste)return;const C=(plP.c||[]),m=Math.max(0,...C.map(p=>p[0]),...C.map(p=>p[1]/.75))+1;plZ=LIB_Z.find(z=>z>=Math.max(m,8))||30}
+function plLibreSVG(h,c){const k=plK(),W=340,Hh=Math.round(20+k*plZ*.75),f=x=>x.toFixed(1),T=p=>[10+k*p[0],10+k*p[1]],C=plP.c,ferme=plP.z!==false&&C.length>=3;
+  let g='';for(let x=0;x<=plZ+1e-9;x+=.5)g+=`<line x1="${f(10+k*x)}" y1="10" x2="${f(10+k*x)}" y2="${f(Hh-10)}" class="${Math.abs(x-Math.round(x))<1e-6?'plq1':'plq'}"/>`;
+  for(let y=0;y<=plZ*.75+1e-9;y+=.5)g+=`<line x1="10" y1="${f(10+k*y)}" x2="${f(W-10)}" y2="${f(10+k*y)}" class="${Math.abs(y-Math.round(y))<1e-6?'plq1':'plq'}"/>`;
+  g+=`<text x="${W-12}" y="${Hh-14}" class="plech">1 carreau = 50 cm</text>`;
+  const poig=C.map((p,i)=>{const q=T(p);return`<circle cx="${f(q[0])}" cy="${f(q[1])}" r="${i===0&&!ferme&&C.length>=3?11:8}" class="plpt${i===0?' p0':''}" data-c="${i}"/>`}).join('');
+  let s;if(c&&ferme)s=planSVG(plP,{h,edit:1,sel:plSel,w:W,hh:Hh,k,ox:10,oy:10,extra:poig});
+  else{s=`<svg class="plsvg" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}">`;
+    if(C.length>1)s+=`<${ferme?'polygon':'polyline'} points="${C.map(p=>T(p).map(f).join(',')).join(' ')}" class="plfil"/>`;
+    C.forEach((p,i)=>{if(i===C.length-1&&!ferme)return;const q=C[(i+1)%C.length],A=T(p),B=T(q);s+=`<text x="${f((A[0]+B[0])/2)}" y="${f((A[1]+B[1])/2-6)}" class="plcotel">${fmtNb(Math.hypot(q[0]-p[0],q[1]-p[1]))} m</text>`});
+    s+=poig+'</svg>'}
+  return`<div class="plgrid">${s.replace('<svg ','<svg data-lib="grille" ').replace(/(<svg[^>]*>)/,'$1'+g)}</div>`}
+function plPoint(e){const sv=$('plDessin').querySelector('svg');if(!sv)return null;const r=sv.getBoundingClientRect(),sc=340/r.width,k=plK();
+  let x=((e.clientX-r.left)*sc-10)/k,y=((e.clientY-r.top)*sc-10)/k;x=Math.min(plZ,Math.max(0,Math.round(x*10)/10));y=Math.min(plZ*.75,Math.max(0,Math.round(y*10)/10));
+  const C=plP.c,refs=[C[plDrag===null?C.length-1:(plDrag+C.length-1)%C.length],C[plDrag===null?0:(plDrag+1)%C.length]].filter(Boolean);
+  for(const q of refs){if(Math.abs(x-q[0])<.25)x=q[0];if(Math.abs(y-q[1])<.25)y=q[1]}return[Math.round(x*100)/100,Math.round(y*100)/100]}
+let plDown=null;
+$('plDessin').addEventListener('pointerdown',e=>{if(plP.f!=='c'||$('plEdit').disabled)return;const pt=e.target.closest('[data-c]');
+  if(pt){plDrag=+pt.dataset.c;plDown={x:e.clientX,y:e.clientY,bouge:false};$('plDessin').setPointerCapture(e.pointerId);e.preventDefault()}});
+$('plDessin').addEventListener('pointermove',e=>{if(plDrag===null)return;if(Math.hypot(e.clientX-plDown.x,e.clientY-plDown.y)>4)plDown.bouge=true;if(!plDown.bouge)return;
+  const p=plPoint(e);if(p){plP.c[plDrag]=p;plDraw()}});
+$('plDessin').addEventListener('pointerup',e=>{if(plDrag===null)return;const i=plDrag,b=plDown.bouge;plDrag=null;
+  if(!b&&i===0&&plP.z===false&&plP.c.length>=3){plP.z=true;if(planLibre(plP).e==='sens'){plP.c.reverse();plP.c.unshift(plP.c.pop())}plP.o.forEach(x=>{x.d=null});plPlacer();plOuv();plDraw();return}
+  plDraw();plNoms();plDown={clic:Date.now()}});
+$('plDessin').addEventListener('click',e=>{if(plP.f!=='c'||$('plEdit').disabled||e.target.closest('[data-c]')||(plDown&&plDown.clic&&Date.now()-plDown.clic<300))return;
+  if(plP.z!==false&&plP.c.length>=3)return;/* pièce fermée : un clic sur un mur le choisit (plus bas) */
+  if(!e.target.closest('[data-lib="grille"]'))return;if(plP.c.length>=PL_MAX)return;const p=plPoint(e);if(!p)return;
+  if(plP.c.length&&Math.hypot(p[0]-plP.c[plP.c.length-1][0],p[1]-plP.c[plP.c.length-1][1])<.05)return;plP.z=false;plP.c.push(p);plDraw();plOuv()});
+$('plCotes').addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;const a=b.dataset.lib;
+  if(a==='undo'){if(plP.z!==false&&plP.c.length>=3)plP.z=false;else plP.c.pop();if(plP.c.length<3)plP.z=false}
+  else if(a==='raz'){plP.c=[];plP.z=false}
+  else{const i=LIB_Z.indexOf(plZ),j=Math.max(0,Math.min(LIB_Z.length-1,i+(a==='moins'?1:-1)));plZ=LIB_Z[j]}
+  plOuv();plDraw()});
 /* d'une forme à l'autre, chaque ouverture garde son côté (en haut, à droite, en bas, à gauche) et se replace */
 $('planFrm').addEventListener('input',e=>{const t=e.target;if(t.dataset.d!==undefined)plP.d[+t.dataset.d]=t.value===''?null:num(t.value);
   else if(t.dataset.k){const x=plP.o[+t.closest('.plo').dataset.o];if(t.dataset.k==='m'){x.m=+t.value;x.d=null;plSel=x.m;plDraw();plOuv();return}x[t.dataset.k]=t.value===''?(t.dataset.k==='d'?null:''):num(t.value);
@@ -98,7 +154,7 @@ $('plCancel').addEventListener('click',()=>$('planDlg').close());
 $('plDel').addEventListener('click',async()=>{const m={...(mesPiece(plNom)||{})};delete m.plan;$('planDlg').close();
   if(await saveMes(plNom,num(m.s)?m:null))toast('Plan effacé : les mesures notées restent')});
 $('planFrm').addEventListener('submit',async e=>{e.preventDefault();const h=num($('plH').value)||MES0.h,c=planCalc(plP,h);if(plErr(c))return plDraw();
-  const r=x=>Math.round(num(x)*100)/100,P={f:plP.f,d:plP.d.slice(0,plP.f==='l'?4:2).map(r),o:plP.o.slice(0,40).map(x=>({t:x.t==='p'?'p':'f',m:x.m,d:r(x.d),l:r(x.l),ht:r(x.ht)}))};
+  const r=x=>Math.round(num(x)*100)/100,P=plP.f==='c'?{f:'c',c:planCoins(plP).map(p=>p.map(r))}:{f:plP.f,d:plP.d.slice(0,plP.f==='l'?4:2).map(r)};Object.assign(P,{o:plP.o.slice(0,40).map(x=>({t:x.t==='p'?'p':'f',m:x.m,d:r(x.d),l:r(x.l),ht:r(x.ht)}))});
   $('planDlg').close();if(await saveMes(plNom,{s:r(c.s),h:r(h),po:c.po,fe:c.fe,plan:P}))toast('Plan enregistré : '+fmtM2(c.s)+'. Les nouvelles tâches de cette pièce s’en servent')});
 const fmtM2=x=>String(+num(x).toFixed(1)).replace('.',',')+' m²',fmtNb=x=>String(+num(x).toFixed(2)).replace('.',',');
 async function saveMes(nom,m){const p=curProj();if(!p||!canWrite)return false;const prev=p.mes,M={...(p.mes||{})};

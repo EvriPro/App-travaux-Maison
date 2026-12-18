@@ -366,6 +366,32 @@ with sync_playwright() as p:
         pg.evaluate("curProj().mes.Salon.plan={f:'r',d:[4,3],o:[{t:'p',m:2,d:1,l:.83,ht:2.04}]}");pg.goto(U+'#maison/Salon');pg.wait_for_timeout(400)
         check('Ma maison : le plan de la pièce dans sa fiche',pg.locator('#vMaison .mplan svg .plsol').count()==1 and '12 m²' in pg.inner_text('#vMaison .mplan'),pg.inner_text('#vMaison')[:300])
         check('plan sans erreur',not pg.errs,pg.errs)
+    if T('pieces'):
+        # --- plan dessiné au doigt sur le quadrillage (forme « Dessiner », 18 déc.)
+        pg=new(b,390,844);go(pg,'#taches');pg.click('[data-piece="Salon"]');pg.wait_for_timeout(200)
+        pg.click('.pmes [data-plan]');pg.wait_for_timeout(150);pg.click('#plFormes [data-f="c"]');pg.wait_for_timeout(100)
+        def at(x,y):
+            r=pg.locator('#plDessin svg').bounding_box();k=320/pg.evaluate('plZ');return r['x']+(10+k*x)/340*r['width'],r['y']+(10+k*y)/340*r['width']
+        check('dessiner : un quadrillage vide et la marche à suivre',pg.locator('#plDessin .plq1').count()>5 and 'au moins 3' in pg.inner_text('#plErr'))
+        for pt in [(1,1),(6,1),(6,3.5),(4,3.5),(4.03,5),(1.02,5)]:pg.mouse.click(*at(*pt));pg.wait_for_timeout(50)
+        check('dessiner : 6 coins posés, accrochés aux 10 cm et alignés (murs droits)',pg.evaluate('JSON.stringify(plP.c)')=='[[1,1],[6,1],[6,3.5],[4,3.5],[4,5],[1,5]]' and 'premier coin' in pg.inner_text('#plErr'),pg.evaluate('JSON.stringify(plP.c)'))
+        n=nw(pg);pg.mouse.click(*at(1,1));pg.wait_for_timeout(100)
+        R=pg.inner_text('#plRes')
+        check('dessiner : un appui sur le premier coin ferme la pièce, surfaces calculées','17 m²' in R and '17,2 m' in R and not pg.is_visible('#plErr') and pg.locator('#plDessin .plhit').count()==6,R)
+        x,y=at(6,3.5);pg.mouse.move(x,y);pg.mouse.down();pg.mouse.move(x+15,y+5,steps=4);pg.mouse.move(*at(6.5,3.5),steps=4);pg.mouse.up();pg.wait_for_timeout(100)
+        check('dessiner : un coin glissé, la surface suit',pg.evaluate('JSON.stringify(plP.c[2])')=='[6.5,3.5]' and '17,6 m²' in pg.inner_text('#plRes'))
+        x,y=at(6.5,3.5);pg.mouse.move(x,y);pg.mouse.down();pg.mouse.move(*at(2,6),steps=6);pg.mouse.up();pg.wait_for_timeout(100)
+        check('dessiner : des murs qui se croisent sont refusés','se croisent' in pg.inner_text('#plErr'))
+        pg.click('[data-lib="undo"]');pg.wait_for_timeout(50)
+        check('dessiner : « retirer le dernier coin » rouvre la pièce',pg.evaluate('plP.z')==False and 'premier coin' in pg.inner_text('#plErr'))
+        x,y=at(2,6);pg.mouse.move(x,y);pg.mouse.down();pg.mouse.move(*at(6.5,3.5),steps=6);pg.mouse.up();pg.mouse.click(*at(1,1));pg.wait_for_timeout(100)
+        pg.click('#plSave');pg.wait_for_timeout(300)
+        M=pg.evaluate("curProj().mes.Salon")
+        check('dessiner : enregistré, coins ramenés contre le bord',nw(pg)==n+1 and M['plan']['f']=='c' and M['plan']['c']==[[0,0],[5,0],[5.5,2.5],[3,2.5],[3,4],[0,4]] and M['s']==17.63,json.dumps(M))
+        check('dessiner : le plan en petit dans la pièce',pg.locator('.pmes .plmini .plsol').count()==1)
+        pg.click('.pmes .lk[data-plan]');pg.wait_for_timeout(200)
+        check('dessiner : rouvert à sa place sur le quadrillage','on' in pg.get_attribute('#plFormes [data-f="c"]','class') and pg.locator('#plDessin .plpt').count()==6 and '17,6 m²' in pg.inner_text('#plRes'))
+        check('dessiner sans erreur',not pg.errs,pg.errs)
     if T('budget'):
         # --- budget
         go(pg,'#achats');check('budget : groupé par pièce par défaut',pg.get_attribute('[data-g=piece]','aria-pressed')=='true')

@@ -503,6 +503,15 @@ body:has(#vMaison:not([hidden])) :is(#projSel+.pills,#projSel+.pickb){display:no
 .plo .plx{grid-column:3;grid-row:1;justify-self:end;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:18px;line-height:1;cursor:pointer}
 .pladd{display:flex;gap:8px;flex-wrap:wrap}.pladd button{min-height:40px;padding:0 14px;border:1px dashed var(--yel2);border-radius:10px;background:none;color:var(--yel2);font:inherit;font-weight:700;cursor:pointer}
 .frm button.dang:not(.pri){background:none;border:0;color:var(--red);text-decoration:underline;padding:0 4px}
+.plcotes.libre{grid-template-columns:1fr}.plcotes.libre .hint{margin:0}
+.pltools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pltools button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.plzoom{margin-left:auto;display:flex;gap:6px}.plzoom button{width:40px;padding:0;font-size:20px;font-weight:700}
+.pldes:has(.plgrid){background-image:none;padding:4px}.plgrid{touch-action:none;line-height:0;width:100%;display:flex;justify-content:center}.plgrid svg{cursor:crosshair;width:100%;max-width:340px}
+.plq{stroke:var(--line);stroke-width:.6}.plq1{stroke:color-mix(in srgb,var(--mute) 45%,transparent);stroke-width:.8}
+.plech{font-size:10.5px;fill:var(--mute);text-anchor:end}
+.plfil{fill:color-mix(in srgb,var(--yel) 9%,transparent);stroke:var(--ink);stroke-width:4;stroke-linejoin:round}
+.plcotel{font-size:12px;font-weight:800;fill:var(--acc2);text-anchor:middle;paint-order:stroke;stroke:var(--card);stroke-width:3}
+.plpt{fill:var(--card);stroke:var(--ink);stroke-width:2.5;cursor:grab}.plpt.p0{fill:var(--yel);stroke:var(--yel2)}
 .plmini{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:2px;line-height:0;cursor:pointer;flex:none}.plmini .plsvg{width:56px;height:40px}
 .mplan{display:grid;gap:10px;justify-items:center}.mplan .plres{width:100%;max-width:420px}
 .rbs{display:grid;gap:6px}.rb{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.rb.on{border-color:var(--yel)}
