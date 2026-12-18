@@ -155,6 +155,8 @@ with sync_playwright() as p:
             if m and float(m.group(1).replace(',','.'))>float(m.group(2).replace(',','.'))+.01:over.append(row)
         check('chantiers : jamais plus d’heures prévues que d’heures disponibles',not over,over[:1])
         check('accueil : capacité du samedi = heures réelles (9 h), pas doublée','/ 9 h' in pg.inner_text('#hWeek .wk >> nth=0'),pg.inner_text('#hWeek .wk >> nth=0'))
+        check('accueil allégé : 3 chiffres en cases, pas de budget ni de flèches sur les cartes, un seul « Ouvrir »',pg.locator('#kpis .kc').count()==3 and 'Budget probable' not in pg.inner_text('#pList') and not pg.is_visible('[data-pdn="p1"]') and pg.locator('#pList .open').count()==1)
+        pg.click('#prioBtn');pg.wait_for_timeout(100);check('« Changer l’ordre » montre les flèches de priorité',pg.is_visible('[data-pdn="p1"]'))
         n=nw(pg);pg.click('[data-pdn="p1"]');pg.wait_for_timeout(300)
         check('priorité des chantiers : ↓ échange l’ordre (2 écritures)',nw(pg)==n+2 and pg.inner_text('[data-card] >> nth=0 >> h3')=='Garage')
         pg.click('#toastB');pg.wait_for_timeout(300);check('annuler la priorité',pg.inner_text('[data-card] >> nth=0 >> h3')=='Maison')
@@ -173,7 +175,11 @@ with sync_playwright() as p:
         check('objectif : anneau d’avancement et 3 chiffres clés',pg.locator('#wFin .ring').count()==1 and pg.locator('#wFin .gkpi').count()==3)
         check('avancement par pièce',pg.locator('#wRooms .pg').count()==3)
         check('achats à prévoir : 2 achats',pg.locator('#wBuy li').count()==2)
-        check('à surveiller sans doublon bloquée/livraison','BLOQUÉE' not in pg.inner_text('#surv').upper() and 'LIVRAISON' not in pg.inner_text('#surv').upper())
+        check('à surveiller sans doublon bloquée/livraison','BLOQUÉE' not in pg.text_content('#surv').upper() and 'LIVRAISON' not in pg.text_content('#surv').upper())
+        check('Ma semaine allégée : « À surveiller », « Et après » et le détail de l’objectif repliés',pg.inner_text('#survN')=='2' and not pg.is_visible('#bAlerts') and not pg.is_visible('#wNext .nxs ul') and not pg.is_visible('#wFin .gkpis') and 'Nouveau' not in pg.inner_text('#wFin') and not pg.is_visible('#gLeg'))
+        pg.click('#surv summary');pg.click('#wNext .nxs summary');pg.click('#wFin .gmore summary');pg.wait_for_timeout(100)
+        check('un geste les déplie',pg.is_visible('#bAlerts .al') and pg.is_visible('#wNext .nxs ul') and pg.is_visible('#wFin .gkpis'))
+        check('pièces : une ligne, nom et pourcentage, la date dans l’infobulle',pg.inner_text('#wRooms .pg[data-goroom="Salon"] small').strip()=='37 %' and 'Prête vers le' in pg.get_attribute('#wRooms .pg[data-goroom="Salon"]','title'))
         check('planning : 2 lignes de personnes',pg.locator('#gantt .gl').count()==2)
         t0=pg.inner_text('#wNext .nx h3').strip()
         pg.click('[data-later]');pg.wait_for_timeout(250)
@@ -349,7 +355,7 @@ with sync_playwright() as p:
         try:pg.wait_for_function("['à commander aujourd’hui','dès que possible','à commander avant le'].some(x=>document.getElementById('wAtt').innerText.includes(x))",timeout=5000)  # machine chargée : Ma semaine peut s'afficher un peu plus tard
         except Exception:pass
         check('achats : date limite de commande',any(x in pg.inner_text('#wAtt') for x in ('à commander aujourd’hui','dès que possible','à commander avant le')))
-        check('Ma semaine : budget payé sur budget probable','payés sur' in pg.inner_text('#wFin'))
+        check('Ma semaine : budget payé sur budget probable','payés sur' in pg.text_content('#wFin'))
         pg.click('#wBuy [data-sacyc] >> nth=0');pg.wait_for_timeout(300)  # « Livraisons attendues » : commandé → reçu
         check('achat reçu : l’app propose de noter le prix payé','prix payé' in pg.inner_text('#toast') or 'Payé' in pg.inner_text('#toast'))
         go(pg,'#achats');check('budget : imprévus 10 % et budget probable','Imprévus (10 %)' in pg.inner_text('#tFoot') and 'd’imprévus' in pg.inner_text('#kEstS'))

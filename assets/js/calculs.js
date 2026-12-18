@@ -189,7 +189,7 @@ function render(){if(started)introFor(view());queueMicrotask(()=>{phHydrate();pr
   if(inP||v==='maison'){$('crHome').removeAttribute('aria-current');$('crHome').title='Revenir à la liste de mes chantiers'}else{$('crHome').setAttribute('aria-current','page');$('crHome').removeAttribute('title')}
   document.title=v==='maison'?'Ma maison · HomeSoon':inP&&cp?cp.nom+' · HomeSoon':'HomeSoon';
   if(v==='maison'){renderMaison();return}
-  $('s3').hidden=false;$('s1').hidden=false;$('barL').textContent='';
+  $('s3').hidden=false;$('s1').hidden=false;
   const pl=v==='bord'||v==='soonai'?plan(cur):v==='accueil'?planAll():null;
   if(v==='accueil'){renderHome(pl);return}
   const rs=rooms(),all=tasks;

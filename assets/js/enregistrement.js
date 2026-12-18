@@ -110,7 +110,6 @@ document.addEventListener('click',async e=>{
     if(await save('projets',a.id,clean(a))&&await save('projets',c.id,clean(c)))toast(`« ${a.nom} » passe en priorité ${j+1} — planning recalculé`,async()=>{a.ordre=oa;c.ordre=oc;render();await save('projets',a.id,clean(a));await save('projets',c.id,clean(c))});
     else{a.ordre=oa;c.ordre=oc;render()}}
   else if(b.dataset.newroom2!==undefined){location.hash='#taches';pieceOpen='';setTimeout(openRoomDlg,80)}
-  else if(b.dataset.etpok!==undefined){LS.set('hs_etp','1');render()}
   else if(b.dataset.sortir!==undefined){$('kSortir').classList.toggle('open');render()}
   else if(b.dataset.msave!==undefined){const p=curProj();if(!p||!canWrite)return;const a=num($('mArg').value),r=num($('mRent').value);if(!a&&!r){$('mRent').focus();return}
     const old={argent:p.argent,rentree:p.rentree};p.argent=a;p.rentree=r;render();
@@ -142,6 +141,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.day!==undefined){selD=b.dataset.day===selD?'':b.dataset.day;render();if(selD)goTo('dSec')}
   else if(b.dataset.gnav!==undefined){gOff=b.dataset.gnav==='0'?0:gOff+Number(b.dataset.gnav);render()}
   else if(b.dataset.popen){setCur(b.dataset.popen);location.hash='#soonai'}
+  else if(b.dataset.prioedit!==undefined){const on=$('pList').classList.toggle('ordre');b.textContent=on?'Terminé':'Changer l’ordre';b.setAttribute('aria-pressed',on)}
   else if(b.dataset.dispo!==undefined)openHomies();
   else if(b.dataset.free!==undefined){const t=all.find(x=>x.id===b.dataset.gt);if(!t)return;freeMenu(b,t)}
   else if(b.dataset.ed)openDlg(b.dataset.ed);
