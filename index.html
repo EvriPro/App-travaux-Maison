@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HomeSoon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23b0502c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=2b93824ded">
+<link rel="stylesheet" href="assets/app.css?v=c84bcf4216">
 </head>
 <body class="out">
 
@@ -35,7 +35,6 @@
   <div class="stat kc" id="s1"><span class="big" id="pct">0 %</span><small id="l1">du travail estimé terminé</small></div>
   <div class="stat kc" id="s2"><b id="rest">–</b><small id="l2">restant à faire</small></div>
   <div class="stat kc" id="s3"><b id="cnt">–</b><small id="l3">tâches faites</small></div>
-  <div class="kc kprog" id="kprog"><div class="rule" aria-hidden="true"><i id="bar" style="width:0"></i></div><div id="barL"></div></div>
 </section>
 
 <section class="wrap" id="login" hidden>
@@ -95,7 +94,7 @@
 </section>
 
 <section class="wrap" id="vProj" hidden>
-  <div class="ph"><div class="h3">Mes chantiers <span id="prioH" hidden><button type="button" class="info" data-help="prio" aria-label="Explication">i</button></span></div></div>
+  <div class="ph"><div class="h3">Mes chantiers <span id="prioH" hidden><button type="button" class="info" data-help="prio" aria-label="Explication">i</button></span></div><button type="button" class="lk" id="prioBtn" data-prioedit hidden>Changer l’ordre</button></div>
   <div class="pgrid" id="pList"></div>
   <div id="hMaison" hidden></div>
   <div class="hmcard" id="hHm"></div>
@@ -122,17 +121,17 @@
 <section id="vBord" hidden>
   <div class="wrap">
     <div id="bWarn"></div>
-    <div class="zone zatt" id="zAtt" hidden><div class="zh"><i></i><b>À ton attention</b><span class="zn" id="zAttN"></span><small>à faire de ton côté, dans les jours qui viennent</small></div>
+    <div class="zone zatt" id="zAtt" hidden><div class="zh"><i></i><b>À ton attention</b><span class="zn" id="zAttN"></span></div>
       <section class="bcard" id="wAtt" aria-label="À ton attention"></section>
-      <div id="surv" class="bcard"><div class="dh"><h2>À surveiller</h2></div><div id="bAlerts"></div></div>
+      <details id="surv" class="bcard surv"><summary><h2>À surveiller</h2><span class="zn" id="survN"></span></summary><div id="bAlerts"></div></details>
     </div>
-    <div class="zone zok" id="zOk"><div class="zh"><i></i><b>C’est prévu</b><small>ce qui peut vraiment se faire, jour par jour</small></div>
+    <div class="zone zok" id="zOk"><div class="zh"><i></i><b>C’est prévu</b></div>
     <div class="wkgrid">
       <section class="bcard wk1" id="wNext" aria-label="Ta prochaine étape"></section>
       <section class="bcard wk2" id="wFin" aria-label="Date de fin"></section>
     </div>
     <section class="bcard" id="wRooms" aria-label="Où en sont les pièces" hidden></section>
-    <div class="bcard" id="pCard"><div class="dh" id="planning"><h2>Planning</h2><span id="dPlan"></span></div>
+    <div class="bcard" id="pCard"><div class="dh" id="planning"><h2>Planning</h2></div>
     <p class="gfree" id="gFree" hidden></p>
     <div class="gbar">
       <button type="button" class="gnav ic" data-gnav="-1" aria-label="Période précédente">‹</button><button type="button" class="gnav" data-gnav="0">Aujourd’hui</button><button type="button" class="gnav ic" data-gnav="1" aria-label="Période suivante">›</button>
@@ -140,8 +139,9 @@
       <select id="gPer" aria-label="Durée affichée"><option value="7">Semaine</option><option value="14">2 semaines</option><option value="30">Mois</option></select>
     </div>
     <div class="gwrap"><div class="gantt" id="gantt"></div></div>
-    <div class="gleg" id="gLeg"></div>
-    <details class="ghelp"><summary>Comment utiliser le planning ?</summary>
+    <details class="ghelp"><summary>Couleurs et mode d’emploi du planning</summary>
+      <p class="hint" id="dPlan"></p>
+      <div class="gleg" id="gLeg"></div>
       <ul>
         <li><b>Ouvrir une tâche</b> : clique dessus.</li>
         <li><b>La déplacer</b> : fais-la glisser vers un autre jour ou une autre ligne (personne, pièce). Sur téléphone : appui long, puis glisse.</li>
@@ -155,7 +155,7 @@
       <div id="dSec" class="bcard" hidden><div class="dh"><h2 id="dTitle">Aujourd’hui</h2><span><span id="dToday"></span> <button type="button" class="lk back" id="dBack" data-day="" aria-label="Fermer le détail du jour">✕ Fermer</button></span></div><div id="capT"></div><div id="lToday"></div></div>
     </div>
     </div>
-    <div class="zone zwait" id="zWait" hidden><div class="zh"><i></i><b>En attente</b><span class="zn" id="zWaitN"></span><small>rien à faire ici : ça entre dans le planning dès que l’achat est commandé</small></div>
+    <div class="zone zwait" id="zWait" hidden><div class="zh"><i></i><b>En attente</b><span class="zn" id="zWaitN"></span></div>
       <section class="bcard" id="wBuy" aria-label="En attente"></section>
     </div>
   </div>
@@ -439,13 +439,13 @@
 
 <script src="assets/vendor/supabase-js-2.120.0.js"></script>
 <script src="assets/js/base.js?v=a1631127ca"></script>
-<script src="assets/js/calculs.js?v=c6ee8db067"></script>
+<script src="assets/js/calculs.js?v=4d800d2dd4"></script>
 <script src="assets/js/modeles.js?v=6968c801bc"></script>
 <script src="assets/js/soonai.js?v=a15622d041"></script>
-<script src="assets/js/interface.js?v=84bbd19cd4"></script>
+<script src="assets/js/interface.js?v=ac62265ca7"></script>
 <script src="assets/js/pieces.js?v=707a62f0ee"></script>
-<script src="assets/js/ecrans.js?v=5588cd3e22"></script>
-<script src="assets/js/enregistrement.js?v=7da5c6f814"></script>
+<script src="assets/js/ecrans.js?v=7ae96bf10e"></script>
+<script src="assets/js/enregistrement.js?v=072f87bae5"></script>
 <script src="assets/js/maison.js?v=657c7e8c6c"></script>
 <script src="assets/js/reglages.js?v=e8f5954de5"></script>
 <script src="assets/js/connexion.js?v=e2ac657f2b"></script>
