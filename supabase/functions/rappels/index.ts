@@ -108,11 +108,18 @@ Deno.serve(async (req) => {
 
   // --- 1. Envoi du matin (tâche planifiée) ---
   // Chaque appareil, dans son fuseau : à partir de son heure (et jusqu'à 3 h après), le rappel de son jour, une fois.
-  const { data: abos, error } = await db.from("abonnements").select("*");
-  if (error) return json({ erreur: error.message }, 500);
+  // Par paquets de 1000 : Supabase ne renvoie jamais plus de 1000 lignes d'un coup. Sans cela, au-delà de 1000 appareils
+  // abonnés, certains ne recevaient plus rien (et un compte qui en inscrivait beaucoup pouvait en priver les autres).
+  const abos: Abo[] = [];
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await db.from("abonnements").select("*").order("endpoint").range(de, de + 999);
+    if (error) return json({ erreur: error.message }, 500);
+    abos.push(...((data || []) as Abo[]));
+    if (!data || data.length < 1000) break;
+  }
   let envoyes = 0, perimes = 0, rappels = 0;
   const forcer = !!body.force;
-  for (const a of (abos || []) as Abo[]) {
+  for (const a of abos) {
     const { jour, heure } = enZone(a.fuseau || FUSEAU), h = heureOk(a.heure);
     if (a.dernier_envoi === jour) continue;
     const ecart = minutes(heure) - minutes(h);

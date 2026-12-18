@@ -123,25 +123,43 @@ function openDlg(id,pre){
   fWhen=t.date?'jour':t.debut?'avant':'';
   $('fCtx').hidden=!id;if(id)$('fCtx').innerHTML=ctxHTML(t);
   catAuto=!t.cat;$('fEtpS').innerHTML='<option value="">Aucune : garde sa place dans la pièce</option>'+etapes(t.projet||cur).map((e,i)=>`<option value="e${i}">${i+1}. ${esc(e.n)}</option>`).join('')+'<option value="achat">C’est un achat (pas de temps de travail)</option>';
+  lnO=new Set();durAuto=!id&&!num(t.min)&&!num(t.max);durSrc='';$('fSumT').textContent=id?'Les détails, change ce que tu veux':'HomeSoon a prévu ceci, change ce que tu veux';
   etpHint(false);drawAide(t);fMode();
   $('dlg').showModal();$('fTitre').focus();
 }
 /* Fournitures dans la fiche : liste à l'écran, enregistrée avec la tâche (les nouvelles deviennent des achats). */
 let fourD=[];
 function drawFour(){$('fFour').hidden=$('fCat').value.trim()==='Achat';
-  $('fFourL').innerHTML=fourD.map((f,i)=>{const a=f.id&&all.find(x=>x.id===f.id);return`<span class="ecat">${ic('achat')} ${esc(f.titre)} <small>· ${a?esc(achSt(a)):'nouvelle, ajoutée aux achats'}</small><button type="button" data-fx="${i}" aria-label="Retirer ${esc(f.titre)}">×</button></span>`}).join('')}
+  $('fFourL').innerHTML=fourD.map((f,i)=>{const a=f.id&&all.find(x=>x.id===f.id),st=a?esc(achSt(a)):'nouvelle, ajoutée aux achats';
+    return f.sug?`<label class="ecat fsug${f.off?' off':''}"><input type="checkbox" data-fs="${i}" ${f.off?'':'checked'}><span>${esc(f.titre)} <small>· ${a?st:f.pe?'≈ '+eur(f.pe):'nouvelle'}</small></span></label>`
+      :`<span class="ecat">${ic('achat')} ${esc(f.titre)} <small>· ${st}</small><button type="button" data-fx="${i}" aria-label="Retirer ${esc(f.titre)}">×</button></span>`}).join('');
+  if($('fSum'))fMode()}
+/* HomeSoon devine (nouvelle tâche) : durée tant qu'on n'y a pas touché, fournitures proposées cochées (un achat de la pièce
+   qui y ressemble est repris plutôt que doublé). Ce qu'on a décoché le reste ; ce qu'on a ajouté soi-même n'est jamais retiré. */
+function devApply(){if(editId||$('fCat').value.trim()==='Achat'||!$('dlg').open)return;
+  const piece=$('fPiece').value.trim(),g=devine($('fTitre').value,piece);
+  if(durAuto){$('fMin').value=g&&g.h?g.h[0]:'';$('fMax').value=g&&g.h?g.h[1]:'';durSrc=g&&g.h?g.src:''}
+  const off=new Set(fourD.filter(f=>f.sug&&f.off).map(f=>norm(f.titre)));fourD=fourD.filter(f=>!f.sug);
+  const mot=t=>(norm(t).match(/[a-z]{4,}/)||[''])[0];
+  for(const s of g?g.four:[]){const a=tasks.find(x=>x.cat==='Achat'&&!x.fait&&norm(x.piece)===norm(piece)&&(norm(x.titre)===norm(s.titre)||mot(x.titre)===mot(s.titre)));
+    if(fourD.some(f=>a?f.id===a.id:norm(f.titre)===norm(s.titre)))continue;
+    fourD.push(a?{id:a.id,titre:a.titre,sug:true,off:off.has(norm(a.titre))}:{titre:s.titre,pe:s.pe,sug:true,off:off.has(norm(s.titre))})}
+  drawFour()}
+$('fTitre').addEventListener('input',devApply);$('fPiece').addEventListener('input',devApply);
+$('fPieceC').addEventListener('click',e=>{if(e.target.closest('[data-pc]'))devApply()});
+$('fFourL').addEventListener('change',e=>{const c=e.target.closest('[data-fs]');if(c){fourD[+c.dataset.fs].off=!c.checked;drawFour()}});
 function addFour(){const v=$('fFourIn').value.trim();if(!v)return;const a=tasks.find(x=>x.cat==='Achat'&&norm(x.titre)===norm(v));
-  if(!fourD.some(f=>a?f.id===a.id:norm(f.titre)===norm(v)))fourD.push(a?{id:a.id,titre:a.titre}:{titre:v});$('fFourIn').value='';drawFour();$('fFourIn').focus()}
+  if(!fourD.some(f=>a?f.id===a.id:norm(f.titre)===norm(v)))fourD.push(a?{id:a.id,titre:a.titre}:{titre:v});$('fFourIn').value='';drawFour();lnOpen('four');$('fFourIn').focus()}
 $('fFourIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addFour()}});
 $('fFourIn').addEventListener('change',addFour);
 $('fFourL').addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(b){fourD.splice(+b.dataset.fx,1);drawFour()}});
 /* Catégorie devinée pendant qu'on tape le titre, tant qu'on ne l'a pas choisie soi-même. */
 let catAuto=false;
-function etpHint(g){const c=$('fCat').value.trim(),e=c==='Achat'?-2:etapeOf({cat:c}),ch=' <button type="button" class="lk" data-chetp>changer</button>';
+function etpHint(g){const c=$('fCat').value.trim(),e=c==='Achat'?-2:etapeOf({cat:c}),ch=' <button type="button" class="lk" data-chetp>autre étape</button>';
   $('fEtpS').value=e===-2?'achat':e>=0?'e'+e:'';
   $('fEtp').innerHTML=e===-2?`${ic('achat')} C’est un achat : il ne prend pas de temps dans le planning.`+ch
-    :e<0?'Pas d’étape : la tâche garde sa place dans l’ordre de la pièce.'+ch
-    :`Étape <b>${esc(etapeNom(e))}</b>${g?' (devinée d’après le titre)':''} : ${e?'après '+esc(etapeNom(e-1).toLowerCase()):'en premier'}${e<etapes().length-1?', avant '+esc(etapeNom(e+1).toLowerCase()):''}, dans la même pièce.`+ch}
+    :e<0?'Sans étape : garde sa place dans la pièce.'+ch
+    :`Étape <b>${esc(etapeNom(e))}</b>${g?', devinée d’après le titre':''}.`+ch}
 /* L'étape choisie donne la catégorie enregistrée : on garde l'actuelle si elle est déjà dans cette étape, sinon celle devinée
    d'après le titre si elle y est, sinon la première de l'étape (ou son nom). */
 function catPour(k){const c=$('fCat').value.trim();if(c&&c!=='Achat'&&etapeOf({cat:c})===k)return c;
@@ -182,7 +200,7 @@ $('frm').addEventListener('submit',async e=>{
   const id=editId||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   /* fournitures : les nouvelles deviennent des achats de la même pièce, rangés juste avant la tâche */
   const nouv=[];
-  if(cat!=='Achat'){const ids=fourD.map(f=>{if(f.id)return f.id;const a={id:newId('t'),projet:d.projet,piece,pieceOrdre:d.pieceOrdre,titre:f.titre,cat:'Achat',min:0,max:0,qui:'',date:'',debut:'',note:'',hr:0,attend:'',attends:[],mag:'',sa:'',pe:0,pp:0,liv:'',fait:false,faitLe:'',ordre:d.ordre-.5};nouv.push(a);return a.id});
+  if(cat!=='Achat'){const ids=fourD.filter(f=>!f.off).map(f=>{if(f.id)return f.id;const a={id:newId('t'),projet:d.projet,piece,pieceOrdre:d.pieceOrdre,titre:f.titre,cat:'Achat',min:0,max:0,qui:'',date:'',debut:'',note:'',hr:0,attend:'',attends:[],mag:'',sa:'',pe:num(f.pe),pp:0,liv:'',fait:false,faitLe:'',ordre:d.ordre-.5};nouv.push(a);return a.id});
     d.attends=ids;d.attend=ids[0]||''}
   else{d.attends=old&&old.attends||[];d.attend=old&&old.attend||''}
   $('dlg').close();
@@ -217,7 +235,7 @@ async function shrink(file,m=1600){try{const bmp=await createImageBitmap(file),k
 $('photoIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0],t=all.find(x=>x.id===phFor);if(!f||!t||!photosOk())return;
   toast('Envoi de la photo…');const blob=await shrink(f),path=`${FOYER}/${t.id}/${Date.now()}.jpg`;
   const {error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
-  if(error){console.error(error);toast('La photo n’a pas pu être envoyée. Vérifie ta connexion et réessaie.');return}
+  if(error){console.error(error);const m=String(error.message||'');toast(/maximum allowed size|too large|413/i.test(m)?'Cette photo est trop lourde (2 Mo au plus).':/row-level security|policy|403/i.test(m)?'La photo n’a pas pu être envoyée : ton foyer a peut-être atteint 300 photos. Supprime celles qui ne servent plus.':'La photo n’a pas pu être envoyée. Vérifie ta connexion et réessaie.');return}
   try{PH.set(path,{u:URL.createObjectURL(blob),exp:Date.now()+3300e3})}catch(e){}
   const old=t.photos;t.photos=[...(t.photos||[]),{p:path,d:today()}];render();if($('dlg').open&&editId===t.id)drawPhotos(t);
   if(await write(t.id,clean(t)))toast('📷 Photo ajoutée à « '+t.titre+' »');else{t.photos=old;render()}});

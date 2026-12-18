@@ -23,7 +23,7 @@ async function save1(collection,id,data,del){
              :vu?sb.from('docs').update({data,updated_at:now}).match(R({collection,id})).eq('updated_at',vu).select('collection,id,updated_at')
              :sb.from('docs').upsert(R({collection,id,data,updated_at:now}),UPS()).select('collection,id,updated_at');
   const {data:rows,error}=await q;
-  if(error){console.error(error);journal('enregistrement',error.message);const exp=/JWT|auth|401|403/i.test(error.message||'');toast(exp?'Ta connexion a expiré : ce changement n’est pas enregistré.':'Ce changement n’a pas pu être enregistré. Vérifie ta connexion et réessaie.',null,exp?{label:'Me reconnecter',fn:async()=>{await sb.auth.signOut();location.reload()}}:null);return false}
+  if(error){console.error(error);journal('enregistrement',error.message);const exp=/JWT|auth|401|403/i.test(error.message||'');toast(exp?'Ta connexion a expiré : ce changement n’est pas enregistré.':pleinTxt(error)||'Ce changement n’a pas pu être enregistré. Vérifie ta connexion et réessaie.',null,exp?{label:'Me reconnecter',fn:async()=>{await sb.auth.signOut();location.reload()}}:null);return false}
   if(del){VER.delete(k);return true}
   if(vu&&Array.isArray(rows)&&!rows.length){ /* modifiée (ou supprimée) entre-temps par quelqu'un d'autre */
     await loadAll();const t=collection==='tasks'?all.find(x=>x.id===id):null;
@@ -37,13 +37,15 @@ function renomHomies(rn){if(!rn.length)return;
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('hs_moi_')||k==='hs_notif_pers')){const v=localStorage.getItem(k),r=rn.find(r=>norm(r.orig)===norm(v));if(r&&v)localStorage.setItem(k,r.nom)}}}catch(e){}
   if(notif.pers){const r=rn.find(r=>norm(r.orig)===norm(notif.pers));if(r)notif.pers=r.nom}
   if(sb&&FOYER)for(const r of rn)sb.rpc('renommer_homie',{f:FOYER,ancien:r.orig,nouveau:r.nom}).then(x=>{if(x&&x.error)console.error(x.error)},e=>console.error(e))}
+/* Place maximale du foyer atteinte (place_foyer.sql) : la base l'explique elle-même, on montre son message. */
+const pleinTxt=e=>{const m=String(e&&e.message||'');return /place maximale|nombre maximal/.test(m)?m:''};
 /* Plusieurs tâches d'un coup, uniquement à la suite d'une action explicite (renommage, réorganisation). */
 async function writeMany(list){
   if(!sb||!canWrite){toast('Pas de connexion : modification non enregistrée.');return false}
   const now=new Date().toISOString();
   const {data:rows,error}=await sb.from('docs').upsert(list.map(t=>R({collection:'tasks',id:t.id,data:clean(t),updated_at:now})),UPS()).select('collection,id,updated_at');
   if(!error)noteVer(rows);
-  if(error){console.error(error);journal('enregistrement',error.message);toast('Ces changements n’ont pas pu être enregistrés. Vérifie ta connexion et réessaie.');return false}
+  if(error){console.error(error);journal('enregistrement',error.message);toast(pleinTxt(error)||'Ces changements n’ont pas pu être enregistrés. Vérifie ta connexion et réessaie.');return false}
   return true;
 }
 async function monFoyer(){
@@ -118,7 +120,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.rattrape!==undefined){const t=today(),sat=addD(t,(5-wd(t)+7)%7||7);openHomies({exc:{du:sat,au:sat,qui:'',h:6},msg:'Une journée de rattrapage a été ajoutée samedi prochain : ajuste-la puis enregistre.'})}
   else if(b.dataset.later!==undefined){const t=all.find(x=>x.id===b.dataset.later);if(!t)return;const r=plan(cur).res.get(t.id),st=(r&&r.start)||today(),nd=addD(st>today()?st:today(),1);
     change(t,t.date?{date:nd}:{debut:nd},`« ${t.titre} » repoussée au ${fmtJ(nd)} — le planning s’est recalé`)}
-  else if(b.dataset.bloque!==undefined||b.dataset.addf!==undefined){openDlg(b.dataset.bloque||b.dataset.addf);$('fFourIn').focus()}
+  else if(b.dataset.bloque!==undefined||b.dataset.addf!==undefined){openDlg(b.dataset.bloque||b.dataset.addf);lnOpen('four');$('fFourIn').focus()}
   else if(b.dataset.relie){const [aid,tid]=b.dataset.relie.split('|'),a=all.find(x=>x.id===aid),t=all.find(x=>x.id===tid);if(!a||!t||!canWrite)return;
     const ids=[...besoins(t).filter(x=>x!==aid),aid];change(t,{attends:ids,attend:ids[0]},`« ${a.titre} » : il faut l’avoir avant « ${t.titre} »`)}
   else if(b.dataset.relmenu){const a=all.find(x=>x.id===b.dataset.relmenu);if(!a||!canWrite)return;closeMenus();const ts=all.filter(t=>t.projet===cur&&t.piece===a.piece&&t.cat!=='Achat'&&!t.fait);

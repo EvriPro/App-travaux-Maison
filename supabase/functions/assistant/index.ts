@@ -66,8 +66,10 @@ async function quotaOk(req: Request): Promise<boolean> {
     headers: { authorization: req.headers.get("authorization") ?? "", apikey: req.headers.get("apikey") ?? "", "content-type": "application/json" },
     body: "{}",
   }).catch(() => null);
-  if (!r || !r.ok) { console.error("compteur SoonAi indisponible", r?.status); return true; } // panne du compteur : on ne bloque pas
-  return (await r.json().catch(() => true)) !== false;
+  // Compteur injoignable ou réponse inattendue : on refuse (17 déc.). Avant, on laissait passer, et un compte qui
+  // arrivait à faire échouer le compteur avait SoonAi sans limite.
+  if (!r || !r.ok) { console.error("compteur SoonAi indisponible", r?.status); return false; }
+  return (await r.json().catch(() => false)) === true;
 }
 
 const IMG_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];

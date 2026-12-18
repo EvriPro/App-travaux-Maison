@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HomeSoon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23b0502c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=1764ee3982">
+<link rel="stylesheet" href="assets/app.css?v=2b93824ded">
 </head>
 <body class="out">
 
@@ -212,24 +212,24 @@
     <div id="fCtx" class="full fctx" hidden></div>
     <label class="full"><span id="fTitreL">Ce qu’il faut faire</span><input id="fTitre" required placeholder="ex. Peindre le plafond"></label>
     <div class="full"><label>Dans quelle pièce ?<input id="fPiece" list="dlPieces" required placeholder="ex. Salon"></label><div class="pchips" id="fPieceC"></div></div>
-    <label class="full" data-for="t">Qui le fait ?<select id="fQui"></select></label>
     <input type="hidden" id="fCat">
     <details class="full aided" id="fAide" hidden><summary>Comment s’y prendre ? <small>conseils pour débutant</small></summary><div class="aide" id="fAideT"></div></details>
-    <p class="hint full etph" id="fEtp"></p>
-    <div class="full four" id="fFour" data-for="t"><span class="flbl">Ce qu’il faut acheter pour la faire <small>(facultatif)</small> <button type="button" class="info" data-help="four" aria-label="Explication">i</button></span>
-      <div class="fourl" id="fFourL"></div>
-      <input id="fFourIn" list="dlFour" autocomplete="off" placeholder="+ Ajouter une fourniture, ex. Carrelage 60×60 (Entrée)" aria-label="Ajouter une fourniture"><datalist id="dlFour"></datalist>
-</div>
-    <fieldset class="full fs dur" data-for="t"><legend>Combien de temps ça va prendre ? <button type="button" class="info" data-help="duree" aria-label="Explication">i</button></legend>
-      <div class="pills durp full" id="fDurP" role="radiogroup" aria-label="Durée"><button type="button" data-dur="">Je ne sais pas</button><button type="button" data-dur="1">1 h</button><button type="button" data-dur="2">2 h</button><button type="button" data-dur="4">Une demi-journée</button><button type="button" data-dur="8">Une journée</button><button type="button" data-dur="16">2 jours</button></div>
-      <div class="durx full"><span>ou plus précis :</span><label>au moins<span class="qn"><input id="fMin" type="number" min="0" step="0.5" inputmode="decimal" placeholder="3"> h</span></label><label>au plus<span class="qn"><input id="fMax" type="number" min="0" step="0.5" inputmode="decimal" placeholder="5"> h</span></label></div>
-    </fieldset>
-    <fieldset class="full fs" data-for="t"><legend>Quand ?</legend>
-      <div class="pills full" id="fWhen" role="radiogroup" aria-label="Quand"><button type="button" data-when="">Dès que possible</button><button type="button" data-when="jour">Un jour précis</button><button type="button" data-when="avant">Pas avant une date</button></div>
-      <label id="fDateL" class="full">Le jour où ça doit être fait<input id="fDate" type="date"></label>
-      <label id="fDebutL" class="full">Pas avant le<input id="fDebut" type="date"></label>
-      <p class="hint full" id="fWhenH"></p>
-    </fieldset>
+    <div class="full fsum" id="fSum" data-for="t">
+      <div class="fsumt" id="fSumT">HomeSoon a prévu ceci, change ce que tu veux</div>
+      <div class="ln" data-ln="dur"><div class="lnh"><span class="lnk">Durée</span><span class="lnv"><b id="fSumDur"></b><small id="fSumDurS"></small></span><button type="button" class="lk lnc" data-lnc="dur" aria-label="Changer la durée">changer</button></div>
+        <div class="lnb"><div class="pills durp" id="fDurP" role="radiogroup" aria-label="Durée"><button type="button" data-dur="">Je ne sais pas</button><button type="button" data-dur="1">1 h</button><button type="button" data-dur="2">2 h</button><button type="button" data-dur="4">Une demi-journée</button><button type="button" data-dur="8">Une journée</button><button type="button" data-dur="16">2 jours</button></div>
+          <div class="durx"><span>ou plus précis :</span><label>au moins<span class="qn"><input id="fMin" type="number" min="0" step="0.5" inputmode="decimal" placeholder="3"> h</span></label><label>au plus<span class="qn"><input id="fMax" type="number" min="0" step="0.5" inputmode="decimal" placeholder="5"> h</span></label><button type="button" class="info" data-help="duree" aria-label="Explication">i</button></div></div></div>
+      <div class="ln" data-ln="qui"><div class="lnh"><span class="lnk">Qui</span><span class="lnv"><b id="fSumQui"></b><small id="fSumQuiS"></small></span><button type="button" class="lk lnc" data-lnc="qui" aria-label="Changer qui le fait">changer</button></div>
+        <div class="lnb"><label class="lnsel"><span class="sr">Qui le fait ?</span><select id="fQui"></select></label></div></div>
+      <div class="ln" data-ln="when"><div class="lnh"><span class="lnk">Quand</span><span class="lnv"><b id="fSumWhen"></b><small class="etph" id="fEtp"></small></span><button type="button" class="lk lnc" data-lnc="when" aria-label="Changer quand">changer</button></div>
+        <div class="lnb"><div class="pills" id="fWhen" role="radiogroup" aria-label="Quand"><button type="button" data-when="">Dès que possible</button><button type="button" data-when="jour">Un jour précis</button><button type="button" data-when="avant">Pas avant une date</button></div>
+          <label id="fDateL">Le jour où ça doit être fait<input id="fDate" type="date"></label>
+          <label id="fDebutL">Pas avant le<input id="fDebut" type="date"></label>
+          <p class="hint" id="fWhenH"></p></div></div>
+      <div class="ln" data-ln="four" id="fFour"><div class="lnh"><span class="lnk">À acheter</span><span class="lnv"><span class="fourl" id="fFourL"></span><small id="fFourS"></small></span><button type="button" class="lk lnc" data-lnc="four" aria-label="Ajouter une fourniture">ajouter</button></div>
+        <div class="lnb"><input id="fFourIn" list="dlFour" autocomplete="off" placeholder="ex. Carrelage 60×60 (Entrée)" aria-label="Ajouter une fourniture"><datalist id="dlFour"></datalist>
+          <p class="hint">Ce qu’il faut acheter pour faire cette tâche. Une nouvelle fourniture s’ajoute aux achats ; la tâche attend qu’elle soit commandée. <button type="button" class="info" data-help="four" aria-label="Explication">i</button></p></div></div>
+    </div>
     <fieldset class="full fs" id="fAchFs"><legend id="fAchLg">L’achat</legend>
       <label class="full" id="fStL">Où en est-il ?<select id="fSt"><option value="">À acheter</option><option value="commande">Commandé</option><option value="recu">Reçu</option></select></label>
       <label id="fPeL"><span id="fPeT">Prix estimé</span><span class="qn"><input id="fPe" type="number" min="0" step="1" inputmode="decimal"> €</span></label>
@@ -380,6 +380,7 @@
     <div class="full"><p class="rmh">1. Quelle pièce ?</p><div class="rtg" id="rmTypes"></div></div>
     <div class="full rmmore" id="rmMore" hidden>
       <div class="rmrow"><label>Son nom<input id="rmNom" maxlength="40"></label><label>Surface au sol<span class="qn"><input id="rmS" type="number" min="1" step="1" inputmode="decimal"> m²</span></label></div>
+      <div class="rmmes"><label>Hauteur sous plafond<span class="qn"><input id="rmH" type="number" min="1.5" max="10" step="0.05" inputmode="decimal"> m</span></label><label>Portes<span class="qn"><input id="rmPo" type="number" min="0" max="20" step="1" inputmode="numeric"></span></label><label>Fenêtres<span class="qn"><input id="rmFe" type="number" min="0" max="30" step="1" inputmode="numeric"></span></label></div>
       <p class="rmh">2. Qu’est-ce que tu veux y faire ? <button type="button" class="info" data-help="travaux" aria-label="Explication">i</button></p>
       <p class="hint">Les cases habituelles pour cette pièce sont déjà cochées. Décoche ce qui ne te concerne pas, et dis ce que tu confies à un artisan.</p>
       <div class="rbs" id="rmBr"></div>
@@ -387,6 +388,18 @@
       <div class="tplv" id="rmPrev"></div>
     </div>
     <div class="acts"><button type="button" id="rmCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Créer la pièce</button></div>
+  </form>
+</dialog>
+<dialog id="mesDlg" class="mesdlg">
+  <form id="mesFrm" class="frm">
+    <h2 id="mesT">Mesures</h2>
+    <p class="hint full">HomeSoon s’en sert pour calculer la durée et les quantités à acheter des nouvelles tâches de cette pièce.</p>
+    <label>Surface au sol<span class="qn"><input id="mS" type="number" min="0" step="0.5" inputmode="decimal"> m²</span></label>
+    <label>Hauteur sous plafond<span class="qn"><input id="mH" type="number" min="1.5" max="10" step="0.05" inputmode="decimal"> m</span></label>
+    <label>Portes<span class="qn"><input id="mPo" type="number" min="0" max="20" step="1" inputmode="numeric"></span></label>
+    <label>Fenêtres<span class="qn"><input id="mFe" type="number" min="0" max="30" step="1" inputmode="numeric"></span></label>
+    <p class="hint full" id="mCalc"></p>
+    <div class="acts"><button type="button" id="mCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
 <dialog id="invDlg">
@@ -413,8 +426,8 @@
 <dialog id="pwDlg">
   <form id="pwFrm" class="frm">
     <h2>Changer mon mot de passe</h2>
-    <label class="full">Nouveau mot de passe<input id="pw1" type="password" minlength="6" required autocomplete="new-password"></label>
-    <label class="full">Confirme le mot de passe<input id="pw2" type="password" minlength="6" required autocomplete="new-password"></label>
+    <label class="full">Nouveau mot de passe<input id="pw1" type="password" minlength="8" required autocomplete="new-password"></label>
+    <label class="full">Confirme le mot de passe<input id="pw2" type="password" minlength="8" required autocomplete="new-password"></label>
     <p class="hint" id="pwMsg" role="status"></p>
     <div class="acts"><button type="button" id="pwCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
@@ -425,17 +438,17 @@
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastY" class="alt" hidden></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
 
 <script src="assets/vendor/supabase-js-2.120.0.js"></script>
-<script src="assets/js/base.js?v=eb4d5e6109"></script>
+<script src="assets/js/base.js?v=a1631127ca"></script>
 <script src="assets/js/calculs.js?v=c6ee8db067"></script>
-<script src="assets/js/modeles.js?v=5b8af8e6f3"></script>
+<script src="assets/js/modeles.js?v=6968c801bc"></script>
 <script src="assets/js/soonai.js?v=a15622d041"></script>
-<script src="assets/js/interface.js?v=d754f466b5"></script>
-<script src="assets/js/pieces.js?v=01153cebba"></script>
+<script src="assets/js/interface.js?v=84bbd19cd4"></script>
+<script src="assets/js/pieces.js?v=707a62f0ee"></script>
 <script src="assets/js/ecrans.js?v=5588cd3e22"></script>
-<script src="assets/js/enregistrement.js?v=ed9298ea0a"></script>
-<script src="assets/js/maison.js?v=a553876548"></script>
-<script src="assets/js/reglages.js?v=6881f13baa"></script>
-<script src="assets/js/connexion.js?v=7fabb50d9c"></script>
+<script src="assets/js/enregistrement.js?v=7da5c6f814"></script>
+<script src="assets/js/maison.js?v=657c7e8c6c"></script>
+<script src="assets/js/reglages.js?v=e8f5954de5"></script>
+<script src="assets/js/connexion.js?v=e2ac657f2b"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

@@ -8,7 +8,7 @@ function piecesHTML(){
   const pl=plan(cur),td=today();
   if(pieceOpen){const x=rooms().find(r=>r.n===pieceOpen),rem=x.list.filter(t=>!t.fait),f=finOf(pl,rem.filter(t=>t.cat!=='Achat'));
     return`<div class="ptop"><button type="button" class="lk" data-piece="">← Toutes les pièces</button></div>
-      <div class="rh"><h2>${esc(x.n)}</h2><span>${rem.length?`${rem.length} à faire · reste ${fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0))}${f.e?(f.att?' · prêt fini vers le ':' · prête vers le ')+fmtJ(f.e):''}${f.att?` · ${f.att} en attente d’un achat`:''}`:'terminée'}</span></div>`+listHTML(x.n)}
+      <div class="rh"><h2>${esc(x.n)}</h2><span>${rem.length?`${rem.length} à faire · reste ${fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0))}${f.e?(f.att?' · prêt fini vers le ':' · prête vers le ')+fmtJ(f.e):''}${f.att?` · ${f.att} en attente d’un achat`:''}`:'terminée'}</span></div>`+mesHTML(x.n)+listHTML(x.n)}
   const rs=rooms();
   return`<p class="pint">Chaque pièce rassemble ses tâches et ses achats, dans l’ordre où les faire.</p><div class="pgrid2">`+rs.map(x=>{
     const w=x.list.filter(t=>t.cat!=='Achat'),rem=w.filter(t=>!t.fait),tot=w.reduce((a,t)=>a+(mid(t)||2),0),pc=tot?Math.round(w.filter(t=>t.fait).reduce((a,t)=>a+(mid(t)||2),0)/tot*100):0;

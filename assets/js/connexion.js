@@ -115,7 +115,7 @@ $('bPw').addEventListener('click',()=>{$('pw1').value='';$('pw2').value='';$('pw
 $('pwCancel').addEventListener('click',()=>$('pwDlg').close());
 $('pwFrm').addEventListener('submit',async e=>{
   e.preventDefault();const a=$('pw1').value,b=$('pw2').value,msg=(t,err)=>{$('pwMsg').textContent=t;$('pwMsg').className='hint'+(err?' err':'')};
-  if(a.length<6)return msg('Au moins 6 caractères.',true);
+  if(a.length<8)return msg('Au moins 8 caractères.',true);
   if(a!==b)return msg('Les deux mots de passe ne sont pas identiques.',true);
   msg('Enregistrement…');
   const {error}=await sb.auth.updateUser({password:a});

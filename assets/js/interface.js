@@ -134,13 +134,30 @@ function fMode(){const a=$('fCat').value.trim()==='Achat',art=$('fQui').value===
   for(const b of $('fWhen').children)b.classList.toggle('on',b.dataset.when===fWhen);
   $('fDateL').hidden=fWhen!=='jour';$('fDebutL').hidden=fWhen!=='avant';
   $('fWhenH').textContent=fWhen==='jour'?'Toute la tâche sera faite ce jour-là, même si la journée déborde.':fWhen==='avant'?'HomeSoon ne la placera pas avant cette date.':'HomeSoon la place tout seul, selon vos heures et l’ordre des étapes.';
-  for(const b of $('fPieceC').children)b.classList.toggle('on',norm(b.dataset.pc)===norm($('fPiece').value))}
-$('fDurP').addEventListener('click',e=>{const b=e.target.closest('[data-dur]');if(!b)return;$('fMin').value=$('fMax').value=b.dataset.dur;fMode()});
-$('fWhen').addEventListener('click',e=>{const b=e.target.closest('[data-when]');if(!b)return;fWhen=b.dataset.when;if(fWhen!=='jour')$('fDate').value='';if(fWhen!=='avant')$('fDebut').value='';fMode();
-  const f=fWhen==='jour'?$('fDate'):fWhen==='avant'?$('fDebut'):null;if(f){if(!f.value)f.value=today();f.focus()}});
+  for(const b of $('fPieceC').children)b.classList.toggle('on',norm(b.dataset.pc)===norm($('fPiece').value))
+  /* Résumé en quatre lignes (durée, qui, quand, à acheter) : on n'ouvre une ligne que pour la changer. */
+  {const mn=num(d),mx=Math.max(num(x),mn);$('fSumDur').textContent=mx?(mn&&mn!==mx?'≈ ':'')+fmtH(mn||mx,mx):'Je ne sais pas';
+    $('fSumDurS').textContent=mx?(durAuto&&durSrc?'d’après '+durSrc:''):'pas encore dans le planning : choisis une durée pour qu’elle y entre'}
+  {const o=$('fQui').selectedOptions[0],P=people();$('fSumQui').textContent=o?o.dataset.short||o.text:'';
+    $('fSumQuiS').textContent=art?'ne prend pas vos heures':!$('fQui').value&&P.length>1?'HomeSoon répartit entre '+P.map(p=>p.nom).join(', ').replace(/, ([^,]*)$/,' et $1'):''}
+  {const dt=fWhen==='jour'?$('fDate').value:fWhen==='avant'?$('fDebut').value:'';
+    $('fSumWhen').textContent=fWhen&&dt?(fWhen==='jour'?'Le ':'Pas avant le ')+fmtJ(dt):'Dès que possible'}
+  $('fFourS').textContent=fourD.some(f=>!f.off)?'':fourD.length?'Rien de coché':'Rien pour l’instant';
+  lnSet()}
+let durAuto=false,durSrc='',lnO=new Set();
+function lnSet(){for(const l of $('fSum').querySelectorAll('.ln')){const o=lnO.has(l.dataset.ln);l.classList.toggle('open',o);const c=l.querySelector('.lnc');c.textContent=o?'ok':l.dataset.ln==='four'?'ajouter':'changer';c.setAttribute('aria-expanded',o)}}
+function lnOpen(k){lnO.add(k);lnSet()}
+function lnClose(k){lnO.delete(k);lnSet()}
+$('fSum').addEventListener('click',e=>{const b=e.target.closest('[data-lnc]');if(!b)return;const k=b.dataset.lnc;if(lnO.has(k)){lnClose(k);return}lnOpen(k);
+  const f=$('fSum').querySelector(`[data-ln="${k}"] .lnb`).querySelector(k==='four'?'input':'.pills button.on,.pills button,input');if(f)f.focus()});
+$('fDurP').addEventListener('click',e=>{const b=e.target.closest('[data-dur]');if(!b)return;$('fMin').value=$('fMax').value=b.dataset.dur;durAuto=false;lnO.delete('dur');fMode()});
+for(const id of['fMin','fMax'])$(id).addEventListener('input',()=>{durAuto=false});
+$('fWhen').addEventListener('click',e=>{const b=e.target.closest('[data-when]');if(!b)return;fWhen=b.dataset.when;if(!fWhen)lnO.delete('when');if(fWhen!=='jour')$('fDate').value='';if(fWhen!=='avant')$('fDebut').value='';fMode();
+  const f=fWhen==='jour'?$('fDate'):fWhen==='avant'?$('fDebut'):null;if(f){if(!f.value)f.value=today();fMode();f.focus()}});
 $('fPieceC').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;$('fPiece').value=b.dataset.pc;fMode()});
-for(const id of['fMin','fMax','fPiece'])$(id).addEventListener('input',fMode);
+for(const id of['fMin','fMax','fPiece','fDate','fDebut'])$(id).addEventListener('input',fMode);
 for(const id of['fQui','fSt','fEtpS'])$(id).addEventListener('change',fMode);
+$('fQui').addEventListener('change',()=>{if($('dlg').open)lnClose('qui')});
 
 /* ---------- Tes Homies : communs à tous les chantiers, réglés depuis Mes chantiers (ou Réglages) ---------- */
 function hmSum(){const P=people(),td=today(),abs=(dsp().exc||[]).filter(x=>(x.au||x.du)>=td).slice(0,3);

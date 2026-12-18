@@ -194,6 +194,8 @@ $('rFrm').addEventListener('submit',async e=>{e.preventDefault();
 async function suivreNoms(pid,to){const nv=o=>{const g=to.get(o);return g?g.nom:o};
   const p=projects.find(x=>x.id===pid);
   if(p&&p.env&&Object.keys(p.env).some(k=>nv(k)!==k)){const e={};for(const[k,v]of Object.entries(p.env)){const n=nv(k);e[n]=num(e[n])+num(v)}p.env=e;render();await save('projets',p.id,clean(p))}
+  if(p&&p.mes&&Object.keys(p.mes).some(k=>nv(k)!==k)){const e={};for(const[k,v]of Object.entries(p.mes)){const n=nv(k),o=e[n];
+    e[n]=o?{s:num(o.s)+num(v.s),h:Math.max(num(o.h),num(v.h))||MES0.h,po:num(o.po)+num(v.po),fe:num(o.fe)+num(v.fe)}:v}p.mes=e;render();await save('projets',p.id,clean(p))}
   const N=(maisonReg||{}).notes||{},mk=x=>norm(x).trim();let ch=false;const nn={...N};
   for(const[o]of to){const a=mk(o),b=mk(nv(o));if(a!==b&&N[a]){nn[b]=nn[b]&&nn[b]!==N[a]?nn[b]+'\n'+N[a]:N[a];delete nn[a];ch=true}}
   if(ch){maisonReg={...(maisonReg||{}),notes:nn};await save('reglages','maison',maisonReg)}}
