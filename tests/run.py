@@ -35,7 +35,7 @@ MOTS={
  'accueil':r'accueil|addProj|data-card|hWeek|pdn|mLegal|mSite',
  'semaine':r'#bord|wNext|wFin|wRooms|rattrape|surv',
  'planning':r'gantt|gPer|planif|plan\(|attrib|lMenu|__art',
- 'pieces':r'pcard|#list|kitw|fFour|qadd|roomFrm|rmTypes|TPL|AIDE|openDlg|fCtx|#taches',
+ 'pieces':r'pcard|#list|kitw|fFour|qadd|roomFrm|rmTypes|TPL|AIDE|openDlg|fCtx|#taches|planDlg|planSVG|planCalc|geo\(',
  'budget':r'achats|shop|prDlg|prix|kEst|tFoot|data-env|fonds\(|plafond|rentree|argent',
  'reglages':r'reglages|sFrm|rFrm|eFrm|regAv|etapes|hmDlg|dFrm',
  'soonai':r'soonai|SoonAi|aiBtn|aiDlg|aiLog|aiGo|aiPeek|soStage|soSug|mascotte|assist',
@@ -333,6 +333,39 @@ with sync_playwright() as p:
         pg.click('#roomFrm .pri');pg.wait_for_timeout(400)
         check('nouvelle pièce : ses mesures sont gardées',pg.evaluate("JSON.stringify(curProj().mes['Chambre'])")=='{"s":14,"h":3,"po":1,"fe":1}',pg.evaluate("JSON.stringify(curProj().mes)"))
         check('mesures sans erreur',not pg.errs,pg.errs)
+    if T('pieces'):
+        # --- plan d'une pièce (18 déc.) : forme, cotes, portes et fenêtres ; HomeSoon calcule, et le plan remplace la « pièce à peu près carrée »
+        pg=new(b,390,844);go(pg,'#taches');pg.click('[data-piece="Salon"]');pg.wait_for_timeout(200)
+        check('plan : proposé dans une pièce sans mesures','dessiner le plan' in pg.inner_text('.pmes'))
+        pg.click('.pmes [data-plan]');pg.wait_for_timeout(150)
+        check('plan : rectangle par défaut, rien de dessiné avant les cotes, une porte prévue',pg.is_visible('#planDlg') and 'on' in pg.get_attribute('#plFormes [data-f="r"]','class') and pg.locator('#plDessin .plsol').count()==0 and pg.locator('.plo').count()==1 and 'Porte 1' in pg.inner_text('#plOuv'))
+        n=nw(pg);pg.fill('[data-d="0"]','4.2');pg.fill('[data-d="1"]','3.6');pg.wait_for_timeout(80)
+        R=pg.inner_text('#plRes')
+        check('plan : dessiné en direct, surfaces calculées (porte déduite)',pg.locator('#plDessin svg .plsol').count()==1 and '15,1 m²' in R and '37,3 m²' in R and '14,8 m' in R and '≈ 8 L' in R,R)
+        check('plan : la porte se place toute seule au milieu de son mur',pg.input_value('.plo [data-k="d"]')=='1.69')
+        pg.locator('.plhit[data-w="0"]').click(force=True);pg.click('[data-padd="f"]');pg.wait_for_timeout(80)
+        check('plan : un mur touché, la fenêtre s’y ajoute, centrée',pg.locator('.plo').count()==2 and pg.locator('#plDessin .plfen').count()==1 and pg.input_value('.plo >> nth=1 >> [data-k="d"]')=='1.5' and pg.locator('#plDessin .plsel').count()==1)
+        pg.fill('.plo >> nth=1 >> [data-k="l"]','5');pg.wait_for_timeout(80);pg.click('#plSave');pg.wait_for_timeout(200)
+        check('plan : une fenêtre plus large que son mur est refusée, rien d’écrit','dépasse du mur' in pg.inner_text('#plErr') and pg.is_visible('#planDlg') and nw(pg)==n,pg.inner_text('#plErr'))
+        pg.fill('.plo >> nth=1 >> [data-k="l"]','1.2');pg.click('#plFormes [data-f="l"]');pg.wait_for_timeout(80)
+        check('plan : en L, il faut le coin en moins',pg.locator('#plCotes input').count()==4 and 'quatre cotes' in pg.inner_text('#plErr'))
+        pg.fill('[data-d="0"]','6');pg.fill('[data-d="1"]','5');pg.fill('[data-d="2"]','2.2');pg.fill('[data-d="3"]','1.8');pg.wait_for_timeout(80)
+        R=pg.inner_text('#plRes')
+        check('plan en L : vraie surface et vrais murs (6 murs)','26 m²' in R and '51,8 m²' in R and '21,2 m' in R and pg.locator('#plDessin .plhit').count()==6 and not pg.is_visible('#plErr'),R)
+        pg.click('#plSave');pg.wait_for_timeout(300)
+        w=pg.evaluate('W[W.length-1]');w=w[0] if isinstance(w,list) else w;M=w['data']['mes']['Salon']
+        check('plan : enregistré avec le chantier, mesures remises à jour',nw(pg)==n+1 and w['collection']=='projets' and M['s']==26.04 and M['po']==1 and M['fe']==1 and M['plan']['f']=='l' and M['plan']['d']==[6,5,2.2,1.8] and len(M['plan']['o'])==2,json.dumps(M))
+        check('pièce : le plan en petit et ses mesures en haut',pg.locator('.pmes .plmini svg').count()==1 and '26 m² · 2,5 m sous plafond · 1 porte · 1 fenêtre' in pg.inner_text('.pmes'),pg.inner_text('.pmes'))
+        check('plan : les calculs de HomeSoon prennent la vraie forme',abs(pg.evaluate("geo(26.04,curProj().mes.Salon).murs")-51.81)<.05)
+        pg.click('#addBtn');pg.wait_for_timeout(150);pg.fill('#fTitre','Peindre les murs');pg.wait_for_timeout(50)
+        check('plan : la peinture d’une nouvelle tâche vient du plan','Peinture 11 L' in pg.inner_text('#fFourL'),pg.inner_text('#fFourL'))
+        pg.click('#bCancel');pg.click('.pmes .lk[data-plan]');pg.wait_for_timeout(150)
+        check('plan : rouvert tel qu’enregistré','on' in pg.get_attribute('#plFormes [data-f="l"]','class') and pg.input_value('[data-d="2"]')=='2.2' and pg.locator('.plo').count()==2 and pg.is_visible('#plDel'))
+        n=nw(pg);pg.click('#plDel');pg.wait_for_timeout(300)
+        check('plan effacé : les mesures restent',nw(pg)==n+1 and pg.evaluate("JSON.stringify(curProj().mes.Salon)")=='{"s":26.04,"h":2.5,"po":1,"fe":1}' and 'dessiner le plan' in pg.inner_text('.pmes'),pg.evaluate("JSON.stringify(curProj().mes.Salon)"))
+        pg.evaluate("curProj().mes.Salon.plan={f:'r',d:[4,3],o:[{t:'p',m:2,d:1,l:.83,ht:2.04}]}");pg.goto(U+'#maison/Salon');pg.wait_for_timeout(400)
+        check('Ma maison : le plan de la pièce dans sa fiche',pg.locator('#vMaison .mplan svg .plsol').count()==1 and '12 m²' in pg.inner_text('#vMaison .mplan'),pg.inner_text('#vMaison')[:300])
+        check('plan sans erreur',not pg.errs,pg.errs)
     if T('budget'):
         # --- budget
         go(pg,'#achats');check('budget : groupé par pièce par défaut',pg.get_attribute('[data-g=piece]','aria-pressed')=='true')
@@ -422,8 +455,8 @@ with sync_playwright() as p:
         pg.click('#tabR');pg.wait_for_timeout(300);pg.fill('#sArg','');pg.click('#sFrm .pri');pg.wait_for_timeout(300)
         pg.click('#tabB');pg.wait_for_timeout(300);check('argent : vide = comme avant',pg.inner_text('#wFin .fin')==fin0 and 'argent' not in pg.inner_text('#wFin'))
     if T('soonai'):
-        # --- assistant : propose, l'utilisateur applique
-        go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)
+        # --- assistant : propose, l'utilisateur applique (sa propre page : avant, il reprenait celle, en téléphone, du thème d'avant)
+        pg=new(b);go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)
         check('assistant : fenêtre ouverte avec exemples',pg.is_visible('#aiDlg') and pg.locator('#aiEx button').count()==6)
         check('assistant : fenêtre en bas à droite, la page reste utilisable',not pg.is_visible('#aiBtn') and pg.evaluate("(r=>r.right>innerWidth-40&&r.bottom>innerHeight-40)(document.getElementById('aiDlg').getBoundingClientRect())") and pg.locator('dialog[open]').count()==0)
         pg.fill('#aiIn','test');pg.press('#aiIn','Enter');pg.wait_for_timeout(300)
@@ -779,6 +812,13 @@ with sync_playwright() as p:
         pg.check('#sMa');pg.click('#sFrm .pri');pg.wait_for_timeout(300)
         d=pg.evaluate("(W.flat().filter(w=>w&&w.collection==='reglages'&&w.id==='maison').pop()||{}).data")
         check('Réglages : cocher enregistre le chantier comme « ma maison »',d=={'chantier':'p1'},d)
+    if T('correctifs'):
+        # --- Tests de la nuit du 14 au 18 déc. : sur téléphone, le bandeau « Annuler » était étiré sous la fenêtre SoonAi, impossible à toucher
+        pg=new(b,390,844);go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)
+        pg.evaluate("toast('Propositions de SoonAi appliquées',()=>{window.__annule=1})");pg.wait_for_timeout(100)
+        bt=pg.evaluate("(r=>({t:r.top,h:r.height}))(document.getElementById('toast').getBoundingClientRect())")
+        pg.click('#toastB',timeout=3000);pg.wait_for_timeout(100)
+        check('téléphone, SoonAi ouvert : « Annuler » en haut, petit, et touchable',bt['t']<60 and bt['h']<90 and pg.evaluate('window.__annule')==1,bt)
     if T('correctifs'):
         # --- Correctifs de la revue du 8 déc.
         PX="window.FAKE_EXTRA=[{collection:'tasks',id:'px',data:{projet:'p1',piece:'Cuisine',pieceOrdre:1,titre:'Démolir l’existant',aide:'demol',cat:'Démolition',min:2,max:2,qui:'',ordre:9,fait:false,photos:[{p:'f/px/1.jpg',d:'2026-12-01'}]}}]"
