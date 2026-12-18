@@ -5,6 +5,7 @@ __pycache__/
 android/*
 !android/twa-manifest.json
 !android/LISEZMOI.md
+!android/assetlinks.json
 *.keystore
 *.jks
 tests/_page*.html

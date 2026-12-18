@@ -8,20 +8,17 @@ génère ici, et surtout la clé `android.keystore`, restent sur ton ordinateur 
 **Garde la clé et son mot de passe en lieu sûr** (gestionnaire de mots de passe + une copie hors de l'ordinateur) :
 sans eux, tu ne pourras plus publier de mise à jour.
 
-## 1. Un domaine à toi (une seule fois)
+## 1. L'adresse : evripro.github.io (décidé le 8 déc. 2026)
+
+HomeSoon reste à `https://evripro.github.io/App-travaux-Maison/`. Rien ne change pour les utilisateurs actuels
+(même adresse : pas de reconnexion, les notifications continuent).
 
 Google vérifie que l'app et le site appartiennent à la même personne grâce au fichier
-`https://<domaine>/.well-known/assetlinks.json`. Une adresse `evripro.github.io/App-travaux-Maison/` ne le permet pas.
-
-1. Achète un domaine (ex. `homesoon.be`, une dizaine d'euros par an chez un registraire belge).
-2. Chez le registraire, ajoute un enregistrement **CNAME** `app` → `evripro.github.io`.
-3. Sur GitHub : dépôt App-travaux-Maison › Settings › Pages › **Custom domain** : `app.homesoon.be`, puis coche **Enforce HTTPS**
-   (quelques minutes à quelques heures). L'ancienne adresse github.io redirige alors toute seule vers la nouvelle.
-4. Supabase (prod) › Authentication › URL Configuration : **Site URL** = `https://app.homesoon.be/`
-   et ajoute `https://app.homesoon.be/**` dans **Redirect URLs** (sinon les liens de connexion par e-mail renvoient à l'ancienne adresse).
-
-À savoir : changer d'adresse, c'est comme changer de site pour le navigateur. Chacun devra se reconnecter une fois
-et réactiver les notifications du matin sur son téléphone.
+`https://evripro.github.io/.well-known/assetlinks.json`, **à la racine du domaine**. Ce fichier ne peut donc pas être
+dans ce dépôt (servi sous `/App-travaux-Maison/`) : il est dans le dépôt **EvriPro.github.io** (public), le site
+GitHub Pages « utilisateur » servi à la racine. Ce dépôt ne contient que `.well-known/assetlinks.json`, `.nojekyll`
+et une page d'accueil qui renvoie vers le site vitrine. `/homesoon/` et `/App-travaux-Maison/` restent servis par
+leurs propres dépôts.
 
 ## 2. Générer l'app (sur ton ordinateur)
 
@@ -29,15 +26,13 @@ Il faut Node.js. Bubblewrap installe lui-même Java et les outils Android la pre
 
 ```bash
 npm i -g @bubblewrap/cli
-python3 tools/android.py --domaine app.homesoon.be      # écrit android/twa-manifest.json
-cd android
-bubblewrap update --skipVersionUpgrade                   # génère le projet Android à partir de twa-manifest.json
-bubblewrap build                                         # crée la clé android.keystore la 1re fois, puis app-release-bundle.aab
-bubblewrap fingerprint generateAssetLinks                # affiche l'empreinte SHA-256 de ta clé
+cd android                                   # twa-manifest.json est déjà prêt (python3 tools/android.py le regénère)
+bubblewrap update --skipVersionUpgrade       # génère le projet Android à partir de twa-manifest.json
+bubblewrap build                             # crée la clé android.keystore la 1re fois, puis app-release-bundle.aab
+bubblewrap fingerprint generateAssetLinks    # affiche l'empreinte SHA-256 de ta clé
 ```
 
-L'identifiant de l'app (`be.homesoon.app` par défaut, déduit du domaine) **ne pourra plus changer** une fois l'app publiée.
-Pour en choisir un autre : `--paquet be.homesoon.monapp`.
+L'identifiant de l'app est `io.github.evripro.homesoon`. Il **ne pourra plus changer** une fois l'app envoyée sur le Play Store.
 
 ## 3. Prouver que le site et l'app vont ensemble
 
@@ -45,17 +40,20 @@ Dans la Play Console, après le premier envoi : Test et publication › Configur
 Copie les deux empreintes SHA-256 (clé de signature de l'app = celle de Google, clé d'importation = la tienne), puis :
 
 ```bash
-python3 tools/android.py --domaine app.homesoon.be --empreinte <empreinte Google> --empreinte <empreinte de ta clé>
+python3 tools/android.py --empreinte <empreinte Google> --empreinte <empreinte de ta clé>
 ```
 
-Ça écrit `.well-known/assetlinks.json`. Il part en prod avec le reste du site (fusion dans `main`).
+Ça écrit `android/assetlinks.json`. Copie-le dans le dépôt EvriPro.github.io sous `.well-known/assetlinks.json`.
 Vérifie ensuite : <https://developers.google.com/digital-asset-links/tools/generator>. Tant que ce fichier n'est pas en ligne,
 l'app affiche une barre d'adresse en haut : c'est le signe que la vérification n'est pas encore faite.
+
+Si un jour HomeSoon passe sur un domaine à toi : `python3 tools/android.py --domaine app.homesoon.be --chemin /`
+(le site doit alors publier `/.well-known/` : c'est à ça que sert `.nojekyll`), mais l'identifiant de l'app reste le même.
 
 ## 4. Chaque nouvelle version de l'app Android
 
 Rarement nécessaire (seulement si l'icône, le nom ou les couleurs changent) :
-`python3 tools/android.py --domaine app.homesoon.be --empreinte … --version 2`, puis `bubblewrap update` et `bubblewrap build`.
+`python3 tools/android.py --empreinte … --empreinte … --version 2`, puis `bubblewrap update` et `bubblewrap build`.
 
 ## 5. Ce que Google demande, et où c'est
 
