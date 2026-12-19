@@ -95,7 +95,7 @@ $('vMaison').addEventListener('click',async e=>{if(e.target.closest('[data-tel]'
   else if(b.id==='mNoteS'){const k=$('mNote').dataset.mk,v=$('mNote').value.trim().slice(0,2000),prev=maisonReg,d={...(maisonReg||{}),notes:{...((maisonReg||{}).notes||{})}};
     if(v)d.notes[k]=v;else delete d.notes[k];maisonReg=d;if(await save('reglages','maison',d))toast('Note enregistrée');else maisonReg=prev}});
 $('fGar2').addEventListener('click',()=>{const b=fT&&fT.faitLe||today(),y=+b.slice(0,4)+2;$('fGar').value=y+b.slice(4)});
-/* Téléphone : SoonAi et « + » s'écartent pendant qu'on fait défiler vers le bas, et reviennent dès qu'on s'arrête,
+/* Téléphone : SoonAi (pas le « + », qui reste toujours là) s'écarte pendant qu'on fait défiler vers le bas, et reviennent dès qu'on s'arrête,
    qu'on remonte, qu'on arrive en bas de page ou qu'on change de page : ils ne restent jamais cachés */
 {let y0=scrollY,tm=0;const montre=()=>{clearTimeout(tm);document.body.classList.remove('fabhide')};
   addEventListener('scroll',()=>{const y=scrollY,bas=innerHeight+y>=document.documentElement.scrollHeight-8;
