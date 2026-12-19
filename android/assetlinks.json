@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.evripro.homesoon",
+      "sha256_cert_fingerprints": [
+        "42:14:BB:31:BA:D9:3F:AE:C4:36:7A:96:6D:0D:22:0D:1D:1E:3A:CA:48:3C:D0:1B:F9:82:C0:10:E5:40:E3:5E"
+      ]
+    }
+  }
+]
