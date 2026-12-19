@@ -690,10 +690,11 @@ label:has(>select.selx){position:relative}
   .top .tabs a[aria-current=page] .svi{box-sizing:content-box;padding:3px 14px;border-radius:99px;background:var(--tint)}
   body:has(.top .tabs:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   body:has(.top .tabs:not([hidden])) .aifab{bottom:calc(140px + env(safe-area-inset-bottom))}
-  /* SoonAi et « + » ne cachent plus la fin des pages : marge en bas, et ils s'écartent quand on fait défiler vers le bas */
+  /* SoonAi et « + » ne cachent plus la fin des pages : marge en bas. SoonAi s'écarte quand on fait défiler vers le bas ;
+     le « + » reste toujours là (il disparaissait pendant le défilement et on ne savait pas pourquoi) */
   body:has(.top .tabs:not([hidden])) :is(main,#vAchats,#vProj,#vBord,#vReg){padding-bottom:150px}
-  .aifab,.cp .add{transition:transform .2s ease,opacity .2s ease}
-  body.fabhide .aifab,body.fabhide .cp .add:not([hidden]){transform:translateX(96px);opacity:0;pointer-events:none}
+  .aifab{transition:transform .2s ease,opacity .2s ease}
+  body.fabhide .aifab{transform:translateX(96px);opacity:0;pointer-events:none}
   /* Ma semaine : « C’est fait » en grand, les deux autres côte à côte */
   .nxb{display:grid;grid-template-columns:1fr 1fr}.nxb .pri{grid-column:1/-1}.nxb button{padding:0 8px}
   /* Budget : les trois chiffres d'abord, le plafond en ligne compacte dessous */
