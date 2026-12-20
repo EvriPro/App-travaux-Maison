@@ -128,8 +128,8 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - Les photos sont aussi possibles sur un achat (facture, étiquette).
 - **Export PDF** (bouton « Exporter en PDF » de Ma maison, pensé pour l'assurance) : le récapitulatif, un tableau par pièce des matériaux reçus et des artisans (Quoi · Marque, réf. ou artisan · Posé / acheté · Garanti jusqu'au · Prix · Photo), le total des prix (payés, sinon estimés : `prevu`), puis les photos (au plus 60) et les artisans. HTML construit dans `#printDoc`, seul visible à l'impression (`body.impr`) ; le PDF vient de l'impression du navigateur (« Enregistrer en PDF »). Aucun serveur, rien d'écrit.
 
-## Ma maison › Entretiens (version d'essai, 20 déc.)
-- Visible seulement quand `ENT_ON` est vrai (base.js : `ENV==='test'`, donc la version d'essai `test/` ou `?env=test`). Pour le mettre en prod : `const ENT_ON=true`, rien d'autre.
+## Ma maison › Entretiens (en prod le 20 déc.)
+- Interrupteur `ENT_ON` (base.js), vrai partout. Pour essayer un nouveau module seulement dans la version d'essai, même méthode : `const X_ON=ENV==='test'`.
 - Code : `assets/js/entretiens.js` (catalogue `ENT_CAT` reconnu par mots-clés dans le titre ou la référence, calculs, onglet, fenêtres `#entFaitDlg` et `#entEditDlg`).
 - Stocké dans `reglages/maison` : `ent:[{id,q,p,k,src,n,u,sai,art,h,dep,rep,f:[{d,qui,pp,note}]}]` et `entNon` (propositions refusées). Le reste est calculé : prochaine date (`entProchain` : dernière fois, sinon pose, + fréquence, puis le mois préféré le plus proche, puis le report), état (en retard, dans 30 jours, à jour).
 - « Planifier » crée une tâche ordinaire (`t.ent` = id de l'entretien) dans le chantier « C'est ma maison » (sinon le chantier ouvert), « pas avant » 14 jours avant l'échéance. Cochée, elle compte comme une fois faite, sans rien écrire de plus.

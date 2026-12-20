@@ -25,7 +25,7 @@ THEMES={
  'notifications':'notifications du matin',
  'photos':'photos des tâches',
  'maison':'Ma maison (le carnet)',
- 'entretiens':'Ma maison › Entretiens (version d’essai) : propositions, prochaine date, C’est fait, Planifier',
+ 'entretiens':'Ma maison › Entretiens : propositions, prochaine date, C’est fait, Planifier',
  'correctifs':'bugs déjà corrigés (revues et tests exploratoires) : à ne pas voir revenir',
  'android':'Play Store : manifeste, icônes, fichiers servis',
  'fiabilite':'corbeille, modifications en même temps, journal d’erreurs',
@@ -770,9 +770,8 @@ with sync_playwright() as p:
           {collection:'tasks',id:'gt1',data:{projet:'p1',piece:'Façade',pieceOrdre:6,titre:'Poser les gouttières',cat:'Menuiserie',min:4,max:4,qui:'Alex',ordre:1,fait:true,faitLe:'2025-11-10'}},
           {collection:'tasks',id:'ad1',data:{projet:'p1',piece:'Buanderie',pieceOrdre:5,titre:'Adoucisseur',cat:'Achat',min:0,max:0,qui:'',ordre:2,sa:'recu',fait:true,faitLe:'2026-10-01',pe:600}}]'''
         pg=new(b);pg.add_init_script(EX);go(pg,'#maison')
-        check('Entretiens : absents de la prod',pg.locator('[data-mtab="ent"]').count()==0 and not pg.evaluate('ENT_ON'))
-        go(pg,'?env=test#maison');n=nw(pg)
-        check('Entretiens : onglet dans la version d’essai',pg.evaluate('ENT_ON') and pg.locator('[data-mtab="ent"]').count()==1)
+        n=nw(pg)
+        check('Entretiens : onglet en prod',pg.evaluate('ENT_ON') and pg.locator('[data-mtab="ent"]').count()==1)
         pg.click('[data-mtab="ent"]');pg.wait_for_timeout(200);tx=pg.inner_text('#vMaison')
         check('Entretiens : propositions d’après le carnet (chaudière, gouttières, adoucisseur)',pg.locator('#vMaison .entpr').count()==3 and 'Entretien de la chaudière' in tx and 'Toute la maison' in tx,tx[:400])
         check('Entretiens : rien n’est écrit en consultant',nw(pg)==n)
@@ -799,7 +798,7 @@ with sync_playwright() as p:
         pg.click('[data-entnew]');pg.wait_for_timeout(200);pg.fill('#eeQ','Vidanger le puits perdu');pg.fill('#eeN','4');pg.select_option('#eeU','a');pg.fill('#eeDern','2024-06-01');pg.click('#entEditFrm .pri');pg.wait_for_timeout(300)
         check('Ajouter à la main : prochaine fois = dernière fois + 4 ans','Vidanger le puits perdu' in pg.inner_text('#vMaison') and 'juin 2028' in pg.inner_text('#vMaison'))
         check('Rappels : 7 jours avant et le jour même',pg.evaluate("(()=>{const e=entList().find(x=>x.q==='Vidanger le puits perdu');return entRappels('2028-05-25').length===1&&entRappels('2028-06-01').length===1&&entRappels('2028-05-26').length===0})()"))
-        pg.goto(U+'?env=test#taches');pg.wait_for_timeout(400);pg.evaluate("openDlg('ad1')");pg.wait_for_timeout(200)
+        pg.goto(U+'#taches');pg.wait_for_timeout(400);pg.evaluate("openDlg('ad1')");pg.wait_for_timeout(200)
         check('Fiche : un achat suivi dit son prochain entretien','Entretien suivi' in pg.inner_text('#fCtx'),pg.inner_text('#fCtx'))
         check('Entretiens : aucune erreur',not pg.errs,pg.errs)
     if T('maison'):
