@@ -1180,7 +1180,7 @@ with sync_playwright() as p:
         check('sans invitation : aucune fenêtre',not h.evaluate("document.getElementById('ivDlg').open"))
         check('invitation reçue : aucune erreur',not pg.errs and not h.errs,(pg.errs+h.errs)[:1])
     if T('soonai'):
-        # --- Parler à SoonAi (VOIX_ON, version d'essai) : micro → texte → envoi, réponse lue à voix haute. Dictée et voix simulées.
+        # --- Parler à SoonAi (VOIX_ON, en prod le 20 déc.) : micro → texte → envoi, réponse lue à voix haute. Dictée et voix simulées.
         VX="""window.__SAY=[];window.__REC=null;window.FAKE_DICTEE='ajoute 3 sacs de colle';
           window.SpeechRecognition=function(){window.__REC=this;this.start=()=>{setTimeout(()=>{const d=window.FAKE_DICTEE;
             if(d===null){this.onerror&&this.onerror({error:'not-allowed'})}else if(d){const r=[{transcript:d}];r.isFinal=true;this.onresult({results:[r]})}else{this.onerror&&this.onerror({error:'no-speech'})}
@@ -1188,9 +1188,7 @@ with sync_playwright() as p:
           window.SpeechSynthesisUtterance=function(t){this.text=t};
           Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:u=>{__SAY.push(u.text);setTimeout(()=>u.onend&&u.onend(),10)},cancel:()=>{window.__CANCEL=(window.__CANCEL||0)+1},getVoices:()=>[{lang:'fr-BE',name:'fr'}],speaking:false}});"""
         pg=new(b,390,844);pg.add_init_script(VX);pg.add_init_script("localStorage.setItem('hs_intro_off','1')");go(pg,'#soonai')
-        check('voix : pas de micro en prod',pg.locator('[data-mic]').count()==0 and not pg.evaluate('VOIX_ON'))
-        go(pg,'?env=test#soonai')
-        check('voix : micro à côté du champ dans la version d’essai',pg.evaluate('VOIX_ON') and pg.locator('#soFrm [data-mic]').count()==1 and pg.locator('#aiFrm [data-mic]').count()==1)
+        check('voix : micro à côté du champ, en prod',pg.evaluate('VOIX_ON') and pg.locator('#soFrm [data-mic]').count()==1 and pg.locator('#aiFrm [data-mic]').count()==1)
         pg.evaluate("window.FAKE_ASSIST=b=>({texte:'Je te propose d’ajouter 3 sacs de colle 🧱 (25 €).',propositions:[]})");n=nw(pg)
         pg.click('#soFrm [data-mic]');pg.wait_for_timeout(900)
         check('voix : ce qui est dit part à SoonAi comme une question écrite',pg.evaluate("AI.length&&AI[AI.length-1].message")=='ajoute 3 sacs de colle' and 'sacs de colle' in pg.inner_text('#soStage'))
