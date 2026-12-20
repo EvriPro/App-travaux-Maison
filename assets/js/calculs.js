@@ -89,6 +89,8 @@ function planCore(opt){
     r.achats=besoins(t).map(id=>byId.get(id)).filter(a=>a&&!a.fait&&a.sa!=='recu');
     /* Planning « seulement ce qui est prêt » : tant qu'un achat n'est pas commandé, la tâche attend hors du planning
        (opt.dispo, qui sert à calculer quand commander, fait comme si tout était là). */
+    /* Aide à demander avant les travaux, suivie mais pas encore accordée : la tâche attend l'accord (primes.js) */
+    if(!(opt&&opt.dispo)&&typeof prmAttend==='function'){const pa=prmAttend(t);if(pa){r.st='attente';r.prime=pa;r.why='attend l’accord';continue}}
     if(!(opt&&opt.dispo)){const nc=r.achats.find(a=>a.sa!=='commande');if(nc){r.st='attente';r.achat=nc;r.why='pas encore commandé';continue}}
     const F=opt&&opt.fonds;
     for(const a of r.achats){const known=a.sa==='commande'&&a.liv;if(opt&&opt.dispo&&!known)continue;
@@ -102,7 +104,7 @@ function planCore(opt){
    for(const t of todo){const r=res.get(t.id);if(r.st==='attente'&&etapeOf(t)>=0){if(!byR.has(rk0(t)))byR.set(rk0(t),[]);byR.get(rk0(t)).push(t)}}
    if(byR.size)for(const t of todo){const r=res.get(t.id),L0=byR.get(rk0(t));if(r.st!=='ok'||!L0||etapeOf(t)<0)continue;
      const o=L0.find(x=>etapeOf(t)>etapeOf(x)||(etapeOf(t)===etapeOf(x)&&num(t.ordre)>num(x.ordre)));
-     if(o){r.st='attente';r.achat=res.get(o.id).achat;r.why='après « '+o.titre+' »';r.apresT=o}}}
+     if(o){r.st='attente';r.achat=res.get(o.id).achat;r.prime=res.get(o.id).prime;r.why='après « '+o.titre+' »';r.apresT=o}}}
   if(!P.length){for(const r of res.values())if(r.st==='ok')r.st='nodispo';return{res,days,td,ry,cal,P,capTot,capP}}
   const q=todo.filter(t=>res.get(t.id).st==='ok');
   const late=q.filter(t=>t.date&&t.date<td).sort((a,b)=>a.date.localeCompare(b.date)||pr(a)-pr(b));

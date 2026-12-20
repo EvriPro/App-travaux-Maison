@@ -125,7 +125,7 @@ function openDlg(id,pre){
   $('fMoreD').open=!!(t.note||(t.fait&&num(t.hr)));
   $('fPieceC').innerHTML=rooms().slice(0,10).map(r=>`<button type="button" data-pc="${esc(r.n)}">${esc(r.n)}</button>`).join('');
   fWhen=t.date?'jour':t.debut?'avant':'';
-  $('fCtx').hidden=!id;if(id)$('fCtx').innerHTML=ctxHTML(t);
+  $('fCtx').hidden=!id;if(id)$('fCtx').innerHTML=ctxHTML(t);if(typeof prmDraw==='function')prmDraw(id&&PRIMES_ON?t:null);
   catAuto=!t.cat;$('fEtpS').innerHTML='<option value="">Aucune : garde sa place dans la pièce</option>'+etapes(t.projet||cur).map((e,i)=>`<option value="e${i}">${i+1}. ${esc(e.n)}</option>`).join('')+'<option value="achat">C’est un achat (pas de temps de travail)</option>';
   lnO=new Set();durAuto=!id&&!num(t.min)&&!num(t.max);durSrc='';$('fSumT').textContent=id?'Les détails, change ce que tu veux':'HomeSoon a prévu ceci, change ce que tu veux';
   etpHint(false);drawAide(t);fMode();
@@ -183,6 +183,7 @@ function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=
     if(r&&r.start){const who=[...new Set(r.parts.map(x=>x.who))];L.push(`<div class="lnkl">${ic('cal')}Prévue ${r.start===r.end?'le '+fmtJ(r.start):'du '+fmtJ(r.start)+' au '+fmtJ(r.end)}${who.map(chipW).join('')}</div>`)}
     if(r&&r.suppose)L.push(`<div class="lnkl lock">${ic('achat')}${r.achat.sa==='commande'?'Date de livraison inconnue':'Achat pas encore commandé'} : le planning compte une livraison vers le ${fmtJ(r.liv)} (délai de ${delai(r.achat)} jours${r.fonds?`, commande à partir du ${fmtJ(r.fonds)} quand l’argent sera là`:''}).</div>`)
     if(r&&r.fondsArt)L.push(`<div class="lnkl lock">${ic('clock')}Artisan payé à partir du ${fmtJ(r.fondsArt)}, quand l’argent sera là.</div>`)
+    else if(r&&r.st==='attente'&&!r.achat&&r.prime)L.push(`<div class="lnkl lock">${ic('lock')}Pas encore dans le planning : ${r.apresT?`vient après « ${esc(r.apresT.titre)} », qui attend `:'attend '}l’accord de l’aide « ${esc(r.prime.nom)} ». Elle s’y placera dès que l’aide sera accordée.</div>`)
     else if(r&&r.st==='attente')L.push(`<div class="lnkl lock">${ic('lock')}Pas encore dans le planning : ${r.apresT?`vient après « ${esc(r.apresT.titre)} », qui attend `:'attend '}« ${esc(r.achat.titre)} ». Elle s’y placera dès que l’achat sera commandé.</div>`)
     else if(r&&r.st==='nodispo')L.push(`<div class="lnkl">${ic('cal')}Pas encore dans le planning : aucun Homie n’a d’heures pour l’instant.</div>`)}
   const deb=t.cat==='Achat'?all.filter(x=>!x.fait&&needs(x,t.id)):[];
