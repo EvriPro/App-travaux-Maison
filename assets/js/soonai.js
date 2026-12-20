@@ -273,10 +273,14 @@ async function aiSignaler(m){if(!m||m.sig)return;
    le son part au service de dictée du navigateur (Google sur Android/Chrome), seul le texte arrive à SoonAi. */
 const VX_SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const VX_LANG='fr-BE';
+/* Icônes au trait, comme celles de l'app (ic()) : micro, et carré pour arrêter la lecture */
+const VX_SVG=d=>`<svg viewBox="0 0 16 16" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const VX_MIC=VX_SVG('<rect x="5.75" y="1.75" width="4.5" height="8" rx="2.25"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.25"/>');
+const VX_STOP=VX_SVG('<rect x="4.5" y="4.5" width="7" height="7" rx="1.5" fill="currentColor"/>');
 let vxRec=null,vxBtn=null,vxLit=false;
 const vxOk=()=>VOIX_ON&&!!VX_SR;
 function vxEtat(){for(const b of document.querySelectorAll('[data-mic]')){const ec=b===vxBtn&&!!vxRec,li=vxLit;
-  b.classList.toggle('on',ec);b.classList.toggle('lit',li&&!ec);b.textContent=li&&!ec?'⏹':'🎤';
+  b.classList.toggle('on',ec);b.classList.toggle('lit',li&&!ec);b.innerHTML=li&&!ec?VX_STOP:VX_MIC;
   const l=ec?'J’écoute… (toucher pour arrêter)':li?'Arrêter la lecture':'Parler à SoonAi';b.setAttribute('aria-label',l);b.title=l;b.setAttribute('aria-pressed',ec)}}
 function vxTxt(t){return String(t||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/[*_#>`~]/g,'').replace(/\s*\n+\s*/g,'. ').replace(/€/g,' euros').replace(/\s{2,}/g,' ').trim()}
 function vxStop(){vxLit=false;try{speechSynthesis.cancel()}catch(e){}vxEtat()}

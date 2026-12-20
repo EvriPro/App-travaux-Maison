@@ -981,8 +981,8 @@ details.surv[open]>summary::after{transform:rotate(90deg)}
 #vMaison .entadd,.entfi .lk{border:0;background:none;padding:6px 0;color:var(--yel2);font:700 15px var(--fb);cursor:pointer;text-decoration:none}
 .entfi .lk{font-size:14px;padding:0 0 0 6px;text-decoration:underline}
 /* Parler à SoonAi : bouton micro (version d'essai, VOIX_ON) */
-.aimic{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
-.aimic:hover{border-color:var(--ink)}.aifrm .aimic{border-radius:6px}.soask .aimic{border:0;background:none}
+.aimic{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}.aimic svg{display:block}
+.aimic:hover{border-color:var(--ink)}.aifrm .aimic{border-radius:6px}.soask .aimic{border:0;background:none;color:var(--yel)}
 .aimic.on{background:#b3261e;border-color:transparent;color:#fff;animation:micOn 1.2s ease-in-out infinite}
 .aimic.lit{background:var(--yel);color:var(--onacc);border-color:transparent}
 @keyframes micOn{50%{box-shadow:0 0 0 8px color-mix(in srgb,#b3261e 25%,transparent)}}
