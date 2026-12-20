@@ -10,7 +10,7 @@ const TEST_URL = 'https://psyihndutbxjlunexcwc.supabase.co';
 const TEST_KEY = 'sb_publishable_7EOtAQuJ_TBBW55LJCtnoA_FKg9Wm6A';
 /* La base de test n'est utilisée que si l'adresse contient ?env=test : sans ce paramètre, toujours la prod. */
 const ENV=(()=>{try{localStorage.removeItem('hs_env');return (new URLSearchParams(location.search).get('env')==='test'||/\/test\/(index\.html)?$/.test(location.pathname))&&!TEST_KEY.startsWith('COLLE_ICI')?'test':'prod'}catch(e){return 'prod'}})();
-const ENT_ON=ENV==='test'; /* Ma maison › Entretiens : seulement dans la version d'essai tant qu'il n'est pas validé */
+const ENT_ON=true; /* Ma maison › Entretiens : en prod depuis le 20 déc. (false = le cacher partout) */
 const INSCRIPTION=true; /* inscription libre : chaque nouveau compte reçoit son propre foyer */
 let FOYER=null,ROLE=null; /* foyer du compte connecté (null = ancienne base sans foyers) */
 const R=o=>FOYER?{foyer_id:FOYER,...o}:o;
