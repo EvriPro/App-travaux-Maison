@@ -23,7 +23,7 @@ function maison(){const m=new Map(),mc=(maisonReg||{}).chantier,mp=mc&&projects.
 function maisonCarte(){const R=maison(),G=garanties(),bt=G.filter(t=>garEtat(t)==='bientot').length,enc=G.filter(t=>garEtat(t)!=='fini').length,el=$('hMaison');
   el.hidden=!R.length;if(!R.length){el.innerHTML='';return}
   el.innerHTML=`<a class="mhome" href="#maison"><div><h3>${ic('piece')}Ma maison</h3><p>Tout ce que tes chantiers ont laissé, pièce par pièce.</p></div>
-    <div class="mk"><span><b>${R.length}</b> pièce${R.length>1?'s':''}</span><span><b>${enc}</b> garantie${enc>1?'s':''} en cours</span>${bt?`<span class="amb"><b>${bt}</b> finit bientôt</span>`:''}</div></a>`}
+    <div class="mk"><span><b>${R.length}</b> pièce${R.length>1?'s':''}</span><span><b>${enc}</b> garantie${enc>1?'s':''} en cours</span>${bt?`<span class="amb"><b>${bt}</b> finit bientôt</span>`:''}${ENT_ON&&entCompte().retard?`<span class="red"><b>${entCompte().retard}</b> entretien${entCompte().retard>1?'s':''} en retard</span>`:''}</div></a>`}
 const mRow=(t,main,sub)=>`<button type="button" class="mrow" data-mopen="${esc(t.id)}"><b>${main}</b>${sub?`<small>${sub}</small>`:''}</button>`;
 const quiDe=t=>t.art?(t.artNom?esc(t.artNom):'Un artisan'):t.qui?esc(t.qui):'';
 const chantierDe=t=>{const n=projects.length>1?(projects.find(p=>p.id===t.projet)||{}).nom:'';return n?esc(n):''};
@@ -32,8 +32,9 @@ function renderMaison(){const el=$('vMaison'),h=location.hash,pk=h.startsWith('#
   const G=garanties(),bt=G.filter(t=>garEtat(t)==='bientot').length;
   let b=`<div class="ph"><div class="h3">Ma maison</div>${R.length?`<button type="button" class="mpdf" id="mPdf" title="Un tableau de tes équipements, garanties et prix, à enregistrer en PDF (pour l’assurance)">⤓ Exporter en PDF</button>`:''}</div><p class="pint">Tout ce que tes chantiers ont laissé, pièce par pièce : ce qui a été fait, les matériaux, les artisans, les garanties. Ça se remplit tout seul dès qu’une tâche est cochée ou qu’un achat est reçu.</p>`;
   if(!R.length){el.innerHTML=b+`<div class="guide"><p><b>Ton carnet est encore vide.</b> Coche une tâche faite, ou passe un achat à « Reçu » : il arrive ici, rangé dans sa pièce.</p></div>`;return}
-  b+=`<div class="seg mtabs" role="group" aria-label="Ma maison"><button type="button" data-mtab="pieces" aria-pressed="${mTab==='pieces'}">Pièces</button><button type="button" data-mtab="gar" aria-pressed="${mTab==='gar'}">Garanties${G.length?` (${G.length})`:''}</button></div>`;
-  if(mTab==='gar')b+=G.length?`<div class="mlist">${G.map(t=>mRow(t,esc(t.titre)+garChip(t),[esc(t.piece),t.mag?esc(t.mag):'',t.art?quiDe(t):'',t.ref?'réf. '+esc(t.ref):''].filter(Boolean).join(' · '))).join('')}</div>`
+  b+=`<div class="seg mtabs" role="group" aria-label="Ma maison"><button type="button" data-mtab="pieces" aria-pressed="${mTab==='pieces'}">Pièces</button><button type="button" data-mtab="gar" aria-pressed="${mTab==='gar'}">Garanties${G.length?` (${G.length})`:''}</button>${ENT_ON?entTabBtn():''}</div>`;
+  if(mTab==='ent'&&ENT_ON)b+=entHtml();
+  else if(mTab==='gar')b+=G.length?`<div class="mlist">${G.map(t=>mRow(t,esc(t.titre)+garChip(t),[esc(t.piece),t.mag?esc(t.mag):'',t.art?quiDe(t):'',t.ref?'réf. '+esc(t.ref):''].filter(Boolean).join(' · '))).join('')}</div>`
       :`<p class="empty">Aucune garantie notée. Dans la fiche d’un achat reçu, remplis « Garanti jusqu’au » : HomeSoon te prévient deux mois avant la fin.</p>`;
   else b+=`<div class="pgrid2">${R.map(r=>{const ph=r.photos[r.photos.length-1],gb=r.mats.concat(r.arts).filter(t=>garEtat(t)==='bientot').length,an=r.last?r.last.slice(0,4):'';
       return`<button type="button" class="mcard" data-mpiece="${esc(r.n)}"><span class="mth">${ph?`<img data-ph="${esc(ph.p.p)}" alt="">`:ic('piece')}</span><span><b>${esc(r.n)}</b>
@@ -186,6 +187,7 @@ function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=
     else if(r&&r.st==='nodispo')L.push(`<div class="lnkl">${ic('cal')}Pas encore dans le planning : aucun Homie n’a d’heures pour l’instant.</div>`)}
   const deb=t.cat==='Achat'?all.filter(x=>!x.fait&&needs(x,t.id)):[];
   if(deb.length)L.push(`<div class="lnkl">${ic('unlock')}Nécessaire pour ${deb.map(chipT).join('')}</div>`);
+  if(ENT_ON){const x=entFiche(t);if(x)L.push(x)}
   return L.join('')}
 $('frm').addEventListener('submit',async e=>{
   e.preventDefault();const piece=$('fPiece').value.trim(),titre=$('fTitre').value.trim();if(!piece||!titre)return;

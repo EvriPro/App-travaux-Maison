@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="[TEST] HomeSoon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23b0502c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/app.css?v=2a360794ad">
+<link rel="stylesheet" href="../assets/app.css?v=c7c04efb53">
 </head>
 <body class="out">
 
@@ -390,6 +390,32 @@
     <div class="acts"><button type="button" id="rmCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Créer la pièce</button></div>
   </form>
 </dialog>
+<dialog id="entFaitDlg" class="entdlg">
+  <form id="entFaitFrm" class="frm">
+    <h2>C’est fait</h2>
+    <p class="recap full" id="efRecap"></p>
+    <label class="full">Quand<input id="efD" type="date" required></label>
+    <div class="full"><div class="lbl">Par qui</div><div class="pills" id="efQui" role="group" aria-label="Par qui"></div></div>
+    <label>Prix (facultatif)<span class="qn"><input id="efPp" type="number" min="0" step="1" inputmode="decimal"> €</span></label>
+    <label class="full">Note (facultatif)<input id="efNote" type="text" maxlength="300" placeholder="ex. 2 descentes bouchées"></label>
+    <p class="entprev full" id="efPrev"></p>
+    <div class="acts"><button type="button" id="efCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Valider</button></div>
+  </form>
+</dialog>
+<dialog id="entEditDlg" class="entdlg">
+  <form id="entEditFrm" class="frm">
+    <h2 id="eeT">Entretien</h2>
+    <label class="full">Quoi<input id="eeQ" type="text" maxlength="120" required placeholder="ex. Entretien de la chaudière"></label>
+    <label class="full">Où<select id="eeP"></select></label>
+    <label>Tous les<span class="qn"><input id="eeN" type="number" min="1" max="120" step="1" inputmode="numeric"><select id="eeU"><option value="m">mois</option><option value="a">ans</option></select></span></label>
+    <label>Mois préféré<select id="eeS"></select></label>
+    <label>Qui<select id="eeA"><option value="">Moi ou un Homie</option><option value="1">Un artisan</option></select></label>
+    <label>Durée<span class="qn"><input id="eeH" type="number" min="0.25" max="200" step="0.25" inputmode="decimal"> h</span></label>
+    <label class="full" id="eeDernL">Dernière fois (si tu la connais)<input id="eeDern" type="date"></label>
+    <label class="full" id="eeRepL">Reporter au (facultatif)<input id="eeR" type="date"></label>
+    <div class="acts"><button type="button" id="eeStop" class="lk">Arrêter de suivre</button><button type="button" id="eeCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
 <dialog id="mesDlg" class="mesdlg">
   <form id="mesFrm" class="frm">
     <h2 id="mesT">Mesures</h2>
@@ -457,7 +483,7 @@
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastY" class="alt" hidden></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
 
 <script src="../assets/vendor/supabase-js-2.120.0.js"></script>
-<script src="../assets/js/base.js?v=a1631127ca"></script>
+<script src="../assets/js/base.js?v=0d2ce397f9"></script>
 <script src="../assets/js/calculs.js?v=4d800d2dd4"></script>
 <script src="../assets/js/modeles.js?v=0b891db67d"></script>
 <script src="../assets/js/soonai.js?v=a15622d041"></script>
@@ -465,8 +491,9 @@
 <script src="../assets/js/pieces.js?v=707a62f0ee"></script>
 <script src="../assets/js/ecrans.js?v=7ae96bf10e"></script>
 <script src="../assets/js/enregistrement.js?v=072f87bae5"></script>
-<script src="../assets/js/maison.js?v=a32dd6736e"></script>
-<script src="../assets/js/reglages.js?v=e8f5954de5"></script>
+<script src="../assets/js/maison.js?v=4e9f9359ff"></script>
+<script src="../assets/js/entretiens.js?v=aaddfb27cb"></script>
+<script src="../assets/js/reglages.js?v=1a2a0ca730"></script>
 <script src="../assets/js/connexion.js?v=e2ac657f2b"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>

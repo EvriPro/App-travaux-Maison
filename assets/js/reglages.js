@@ -84,13 +84,14 @@ function prepRappels(now){if(!sb||!FOYER||!canWrite||!notifActif())return;clearT
 function rappelsRows(){const td=today(),pl=plan(null),P=people().map(p=>p.nom),rows=[],ids=new Set(actives().map(p=>p.id)),enCours=all.filter(a=>ids.has(a.projet)); /* tous les chantiers en cours, pas seulement celui ouvert */
   for(let i=0;i<14;i++){const d=addD(td,i),its=(pl.days.get(d)||[]).filter(x=>x.who!=='Artisan'&&!x.t.fait);
     const cmd=enCours.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande').filter(a=>{const c=cmdAvant(a);if(!c)return false;const f=fondsDe(a.id);if(f&&(f.manque||f.d>d))return false;return i===0?c<=d:c===d});
-    const liv=enCours.filter(a=>isAchat(a)&&a.sa==='commande'&&a.liv===d);
+    const liv=enCours.filter(a=>isAchat(a)&&a.sa==='commande'&&a.liv===d),ent=ENT_ON?entRappels(d):[];
     for(const who of ['',...P]){const by=new Map();for(const x of its){if(who&&x.who!==who)continue;const o=by.get(x.t.id)||{t:x.t,h:0};o.h+=x.h;by.set(x.t.id,o)}
       const l=[...by.values()],h=l.reduce((s,o)=>s+o.h,0),lines=[];
       if(l.length)lines.push(l.slice(0,3).map(o=>`${o.t.titre} (${hTxt(o.h)})`).join(' · ')+(l.length>3?` et ${l.length-3} autre${l.length>4?'s':''}`:''));
       if(cmd.length)lines.push('🛒 À commander : '+cmd.slice(0,3).map(quoiA).join(', ')+(cmd.length>3?'…':''));
       if(liv.length)lines.push('📦 Livraison prévue : '+liv.map(quoiA).join(', '));
-      const titre=h?`${who?who+', aujourd’hui':'Aujourd’hui'} : ${hTxt(h)} de chantier`:cmd.length?`Aujourd’hui : ${cmd.length>1?cmd.length+' achats':'un achat'} à commander`:liv.length?'Aujourd’hui : une livraison est prévue':'';
+      if(ent.length)lines.push('🔧 Ma maison : '+ent.slice(0,2).join(' · ')+(ent.length>2?'…':''));
+      const titre=h?`${who?who+', aujourd’hui':'Aujourd’hui'} : ${hTxt(h)} de chantier`:cmd.length?`Aujourd’hui : ${cmd.length>1?cmd.length+' achats':'un achat'} à commander`:liv.length?'Aujourd’hui : une livraison est prévue':ent.length?'Ma maison : un entretien à prévoir':'';
       rows.push({foyer_id:FOYER,personne:who,jour:d,titre,corps:titre?lines.join('\n'):''})}}
   return rows}
 async function doRappels(){if(!sb||!FOYER||!canWrite||!notifActif())return;let rows;try{rows=rappelsRows()}catch(e){console.error(e);return}
