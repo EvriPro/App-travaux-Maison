@@ -135,8 +135,8 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - « Planifier » crée une tâche ordinaire (`t.ent` = id de l'entretien) dans le chantier « C'est ma maison » (sinon le chantier ouvert), « pas avant » 14 jours avant l'échéance. Cochée, elle compte comme une fois faite, sans rien écrire de plus.
 - Notification du matin : l'entretien 7 jours avant et le jour même (sauf s'il est déjà planifié), la garantie 60 jours avant sa fin (`entRappels`).
 
-## Aides et primes (version d'essai, 20 déc.)
-- Interrupteur `PRIMES_ON=ENV==='test'` (base.js) : rien ne change en prod tant qu'il est faux.
+## Aides et primes (en prod le 20 déc.)
+- Interrupteur `PRIMES_ON` (base.js), vrai partout (`false` = les cacher).
 - Code : `assets/js/primes.js`. Catalogue `PRM_CAT` daté (`PRM_INFOS`), une fiche par aide : région (`w`, `b`, `f`, `be` = fédéral), type (prêt, prime, TVA, suspendue), montant, conditions, « à demander avant les travaux » (`avant`), démarches, page officielle. `vise(t)` reconnaît la tâche par mots-clés, `ok(foyer, t)` dit si le profil colle (vrai, faux, ou `null` = à vérifier). Aucune IA pour trouver les aides.
 - **Les aides changent souvent** : relire les pages officielles et mettre `PRM_INFOS` à jour à chaque changement du catalogue. Les primes communales ne sont pas au catalogue (SoonAi dit de vérifier sur le site de la commune).
 - Garde-fous `PRM_GF` : quelques rappels « à vérifier » (permis, mur porteur, contrôle électrique, amiante avant 2001, gaz), jamais un avis juridique.
