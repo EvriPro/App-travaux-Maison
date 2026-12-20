@@ -25,6 +25,7 @@ THEMES={
  'notifications':'notifications du matin',
  'photos':'photos des tâches',
  'maison':'Ma maison (le carnet)',
+ 'entretiens':'Ma maison › Entretiens (version d’essai) : propositions, prochaine date, C’est fait, Planifier',
  'correctifs':'bugs déjà corrigés (revues et tests exploratoires) : à ne pas voir revenir',
  'android':'Play Store : manifeste, icônes, fichiers servis',
  'fiabilite':'corbeille, modifications en même temps, journal d’erreurs',
@@ -45,6 +46,7 @@ MOTS={
  'notifications':r'notif|abonnement|rappels|push',
  'photos':r'photo',
  'maison':r'maison|mNote|carnet|garantie|gar\b',
+ 'entretiens':r'entretien|ENT_|data-ent|entDlg|entFait|entEdit|maisonReg',
  'fiabilite':r'corb|conflit|updated_at|_vu|ERR|erreurs',
 }
 args=[a for a in sys.argv[1:]]
@@ -404,6 +406,8 @@ with sync_playwright() as p:
     if T('semaine'):
         # --- je rattrape (rythme réel bas sur les données d'exemple)
         go(pg,'#bord')
+        try:pg.wait_for_selector('[data-rattrape]',timeout=8000)  # machine chargée (nuit, 3 passages) : Ma semaine peut s'afficher un peu plus tard
+        except Exception:pass
         if pg.query_selector('[data-rattrape]'):
             pg.click('[data-rattrape]');pg.wait_for_timeout(500)
             check('« je rattrape » ouvre Tes Homies avec une journée proposée',pg.evaluate("document.getElementById('hmDlg').open") and pg.locator('#dExc tr').count()>=1);pg.click('#dCancel')
@@ -411,7 +415,7 @@ with sync_playwright() as p:
     if T('budget'):
         # --- achats et budget pour débutant
         go(pg,'#bord')
-        try:pg.wait_for_function("['à commander aujourd’hui','dès que possible','à commander avant le'].some(x=>document.getElementById('wAtt').innerText.includes(x))",timeout=5000)  # machine chargée : Ma semaine peut s'afficher un peu plus tard
+        try:pg.wait_for_function("['à commander aujourd’hui','dès que possible','à commander avant le'].some(x=>document.getElementById('wAtt').innerText.includes(x))",timeout=10000)  # machine chargée : Ma semaine peut s'afficher un peu plus tard
         except Exception:pass
         check('achats : date limite de commande',any(x in pg.inner_text('#wAtt') for x in ('à commander aujourd’hui','dès que possible','à commander avant le')))
         check('Ma semaine : budget payé sur budget probable','payés sur' in pg.text_content('#wFin'))
@@ -760,6 +764,44 @@ with sync_playwright() as p:
         pg.click('#cmdFrm .pri');pg.wait_for_timeout(300)
         check('« C’est commandé » enregistre l’achat comme commandé, avec sa livraison',nw(pg)==n+1 and pg.evaluate('W[W.length-1].data.sa')=='commande' and bool(pg.evaluate('W[W.length-1].data.liv')) and 'ajoutée' in pg.inner_text('#toast'))
         check('vocabulaire : plus de « débloque »','débloque' not in pg.inner_text('body'))
+    if T('entretiens'):
+        # --- Ma maison › Entretiens : seulement dans la version d'essai (ENT_ON), calculé sauf ce que la personne décide
+        EX='''window.FAKE_EXTRA=[{collection:'tasks',id:'ch1',data:{projet:'p1',piece:'Buanderie',pieceOrdre:5,titre:'Installer la chaudière',cat:'Plomberie',min:0,max:0,qui:'',art:true,artNom:'Chauffage Lemaire',ordre:1,fait:true,faitLe:'2025-09-15'}},
+          {collection:'tasks',id:'gt1',data:{projet:'p1',piece:'Façade',pieceOrdre:6,titre:'Poser les gouttières',cat:'Menuiserie',min:4,max:4,qui:'Alex',ordre:1,fait:true,faitLe:'2025-11-10'}},
+          {collection:'tasks',id:'ad1',data:{projet:'p1',piece:'Buanderie',pieceOrdre:5,titre:'Adoucisseur',cat:'Achat',min:0,max:0,qui:'',ordre:2,sa:'recu',fait:true,faitLe:'2026-10-01',pe:600}}]'''
+        pg=new(b);pg.add_init_script(EX);go(pg,'#maison')
+        check('Entretiens : absents de la prod',pg.locator('[data-mtab="ent"]').count()==0 and not pg.evaluate('ENT_ON'))
+        go(pg,'?env=test#maison');n=nw(pg)
+        check('Entretiens : onglet dans la version d’essai',pg.evaluate('ENT_ON') and pg.locator('[data-mtab="ent"]').count()==1)
+        pg.click('[data-mtab="ent"]');pg.wait_for_timeout(200);tx=pg.inner_text('#vMaison')
+        check('Entretiens : propositions d’après le carnet (chaudière, gouttières, adoucisseur)',pg.locator('#vMaison .entpr').count()==3 and 'Entretien de la chaudière' in tx and 'Toute la maison' in tx,tx[:400])
+        check('Entretiens : rien n’est écrit en consultant',nw(pg)==n)
+        pg.click('[data-entsuiv="ch1"]');pg.wait_for_timeout(300);wl=pg.evaluate('W[W.length-1]')
+        check('Entretiens : « Suivre » enregistre dans reglages/maison',wl['collection']=='reglages' and wl['id']=='maison' and wl['data']['ent'][0]['k']=='chaudiere' and wl['data']['ent'][0]['src']=='ch1' and wl['data']['ent'][0]['art'],wl)
+        check('Entretiens : prochaine date = pose + 1 an, au mois préféré (sept. 2026) : en retard',pg.locator('#vMaison .entc.retard').count()==1 and 'en retard de 3 mois' in pg.inner_text('#vMaison .entc'),pg.inner_text('#vMaison .entc'))
+        check('Entretiens : la carte de l’accueil le signale',pg.evaluate("maisonCarte(),document.getElementById('hMaison').innerText").find('1 entretien en retard')>=0)
+        pg.click('#vMaison [data-entfait]');pg.wait_for_timeout(200)
+        check('C’est fait : fenêtre ouverte, aujourd’hui, prochaine fois calculée avant de valider',pg.evaluate("document.getElementById('entFaitDlg').open") and pg.input_value('#efD')=='2026-12-05' and 'septembre 2027' in pg.inner_text('#efPrev') and pg.locator('#efQui .on').inner_text()=='Un artisan',pg.inner_text('#efPrev'))
+        pg.fill('#efPp','120');pg.click('#entFaitFrm .pri');pg.wait_for_timeout(300);wl=pg.evaluate('W[W.length-1]')
+        check('C’est fait : noté avec date, qui et prix, l’entretien repasse à jour',wl['data']['ent'][0]['f'][0]=={'d':'2026-12-05','qui':'Un artisan','pp':120,'note':''} and pg.locator('#vMaison .entc.ok').count()==1 and 'septembre 2027' in pg.inner_text('#vMaison .entc'),wl['data']['ent'][0])
+        pg.click('#toastB');pg.wait_for_timeout(300)
+        check('C’est fait : « Annuler » revient en arrière',pg.locator('#vMaison .entc.retard').count()==1)
+        pg.click('[data-entnon]>>nth=1');pg.wait_for_timeout(300);wl=pg.evaluate('W[W.length-1]')
+        check('Non merci : retenu, plus proposé',len(wl['data']['entNon'])==1 and pg.locator('#vMaison .entpr').count()==1,wl['data'].get('entNon'))
+        pg.click('#vMaison .entpr [data-entsuiv]');pg.wait_for_timeout(300)
+        n=nw(pg);pg.click('#vMaison [data-entplan]>>nth=0');pg.wait_for_timeout(400);wl=pg.evaluate('W[W.length-1]')
+        check('Planifier : crée une vraie tâche liée à l’entretien',nw(pg)==n+1 and wl['collection']=='tasks' and wl['data']['ent'] and wl['data']['projet']=='p1' and wl['data']['min']>0,wl)
+        check('Planifier : la carte montre la tâche au lieu du bouton',pg.locator('#vMaison .entplan').count()==1 and pg.locator('#vMaison [data-entplan]').count()==1)
+        pg.evaluate("(()=>{const t=all.find(x=>x.ent);t.fait=true;t.faitLe='2026-12-05';renderMaison()})()")
+        check('Tâche d’entretien cochée = entretien fait (calculé, rien à écrire)',pg.locator('#vMaison .entplan').count()==0 and 'Fait le' in pg.inner_text('#vMaison'),pg.inner_text('#vMaison')[:500])
+        pg.click('#vMaison [data-entedit]>>nth=0');pg.wait_for_timeout(200);pg.fill('#eeN','2');pg.click('#entEditFrm .pri');pg.wait_for_timeout(300);wl=pg.evaluate('W[W.length-1]')
+        check('Changer : la fréquence est enregistrée',any(e['n']==2 for e in wl['data']['ent']),wl['data']['ent'])
+        pg.click('[data-entnew]');pg.wait_for_timeout(200);pg.fill('#eeQ','Vidanger le puits perdu');pg.fill('#eeN','4');pg.select_option('#eeU','a');pg.fill('#eeDern','2024-06-01');pg.click('#entEditFrm .pri');pg.wait_for_timeout(300)
+        check('Ajouter à la main : prochaine fois = dernière fois + 4 ans','Vidanger le puits perdu' in pg.inner_text('#vMaison') and 'juin 2028' in pg.inner_text('#vMaison'))
+        check('Rappels : 7 jours avant et le jour même',pg.evaluate("(()=>{const e=entList().find(x=>x.q==='Vidanger le puits perdu');return entRappels('2028-05-25').length===1&&entRappels('2028-06-01').length===1&&entRappels('2028-05-26').length===0})()"))
+        pg.goto(U+'?env=test#taches');pg.wait_for_timeout(400);pg.evaluate("openDlg('ad1')");pg.wait_for_timeout(200)
+        check('Fiche : un achat suivi dit son prochain entretien','Entretien suivi' in pg.inner_text('#fCtx'),pg.inner_text('#fCtx'))
+        check('Entretiens : aucune erreur',not pg.errs,pg.errs)
     if T('maison'):
         # --- Ma maison : le carnet, calculé à partir des chantiers
         pg=new(b);go(pg,'#accueil')

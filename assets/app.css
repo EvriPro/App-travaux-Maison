@@ -953,3 +953,30 @@ details.surv[open]>summary::after{transform:rotate(90deg)}
 #wRooms .pg small{text-align:right;font-weight:700;color:var(--ink);font-size:14px}
 /* Planning : la légende et le résumé dans l’aide */
 .ghelp .gleg{margin:6px 0 8px}.ghelp #dPlan{margin:6px 0 0;font-size:14px;color:var(--mute)}
+
+/* Ma maison › Entretiens */
+.entlead{margin:0 0 12px;font-size:15px}.entlead b.red{color:var(--red)}.entlead b.amb{color:var(--amb)}
+.entprop{border:2px solid var(--yel);background:var(--tint);border-radius:16px;padding:10px 14px;margin:0 0 14px}
+.entph{font-weight:800;font-size:14px;margin-bottom:4px}
+.entpr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.entpr:first-of-type{border-top:0}
+.entpr small{display:block;color:var(--mute);font-size:13px}.entpb{display:flex;gap:6px;flex:none;align-items:center}
+.entc{border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:16px;padding:12px 14px;margin:0 0 10px;background:var(--card);box-shadow:var(--sh)}
+.entc.retard{border-left-color:var(--red)}.entc.bientot{border-left-color:var(--amb)}
+.entt{font-weight:800;font-size:16px}.entm{font-size:13px;color:var(--mute);margin:3px 0 6px}
+.entpc{display:inline-flex;align-items:center;gap:4px;background:var(--hov);border-radius:12px;padding:1px 8px;font-size:12.5px;color:var(--ink);margin-right:4px}
+.entst{display:inline-block;font-size:12.5px;font-weight:800;border-radius:12px;padding:2px 9px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.entst.retard{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}.entst.bientot{background:var(--ambbg);color:var(--amb)}
+.entlast{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
+.entplan{font-size:13px;margin-top:6px;display:flex;align-items:center;gap:4px}
+.entb{display:flex;gap:8px;margin-top:10px}.entb .entmore{margin-left:auto;min-width:44px}
+.entadd{margin:4px 0 8px;font-weight:700}
+.entprev{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);border-radius:12px;padding:9px 12px;font-weight:700;margin:4px 0}
+.entdlg .recap{background:var(--hov);border-radius:10px;padding:8px 11px;margin:0}
+.entdlg .lbl{font-size:14px;color:var(--mute);margin-bottom:6px}
+.entfi .lk{margin-left:6px}
+.entb button,.entpb button{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14.5px/1 var(--fb);cursor:pointer}
+.entb button.pri,.entpb button.pri{background:var(--yel);border-color:var(--yel);color:var(--onacc)}
+.entpb button.lk{border:0;background:none;color:var(--mute);font-weight:500;text-decoration:underline;padding:0 4px}
+.entprop{border-width:1px;background:var(--card)}.entpr b{font-size:15px}
+#vMaison .entadd,.entfi .lk{border:0;background:none;padding:6px 0;color:var(--yel2);font:700 15px var(--fb);cursor:pointer;text-decoration:none}
+.entfi .lk{font-size:14px;padding:0 0 0 6px;text-decoration:underline}
