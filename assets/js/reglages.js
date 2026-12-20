@@ -246,8 +246,8 @@ $('prFrm').addEventListener('submit',async e=>{e.preventDefault();const chg=[];
   $('prDlg').close();if(!chg.length)return;
   for(const[t,nx]of chg)Object.assign(t,nx);render();
   const list=chg.map(c=>c[0]);
-  if(await writeMany(list))toast(`${list.length} achat${list.length>1?'s':''} mis à jour`,async()=>{for(const[t,,o]of chg){for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)}render();await writeMany(list)});
-  else{for(const[t,,o]of chg){for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)}render()}});
+  if(await writeMany(list))toast(`${list.length} achat${list.length>1?'s':''} mis à jour`,async()=>{for(const[t,,o]of chg)remet(t,o);render();await writeMany(list)});
+  else{for(const[t,,o]of chg)remet(t,o);render()}});
 /* enveloppe d'une pièce, modifiée dans le tableau */
 $('vAchats').addEventListener('change',async e=>{const i=e.target.closest('[data-env]');if(!i)return;const p=curProj();if(!p||!canWrite)return;
   const n=i.dataset.env,v=num(i.value),prev={...(p.env||{})};if(v===num(prev[n]))return;p.env={...prev,[n]:v};if(!v)delete p.env[n];render();

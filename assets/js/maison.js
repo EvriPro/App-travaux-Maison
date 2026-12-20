@@ -212,9 +212,9 @@ $('frm').addEventListener('submit',async e=>{
   $('dlg').close();
   /* Les champs que la fiche n'affiche pas (photos, conseils « aide »…) sont gardés tels quels. */
   const prev=old?clean(old):null;
-  let obj;if(old){const keep={...prev};delete keep.txt;for(const k of Object.keys(old))if(k!=='id')delete old[k];Object.assign(old,keep,d);obj=old}else{obj={id,...d};all.push(obj)}all.push(...nouv);render();
+  let obj;if(old){const keep={...prev};delete keep.txt;remet(old,{...keep,...d});obj=old}else{obj={id,...d};all.push(obj)}all.push(...nouv);render();
   if(await writeMany([obj,...nouv]))toast(nouv.length?`${old?'Modification enregistrée':'Ajouté'} · ${nouv.length} fourniture${nouv.length>1?'s':''} ajoutée${nouv.length>1?'s':''} aux achats`:old?'Modification enregistrée':'Ajouté');
-  else{all=all.filter(x=>!nouv.includes(x)&&x!==(old?null:obj));if(old){for(const k of Object.keys(old))if(k!=='id')delete old[k];Object.assign(old,prev)}render()}
+  else{all=all.filter(x=>!nouv.includes(x)&&x!==(old?null:obj));if(old)remet(old,prev);render()}
 });
 $('bDel').addEventListener('click',async()=>{
   const t=tasks.find(x=>x.id===editId);if(!t)return;$('dlg').close();

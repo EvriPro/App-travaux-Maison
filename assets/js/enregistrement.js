@@ -122,9 +122,8 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.bloque!==undefined||b.dataset.addf!==undefined){openDlg(b.dataset.bloque||b.dataset.addf);lnOpen('four');$('fFourIn').focus()}
   else if(b.dataset.relie){const [aid,tid]=b.dataset.relie.split('|'),a=all.find(x=>x.id===aid),t=all.find(x=>x.id===tid);if(!a||!t||!canWrite)return;
     const ids=[...besoins(t).filter(x=>x!==aid),aid];change(t,{attends:ids,attend:ids[0]},`« ${a.titre} » : il faut l’avoir avant « ${t.titre} »`)}
-  else if(b.dataset.relmenu){const a=all.find(x=>x.id===b.dataset.relmenu);if(!a||!canWrite)return;closeMenus();const ts=all.filter(t=>t.projet===cur&&t.piece===a.piece&&t.cat!=='Achat'&&!t.fait);
-    const m=document.createElement('div');m.className='lmenu';m.id='lMenu';m.innerHTML=ts.map(t=>`<button type="button" data-relie="${esc(a.id)}|${esc(t.id)}">${esc(t.titre)}</button>`).join('')||'<span style="padding:8px">Aucun travail dans cette pièce</span>';
-    document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=(r.bottom+4)+'px'}
+  else if(b.dataset.relmenu){const a=all.find(x=>x.id===b.dataset.relmenu);if(!a||!canWrite)return;const ts=all.filter(t=>t.projet===cur&&t.piece===a.piece&&t.cat!=='Achat'&&!t.fait);
+    ouvreMenu(b,ts.map(t=>`<button type="button" data-relie="${esc(a.id)}|${esc(t.id)}">${esc(t.titre)}</button>`).join('')||'<span style="padding:8px">Aucun travail dans cette pièce</span>')}
   else if(b.dataset.acmd!==undefined){const a=all.find(x=>x.id===b.dataset.acmd);if(!a||!canWrite)return;openCmd(a)}
   else if(b.dataset.arecu!==undefined){const a=all.find(x=>x.id===b.dataset.arecu);if(!a||!canWrite)return;change(a,{sa:'recu',fait:true,faitLe:today()},`« ${a.titre} » : reçu`,payX(a))}
   else if(b.dataset.sacyc!==undefined){const t=all.find(x=>x.id===b.dataset.sacyc);if(!t||!canWrite)return;const nx={sa:{'':'commande',commande:'recu',recu:''}[t.sa||'']};
@@ -147,9 +146,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.ed)openDlg(b.dataset.ed);
 });
 /* Menu d'une tâche sans personne, dans le planning : l'attribuer, ou ouvrir sa fiche. */
-function freeMenu(btn,t){closeMenus();const m=document.createElement('div');m.className='lmenu';m.id='lMenu';
-  m.innerHTML=`<p class="lmh">« ${esc(t.titre)} »<br><small>personne n’est désigné : à qui l’attribuer ?</small></p>`+people().map(p=>`<button type="button" data-mq="${esc(p.nom)}">${badge(p.nom)} ${esc(p.nom)}${p.nom===btn.dataset.free?' <small>(proposé)</small>':''}</button>`).join('')+`<button type="button" data-mq="__art">${ic('tool')} Un artisan</button><button type="button" data-mopen>Ouvrir la fiche</button>`;
-  document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.min(r.bottom+4,innerHeight-m.offsetHeight-8)+'px';
+function freeMenu(btn,t){const m=ouvreMenu(btn,`<p class="lmh">« ${esc(t.titre)} »<br><small>personne n’est désigné : à qui l’attribuer ?</small></p>`+people().map(p=>`<button type="button" data-mq="${esc(p.nom)}">${badge(p.nom)} ${esc(p.nom)}${p.nom===btn.dataset.free?' <small>(proposé)</small>':''}</button>`).join('')+`<button type="button" data-mq="__art">${ic('tool')} Un artisan</button><button type="button" data-mopen>Ouvrir la fiche</button>`);
   m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeMenus();if(b.dataset.mopen!==undefined)openDlg(t.id);else if(b.dataset.mq==='__art')change(t,{qui:'',art:true},`« ${t.titre} » : confiée à un artisan`);else change(t,{qui:b.dataset.mq},`« ${t.titre} » attribuée à ${b.dataset.mq}`)})}
 /* Cliquer sur une tâche l'ouvre ; la case à cocher et les liens gardent leur rôle. */
 document.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,label,.hdl'))return;
