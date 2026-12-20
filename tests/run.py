@@ -884,14 +884,13 @@ with sync_playwright() as p:
         d=pg.evaluate("(W.flat().filter(w=>w&&w.collection==='reglages'&&w.id==='maison').pop()||{}).data")
         check('Réglages : cocher enregistre le chantier comme « ma maison »',d=={'chantier':'p1'},d)
     if T('primes'):
-        # --- Aides et primes : seulement dans la version d'essai (PRIMES_ON), trouvées sans IA, suivies sur la tâche
+        # --- Aides et primes (PRIMES_ON, en prod le 20 déc.), trouvées sans IA, suivies sur la tâche
         EX="""window.FAKE_EXTRA=[{collection:'tasks',id:'pr1',data:{projet:'p1',piece:'Grenier',pieceOrdre:4,titre:'Isoler la toiture',cat:'Isolation',min:16,max:20,qui:'',art:true,ordre:1,fait:false}},
           {collection:'tasks',id:'pr2',data:{projet:'p1',piece:'Salon',pieceOrdre:2,titre:'Agrandir la fenêtre côté rue',cat:'Menuiserie',min:8,max:8,qui:'',art:true,ordre:9,fait:false}},
           {collection:'tasks',id:'pr3',data:{projet:'p1',piece:'Buanderie',pieceOrdre:5,titre:'Installer une pompe à chaleur',cat:'Plomberie',min:8,max:8,qui:'',art:true,ordre:1,fait:false}}];
           window.FAKE_ASSIST=b=>({texte:'Oui, le Rénopack.',propositions:[]});"""
-        pg=new(b);pg.add_init_script(EX);go(pg,'#taches');pg.evaluate("openDlg('pr1')");pg.wait_for_timeout(200)
-        check('Aides : absentes de la prod',not pg.evaluate('PRIMES_ON') and pg.locator('#fPrm').is_hidden() and pg.evaluate('aiCtx().aides')is None)
-        pg.goto(U+'?env=test#taches');pg.wait_for_timeout(400);n=nw(pg);pg.evaluate("openDlg('pr1')");pg.wait_for_timeout(200);tx=pg.inner_text('#fPrm')
+        pg=new(b);pg.add_init_script(EX);go(pg,'#taches');n=nw(pg)
+        check('Aides : en prod',pg.evaluate('PRIMES_ON'));pg.evaluate("openDlg('pr1')");pg.wait_for_timeout(200);tx=pg.inner_text('#fPrm')
         check('Aides : sans profil, seulement le fédéral (TVA à 6 %) et l’invitation à donner son code postal',pg.evaluate('PRIMES_ON') and 'TVA à 6 %' in tx and 'Rénopack' not in tx and pg.locator('#fPrm [data-prmfoyer]').count()==1,tx[:300])
         check('Aides : rien n’est écrit en regardant',nw(pg)==n)
         pg.click('#fPrm [data-prmfoyer]');pg.wait_for_timeout(200)
