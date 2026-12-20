@@ -195,7 +195,7 @@ function renderSoon(pl){
   $('soSug').innerHTML=aiBusy||aiProps.length?'':(tasks.length?SO_SUG:SO_VIDE.map(x=>[x])).map(([t,m])=>`<button type="button" data-sosug="${esc(m||t)}">${esc(t)}</button>`).join('')}
 function soKeepTxt(){const ps=aiProps.filter(p=>p.on),n=ps.length,t=ps.filter(p=>p.op==='ajouter_tache').length;
   return!n?'Rien de coché':t===n?`Garder ${n>1?'ces '+n+' tâches':'cette tâche'}`:`Garder ${n>1?'ces '+n+' changements':'ce changement'}`}
-function soAsk(m){if(!canWrite||aiBusy)return;soRep=true;$('soIn').value='';soFit();aiSend(m)}
+function soAsk(m){if(!canWrite||aiBusy)return;soRep=true;$('soIn').value='';soFit();return aiSend(m)}
 function soFit(){const t=$('soIn');t.style.height='';t.style.height=Math.min(140,t.scrollHeight)+'px'}
 $('soFrm').addEventListener('submit',e=>{e.preventDefault();soAsk($('soIn').value)});
 $('soIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();soAsk($('soIn').value)}});
@@ -266,3 +266,48 @@ const aiGoH=(m,i)=>m.go&&m.go.length?`<span class="aigo">${m.go.map((g,j)=>`<but
 async function aiSignaler(m){if(!m||m.sig)return;
   const ok=await save('signalements',newId('s'),{le:new Date().toISOString(),question:String(m.q).slice(0,2000),reponse:String(m.t).slice(0,3000),photo:!!m.ph});
   if(ok){m.sig=true;aiDraw();toast('Merci : la réponse est signalée, elle sera relue.')}}
+/* ---------- Parler à SoonAi (VOIX_ON : version d'essai) ----------
+   Bouton micro à côté des deux champs (SoonAi en grand et fenêtre SoonAi). La dictée du navigateur (Web Speech API, fr-BE)
+   écrit ce qui est dit dans le champ, puis l'envoie comme si on avait appuyé sur Envoyer. Une question posée à voix haute
+   reçoit sa réponse lue à voix haute (speechSynthesis) ; toucher le micro pendant la lecture l'arrête. Rien n'est enregistré :
+   le son part au service de dictée du navigateur (Google sur Android/Chrome), seul le texte arrive à SoonAi. */
+const VX_SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const VX_LANG='fr-BE';
+let vxRec=null,vxBtn=null,vxLit=false;
+const vxOk=()=>VOIX_ON&&!!VX_SR;
+function vxEtat(){for(const b of document.querySelectorAll('[data-mic]')){const ec=b===vxBtn&&!!vxRec,li=vxLit;
+  b.classList.toggle('on',ec);b.classList.toggle('lit',li&&!ec);b.textContent=li&&!ec?'⏹':'🎤';
+  const l=ec?'J’écoute… (toucher pour arrêter)':li?'Arrêter la lecture':'Parler à SoonAi';b.setAttribute('aria-label',l);b.title=l;b.setAttribute('aria-pressed',ec)}}
+function vxTxt(t){return String(t||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/[*_#>`~]/g,'').replace(/\s*\n+\s*/g,'. ').replace(/€/g,' euros').replace(/\s{2,}/g,' ').trim()}
+function vxStop(){vxLit=false;try{speechSynthesis.cancel()}catch(e){}vxEtat()}
+function vxLire(t){if(!('speechSynthesis' in window))return;t=vxTxt(t);if(!t)return;try{speechSynthesis.cancel()}catch(e){}
+  const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang==='fr-BE')||vs.find(x=>/^fr[-_]FR/i.test(x.lang))||vs.find(x=>/^fr/i.test(x.lang));
+  /* phrase par phrase : Chrome coupe parfois les longues lectures */
+  const P=t.match(/[^.!?…]+[.!?…]*/g)||[t];vxLit=true;vxEtat();
+  P.forEach((x,i)=>{x=x.trim();if(!x)return;const u=new SpeechSynthesisUtterance(x);u.lang=v?v.lang:VX_LANG;if(v)u.voice=v;u.rate=1.05;
+    if(i===P.length-1){u.onend=u.onerror=()=>{vxLit=false;vxEtat()}}speechSynthesis.speak(u)})}
+async function vxEnvoyer(qui,t){const ok=qui==='so'?soAsk(t):aiSend(t);await ok;
+  const iu=aiLog.map(m=>m.r).lastIndexOf('u');if(iu<0||aiLog[iu].t!==t)return;
+  const rep=aiLog.slice(iu+1).filter(m=>m.r!=='u').map(m=>m.t).join(' ');let s=rep;
+  if(aiProps.length){const n=aiProps.length;s+=` Je te propose ${n} changement${n>1?'s':''}. Regarde l’écran : rien n’est changé tant que tu ne valides pas.`}
+  vxLire(s)}
+function vxEcoute(b){if(vxLit){vxStop();return}if(vxRec){vxRec.stop();return}
+  const qui=b.dataset.mic,ta=$(qui==='so'?'soIn':'aiIn');if(aiBusy||!canWrite)return;
+  const r=new VX_SR();r.lang=VX_LANG;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  const avant=ta.value.trim(),ph=ta.placeholder;let fin='',err='';
+  r.onresult=e=>{let f='',p='';for(const x of e.results)(x.isFinal?(f+=x[0].transcript):(p+=x[0].transcript));fin=f;
+    ta.value=((avant?avant+' ':'')+f+p).replace(/\s{2,}/g,' ');if(qui==='so')soFit()};
+  r.onerror=e=>{err=e.error};
+  r.onend=()=>{vxRec=null;vxBtn=null;ta.placeholder=ph;vxEtat();
+    if(err==='not-allowed'||err==='service-not-allowed'){toast('HomeSoon n’a pas accès au micro. Autorise-le dans les réglages du navigateur, puis réessaie.');return}
+    if(err==='network'){toast('La dictée a besoin d’Internet. Vérifie ta connexion.');return}
+    if(err&&err!=='no-speech'&&err!=='aborted'){toast('La dictée n’a pas marché. Réessaie, ou écris ta question.');return}
+    const t=((avant?avant+' ':'')+fin).trim();if(!fin.trim()){ta.value=avant;if(err==='no-speech'||!err)toast('Je n’ai rien entendu. Touche le micro et parle.');return}
+    ta.value=t;vxEnvoyer(qui,t)};
+  try{r.start()}catch(e){toast('La dictée n’a pas pu démarrer. Réessaie.');return}
+  vxRec=r;vxBtn=b;ta.placeholder='Je t’écoute…';vxEtat()}
+if(vxOk()){for(const[f,q]of[['soFrm','so'],['aiFrm','ai']]){const fm=$(f),s=fm&&fm.querySelector('.pri');if(!s)continue;
+    const b=document.createElement('button');b.type='button';b.className='aimic';b.dataset.mic=q;fm.insertBefore(b,s);b.addEventListener('click',()=>vxEcoute(b))}
+  vxEtat();if('speechSynthesis' in window)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+  for(const id of['soIn','aiIn'])$(id).addEventListener('input',()=>{if(vxLit&&!vxRec)vxStop()});
+  $('aiClose').addEventListener('click',()=>{if(vxRec)vxRec.abort();vxStop()})}

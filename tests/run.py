@@ -39,7 +39,7 @@ MOTS={
  'pieces':r'pcard|#list|kitw|fFour|qadd|roomFrm|rmTypes|TPL|AIDE|openDlg|fCtx|#taches|planDlg|planSVG|planCalc|geo\(',
  'budget':r'achats|shop|prDlg|prix|kEst|tFoot|data-env|fonds\(|plafond|rentree|argent',
  'reglages':r'reglages|sFrm|rFrm|eFrm|regAv|etapes|hmDlg|dFrm',
- 'soonai':r'soonai|SoonAi|aiBtn|aiDlg|aiLog|aiGo|aiPeek|soStage|soSug|mascotte|assist',
+ 'soonai':r'soonai|SoonAi|VOIX_|vx[A-Z]|aimic|aiBtn|aiDlg|aiLog|aiGo|aiPeek|soStage|soSug|mascotte|assist',
  'nouveau':r'welcome|gDlg|gStep|newproj|signup|inscri',
  'telephone':r'@media|max-width|dark|sombre',
  'foyer':r'foyer|membre|invit',
@@ -1179,6 +1179,35 @@ with sync_playwright() as p:
         h=new(b);h.add_init_script(FY);go(h,'#accueil');h.wait_for_timeout(400)
         check('sans invitation : aucune fenêtre',not h.evaluate("document.getElementById('ivDlg').open"))
         check('invitation reçue : aucune erreur',not pg.errs and not h.errs,(pg.errs+h.errs)[:1])
+    if T('soonai'):
+        # --- Parler à SoonAi (VOIX_ON, version d'essai) : micro → texte → envoi, réponse lue à voix haute. Dictée et voix simulées.
+        VX="""window.__SAY=[];window.__REC=null;window.FAKE_DICTEE='ajoute 3 sacs de colle';
+          window.SpeechRecognition=function(){window.__REC=this;this.start=()=>{setTimeout(()=>{const d=window.FAKE_DICTEE;
+            if(d===null){this.onerror&&this.onerror({error:'not-allowed'})}else if(d){const r=[{transcript:d}];r.isFinal=true;this.onresult({results:[r]})}else{this.onerror&&this.onerror({error:'no-speech'})}
+            this.onend()},50)};this.stop=()=>{};this.abort=()=>{}};
+          window.SpeechSynthesisUtterance=function(t){this.text=t};
+          Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:u=>{__SAY.push(u.text);setTimeout(()=>u.onend&&u.onend(),10)},cancel:()=>{window.__CANCEL=(window.__CANCEL||0)+1},getVoices:()=>[{lang:'fr-BE',name:'fr'}],speaking:false}});"""
+        pg=new(b,390,844);pg.add_init_script(VX);pg.add_init_script("localStorage.setItem('hs_intro_off','1')");go(pg,'#soonai')
+        check('voix : pas de micro en prod',pg.locator('[data-mic]').count()==0 and not pg.evaluate('VOIX_ON'))
+        go(pg,'?env=test#soonai')
+        check('voix : micro à côté du champ dans la version d’essai',pg.evaluate('VOIX_ON') and pg.locator('#soFrm [data-mic]').count()==1 and pg.locator('#aiFrm [data-mic]').count()==1)
+        pg.evaluate("window.FAKE_ASSIST=b=>({texte:'Je te propose d’ajouter 3 sacs de colle 🧱 (25 €).',propositions:[]})");n=nw(pg)
+        pg.click('#soFrm [data-mic]');pg.wait_for_timeout(900)
+        check('voix : ce qui est dit part à SoonAi comme une question écrite',pg.evaluate("AI.length&&AI[AI.length-1].message")=='ajoute 3 sacs de colle' and 'sacs de colle' in pg.inner_text('#soStage'))
+        say=' '.join(pg.evaluate('__SAY'))
+        check('voix : la réponse est lue à voix haute, sans émoji, en euros',' 3 sacs de colle' in say and '🧱' not in say and '25 euros' in say,say)
+        check('voix : la langue de la dictée est le français de Belgique, rien n’est écrit',pg.evaluate('__REC.lang')=='fr-BE' and nw(pg)==n)
+        pg.fill('#soIn','Et la chape ?');pg.press('#soIn','Enter');pg.wait_for_timeout(700)
+        check('voix : une question écrite n’est pas lue',pg.evaluate('AI.length')==2 and ' '.join(pg.evaluate('__SAY'))==say)
+        nb=pg.evaluate('__SAY.length');pg.evaluate("window.FAKE_DICTEE=''");pg.click('#soFrm [data-mic]');pg.wait_for_timeout(400)
+        check('voix : rien entendu, on le dit et rien ne part',pg.evaluate('AI.length')==2 and 'rien entendu' in pg.inner_text('#toastT'))
+        pg.evaluate("window.FAKE_DICTEE=null");pg.click('#soFrm [data-mic]');pg.wait_for_timeout(400)
+        check('voix : micro refusé, on explique comment l’autoriser',pg.evaluate('AI.length')==2 and 'micro' in pg.inner_text('#toastT'))
+        go(pg,'?env=test#bord');pg.evaluate("window.FAKE_DICTEE='qu’est-ce que je dois commander';window.FAKE_ASSIST=b=>({texte:'Voici :',propositions:[{op:'ajouter_tache',piece:'Cuisine',titre:'Acheter la colle',cat:'Achat',min:1,max:1}]})");pg.click('#aiBtn');pg.wait_for_timeout(200);n=nw(pg)
+        pg.click('#aiFrm [data-mic]');pg.wait_for_timeout(900)
+        say=' '.join(pg.evaluate('__SAY'))
+        check('voix : marche aussi dans la fenêtre SoonAi ; avec des propositions, on dit de regarder l’écran',pg.evaluate("AI[AI.length-1].message")=='qu’est-ce que je dois commander' and 'Regarde l’écran' in say and nw(pg)==n,say)
+        check('voix : aucune erreur',not pg.errs,pg.errs[:1])
     if T('fiabilite'):
         # --- Corbeille
         CB="window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};window.FAKE_CORB=[{collection:'tasks',id:'dz',supprime_le:'2026-12-04T10:00:00+00:00',data:{projet:'p1',piece:'Cuisine',pieceOrdre:1,titre:'Poser la hotte',cat:'Électricité',min:2,max:2,qui:'',ordre:9,fait:false}},{collection:'tasks',id:'a',supprime_le:'2026-12-03T10:00:00+00:00',data:{projet:'p1',piece:'Cuisine',titre:'Poser les plinthes'}}];"
