@@ -5,6 +5,14 @@
    des propositions ; HomeSoon les vérifie, les montre en cartes, et ne les écrit qu'au clic sur « Appliquer » (annulable). */
 const ASSIST_FN='rapid-action'; /* nom de la fonction dans Supabase › Edge Functions */
 let aiLog=[],aiProps=[],aiBusy=false;
+/* Pendant que SoonAi réfléchit : trois points qui dansent et une phrase qui change toutes les 2,5 s,
+   pour qu'on voie qu'il travaille (même quand le téléphone coupe les animations). */
+const AI_PENSE=['Je réfléchis','Je regarde ton chantier','Je fais le point sur le planning','Je prépare ma réponse','Encore un petit instant'],
+  AI_PENSE_PH=['Je regarde ta photo','Je cherche ce qu’on y voit','Je prépare ma réponse','Encore un petit instant'];
+let aiPi=0,aiPt=null,aiPPh=false;
+const aiPense=()=>{const l=aiPPh?AI_PENSE_PH:AI_PENSE;return l[Math.min(aiPi,l.length-1)]};
+const aiPenseH=()=>`<span class="sothink">${aiPense()}</span><span class="sodots" aria-hidden="true"><i></i><i></i><i></i></span>`;
+function aiPenseGo(ph){clearInterval(aiPt);aiPi=0;aiPPh=!!ph;aiPt=setInterval(()=>{if(!aiBusy){clearInterval(aiPt);return}aiPi++;document.querySelectorAll('.sothink').forEach(e=>e.textContent=aiPense())},2500)}
 /* Ce que SoonAi a le droit de proposer : un réglage par utilisateur (métadonnées de son compte Supabase). */
 const AI_FAM=[['taches','Tâches','ajouter, modifier, décaler, marquer comme fait'],['fournitures','Fournitures','ajouter ce qu’il faut acheter pour une tâche'],['achats','Achats','statut, prix estimé, magasin, délai de livraison'],['heures','Heures des Homies','absences, journées de rattrapage'],['argent','Argent','argent disponible, rentrées par mois, plafond, marge']];
 const AI_DEF={taches:true,fournitures:true,achats:true,heures:true,argent:false};
@@ -63,8 +71,8 @@ function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d
   case'exception_heures':{if(!isD(o.du)||num(o.h)>16)return null;const au=isD(o.au)&&o.au>=o.du?o.au:o.du,q=qui(o.qui);if(q===null||q==='art')return null;const h=Math.max(0,Math.min(24,num(o.h)));
     return{why,exc:{du:o.du,au,qui:q,h},lbl:`Heures ${au===o.du?'le '+fmtD(o.du):'du '+fmtD(o.du)+' au '+fmtD(au)} : ${h} h par jour pour ${q||'tout le monde'}`}}}
   return null}
-function aiDraw(){const L=$('aiLog');$('aiFace').innerHTML=mascot(aiBusy?'reflechit':'content',false);
-  L.innerHTML=aiLog.map((m,i)=>`${aiSep(m,i)}<div class="aim ${m.r}">${m.img?`<img src="${esc(m.img)}" alt="Ta photo">`:''}${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}${m.q?`<button type="button" class="aisig" data-aisig="${i}" ${m.sig?'disabled':''}>${m.sig?'Signalée, merci':'Signaler cette réponse'}</button>`:''}${aiGoH(m,i)}</div>`).join('')+(aiBusy?'<div class="aim a busy">SoonAi réfléchit…</div>':'')
+function aiDraw(){const L=$('aiLog');$('aiFace').innerHTML=mascot(aiBusy?'reflechit':'content',false);$('aiFace').classList.toggle('busy',aiBusy);
+  L.innerHTML=aiLog.map((m,i)=>`${aiSep(m,i)}<div class="aim ${m.r}">${m.img?`<img src="${esc(m.img)}" alt="Ta photo">`:''}${m.r==='u'?esc(m.t):esc(m.t).replace(/\n/g,'<br>')}${m.q?`<button type="button" class="aisig" data-aisig="${i}" ${m.sig?'disabled':''}>${m.sig?'Signalée, merci':'Signaler cette réponse'}</button>`:''}${aiGoH(m,i)}</div>`).join('')+(aiBusy?`<div class="aim a busy" role="status">${aiPenseH()}</div>`:'')
     +(aiProps.length?`<div class="aiprops"><p class="hint">Propositions : rien n’est changé tant que tu n’appliques pas.</p>${aiProps.map((p,i)=>`<label class="aip"><input type="checkbox" data-aip="${i}" ${p.on?'checked':''}><span><b>${esc(p.lbl)}</b>${p.why?`<small>${esc(p.why)}</small>`:''}</span></label>`).join('')}
       <div class="aiact"><button type="button" class="pri" id="aiApply">Appliquer (${aiProps.filter(p=>p.on).length})</button><button type="button" id="aiDrop">Ignorer</button></div></div>`:'');
   $('aiEx').hidden=aiLog.length>0;L.scrollTop=L.scrollHeight;if(view()==='soonai'&&!$('vSoon').hidden)renderSoon(plan(cur))}
@@ -82,7 +90,7 @@ async function aiPhoto(f){if(!f||!/^image\//.test(f.type))return;const blob=awai
   if(blob.size>3.5e6){toast('Photo trop lourde : essaie une photo plus petite.');return}
   const data=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=ko;r.readAsDataURL(blob)}).catch(()=>'');
   if(!data)return;if(aiImg)URL.revokeObjectURL(aiImg.url);aiImg={data,type:blob.type||'image/jpeg',url:URL.createObjectURL(blob)};aiImgDraw();$('aiIn').focus()}
-async function aiSend(msg){msg=msg.trim();const img=aiImg;if(!msg&&img)msg=AI_PHOTO_Q;if(!msg||aiBusy)return;aiLog.push({r:'u',t:msg,img:img&&img.url,ou:aiOu()});aiImg=null;aiImgDraw();aiProps=[];aiBusy=true;$('aiIn').value='';aiDraw();
+async function aiSend(msg){msg=msg.trim();const img=aiImg;if(!msg&&img)msg=AI_PHOTO_Q;if(!msg||aiBusy)return;aiLog.push({r:'u',t:msg,img:img&&img.url,ou:aiOu()});aiImg=null;aiImgDraw();aiProps=[];aiBusy=true;aiPenseGo(img);$('aiIn').value='';aiDraw();
   let res=null,err='';
   try{const body={outils:Object.keys(AI_OP).filter(aiOk),message:msg,historique:aiLog.slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.img?'(photo envoyée) '+m.t:m.t})),contexte:aiCtx()};if(img)body.image={media_type:img.type,data:img.data};
     const r=sb&&sb.functions?await sb.functions.invoke(ASSIST_FN,{body}):{error:{message:'indisponible'}};
@@ -93,7 +101,7 @@ async function aiSend(msg){msg=msg.trim();const img=aiImg;if(!msg&&img)msg=AI_PH
         :s===429?(/limite du jour/i.test(d)?'Tu as atteint la limite de SoonAi pour aujourd’hui (60 demandes). Il sera de retour demain.':'SoonAi est très sollicité : réessaie dans quelques minutes.')
         :'SoonAi n’est pas disponible pour l’instant. Réessaie dans un moment.'}
     else res=r.data}catch(e){console.error(e);err='SoonAi n’a pas pu répondre. Vérifie ta connexion.'}
-  aiBusy=false;
+  aiBusy=false;clearInterval(aiPt);
   if(res){const np=Array.isArray(res.propositions)&&res.propositions.length;aiLog.push({r:'a',q:msg,ph:!!img,t:String(res.texte||'').slice(0,3000)||(np?'Voici ce que je propose :':'Oups, je n’ai pas réussi à formuler ma réponse. Peux-tu reposer ta question autrement ?')});
     const ps=(Array.isArray(res.propositions)?res.propositions:[]).slice(0,15).map(o=>{const c=aiCheck(o);return c&&Object.assign(c,{op:o.op,raw:o})}).filter(Boolean);ps.forEach(p=>p.on=true);aiProps=ps;
     const drop=(res.propositions||[]).length-ps.length;if(drop>0)aiLog.push({r:'a',t:`(${drop} proposition${drop>1?'s':''} écartée${drop>1?'s':''} car incohérente${drop>1?'s':''} avec ton chantier.)`})}
@@ -177,7 +185,7 @@ function renderSoon(pl){
   const face=aiBusy?'reflechit':err?'inquiet':fete?'bravo':'content';
   const pose=aiBusy?'reflechit':err?'inquiet':fete?'bravo':aiProps.length?'tend':'salut';
   let bub,bb='';
-  if(aiBusy)bub='Je réfléchis…';
+  if(aiBusy)bub=aiPenseH();
   else if(q&&rep.length){const l=rep[rep.length-1],vu=/^C’est appliqué/.test(l.t)?[l]:rep;bub=vu.map(m=>esc(m.t).replace(/\n/g,'<br>')).join('<br>');const a=vu.find(m=>m.q);
     bb=`${aiProps.length?'':'<button type="button" data-sook>C’est noté</button>'}${a?`<button type="button" class="aisig" data-sosig="${aiLog.indexOf(a)}" ${a.sig?'disabled':''}>${a.sig?'Signalée, merci':'Signaler cette réponse'}</button>`:''}`}
   else bub=null;
