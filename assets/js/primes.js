@@ -1,4 +1,4 @@
-/* ---------- Aides et primes (version d'essai seulement tant que PRIMES_ON est faux en prod) ----------
+/* ---------- Aides et primes (en prod depuis le 20 déc. ; PRIMES_ON=false les cache partout) ----------
    Le catalogue est ici, daté (PRM_INFOS) : HomeSoon relie tout seul une tâche aux aides de sa région, sans IA.
    SoonAi n'intervient que sur demande (« Une aide pour ça ? »), avec les fiches du catalogue dans son contexte.
    Profil du foyer, dans reglages/maison : foyer = {cp, occ ('proprio'|'loc'|'bailleur'), an ('a1960'|'a2000'|'a2015'|'n'), rev (1 à 5, 0 = ne sait pas)}.
