@@ -156,8 +156,8 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - « Signaler cette réponse » reste sous chaque réponse affichée (exigence Google).
 - SoonAi t'emmène au bon endroit : HomeSoon repère dans la question et la réponse la pièce, la tâche, l'achat ou le budget cités (`aiGo`), ouvre l'écran tout seul quand c'est précis (pas pour une réponse générale, ni quand il y a des propositions), entoure l'élément (`.aihl`) et garde SoonAi en petit (`#aiPeek`) avec « ← Revenir » (le retour du téléphone aussi). L'historique note où l'on était (`ou`). Rien n'est écrit, rien côté serveur.
 
-## Parler à SoonAi (version d'essai, 20 déc.)
-- Interrupteur `VOIX_ON` (base.js) = `ENV==='test'` : seulement dans test/. En prod : `true`.
+## Parler à SoonAi (en prod le 20 déc.)
+- Interrupteur `VOIX_ON` (base.js), vrai partout (`false` = le cacher). La politique de confidentialité du site (legal.html FR/EN/NL) mentionne la dictée du navigateur.
 - Code en fin de `soonai.js` (`vx…`). Bouton micro (`[data-mic]`, classe `.aimic`) ajouté par le code dans `#soFrm` et `#aiFrm`, seulement si le navigateur a la dictée (`SpeechRecognition`, Chrome/Android, Safari ; pas Firefox).
 - Dictée en `fr-BE` (Web Speech API, le son passe par le service du navigateur, rien côté HomeSoon) ; le texte s'écrit dans le champ puis part comme une question écrite. Une question **dite** reçoit sa réponse **lue** (`speechSynthesis`, phrase par phrase, sans émojis) ; toucher le micro pendant la lecture l'arrête. Une question écrite n'est jamais lue.
 - Rien n'est écrit en base. Tests : thème `soonai` (« voix : … », dictée et voix simulées).
