@@ -92,7 +92,7 @@ if not SEUL and '--un-par-un' not in args and (TOUT or len(CHOIX)>2):
     ok=tot=0;rate=[]
     with ThreadPoolExecutor(N) as ex:
         for k,r in ex.map(lance,ordre):
-            print(f'── {k}');print(r.stdout.rstrip().rsplit('\n',1)[0].rstrip())
+            print(f'── {k}');o=r.stdout.rstrip();print(o.rsplit('\n',1)[0].rstrip() if re.search(r'\d+/\d+ tests réussis[^\n]*$',o) else o)  # sans la ligne du total ; si le thème a planté, garder sa dernière ligne
             m=re.search(r'(\d+)/(\d+) tests réussis',r.stdout)
             if m:ok+=int(m.group(1));tot+=int(m.group(2))
             if r.returncode or not m:
@@ -417,7 +417,9 @@ with sync_playwright() as p:
         go(pg,'#bord')
         try:pg.wait_for_function("['à commander aujourd’hui','dès que possible','à commander avant le'].some(x=>document.getElementById('wAtt').innerText.includes(x))",timeout=10000)  # machine chargée : Ma semaine peut s'afficher un peu plus tard
         except Exception:pass
-        check('achats : date limite de commande',any(x in pg.inner_text('#wAtt') for x in ('à commander aujourd’hui','dès que possible','à commander avant le')))
+        ok=any(x in pg.inner_text('#wAtt') for x in ('à commander aujourd’hui','dès que possible','à commander avant le'))
+        # test fragile sur GitHub (nuits des 17 et 20 déc., PR 45) : si ça rate, dire ce que l'écran montrait pour trouver la cause
+        check('achats : date limite de commande',ok,'' if ok else pg.evaluate("JSON.stringify({vue:location.hash,chantier:cur,taches:tasks.length,achats:tasks.filter(isAchat).map(a=>a.id+':'+(a.sa||'')+(a.fait?':fait':'')),wAtt:[$('wAtt').hidden,$('wAtt').innerText.slice(0,200)],wBuy:[$('wBuy').hidden,$('wBuy').innerText.slice(0,200)],fenetres:[...document.querySelectorAll('dialog[open]')].map(d=>d.id),erreurs:pg_errs})".replace('pg_errs',__import__('json').dumps(pg.errs[:3]))))
         check('Ma semaine : budget payé sur budget probable','payés sur' in pg.text_content('#wFin'))
         pg.click('#wBuy [data-sacyc] >> nth=0');pg.wait_for_timeout(300)  # « Livraisons attendues » : commandé → reçu
         check('achat reçu : l’app propose de noter le prix payé','prix payé' in pg.inner_text('#toast') or 'Payé' in pg.inner_text('#toast'))
