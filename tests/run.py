@@ -26,6 +26,7 @@ THEMES={
  'photos':'photos des tâches',
  'maison':'Ma maison (le carnet)',
  'entretiens':'Ma maison › Entretiens : propositions, prochaine date, C’est fait, Planifier',
+ 'primes':'Aides et primes : profil du foyer, aides d’une tâche, suivi, tâche en attente de l’accord, SoonAi',
  'correctifs':'bugs déjà corrigés (revues et tests exploratoires) : à ne pas voir revenir',
  'android':'Play Store : manifeste, icônes, fichiers servis',
  'fiabilite':'corbeille, modifications en même temps, journal d’erreurs',
@@ -47,6 +48,7 @@ MOTS={
  'photos':r'photo',
  'maison':r'maison|mNote|carnet|garantie|gar\b',
  'entretiens':r'entretien|ENT_|data-ent|entDlg|entFait|entEdit|maisonReg',
+ 'primes':r'prm|PRM_|PRIMES_|primes|fPrm|kAides|pfCp',
  'fiabilite':r'corb|conflit|updated_at|_vu|ERR|erreurs',
 }
 args=[a for a in sys.argv[1:]]
@@ -881,6 +883,49 @@ with sync_playwright() as p:
         pg.check('#sMa');pg.click('#sFrm .pri');pg.wait_for_timeout(300)
         d=pg.evaluate("(W.flat().filter(w=>w&&w.collection==='reglages'&&w.id==='maison').pop()||{}).data")
         check('Réglages : cocher enregistre le chantier comme « ma maison »',d=={'chantier':'p1'},d)
+    if T('primes'):
+        # --- Aides et primes : seulement dans la version d'essai (PRIMES_ON), trouvées sans IA, suivies sur la tâche
+        EX="""window.FAKE_EXTRA=[{collection:'tasks',id:'pr1',data:{projet:'p1',piece:'Grenier',pieceOrdre:4,titre:'Isoler la toiture',cat:'Isolation',min:16,max:20,qui:'',art:true,ordre:1,fait:false}},
+          {collection:'tasks',id:'pr2',data:{projet:'p1',piece:'Salon',pieceOrdre:2,titre:'Agrandir la fenêtre côté rue',cat:'Menuiserie',min:8,max:8,qui:'',art:true,ordre:9,fait:false}},
+          {collection:'tasks',id:'pr3',data:{projet:'p1',piece:'Buanderie',pieceOrdre:5,titre:'Installer une pompe à chaleur',cat:'Plomberie',min:8,max:8,qui:'',art:true,ordre:1,fait:false}}];
+          window.FAKE_ASSIST=b=>({texte:'Oui, le Rénopack.',propositions:[]});"""
+        pg=new(b);pg.add_init_script(EX);go(pg,'#taches');pg.evaluate("openDlg('pr1')");pg.wait_for_timeout(200)
+        check('Aides : absentes de la prod',not pg.evaluate('PRIMES_ON') and pg.locator('#fPrm').is_hidden() and pg.evaluate('aiCtx().aides')is None)
+        pg.goto(U+'?env=test#taches');pg.wait_for_timeout(400);n=nw(pg);pg.evaluate("openDlg('pr1')");pg.wait_for_timeout(200);tx=pg.inner_text('#fPrm')
+        check('Aides : sans profil, seulement le fédéral (TVA à 6 %) et l’invitation à donner son code postal',pg.evaluate('PRIMES_ON') and 'TVA à 6 %' in tx and 'Rénopack' not in tx and pg.locator('#fPrm [data-prmfoyer]').count()==1,tx[:300])
+        check('Aides : rien n’est écrit en regardant',nw(pg)==n)
+        pg.click('#fPrm [data-prmfoyer]');pg.wait_for_timeout(200)
+        check('Profil : la fenêtre s’ouvre',pg.evaluate("document.getElementById('prmFoyerDlg').open"))
+        pg.fill('#pfCp','5000');pg.wait_for_timeout(50)
+        check('Profil : le code postal donne la région',pg.inner_text('#pfLieu')=='Namur, Wallonie',pg.inner_text('#pfLieu'))
+        pg.click('#pfOcc [data-v="proprio"]');pg.click('#pfAn [data-v="a1960"]');pg.click('#pfRev [data-v="2"]');pg.click('#prmFoyerFrm .pri');pg.wait_for_timeout(300);wl=pg.evaluate('W[W.length-1]')
+        check('Profil : enregistré dans reglages/maison',wl['collection']=='reglages' and wl['id']=='maison' and wl['data']['foyer']=={'cp':'5000','occ':'proprio','an':'a1960','rev':2},wl)
+        pg.evaluate("openDlg('pr1')");pg.wait_for_timeout(200);tx=pg.inner_text('#fPrm')
+        check('Aides : en Wallonie avec ces revenus, Rénopack (à demander avant) et la TVA, pas le Rénoprêt',all(x in tx for x in['Rénopack','TVA à 6 %','avant','Page officielle']) and 'Rénoprêt' not in tx,tx[:500])
+        check('Garde-fou : maison d’avant 1960 et toiture, l’amiante est rappelé',pg.locator('#fPrm .prmgf').count()==1 and 'amiante' in pg.inner_text('#fPrm .prmgf'))
+        pg.click('#fPrm [data-prmsuiv="renopack"]');pg.wait_for_timeout(300);wl=pg.evaluate('W[W.length-1]')
+        check('Je la demande : enregistré sur la tâche',wl['collection']=='tasks' and wl['id']=='pr1' and wl['data']['prm']['renopack']['st']=='suivie',wl)
+        r=pg.evaluate("(()=>{const r=plan('p1').res.get('pr1');return{st:r.st,k:r.prime&&r.prime.k}})()")
+        check('Planning : la tâche attend l’accord de l’aide',r=={'st':'attente','k':'renopack'},r)
+        check('Fiche : le suivi et le bouton suivant s’affichent',pg.locator('#fPrm [data-prmnext="renopack"]').count()==1 and 'l’accord de l’aide' in pg.inner_text('#fCtx'),pg.inner_text('#fCtx'))
+        pg.evaluate("document.getElementById('dlg').close();location.hash='#bord'");pg.wait_for_timeout(400);tx=pg.inner_text('#wBuy')
+        check('Ma semaine : « En attente d’une aide »',not pg.locator('#wBuy').is_hidden() and 'En attente d’une aide' in tx and 'Isoler la toiture' in tx,tx[:300])
+        pg.evaluate("location.hash='#achats'");pg.wait_for_timeout(400);tx=pg.inner_text('#kAides')
+        check('Budget : les aides suivies, avec leur étape',not pg.locator('#kAides').is_hidden() and 'Rénopack' in tx and 'à demander' in tx,tx[:300])
+        pg.click('#kAides [data-prmnext]');pg.wait_for_timeout(300);pg.click('#kAides [data-prmnext]');pg.wait_for_timeout(300);wl=pg.evaluate('W[W.length-1]')
+        r=pg.evaluate("plan('p1').res.get('pr1').st")
+        check('Accordée : la tâche entre dans le planning',wl['data']['prm']['renopack']['st']=='accordee' and r!='attente','accordee' in pg.inner_text('#kAides').lower() or r)
+        pg.click('#toastB');pg.wait_for_timeout(300)
+        check('Annuler revient à « demandée »',pg.evaluate("all.find(x=>x.id==='pr1').prm.renopack.st")=='demandee')
+        pg.evaluate("openDlg('pr1')");pg.wait_for_timeout(200);pg.click('#fPrm [data-prmask]');pg.wait_for_timeout(400)
+        a=pg.evaluate('AI[AI.length-1]');ai=a['contexte']['aides']
+        check('Une aide pour ça ? : SoonAi reçoit la question et les fiches du catalogue',pg.evaluate("document.getElementById('aiDlg').hidden")==False and 'Isoler la toiture' in a['message'] and ai['region']=='Wallonie' and any(x['nom']=='Rénopack' for x in ai['pour_la_tache']['aides']) and 'invente' in ai['consigne'],[pg.evaluate("document.getElementById('aiDlg').hidden"),a['message'],ai['region'],ai['pour_la_tache'] and [x['nom'] for x in ai['pour_la_tache']['aides']]])
+        check('SoonAi : la question suivante ne porte plus la fiche de la tâche',pg.evaluate("aiCtx().aides.pour_la_tache")is None)
+        pg.evaluate("closeAI();openDlg('pr2')");pg.wait_for_timeout(200)
+        check('Garde-fou : façade, le permis d’urbanisme est rappelé',pg.locator('#fPrm .prmgf').count()==1 and 'permis d’urbanisme' in pg.inner_text('#fPrm .prmgf'))
+        pg.evaluate("maisonReg={...maisonReg,foyer:{cp:'9000'}};openDlg('pr3')");pg.wait_for_timeout(200);tx=pg.inner_text('#fPrm')
+        check('Flandre : la prime pompe à chaleur, pas le Rénopack',all(x in tx for x in['pompe à chaleur','Gand, Flandre']) and 'Rénopack' not in tx,tx[:300])
+        check('Aides : aucune erreur',not pg.errs,pg.errs)
     if T('correctifs'):
         # --- Tests de la nuit du 14 au 18 déc. : sur téléphone, le bandeau « Annuler » était étiré sous la fenêtre SoonAi, impossible à toucher
         pg=new(b,390,844);go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)

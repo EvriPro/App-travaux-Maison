@@ -5,7 +5,7 @@ function alertsOf(pl,list,achats,per,each){
   const td=pl.td,out=[],lim=addD(td,per);
   for(const t of list){const r=pl.res.get(t.id);if(!r)continue;
     if(t.date&&t.date<td)out.push({k:'r',l:'En retard',t,txt:`prévue le ${fmtD(t.date)}`,o:0});
-    if(r.st==='attente'&&t.date)out.push({k:'r',l:'Bloquée',t,txt:`prévue le ${fmtD(t.date)}, mais « ${r.achat.titre} » n’est pas encore commandé`,o:1});
+    if(r.st==='attente'&&t.date)out.push({k:'r',l:'Bloquée',t,txt:r.achat?`prévue le ${fmtD(t.date)}, mais « ${r.achat.titre} » n’est pas encore commandé`:`prévue le ${fmtD(t.date)}, mais elle attend l’accord de l’aide « ${r.prime?r.prime.nom:''} »`,o:1});
     else if(r.st==='bloque')out.push({k:'r',l:'Bloquée',t,txt:`attend « ${r.achat.titre} », ${r.why}`,o:1});
     else if(r.liv&&t.date&&t.date<r.liv)out.push({k:'r',l:'Conflit',t,txt:`prévue le ${fmtD(t.date)}, mais la livraison est prévue le ${fmtD(r.liv)}`,o:1});
     if(r.st==='horizon')out.push({k:'',l:'Pas planifiée',t,txt:'pas assez d’heures prévues dans les 2 ans à venir',o:4});
@@ -208,8 +208,9 @@ function weekHTML(pl,f,W){
     +lateL.map(({a})=>`<li class="urg"><div class="ath"><span>${esc(a.titre)}</span></div><span class="wh">livraison en retard (prévue le ${fmtJ(a.liv)})</span><small>relance le fournisseur, ou note la nouvelle date</small>${canWrite?`<div class="sab"><button type="button" data-arecu="${esc(a.id)}">C’est arrivé</button><button type="button" data-ed="${esc(a.id)}">Nouvelle date</button></div>`:''}</li>`).join('')+'</ul>'
     +(attO.some(x=>x.later)?`<details class="ghelp"><summary>Plus tard, quand l’argent sera là (${attO.filter(x=>x.later).length})</summary><ul class="atto">${attO.filter(x=>x.later).map(ordH).join('')}</ul></details>`:'');
   const nW=attA.reduce((s,x)=>s+x.dd.length,0);
-  $('wBuy').hidden=!attA.length&&!cmdI.length;
-  $('wBuy').innerHTML=(attA.length?`<div class="dh"><h2>Pas encore planifié</h2><span>${nW} tâche${nW>1?'s':''}, en attente d’un achat</span></div><ul class="attl">`+attA.map(({a,dd,h})=>`<li>
+  const attP=W.filter(t=>!t.fait&&(r=>r&&r.st==='attente'&&!r.achat&&r.prime)(pl.res.get(t.id)));
+  $('wBuy').hidden=!attA.length&&!cmdI.length&&!attP.length;
+  $('wBuy').innerHTML=(attP.length?`<div class="dh"><h2>En attente d’une aide</h2><span>planifié dès qu’elle est accordée</span></div><ul class="attl"><li><span class="cps"><span class="lnkl lock" style="flex-basis:100%">${attP.map(chipT).join('')}</span></span></li></ul>`:'')+(attA.length?`<div class="dh"><h2>Pas encore planifié</h2><span>${nW} tâche${nW>1?'s':''}, en attente d’un achat</span></div><ul class="attl">`+attA.map(({a,dd,h})=>`<li>
     <div class="ath"><span>${ic('lock')}Attend « ${esc(a.titre)} »</span><em>${hh(h)}</em></div>
     <span class="cps"><span class="lnkl lock" style="flex-basis:100%">${dd.map(chipT).join('')}</span></span></li>`).join('')+'</ul>':'')
     +(cmdI.length?`<div class="dh"><h2>Commandé, en route</h2><span>planifié après la livraison</span></div><ul class="buy">`+cmdI.slice(0,6).map(({a,deb})=>`<li>
@@ -354,7 +355,7 @@ function renderAchats(rs){
   $('kEst').textContent=eur(B.prob);$('kEstS').textContent=B.imp?`dont ${eur(B.imp)} d’imprévus (${B.marge} %)`:'';$('kPay').textContent=eur(paid);
   if(plafond){const m=plafond-B.prob;$('kMargeL').textContent=m>=0?'Marge sous le plafond':'Dépassement probable';$('kMarge').textContent=eur(Math.abs(m));$('kMarge').className=m>=0?'pos':'neg'}
   else{$('kMargeL').textContent='Reste à payer';$('kMarge').textContent=eur(aPayer);$('kMarge').className=''}
-  {const so=aSortir(cur),tot=so.reduce((s,x)=>s+x.amt,0);$('kSortir').hidden=!so.length;
+  {const so=aSortir(cur),tot=so.reduce((s,x)=>s+x.amt,0);$('kSortir').hidden=!so.length;if(typeof prmBudget==='function')prmBudget();
    const quand=x=>x.t.art?'artisan · '+fmtJ(x.d).replace(/^\S+ /,''):x.t.sa==='commande'?'livré '+fmtJ(x.d).replace(/^\S+ /,''):x.d<td?'en retard, dès que possible':x.d===td?'à commander aujourd’hui':'à commander avant le '+fmtJ(x.d).replace(/^\S+ /,'');
    const ouvert=$('kSortir').classList.contains('open');
    $('kSortir').innerHTML=`<div class="sai">${mascot('reflechit',false)}<p><b>${eur(tot)}</b> à dépenser ces 30 prochains jours, pour ${so.length} achat${so.length>1?'s':''}.</p><div class="sab"><button type="button" data-sortir>${ouvert?'Masquer':'Voir le détail'}</button></div></div>`

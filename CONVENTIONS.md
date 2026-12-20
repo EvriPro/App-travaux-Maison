@@ -135,6 +135,17 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - « Planifier » crée une tâche ordinaire (`t.ent` = id de l'entretien) dans le chantier « C'est ma maison » (sinon le chantier ouvert), « pas avant » 14 jours avant l'échéance. Cochée, elle compte comme une fois faite, sans rien écrire de plus.
 - Notification du matin : l'entretien 7 jours avant et le jour même (sauf s'il est déjà planifié), la garantie 60 jours avant sa fin (`entRappels`).
 
+## Aides et primes (version d'essai, 20 déc.)
+- Interrupteur `PRIMES_ON=ENV==='test'` (base.js) : rien ne change en prod tant qu'il est faux.
+- Code : `assets/js/primes.js`. Catalogue `PRM_CAT` daté (`PRM_INFOS`), une fiche par aide : région (`w`, `b`, `f`, `be` = fédéral), type (prêt, prime, TVA, suspendue), montant, conditions, « à demander avant les travaux » (`avant`), démarches, page officielle. `vise(t)` reconnaît la tâche par mots-clés, `ok(foyer, t)` dit si le profil colle (vrai, faux, ou `null` = à vérifier). Aucune IA pour trouver les aides.
+- **Les aides changent souvent** : relire les pages officielles et mettre `PRM_INFOS` à jour à chaque changement du catalogue. Les primes communales ne sont pas au catalogue (SoonAi dit de vérifier sur le site de la commune).
+- Garde-fous `PRM_GF` : quelques rappels « à vérifier » (permis, mur porteur, contrôle électrique, amiante avant 2001, gaz), jamais un avis juridique.
+- Profil du foyer dans `reglages/maison` : `foyer = {cp, occ, an, rev}` (tout facultatif ; la région vient du code postal, `prmRegion`). Fenêtre `#prmFoyerDlg`.
+- Suivi sur la tâche : `t.prm = {<clé>: {st, d}}`, étapes à demander (`suivie`), demandée, accordée, reçue. Une aide `avant` suivie et pas encore accordée garde la tâche **hors du planning** (`r.st='attente'`, `r.prime`, sans `r.achat`) ; Ma semaine la montre dans « En attente d'une aide ».
+- Écrans : bloc `#fPrm` de la fiche d'une tâche (garde-fous, aides, « Je la demande », « Une aide pour ça ? »), bloc `#kAides` de la page Budget (aides suivies et leur étape).
+- SoonAi : « Une aide pour ça ? » envoie une question préparée ; `aiCtx().aides` (`prmCtx`) donne la consigne, la région, le profil, les fiches de la tâche et les aides suivies. Aucun changement de la fonction serveur. SoonAi reste ouvert au lieu de ramener à la tâche (`prmSansGo`).
+- Tests : thème `primes`.
+
 ## Photos et notifications
 - Photos : stockage privé Supabase `photos/<foyer>/<tâche>/<horodatage>.jpg` ; la tâche garde `photos:[{p,d}]`. Réduites à 1600 px avant l'envoi.
 - Notifications du matin (7 h 30) : un abonnement par appareil (table `abonnements`, pour un Homie ou tout le monde). HomeSoon prépare les messages des 14 prochains jours (table `rappels`) quand le foyer a activé les notifications (`reglages/notifs`). La fonction `rappels` les envoie (tâche planifiée `homesoon-rappels`).

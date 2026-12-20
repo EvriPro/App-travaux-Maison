@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HomeSoon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23b0502c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=00f5307866">
+<link rel="stylesheet" href="assets/app.css?v=d2db337051">
 </head>
 <body class="out">
 
@@ -81,6 +81,7 @@
     <div class="kpi" data-prix="" tabindex="0" role="button" title="Mettre à jour les prix"><small id="kMargeL">Marge restante</small><b id="kMarge">–</b></div>
   </div>
   <div class="sortir" id="kSortir" hidden></div>
+  <div class="prmbud" id="kAides" hidden></div>
   <div id="kMois"></div>
   <div class="h3">Par pièce <small class="h3s">clique sur une pièce pour mettre ses prix à jour ; l’enveloppe sert tant que les prix ne sont pas connus</small></div>
   <div class="scroll"><table class="rooms"><thead><tr><th>Pièce</th><th title="Ce que tu comptes dépenser pour la pièce, si tu ne connais pas encore les prix">Enveloppe</th><th>Estimé</th><th>Payé</th><th>Reste à payer</th></tr></thead><tbody id="tRooms"></tbody><tfoot id="tFoot"></tfoot></table></div>
@@ -210,6 +211,7 @@
   <form id="frm" class="frm">
     <h2 id="dlgT">Tâche</h2>
     <div id="fCtx" class="full fctx" hidden></div>
+    <div id="fPrm" class="full prm" hidden></div>
     <label class="full"><span id="fTitreL">Ce qu’il faut faire</span><input id="fTitre" required placeholder="ex. Peindre le plafond"></label>
     <div class="full"><label>Dans quelle pièce ?<input id="fPiece" list="dlPieces" required placeholder="ex. Salon"></label><div class="pchips" id="fPieceC"></div></div>
     <input type="hidden" id="fCat">
@@ -390,6 +392,17 @@
     <div class="acts"><button type="button" id="rmCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Créer la pièce</button></div>
   </form>
 </dialog>
+<dialog id="prmFoyerDlg" class="entdlg">
+  <form id="prmFoyerFrm" class="frm">
+    <h2>Pour trouver tes aides</h2>
+    <p class="hint full">Ça reste dans HomeSoon et sert seulement à trier les aides. Tu peux passer chaque question.</p>
+    <label class="full">Code postal de la maison<input id="pfCp" type="text" inputmode="numeric" maxlength="4" placeholder="ex. 5000" autocomplete="postal-code"><small id="pfLieu" class="pflieu"></small></label>
+    <div class="full"><div class="lbl">Tu es</div><div class="pills" id="pfOcc" role="group" aria-label="Tu es"></div></div>
+    <div class="full"><div class="lbl">Maison construite</div><div class="pills" id="pfAn" role="group" aria-label="Maison construite"></div></div>
+    <div class="full"><div class="lbl">Revenus imposables du foyer par an</div><div class="pills" id="pfRev" role="group" aria-label="Revenus du foyer"></div></div>
+    <div class="acts"><button type="button" id="pfCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
 <dialog id="entFaitDlg" class="entdlg">
   <form id="entFaitFrm" class="frm">
     <h2>C’est fait</h2>
@@ -483,15 +496,16 @@
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastY" class="alt" hidden></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
 
 <script src="assets/vendor/supabase-js-2.120.0.js"></script>
-<script src="assets/js/base.js?v=7d0e78be22"></script>
-<script src="assets/js/calculs.js?v=4d800d2dd4"></script>
+<script src="assets/js/base.js?v=0a72a7fe05"></script>
+<script src="assets/js/calculs.js?v=a33154e5db"></script>
 <script src="assets/js/modeles.js?v=0b891db67d"></script>
-<script src="assets/js/soonai.js?v=704d7ee260"></script>
+<script src="assets/js/soonai.js?v=d201ade724"></script>
 <script src="assets/js/interface.js?v=3d8741c40d"></script>
 <script src="assets/js/pieces.js?v=707a62f0ee"></script>
-<script src="assets/js/ecrans.js?v=7ae96bf10e"></script>
+<script src="assets/js/ecrans.js?v=a45a41fc4b"></script>
 <script src="assets/js/enregistrement.js?v=072f87bae5"></script>
-<script src="assets/js/maison.js?v=4e9f9359ff"></script>
+<script src="assets/js/maison.js?v=7f396c3e76"></script>
+<script src="assets/js/primes.js?v=eec7482aa8"></script>
 <script src="assets/js/entretiens.js?v=aaddfb27cb"></script>
 <script src="assets/js/reglages.js?v=1a2a0ca730"></script>
 <script src="assets/js/connexion.js?v=e2ac657f2b"></script>

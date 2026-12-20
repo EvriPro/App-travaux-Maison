@@ -22,7 +22,7 @@ const aiOk=op=>!!aiCfg[AI_OP[op]];
 const aiAchStat=a=>a.sa==='recu'||a.fait?'reçu':a.sa==='commande'?'commandé':'à acheter';
 function aiCtx(){const P=plan(cur).res,p=curProj()||{},fin=[...tasks].filter(t=>!t.fait).map(t=>(P.get(t.id)||{}).end||'').sort().pop()||'';
   const tk=tasks.filter(t=>t.cat!=='Achat'),ac=tasks.filter(t=>t.cat==='Achat');
-  return{aujourdhui:today(),chantier:p.nom||'',piece_ouverte:pieceOpen||'',fin_estimee:fin,peut_proposer:AI_FAM.filter(f=>aiCfg[f[0]]).map(f=>f[1]),
+  return{aides:typeof prmCtx==='function'?prmCtx():undefined,aujourdhui:today(),chantier:p.nom||'',piece_ouverte:pieceOpen||'',fin_estimee:fin,peut_proposer:AI_FAM.filter(f=>aiCfg[f[0]]).map(f=>f[1]),
     argent:{disponible:num(p.argent),rentrees_par_mois:num(p.rentree),plafond:num(p.plafond),marge_imprevus_pct:margeOf(p),budget_probable:budgetOf(cur).prob,deja_paye:budgetOf(cur).paid},
     personnes:people().map(x=>({nom:x.nom,heures_lun_dim:x.h})),exceptions_heures:dsp().exc||[],
     etapes:etapes(cur).map(e=>e.n),pieces:rooms().map(r=>r.n),
@@ -106,7 +106,7 @@ async function aiSend(msg){msg=msg.trim();const img=aiImg;if(!msg&&img)msg=AI_PH
     const ps=(Array.isArray(res.propositions)?res.propositions:[]).slice(0,15).map(o=>{const c=aiCheck(o);return c&&Object.assign(c,{op:o.op,raw:o})}).filter(Boolean);ps.forEach(p=>p.on=true);aiProps=ps;
     const drop=(res.propositions||[]).length-ps.length;if(drop>0)aiLog.push({r:'a',t:`(${drop} proposition${drop>1?'s':''} écartée${drop>1?'s':''} car incohérente${drop>1?'s':''} avec ton chantier.)`})}
   else aiLog.push({r:'a e',t:err});
-  let go=null;if(res)for(let i=aiLog.length-1;i>=0;i--)if(aiLog[i].q===msg){const a=aiLog[i];a.go=aiGo(msg,a.t);if(!aiProps.length&&a.go.auto)go={a,g:a.go[0]};break}
+  let go=null;if(res)for(let i=aiLog.length-1;i>=0;i--)if(aiLog[i].q===msg){const a=aiLog[i];a.go=aiGo(msg,a.t);if(!aiProps.length&&a.go.auto&&!(typeof prmSansGo==='string'&&prmSansGo===msg))go={a,g:a.go[0]};break}
   aiDraw();if(go)aiGoOpen(go.g,go.a)}
 async function aiApply(){const ps=aiProps.filter(p=>p.on);if(!ps.length)return;
   const made=[],touched=new Map(),excs=[];
