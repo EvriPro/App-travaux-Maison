@@ -1,6 +1,11 @@
 /* HomeSoon — Accueil (Mes chantiers), tableau de bord, Ma semaine, planning, budget mois par mois.
    Fichier 7 sur 11 : ils se chargent dans l’ordre de index.html (voir CONVENTIONS.md, « Fichiers »). */
 /* ---------- Accueil : mes projets ---------- */
+/* les n prochaines tâches prévues du chantier (pour le Homie me, ou pour tout le monde), dans les 60 jours, sans les artisans */
+function prochaines(pl,me,n){const out=[];
+  for(let i=0;i<60&&out.length<n;i++){const d=addD(pl.td,i);for(const x of pl.days.get(d)||[]){if(x.t.projet!==cur||x.who==='Artisan'||(me&&x.who!==me))continue;if(!out.some(o=>o.t.id===x.t.id))out.push({t:x.t,d,who:x.who});if(out.length>=n)break}}
+  return out}
+const jourDit=(d,td)=>d===td?'aujourd’hui':d===addD(td,1)?'demain':fmtJ(d);
 function alertsOf(pl,list,achats,per,each){
   const td=pl.td,out=[],lim=addD(td,per);
   for(const t of list){const r=pl.res.get(t.id);if(!r)continue;
@@ -132,9 +137,7 @@ function weekHTML(pl,f,W){
       <li class="${hOk?'ok':''}"><b>Dis qui travaille et combien d’heures par semaine.</b> ${hOk?'C’est fait.':`Pour l’instant, HomeSoon compte ${esc(P.map(p=>p.nom).join(' et '))} : 2 h en semaine, 6 h le week-end.`}${canWrite?'<br><button type="button" data-dispo>Régler les heures</button>':''}</li>
       <li><b>Reviens ici</b> : HomeSoon te dira quoi faire, et quand tu auras fini.</li></ol>`;return}
   /* 1. Ta prochaine étape : la première tâche prévue (pour toi, ou pour tout le monde) */
-  const nexts=[];
-  for(let i=0;i<60&&nexts.length<3;i++){const d=addD(td,i);for(const x of pl.days.get(d)||[]){if(x.t.projet!==cur||x.who==='Artisan'||(me&&x.who!==me))continue;if(!nexts.some(n=>n.t.id===x.t.id))nexts.push({t:x.t,d,who:x.who});if(nexts.length>=3)break}}
-  const dl=d=>d===td?'aujourd’hui':d===addD(td,1)?'demain':fmtJ(d);
+  const nexts=prochaines(pl,me,3),dl=d=>jourDit(d,td);
   const chips=`<div class="wch" role="group" aria-label="Pour qui">${['',...P.map(p=>p.nom)].map(n=>`<button type="button" data-moi="${esc(n)}" aria-pressed="${me===n}">${n?badge(n)+' '+esc(n):'Tout le monde'}</button>`).join('')}</div>`;
   const n0=nexts[0],r0=n0&&pl.res.get(n0.t.id);
   $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}${notifNote()}`+(n0?`
@@ -190,7 +193,6 @@ function weekHTML(pl,f,W){
   for(const x of items)x.c=cmdAvant(x.a);
   items.sort((x,y)=>(x.a.sa==='commande')-(y.a.sa==='commande')||(x.c||'9999').localeCompare(y.c||'9999')||x.o-y.o);
   const attA=items.filter(x=>x.a.sa!=='commande').map(x=>{const dd=W.filter(t=>!t.fait&&(r=>r&&r.st==='attente'&&r.achat&&r.achat.id===x.a.id)(pl.res.get(t.id)));const L0=dd.length?dd:x.deb;return{...x,dd:L0,h:L0.reduce((s,t)=>s+((pl.res.get(t.id)||{}).h||mid(t)),0)}}),cmdI=items.filter(x=>x.a.sa==='commande');
-  const argT=a=>{const F=fondsDe(a.id);if(F&&F.manque)return'<span class="chp mt urg">pas encore financé</span>';if(F&&F.d>td)return`<span class="chp mt">${ic('cal')}argent là le ${fmtJ(F.d)}</span>`;if(F)return'<span class="chp okb">argent disponible</span>';return''};
   /* Plus rien de prêt bientôt : dire quel achat commander, et avant quand */
   const trou=(()=>{if(!attA.length||!f.e||f.e>addD(td,30))return'';const x=attA.find(x=>{const F=fondsDe(x.a.id);return!(F&&(F.manque||F.d>td))});if(!x)return'';const by=addD(f.e,1-delai(x.a));
     return`<div class="sai">${mascot('inquiet',false)}<p><b>Plus rien de prêt après le ${fmtJ(f.e).replace(/\.$/,'')}.</b> Commande « ${esc(x.a.titre)} » ${by<=td?'dès que possible':'d’ici le '+fmtJ(by)} pour que la suite ne s’arrête pas.</p></div>`})();

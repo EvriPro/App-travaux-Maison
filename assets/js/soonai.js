@@ -124,7 +124,7 @@ async function aiApply(){const ps=aiProps.filter(p=>p.on);if(!ps.length)return;
   aiProps=[];render();aiDraw();
   const list=[...made,...touched.keys()];
   const okT=list.length?await writeMany(list):true,okD=excs.length&&okT?await save('reglages','dispo',dispo):true,okP=projP&&okT&&okD?await save('projets',projP.id,clean(projP)):true;
-  const back=async()=>{all=all.filter(t=>!made.includes(t));for(const[t,o]of touched){for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)}if(excs.length)dispo=prevD;render();
+  const back=async()=>{all=all.filter(t=>!made.includes(t));for(const[t,o]of touched)remet(t,o);if(excs.length)dispo=prevD;render();
     if(touched.size)await writeMany([...touched.keys()]);for(const t of made)await write(t.id,null,true);if(excs.length&&prevD)await save('reglages','dispo',prevD);if(projP&&projPrev){for(const k of Object.keys(projP))if(k!=='id')delete projP[k];Object.assign(projP,projPrev);render();await save('projets',projP.id,projPrev)}};
   if(!okT||!okD||!okP){await back();return}
   aiLog.push({r:'a',t:`C’est appliqué : ${ps.length} changement${ps.length>1?'s':''}. Le planning est recalculé.`});aiDraw();
@@ -151,8 +151,7 @@ const SO_VIDE=['Refaire la salle de bain','Repeindre le salon','Rénover la cuis
 const SO_SUG=[['Le bilan de ma semaine',AI_BILAN],['On a pris du retard : que faire ?'],['Qu’est-ce que je dois commander ?']];
 /* Les cartes du jour : la prochaine tâche, les commandes urgentes, un retard, l'artisan qui vient, le budget. */
 function soJour(pl){const td=pl.td,me=moi(),out=[],W=tasks.filter(t=>t.cat!=='Achat'),todo=W.filter(t=>!t.fait);
-  const dl=d=>d===td?'aujourd’hui':d===addD(td,1)?'demain':fmtJ(d);
-  let n0=null;for(let i=0;i<60&&!n0;i++){const d=addD(td,i);for(const x of pl.days.get(d)||[]){if(x.t.projet!==cur||x.who==='Artisan'||(me&&x.who!==me))continue;n0={t:x.t,d};break}}
+  const dl=d=>jourDit(d,td),n0=prochaines(pl,me,1)[0];
   if(n0){const r=pl.res.get(n0.t.id);out.push({k:'t',ic:'cal',h:`À faire ${dl(n0.d)} · ${r&&r.est?'≈ 2 h':hh(r?r.h:mid(n0.t))}`,n:n0.t.titre,d:n0.t.piece||'',ed:n0.t.id,
     b:canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}">Pas maintenant</button>`:''})}
   const av=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande'&&!(f=>f&&(f.manque||f.d>td))(fondsDe(a.id))&&(cmdUrg(a)||((x=>x&&x<=td)(cmdAvant(a)))))

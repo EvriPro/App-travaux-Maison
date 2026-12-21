@@ -76,6 +76,8 @@ const view=()=>{const h=location.hash;if(started&&!projects.length)return'accuei
 const byOrd=(a,b)=>num(a.ordre)-num(b.ordre)||String(a.nom).localeCompare(String(b.nom));
 const actives=()=>projects.filter(p=>!p.archive).sort(byOrd);
 const curProj=()=>projects.find(p=>p.id===cur);
+/* remet l'objet t dans l'état o (même objet, même id) : sert à « Annuler » */
+const remet=(t,o)=>{for(const k of Object.keys(t))if(k!=='id')delete t[k];Object.assign(t,o)};
 const newId=pre=>pre+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function pickCur(){
   if(projects.length&&!projects.some(p=>p.id===cur)){const a=actives();cur=(a[0]||[...projects].sort(byOrd)[0]).id}

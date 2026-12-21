@@ -67,11 +67,12 @@ function listHTML(room){
       return`<div class="rh2 etp">${k>=0?`<span class="etn">${++n}</span>`:''}<h3>${k>=0?esc(etapeNom(k)):k===-2?'À acheter pour la pièce':'Sans étape'}</h3><span>${k===-1?'gardent leur place dans l’ordre · ':k===-2?'dis pour quel travail : HomeSoon saura quand le commander · ':''}${info}</span></div><div class="lgrp">${l.sort(cmp).map(t=>line(t)+(k===-2?relie(t):'')).join('')}</div>`}).join('')+qa
 }
 /* menu « Qui » sous la case cliquée */
-function quiMenu(btn,ids,done){closeMenus();const m=document.createElement('div');m.className='lmenu';m.id='lMenu';
-  m.innerHTML=people().map(p=>`<button type="button" data-mq="${esc(p.nom)}">${badge(p.nom)} ${esc(p.nom)}</button>`).join('')+`<button type="button" data-mq="__art">${ic('tool')} Un artisan</button><button type="button" data-mq="">N’importe qui (HomeSoon répartit)</button>`;
-  document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-8)+'px';m.style.top=(r.bottom+4)+'px';
+function quiMenu(btn,ids,done){const m=ouvreMenu(btn,people().map(p=>`<button type="button" data-mq="${esc(p.nom)}">${badge(p.nom)} ${esc(p.nom)}</button>`).join('')+`<button type="button" data-mq="__art">${ic('tool')} Un artisan</button><button type="button" data-mq="">N’importe qui (HomeSoon répartit)</button>`);
   m.addEventListener('click',e=>{const b=e.target.closest('[data-mq]');if(!b)return;closeMenus();done(b.dataset.mq)})}
 function closeMenus(){const m=$('lMenu');if(m)m.remove()}
+/* petit menu (#lMenu) ouvert sous le bouton btn, sans dépasser de l'écran */
+function ouvreMenu(btn,html){closeMenus();const m=document.createElement('div');m.className='lmenu';m.id='lMenu';m.innerHTML=html;
+  document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.min(r.bottom+4,innerHeight-m.offsetHeight-8)+'px';return m}
 addEventListener('scroll',closeMenus,{passive:true});
 document.addEventListener('click',e=>{if(!e.target.closest('#lMenu,[data-lq],[data-free],[data-relmenu]'))closeMenus()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button,input');if(!b)return;

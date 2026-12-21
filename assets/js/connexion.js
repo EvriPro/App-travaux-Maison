@@ -33,28 +33,32 @@ async function drawFoyer(){const L=$('fyList'),pro=ROLE==='proprio';
     fyInv.map(i=>`<div class="fyr"><span class="fym">${esc(i.email)}<br><small>Invitation en attente${i.created_at?' · valable jusqu’au '+fmtD(addD(String(i.created_at).slice(0,10),14)):''}</small></span><button type="button" data-fyinv="${esc(i.email)}">Annuler</button></div>`).join('');
     $('fyQuit').hidden=fyMb.length<2}
   $('invZone').hidden=$('invOk').hidden=!pro}
-$('bInv').addEventListener('click',()=>{$('invMail').value='';$('invMsg').textContent='';$('invMsg').className='hint full';$('fyList').innerHTML='';$('invZone').hidden=$('invOk').hidden=ROLE!=='proprio';$('fyQuit').hidden=true;$('invDlg').showModal();drawFoyer().catch(e=>console.error(e))});
+/* message sous le formulaire du foyer (err : en rouge) */
+/* changement de foyer : on oublie qui « je » suis parmi les Homies de l'ancien foyer */
+const oublieMoi=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('hs_moi_')||k==='hs_notif_pers')localStorage.removeItem(k)}catch(_){}};
+const invMsg=(txt,err)=>{$('invMsg').className='hint full'+(err?' err':'');$('invMsg').textContent=txt};
+$('bInv').addEventListener('click',()=>{$('invMail').value='';invMsg('');$('fyList').innerHTML='';$('invZone').hidden=$('invOk').hidden=ROLE!=='proprio';$('fyQuit').hidden=true;$('invDlg').showModal();drawFoyer().catch(e=>console.error(e))});
 $('invCancel').addEventListener('click',()=>$('invDlg').close());
 $('fyList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.fyout){const mail=b.dataset.fymail||'cette personne';
     if(!await confirmer('Retirer du foyer ?',`${mail} ne verra plus tes chantiers et ne pourra plus les modifier. Ses notifications pour ce foyer s’arrêtent. Tu pourras l’inviter de nouveau plus tard.`,'Retirer'))return;
     const {error}=await sb.rpc('retirer_membre',{u:b.dataset.fyout});
-    if(error){$('invMsg').className='hint full err';$('invMsg').textContent=error.message||'Ça n’a pas marché. Réessaie.';return}
+    if(error){invMsg(error.message||'Ça n’a pas marché. Réessaie.',1);return}
     toast(`${mail} ne fait plus partie de ton foyer.`);drawFoyer()}
   if(b.dataset.fyinv){const {error}=await sb.from('invitations').delete().eq('foyer_id',FOYER).eq('email',b.dataset.fyinv);
-    if(error){$('invMsg').className='hint full err';$('invMsg').textContent='L’invitation n’a pas pu être annulée. Réessaie.';return}
+    if(error){invMsg('L’invitation n’a pas pu être annulée. Réessaie.',1);return}
     toast('Invitation annulée.');drawFoyer()}});
 $('fyQuit').addEventListener('click',async()=>{
   if(!await confirmer('Quitter ce foyer ?','Tu ne verras plus les chantiers de ce foyer, et eux restent aux autres. Tu repars avec un foyer vide, à toi.'+(ROLE==='proprio'?' Le membre le plus ancien devient propriétaire.':''),'Quitter le foyer'))return;
   const {error}=await sb.rpc('quitter_foyer');
-  if(error){$('invMsg').className='hint full err';$('invMsg').textContent=error.message||'Ça n’a pas marché. Réessaie.';return}
-  try{for(const k of Object.keys(localStorage))if(k.startsWith('hs_moi_')||k==='hs_notif_pers')localStorage.removeItem(k)}catch(_){}
+  if(error){invMsg(error.message||'Ça n’a pas marché. Réessaie.',1);return}
+  oublieMoi();
   location.reload()});
 $('invFrm').addEventListener('submit',async e=>{e.preventDefault();if(ROLE!=='proprio')return;
-  const mail=$('invMail').value.trim();if(!mail){$('invMsg').className='hint full err';$('invMsg').textContent='Écris son adresse e-mail.';$('invMail').focus();return}
+  const mail=$('invMail').value.trim();if(!mail){invMsg('Écris son adresse e-mail.',1);$('invMail').focus();return}
   const {error}=await sb.rpc('inviter',{adresse:mail});
-  if(error){$('invMsg').className='hint full err';$('invMsg').textContent=error.message||'L’invitation n’a pas pu être envoyée.';return}
-  $('invMail').value='';$('invMsg').className='hint full';$('invMsg').textContent='';
+  if(error){invMsg(error.message||'L’invitation n’a pas pu être envoyée.',1);return}
+  $('invMail').value='';invMsg('');
   toast('Invitation enregistrée : quand cette personne ouvrira HomeSoon avec cette adresse, on lui proposera de rejoindre ton foyer. Valable 14 jours.');
   if(fyMb)drawFoyer();else $('invDlg').close()});
 /* ---------- Invitation reçue : elle se propose, ne s'impose pas (on garde son foyer tant qu'on n'a pas dit oui) ---------- */
@@ -67,7 +71,7 @@ async function invitationRecue(){if(!sb||!FOYER)return;
   const v=await new Promise(res=>d.addEventListener('close',()=>res(d.returnValue),{once:true}));
   if(v==='ok'){const {error}=await sb.rpc('accepter_invitation',{f:iv.foyer_id});
     if(error){toast(error.message||'Tu n’as pas pu rejoindre ce foyer. Réessaie.');return}
-    try{for(const k of Object.keys(localStorage))if(k.startsWith('hs_moi_')||k==='hs_notif_pers')localStorage.removeItem(k)}catch(_){}
+    oublieMoi();
     location.reload()}
   else if(v==='no'){const {error}=await sb.rpc('refuser_invitation',{f:iv.foyer_id});toast(error?'Ça n’a pas marché. Réessaie plus tard.':'Invitation refusée.')}}
 /* ---------- Corbeille : ce qui a été supprimé ces 30 derniers jours, à remettre d'un clic ---------- */
