@@ -161,10 +161,14 @@ async function saveMes(nom,m){const p=curProj();if(!p||!canWrite)return false;co
   for(const k of Object.keys(M))if(norm(k)===norm(nom))delete M[k];if(m)M[nom]=m;p.mes=M;render();
   if(await save('projets',p.id,clean(p)))return true;p.mes=prev;render();return false}
 /* En haut d'une pièce : ses mesures, ou de quoi les noter */
-function mesHTML(nom){const m=mesPiece(nom),M=m&&num(m.s)?mesDe(m):null,pl=(n,w)=>n+' '+w+(n>1?'s':''),P=planDe(nom);
-  if(P)return`<p class="pmes"><button type="button" class="plmini" data-plan title="Voir le plan">${planSVG(P.plan,{h:M.h,mini:1,w:56,hh:40})}</button><span>${fmtM2(M.s)} · ${fmtNb(M.h)} m sous plafond · ${pl(M.po,'porte')} · ${pl(M.fe,'fenêtre')}</span><button type="button" class="lk" data-plan>${canWrite?'voir ou changer le plan':'voir le plan'}</button></p>`;
-  if(M)return`<p class="pmes">${ic('regle')}<span>${fmtM2(M.s)} · ${fmtNb(M.h)} m sous plafond · ${pl(M.po,'porte')} · ${pl(M.fe,'fenêtre')}</span>${canWrite?'<button type="button" class="lk" data-mes>changer</button><button type="button" class="lk" data-plan>dessiner le plan</button>':''}</p>`;
-  return canWrite?`<p class="pmes">${ic('regle')}<button type="button" class="lk" data-mes>Noter ses mesures</button><span>ou</span><button type="button" class="lk" data-plan>dessiner le plan</button><small>pour des durées et des achats calculés pour cette pièce</small></p>`:''}
+function mesHTML(nom){const m=mesPiece(nom),M=m&&num(m.s)?mesDe(m):null,pl=(n,w)=>n+' '+w+(n>1?'s':''),P=planDe(nom),
+  txt=M?`${fmtM2(M.s)} · ${fmtNb(M.h)} m sous plafond · ${pl(M.po,'porte')} · ${pl(M.fe,'fenêtre')}`:'';
+  if(P)return`<div class="pmes">${planBtn(planSVG(P.plan,{h:M.h,mini:1,w:64,hh:48}),'Plan de la pièce',txt,canWrite?'Voir ou changer':'Voir')}</div>`;
+  if(M)return`<div class="pmes"><p class="pmesl">${ic('regle')}<span>${txt}</span>${canWrite?'<button type="button" class="lk" data-mes>changer</button>':''}</p>${canWrite?planBtn(PLAN_ICO,'Dessiner le plan','Murs, portes et fenêtres : calculs mur par mur','Dessiner'):''}</div>`;
+  return canWrite?`<div class="pmes">${planBtn(PLAN_ICO,'Dessiner le plan','Durées et achats calculés pour cette pièce','Dessiner')}<p class="pmesl">${ic('regle')}<span>ou</span><button type="button" class="lk" data-mes>noter juste ses mesures</button></p></div>`:''}
+/* Le bouton « plan » d'une pièce : un petit plan (ou son dessin), un titre, une ligne, une flèche */
+const PLAN_ICO=`<svg class="plico" viewBox="0 0 64 48" aria-hidden="true"><path class="plicq" d="M0 12h64M0 24h64M0 36h64M12 0v48M24 0v48M36 0v48M48 0v48"/><path class="plicm" d="M10 8h44v22H34v10H10z"/><path class="plicf" d="M20 8h12"/><path class="plicp" d="M10 30v10"/><path class="plica" d="M10 30a10 10 0 0 1 10 10"/><path class="plicc" d="M10 44h24"/><path class="plicc" d="M10 42v4M34 42v4"/></svg>`;
+const planBtn=(img,t,sub,go)=>`<button type="button" class="plbtn" data-plan><span class="plimg">${img}</span><span class="pltx"><b>${t}</b><small>${sub}</small></span><span class="plgo">${go}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></button>`;
 let mesNom='';
 function openMes(nom){if(!canWrite)return;mesNom=nom;const m=mesPiece(nom)||{},rt=(RTG.find(([re])=>re.test(norm(nom)))||[0,'autre'])[1],R=RT.find(x=>x.k===rt),M=mesDe(m,rt);
   $('mesT').textContent='Mesures : '+nom;$('mS').value=num(m.s)||'';$('mS').placeholder=R.s;$('mH').value=fmtNb(M.h).replace(',','.');$('mPo').value=M.po;$('mFe').value=M.fe;mesCalc();$('mesDlg').showModal();$('mS').focus()}
