@@ -316,7 +316,7 @@ with sync_playwright() as p:
     if T('pieces'):
         # --- mesures des pièces : notées une fois, elles servent aux durées et aux quantités
         pg=new(b,390,844);go(pg,'#taches');pg.click('[data-piece="Salon"]');pg.wait_for_timeout(200)
-        check('pièce sans mesures : « Noter ses mesures »','Noter ses mesures' in pg.inner_text('.pmes'))
+        check('pièce sans mesures : « Noter ses mesures »','noter juste ses mesures' in pg.inner_text('.pmes'))
         pg.click('[data-mes]');pg.wait_for_timeout(100);pg.fill('#mS','18');pg.fill('#mH','2.7');pg.fill('#mPo','1');pg.fill('#mFe','2');pg.wait_for_timeout(50)
         check('mesures : surface des murs calculée (portes et fenêtres déduites)','40,8 m² de murs' in pg.inner_text('#mCalc'),pg.inner_text('#mCalc'))
         n=nw(pg);pg.click('#mesFrm .pri');pg.wait_for_timeout(300)
@@ -329,7 +329,7 @@ with sync_playwright() as p:
         pg.click('#bCancel');pg.click('[data-mes]');pg.wait_for_timeout(100)
         check('mesures : la fenêtre reprend les valeurs notées',pg.input_value('#mS')=='18' and pg.input_value('#mH')=='2.7' and pg.input_value('#mFe')=='2')
         pg.fill('#mS','');n=nw(pg);pg.click('#mesFrm .pri');pg.wait_for_timeout(300)
-        check('surface vidée : mesures effacées','Salon' not in (pg.evaluate("curProj().mes")) and 'Noter ses mesures' in pg.inner_text('.pmes'))
+        check('surface vidée : mesures effacées','Salon' not in (pg.evaluate("curProj().mes")) and 'noter juste ses mesures' in pg.inner_text('.pmes'))
         pg.click('[data-piece=""]');pg.wait_for_timeout(150);pg.click('#addBtn');pg.wait_for_timeout(100);pg.click('[data-rt="ch"]');pg.wait_for_timeout(100)
         check('nouvelle pièce : hauteur, portes et fenêtres préremplies',pg.input_value('#rmH')=='2.5' and pg.input_value('#rmPo')=='1' and pg.input_value('#rmFe')=='1')
         t0=pg.inner_text('#rmPrev');pg.fill('#rmS','14');pg.fill('#rmH','3');pg.wait_for_timeout(100)
@@ -340,7 +340,7 @@ with sync_playwright() as p:
     if T('pieces'):
         # --- plan d'une pièce (18 déc.) : forme, cotes, portes et fenêtres ; HomeSoon calcule, et le plan remplace la « pièce à peu près carrée »
         pg=new(b,390,844);go(pg,'#taches');pg.click('[data-piece="Salon"]');pg.wait_for_timeout(200)
-        check('plan : proposé dans une pièce sans mesures','dessiner le plan' in pg.inner_text('.pmes'))
+        check('plan : proposé dans une pièce sans mesures',pg.locator('.pmes .plbtn .plico').count()==1)
         pg.click('.pmes [data-plan]');pg.wait_for_timeout(150)
         check('plan : rectangle par défaut, rien de dessiné avant les cotes, une porte prévue',pg.is_visible('#planDlg') and 'on' in pg.get_attribute('#plFormes [data-f="r"]','class') and pg.locator('#plDessin .plsol').count()==0 and pg.locator('.plo').count()==1 and 'Porte 1' in pg.inner_text('#plOuv'))
         n=nw(pg);pg.fill('[data-d="0"]','4.2');pg.fill('[data-d="1"]','3.6');pg.wait_for_timeout(80)
@@ -359,14 +359,14 @@ with sync_playwright() as p:
         pg.click('#plSave');pg.wait_for_timeout(300)
         w=pg.evaluate('W[W.length-1]');w=w[0] if isinstance(w,list) else w;M=w['data']['mes']['Salon']
         check('plan : enregistré avec le chantier, mesures remises à jour',nw(pg)==n+1 and w['collection']=='projets' and M['s']==26.04 and M['po']==1 and M['fe']==1 and M['plan']['f']=='l' and M['plan']['d']==[6,5,2.2,1.8] and len(M['plan']['o'])==2,json.dumps(M))
-        check('pièce : le plan en petit et ses mesures en haut',pg.locator('.pmes .plmini svg').count()==1 and '26 m² · 2,5 m sous plafond · 1 porte · 1 fenêtre' in pg.inner_text('.pmes'),pg.inner_text('.pmes'))
+        check('pièce : le plan en petit et ses mesures en haut',pg.locator('.pmes .plbtn .plimg svg').count()==1 and '26 m² · 2,5 m sous plafond · 1 porte · 1 fenêtre' in pg.inner_text('.pmes'),pg.inner_text('.pmes'))
         check('plan : les calculs de HomeSoon prennent la vraie forme',abs(pg.evaluate("geo(26.04,curProj().mes.Salon).murs")-51.81)<.05)
         pg.click('#addBtn');pg.wait_for_timeout(150);pg.fill('#fTitre','Peindre les murs');pg.wait_for_timeout(50)
         check('plan : la peinture d’une nouvelle tâche vient du plan','Peinture 11 L' in pg.inner_text('#fFourL'),pg.inner_text('#fFourL'))
-        pg.click('#bCancel');pg.click('.pmes .lk[data-plan]');pg.wait_for_timeout(150)
+        pg.click('#bCancel');pg.click('.pmes .plbtn');pg.wait_for_timeout(150)
         check('plan : rouvert tel qu’enregistré','on' in pg.get_attribute('#plFormes [data-f="l"]','class') and pg.input_value('[data-d="2"]')=='2.2' and pg.locator('.plo').count()==2 and pg.is_visible('#plDel'))
         n=nw(pg);pg.click('#plDel');pg.wait_for_timeout(300)
-        check('plan effacé : les mesures restent',nw(pg)==n+1 and pg.evaluate("JSON.stringify(curProj().mes.Salon)")=='{"s":26.04,"h":2.5,"po":1,"fe":1}' and 'dessiner le plan' in pg.inner_text('.pmes'),pg.evaluate("JSON.stringify(curProj().mes.Salon)"))
+        check('plan effacé : les mesures restent',nw(pg)==n+1 and pg.evaluate("JSON.stringify(curProj().mes.Salon)")=='{"s":26.04,"h":2.5,"po":1,"fe":1}' and pg.locator('.pmes .plbtn .plico').count()==1,pg.evaluate("JSON.stringify(curProj().mes.Salon)"))
         pg.evaluate("curProj().mes.Salon.plan={f:'r',d:[4,3],o:[{t:'p',m:2,d:1,l:.83,ht:2.04}]}");pg.goto(U+'#maison/Salon');pg.wait_for_timeout(400)
         check('Ma maison : le plan de la pièce dans sa fiche',pg.locator('#vMaison .mplan svg .plsol').count()==1 and '12 m²' in pg.inner_text('#vMaison .mplan'),pg.inner_text('#vMaison')[:300])
         check('plan sans erreur',not pg.errs,pg.errs)
@@ -392,8 +392,8 @@ with sync_playwright() as p:
         pg.click('#plSave');pg.wait_for_timeout(300)
         M=pg.evaluate("curProj().mes.Salon")
         check('dessiner : enregistré, coins ramenés contre le bord',nw(pg)==n+1 and M['plan']['f']=='c' and M['plan']['c']==[[0,0],[5,0],[5.5,2.5],[3,2.5],[3,4],[0,4]] and M['s']==17.63,json.dumps(M))
-        check('dessiner : le plan en petit dans la pièce',pg.locator('.pmes .plmini .plsol').count()==1)
-        pg.click('.pmes .lk[data-plan]');pg.wait_for_timeout(200)
+        check('dessiner : le plan en petit dans la pièce',pg.locator('.pmes .plbtn .plimg .plsol').count()==1)
+        pg.click('.pmes .plbtn');pg.wait_for_timeout(200)
         check('dessiner : rouvert à sa place sur le quadrillage','on' in pg.get_attribute('#plFormes [data-f="c"]','class') and pg.locator('#plDessin .plpt').count()==6 and '17,6 m²' in pg.inner_text('#plRes'))
         check('dessiner sans erreur',not pg.errs,pg.errs)
     if T('budget'):
