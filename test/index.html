@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="[TEST] HomeSoon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23b0502c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/app.css?v=c31792aa2e">
+<link rel="stylesheet" href="../assets/app.css?v=dc5eba2deb">
 </head>
 <body class="out">
 
@@ -213,7 +213,7 @@
     <div id="fCtx" class="full fctx" hidden></div>
     <div id="fPrm" class="full prm" hidden></div>
     <label class="full"><span id="fTitreL">Ce qu’il faut faire</span><input id="fTitre" required placeholder="ex. Peindre le plafond"></label>
-    <div class="full"><label>Dans quelle pièce ?<input id="fPiece" list="dlPieces" required placeholder="ex. Salon"></label><div class="pchips" id="fPieceC"></div></div>
+    <div class="full"><label>Dans quelle pièce ?<select id="fPieceS" data-menu required></select></label><input id="fPieceN" class="fpnew" placeholder="Nom de la nouvelle pièce, ex. Grenier" aria-label="Nom de la nouvelle pièce" hidden><input type="hidden" id="fPiece"></div>
     <input type="hidden" id="fCat">
     <details class="full aided" id="fAide" hidden><summary>Comment s’y prendre ? <small>conseils pour débutant</small></summary><div class="aide" id="fAideT"></div></details>
     <div class="full fsum" id="fSum" data-for="t">
@@ -490,21 +490,21 @@
     <div class="acts"><button type="button" id="pwCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
-<datalist id="dlPieces"></datalist><datalist id="dlCats"></datalist><datalist id="dlMag"></datalist>
+<datalist id="dlCats"></datalist><datalist id="dlMag"></datalist>
 <input type="file" id="photoIn" accept="image/*" hidden>
 <dialog id="phDlg" class="phdlg"><img id="phImg" alt=""><div class="phb"><span id="phT"></span><button type="button" id="phDel" class="del">Supprimer la photo</button><button type="button" id="phClose">Fermer</button></div></dialog>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastY" class="alt" hidden></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
 
 <script src="../assets/vendor/supabase-js-2.120.0.js"></script>
 <script src="../assets/js/base.js?v=85fda84ebd"></script>
-<script src="../assets/js/calculs.js?v=a33154e5db"></script>
+<script src="../assets/js/calculs.js?v=046a6e5448"></script>
 <script src="../assets/js/modeles.js?v=ff4181a0ac"></script>
 <script src="../assets/js/soonai.js?v=6395861290"></script>
-<script src="../assets/js/interface.js?v=3d8741c40d"></script>
+<script src="../assets/js/interface.js?v=bf8a415561"></script>
 <script src="../assets/js/pieces.js?v=135e4aa5d6"></script>
 <script src="../assets/js/ecrans.js?v=5a0c2fb343"></script>
 <script src="../assets/js/enregistrement.js?v=d1414fd115"></script>
-<script src="../assets/js/maison.js?v=269ea85bcc"></script>
+<script src="../assets/js/maison.js?v=54461f215f"></script>
 <script src="../assets/js/primes.js?v=20f8aaa2c9"></script>
 <script src="../assets/js/entretiens.js?v=aaddfb27cb"></script>
 <script src="../assets/js/reglages.js?v=38dd2286f0"></script>

@@ -662,9 +662,7 @@ label.socd.off{opacity:.55}label.socd.off .son{text-decoration:line-through}
   table.rooms td:empty{display:none}table.rooms .env{width:90px}
   .scroll:has(>table.rooms){overflow:visible}
 }
-.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pchips:empty{display:none}
-.pchips button{min-height:34px;padding:4px 12px;border:1px solid var(--line);border-radius:17px;background:var(--card);font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
-.pchips button.on{border-color:var(--ink);font-weight:600}
+.frm .fpnew{width:100%;margin-top:8px}
 .durx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:4px}
 .frm .durx label{display:flex;align-items:center;gap:6px}.durx .qn,.frm .qn{display:flex;align-items:center;gap:6px;color:var(--ink)}.durx input{width:80px!important}
 .frm .qn input{flex:1;min-width:0}#fAchFs .qn input,#fHrL .qn input{max-width:140px}

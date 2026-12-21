@@ -67,11 +67,11 @@ $('roomDlg').addEventListener('close',()=>{if($('gDlg').open)setTimeout(gDraw,50
 /* ---------- Choix visibles ----------
    Un menu de 2 à 4 choix courts devient une rangée de pastilles (le <select> reste dans la page, invisible, et garde la valeur :
    le code et les tests continuent de s'en servir). Sur téléphone, un menu plus long devient un bouton qui ouvre un panneau
-   de choix depuis le bas de l'écran. Sur ordinateur, un menu long reste un menu, en plus soigné. */
+   de choix depuis le bas de l'écran. Sur ordinateur, un menu long reste un menu, en plus soigné. data-menu : jamais de pastilles (ex. la pièce d'une tâche, la liste change d'un chantier à l'autre). */
 const PILL_LEN=64,mobile=matchMedia('(max-width:600px)');
 const selLbl=s=>{const l=s.closest('label');if(l){const t=[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim();if(t)return t}return s.getAttribute('aria-label')||'Choisir'};
 const optT=o=>o.dataset.short||o.text;
-const pillOk=s=>{const o=[...s.options];return o.length>=2&&o.length<=5&&o.reduce((a,x)=>a+optT(x).length,0)<=PILL_LEN};
+const pillOk=s=>{const o=[...s.options];return s.dataset.menu===undefined&&o.length>=2&&o.length<=5&&o.reduce((a,x)=>a+optT(x).length,0)<=PILL_LEN};
 function enh(s){if(s.multiple||s.dataset.native!==undefined)return;
   const mode=pillOk(s)?'pill':mobile.matches?'pick':'';const key=mode+'|'+[...s.options].map(o=>o.value+'='+optT(o)).join('¦');
   if(s._k===key){syncSel(s);return}s._k=key;
@@ -134,7 +134,6 @@ function fMode(){const a=$('fCat').value.trim()==='Achat',art=$('fQui').value===
   for(const b of $('fWhen').children)b.classList.toggle('on',b.dataset.when===fWhen);
   $('fDateL').hidden=fWhen!=='jour';$('fDebutL').hidden=fWhen!=='avant';
   $('fWhenH').textContent=fWhen==='jour'?'Toute la tâche sera faite ce jour-là, même si la journée déborde.':fWhen==='avant'?'HomeSoon ne la placera pas avant cette date.':'HomeSoon la place tout seul, selon vos heures et l’ordre des étapes.';
-  for(const b of $('fPieceC').children)b.classList.toggle('on',norm(b.dataset.pc)===norm($('fPiece').value))
   /* Résumé en quatre lignes (durée, qui, quand, à acheter) : on n'ouvre une ligne que pour la changer. */
   {const mn=num(d),mx=Math.max(num(x),mn);$('fSumDur').textContent=mx?(mn&&mn!==mx?'≈ ':'')+fmtH(mn||mx,mx):'Je ne sais pas';
     $('fSumDurS').textContent=mx?(durAuto&&durSrc?'d’après '+durSrc:''):'pas encore dans le planning : choisis une durée pour qu’elle y entre'}
@@ -154,8 +153,7 @@ $('fDurP').addEventListener('click',e=>{const b=e.target.closest('[data-dur]');i
 for(const id of['fMin','fMax'])$(id).addEventListener('input',()=>{durAuto=false});
 $('fWhen').addEventListener('click',e=>{const b=e.target.closest('[data-when]');if(!b)return;fWhen=b.dataset.when;if(!fWhen)lnO.delete('when');if(fWhen!=='jour')$('fDate').value='';if(fWhen!=='avant')$('fDebut').value='';fMode();
   const f=fWhen==='jour'?$('fDate'):fWhen==='avant'?$('fDebut'):null;if(f){if(!f.value)f.value=today();fMode();f.focus()}});
-$('fPieceC').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;$('fPiece').value=b.dataset.pc;fMode()});
-for(const id of['fMin','fMax','fPiece','fDate','fDebut'])$(id).addEventListener('input',fMode);
+for(const id of['fMin','fMax','fDate','fDebut'])$(id).addEventListener('input',fMode);
 for(const id of['fQui','fSt','fEtpS'])$(id).addEventListener('change',fMode);
 $('fQui').addEventListener('change',()=>{if($('dlg').open)lnClose('qui')});
 
