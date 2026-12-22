@@ -52,7 +52,7 @@ function entPropositions(){const R=maison(),L=entList(),non=new Set(entReg().ent
     if(vu.has(key)||non.has(key)||L.some(e=>e.src===t.id||(e.k===c.k&&norm(e.p)===norm(p))))continue;vu.add(key);out.push({c,t,p,key})}
   return out}
 const entPieceTxt=p=>p?esc(p):'Toute la maison';
-function entTabBtn(){const c=entCompte();return`<button type="button" data-mtab="ent" aria-pressed="${mTab==='ent'}">Entretiens${c.n?` (${c.n})`:''}</button>`}
+function entTabBtn(){const c=entCompte();return`<button type="button" data-mtab="ent" aria-pressed="${mTab==='ent'}">${ic('entretien')}Entretiens${c.n?` (${c.n})`:''}</button>`}
 function entHtml(){const T=entTries(),P=entPropositions(),c=entCompte();let b='';
   b+=`<p class="entlead">${!T.length?'Aucun entretien suivi pour l’instant.':c.retard||c.bientot?[c.retard?`<b class="red">${c.retard} en retard</b>`:'',c.bientot?`<b class="amb">${c.bientot} dans le mois</b>`:''].filter(Boolean).join(', ')+'. Le reste est à jour.':'Tout est à jour.'}</p>`;
 
@@ -60,11 +60,11 @@ function entHtml(){const T=entTries(),P=entPropositions(),c=entCompte();let b=''
     return`<div class="entc ${s}" data-entid="${esc(e.id)}"><div class="entt">${esc(e.q)}</div>
       <div class="entm"><span class="entpc">${ic('piece')}${entPieceTxt(e.p)}</span> ${entFreq(e)}${e.sai?', en '+MOIS_L[e.sai-1]:''}${e.art?' · un artisan':''}</div>
       <span class="entst ${s}">${s==='ok'?'à jour · '+moisLong(d):entQuand(d)}</span>${F.length?`<small class="entlast">Fait le ${fmtJ(F[0].d)}${F[0].qui?' par '+esc(F[0].qui):''}</small>`:''}
-      ${tk?`<div class="entplan">${ic('cal')}${r&&r.start?`Prévu ${r.start===r.end?'le '+fmtJ(r.start):'du '+fmtJ(r.start)+' au '+fmtJ(r.end)}`:'Dans le chantier, pas encore placé'} <button type="button" class="lk" data-entvoir="${esc(tk.id)}">voir</button></div>`:''}
-      <div class="entb"><button type="button" class="pri" data-entfait="${esc(e.id)}">C’est fait</button>${tk?'':`<button type="button" data-entplan="${esc(e.id)}">Planifier</button>`}<button type="button" class="entmore" data-entedit="${esc(e.id)}" aria-label="Changer, reporter ou arrêter">⋯</button></div></div>`}).join('');
+      ${tk?`<div class="entplan">${ic('cal')}${r&&r.start?`Prévu ${r.start===r.end?'le '+fmtJ(r.start):'du '+fmtJ(r.start)+' au '+fmtJ(r.end)}`:'Dans le chantier, pas encore placé'} <button type="button" class="ib" data-entvoir="${esc(tk.id)}">${ic('cal')}Voir</button></div>`:''}
+      <div class="entb"><button type="button" class="pri" data-entfait="${esc(e.id)}">${ic('ok')}C’est fait</button>${tk?'':`<button type="button" data-entplan="${esc(e.id)}">${ic('cal')}Planifier</button>`}<button type="button" class="entmore" data-entedit="${esc(e.id)}" aria-label="Changer, reporter ou arrêter">⋯</button></div></div>`}).join('');
   if(P.length)b+=`<div class="entprop"><div class="entph">À suivre aussi ?</div>${P.slice(0,3).map(x=>`<div class="entpr"><div><b>${esc(x.c.q)}</b><small>${entPieceTxt(x.p)} · ${entFreq(x.c)}${x.c.art?' · un artisan':''}</small></div>
       <span class="entpb"><button type="button" class="lk" data-entnon="${esc(x.key)}">Non merci</button><button type="button" class="pri" data-entsuiv="${esc(x.t.id)}">Suivre</button></span></div>`).join('')}</div>`;
-  b+=`<button type="button" class="lk entadd" data-entnew>+ Ajouter un élément à entretenir</button>`;
+  b+=`<button type="button" class="ib entadd" data-entnew>${ic('plus')}Ajouter un élément à entretenir</button>`;
   b+=`<p class="hint">Les fréquences proposées sont des repères courants : change-les selon ta notice ou ton artisan.</p>`;
   return b}
 /* dans la fiche d'une tâche faite (ou d'un achat reçu) reconnue : la proposition */
@@ -73,7 +73,7 @@ function entFiche(t){if(!ENT_ON||!(t.fait||t.sa==='recu'))return'';const c=entMa
   const e=L.find(x=>x.src===t.id||(x.k===c.k&&norm(x.p)===norm(p)));
   if(e)return`<div class="lnkl">${ic('cal')}Entretien suivi : ${esc(e.q)}, ${entFreq(e)} · prochaine fois ${moisLong(entProchain(e))}</div>`;
   if((entReg().entNon||[]).includes(key))return'';
-  return`<div class="lnkl entfi">${ic('cal')}À entretenir ${entFreq(c)} ? <b>${esc(c.q)}</b> <button type="button" class="lk" data-entsuiv="${esc(t.id)}">Suivre</button></div>`}
+  return`<div class="lnkl entfi">${ic('cal')}À entretenir ${entFreq(c)} ? <b>${esc(c.q)}</b> <button type="button" class="ib" data-entsuiv="${esc(t.id)}">${ic('entretien')}Suivre</button></div>`}
 /* enregistrer, avec « Annuler » */
 async function entSave(d,msg){const prev=maisonReg;maisonReg=d;if(view()==='maison')renderMaison();
   if(await save('reglages','maison',d))toast(msg,async()=>{maisonReg=prev;if(view()==='maison')renderMaison();await save('reglages','maison',prev||{})});

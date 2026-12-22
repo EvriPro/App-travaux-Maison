@@ -37,7 +37,7 @@ function dispoBanner(){
   return'';
 }
 function renderHome(pl){
-  $('hHm').hidden=!canWrite||!projects.length;$('hHm').innerHTML=`<div class="hmhd"><div class="h3" title="Leurs heures valent pour tous tes chantiers">Tes Homies</div><div class="hmb"><button type="button" data-absence>Une absence ?</button><button type="button" data-homies>Modifier</button></div></div>${hmSum()}`;
+  $('hHm').hidden=!canWrite||!projects.length;$('hHm').innerHTML=`<div class="hmhd"><div class="h3" title="Leurs heures valent pour tous tes chantiers">Tes Homies</div><div class="hmb"><button type="button" data-absence>${ic('absent')}Une absence ?</button><button type="button" data-homies>${ic('clock')}Leurs heures</button>${FOYER?`<button type="button" data-foyer>${ic('gens')}Inviter</button>`:''}</div></div>${hmSum()}`;
   const act=actives(),arch=projects.filter(p=>p.archive).sort(byOrd),td=pl.td;
   $('kpis').hidden=!all.length;$('hGrid').hidden=!all.some(t=>act.some(p=>p.id===t.projet));
   const inAct=all.filter(t=>act.some(p=>p.id===t.projet)),g=stats(inAct.filter(t=>t.cat!=='Achat'));
@@ -118,7 +118,7 @@ function renderBord(pl){
   /* planning façon Gantt : une ligne par personne (ou par pièce), une colonne par jour */
   /* tâches sans personne désignée */
   {const fr=freeTasks(pl);$('gFree').hidden=!fr.length||!canWrite||people().length<2;
-   $('gFree').innerHTML=`<span title="HomeSoon les répartit en attendant">${fr.length} tâche${fr.length>1?'s':''} sans personne</span> · <button type="button" class="lnk" data-attrib>Attribuer</button>`}
+   $('gFree').innerHTML=`<span title="HomeSoon les répartit en attendant">${fr.length} tâche${fr.length>1?'s':''} sans personne</span> <button type="button" class="ib" data-attrib>${ic('homie')}Choisir qui</button>`}
   const tot=ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,res,gauge,capP:pl.capP});
   $('dPlan').textContent=hh(tot)+' prévues sur la période'+(f.att?` · ${f.att} tâche${f.att>1?'s':''} en attente d’un achat, hors planning`:'')+(pl.cal.n>=2&&Math.abs(pl.cal.g-1)>.05?` · durées ${pl.cal.g>1?'allongées':'raccourcies'} de ${Math.round(Math.abs(pl.cal.g-1)*100)} % d’après le temps vraiment passé jusqu’ici`:'');
   /* alertes */
@@ -143,8 +143,8 @@ function weekHTML(pl,f,W){
   $('wNext').innerHTML=`<div class="dh"><h2>Ta prochaine étape</h2></div>${P.length>1?chips:''}${notifNote()}`+(n0?`
     <div class="nx"><div class="cps">${chipP(n0.t.piece)}<span class="chp mt">${ic('cal')}${dl(n0.d)}</span><span class="chp mt">${ic('clock')}${r0&&r0.est?'≈ 2 h (à estimer)':hh(r0?r0.h:mid(n0.t))}</span>${me?'':chipW(n0.who)}</div>
       <h3><button type="button" class="nxt" data-ed="${esc(n0.t.id)}" title="Ouvrir la tâche">${esc(n0.t.titre)}</button></h3>
-      <div class="nxb">${canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}" title="La tâche passe au jour suivant, le planning se recale">Pas maintenant</button><button type="button" data-bloque="${esc(n0.t.id)}">C’est bloqué</button>`:''}</div>${(a=>a?`<details class="nxa"><summary>Comment s’y prendre ?</summary><div class="aide">${aideHTML(a)}</div></details>`:'')(aideOf(n0.t))}</div>
-    ${nexts.length>1?`<details class="nxs"><summary class="nxh">Et après : ${nexts.length-1} tâche${nexts.length>2?'s':''}</summary><ul>${nexts.slice(1).map(n=>`<li><button type="button" data-ed="${esc(n.t.id)}"><span class="nxt">${esc(n.t.titre)}</span><span class="nxm">${n.t.piece?esc(n.t.piece)+' · ':''}${dl(n.d)}</span></button></li>`).join('')}</ul></details>`:''}`
+      <div class="nxb">${canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">${ic('ok')}C’est fait</button><button type="button" data-later="${esc(n0.t.id)}" title="La tâche passe au jour suivant, le planning se recale">${ic('tard')}Pas maintenant</button><button type="button" data-bloque="${esc(n0.t.id)}">${ic('stop')}C’est bloqué</button>`:''}</div>${(a=>a?`<details class="nxa"><summary>${ic('aide')}Comment s’y prendre ?</summary><div class="aide">${aideHTML(a)}</div></details>`:'')(aideOf(n0.t))}</div>
+    ${nexts.length>1?`<details class="nxs"><summary class="nxh">${ic('liste')}Et après : ${nexts.length-1} tâche${nexts.length>2?'s':''}</summary><ul>${nexts.slice(1).map(n=>`<li><button type="button" data-ed="${esc(n.t.id)}"><span class="nxt">${esc(n.t.titre)}</span><span class="nxm">${n.t.piece?esc(n.t.piece)+' · ':''}${dl(n.d)}</span></button></li>`).join('')}</ul></details>`:''}`
     :`<p class="empty" style="padding:12px 0">${f.att&&!f.e?'Rien n’est prêt pour l’instant : chaque tâche attend un achat. Commande-les (« À ton attention », plus haut) : leurs tâches entreront dans le planning.':W.some(t=>!t.fait)?'Rien de prévu prochainement. Vérifie les heures de tes Homies (Mes chantiers).':'Tout est fait. Bravo !'}</p>`);
   /* 2. La date de fin, qui se recale toute seule */
   const ry=pl.ry,fp=finOf(plan(cur,{prevu:true}),W.filter(t=>!t.fait)),late=ry.ok&&ry.r<.95&&fp.e&&f.e&&f.e>fp.e,fast=ry.ok&&ry.r>1.05;
@@ -169,15 +169,15 @@ function weekHTML(pl,f,W){
       <div class="ring" role="img" aria-label="${pct} % du travail fait"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="rt"/><circle cx="50" cy="50" r="42" class="rv" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${pct}<small>%</small></b><span>fait</span></div>
       <div class="gd"><span class="glab">${f.att?'Fin de ce qui est prévu':'Fin des travaux'}</span><p class="fin">${f.far?'dans plus de 2 ans':f.e?fmtJ(f.e):f.att?'en attente d’achats':W.some(t=>!t.fait)?'à estimer':'terminé 🎉'}</p>${cd?`<span class="cd">${cd}</span>`:''}</div>
     </div>
-    <details class="gmore"><summary>Heures, budget et 7 jours en détail</summary><div class="gkpis">
+    <details class="gmore"><summary>${ic('graph')}Heures, budget et 7 jours</summary><div class="gkpis">
       <a class="gkpi" href="#taches"><span class="kl">Travail</span><b>${hh(hDone)}</b><span class="ks">sur ${hh(hTot)}</span></a>
       <a class="gkpi${over?' bad':''}" href="#achats"><span class="kl">Budget</span><b>${bud?eur(paid):'—'}</b><span class="ks">${bud?`payés sur ${eur(bud)}`:'pas encore de prix'}</span>${bud?`<i class="kbar"><i style="width:${bp}%"></i></i>`:''}</a>
       <div class="gkpi"><span class="kl">7 jours</span><b>${hh(wk7)}</b><span class="ks">prévues</span></div>
-    </div>${f.att?(()=>{const h=W.filter(t=>!t.fait&&(pl.res.get(t.id)||{}).st==='attente').reduce((s,t)=>s+pl.res.get(t.id).h,0);return`<p class="why">${ic('lock')}<span>${f.att} tâche${f.att>1?'s':''} (${hh(h)}) attend${f.att>1?'ent':''} un achat : ${f.att>1?'elles entrent':'elle entre'} dans le planning dès que l’achat est commandé. <a href="#zWait" class="lk">Voir « En attente »</a></span></p>`})():''}</details>
+    </div>${f.att?(()=>{const h=W.filter(t=>!t.fait&&(pl.res.get(t.id)||{}).st==='attente').reduce((s,t)=>s+pl.res.get(t.id).h,0);return`<p class="why">${ic('lock')}<span>${f.att} tâche${f.att>1?'s':''} (${hh(h)}) attend${f.att>1?'ent':''} un achat : ${f.att>1?'elles entrent':'elle entre'} dans le planning dès que l’achat est commandé. <a href="#zWait" class="ib">${ic('lock')}Voir « En attente »</a></span></p>`})():''}</details>
     ${over?`<p class="why warn">${ic('achat')}<span>Le budget probable dépasse ton plafond de ${eur(bud-plaf)}.</span></p>`:''}
     ${argW.m?`<p class="why warn">${ic('achat')}<span>Il manque environ ${eur(argW.m)} pour financer tout le chantier : les achats concernés sont marqués « pas encore financé ».</span></p>`:''}
     ${late&&!ok?(()=>{const dj=Math.max(1,Math.round((new Date(f.e)-new Date(fp.e))/864e5));HELP.recul=`Si vous teniez toutes vos heures, ce serait le <b>${fmtJ(fp.e)}</b>${/\.$/.test(fmtJ(fp.e))?'':'.'} Ces dernières semaines, vous en avez fait <b>${Math.round(ry.r*100)} %</b> : j’en tiens compte pour la suite.<br><br>Pas de panique, c’est fait pour ça. Tu peux ajouter des heures avec « Je rattrape », ou simplement continuer à ton rythme.`;
-      return`<div class="sai">${mascot('inquiet',false)}<p><b>La date a reculé de ${dj>=14?Math.round(dj/7)+' semaines':dj+' jour'+(dj>1?'s':'')}.</b> <button type="button" class="lk" data-help="recul">Pourquoi ?</button></p><div class="sab">${canWrite?'<button type="button" data-rattrape>Je rattrape</button>':''}<button type="button" data-ryok="${esc(f.e)}">OK</button></div></div>`})()
+      return`<div class="sai">${mascot('inquiet',false)}<p><b>La date a reculé de ${dj>=14?Math.round(dj/7)+' semaines':dj+' jour'+(dj>1?'s':'')}.</b> <button type="button" class="ib" data-help="recul">${ic('question')}Pourquoi ?</button></p><div class="sab">${canWrite?`<button type="button" data-rattrape>${ic('vite')}Je rattrape</button>`:''}<button type="button" data-ryok="${esc(f.e)}">OK</button></div></div>`})()
       :fast?`<div class="sai">${mascot('bravo',false)}<p><b>Bravo !</b> Vous avancez plus vite que prévu : la date s’est rapprochée toute seule.</p></div>`
       :''}`;
 
@@ -185,7 +185,7 @@ function weekHTML(pl,f,W){
   {const rs=rooms().map(x=>{const w=x.list.filter(t=>t.cat!=='Achat'),dn=w.filter(t=>t.fait),rem=w.filter(t=>!t.fait);
       const tot=w.reduce((a,t)=>a+(mid(t)||2),0),d=dn.reduce((a,t)=>a+(mid(t)||2),0),f=finOf(pl,rem);return{n:x.n,w,rem,p:tot?Math.round(d/tot*100):0,e:f.e,att:f.att}}).filter(x=>x.w.length);
    $('wRooms').hidden=rs.length<2;
-   $('wRooms').innerHTML=`<div class="dh"><h2>Où en sont les pièces</h2></div><div class="prog">`+rs.map(x=>`<button type="button" class="pg" data-goroom="${esc(x.n)}" title="${x.rem.length?`${x.e?'Prête vers le '+fmtJ(x.e).replace(/^\S+ /,''):x.att?'Attend un achat':'Date à estimer'}${x.e&&x.att?' (hors achats en attente)':''}`:'Terminée'} — ouvrir la pièce"><span class="pgn">${esc(x.n)}</span><span class="mini"><i style="width:${x.p}%"></i></span><small>${x.rem.length?x.p+' %':'terminée'}</small></button>`).join('')+'</div>'}
+   $('wRooms').innerHTML=`<div class="dh"><h2>Où en sont les pièces</h2></div><div class="prog">`+rs.map(x=>`<button type="button" class="pg" data-goroom="${esc(x.n)}" title="${x.rem.length?`${x.e?'Prête vers le '+fmtJ(x.e).replace(/^\S+ /,''):x.att?'Attend un achat':'Date à estimer'}${x.e&&x.att?' (hors achats en attente)':''}`:'Terminée'} — ouvrir la pièce"><span class="pgn">${icP(x.n)}${esc(x.n)}</span><span class="mini"><i style="width:${x.p}%"></i></span><small>${x.rem.length?x.p+' %':'terminée'}</small></button>`).join('')+'</div>'}
   /* 3. Les achats à prévoir : ceux qui bloquent ou vont bloquer une tâche */
   const items=[];
   for(const a of ach){if(a.fait||a.sa==='recu')continue;const deb=tasks.filter(t=>!t.fait&&needs(t,a.id));if(!deb.length)continue;
@@ -204,10 +204,10 @@ function weekHTML(pl,f,W){
   const ordH=({a,dd,h,c,F,urg,later})=>`<li class="${urg?'urg':''}"><div class="ath"><span>${esc(a.titre)}</span>${num(a.pe)?`<em>${eur(num(a.pe))}</em>`:''}</div>
     <span class="wh">${later?(F.manque?'pas encore financé':`à commander à partir du ${fmtJ(F.d)}, quand l’argent sera là`):c?(c<td?'à commander dès que possible':c===td?'à commander aujourd’hui':'à commander avant le '+fmtJ(c)):'à commander'}</span>
     <small>pour pouvoir faire ${dd.length} tâche${dd.length>1?'s':''} (${hh(h)}) : ${dd.slice(0,3).map(t=>esc(t.titre)).join(', ')}${dd.length>3?'…':''}</small>
-    ${canWrite&&!later?`<div class="sab"><button type="button" class="pri" data-acmd="${esc(a.id)}">C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">Je l’ai déjà</button></div>`:''}</li>`;
+    ${canWrite&&!later?`<div class="sab"><button type="button" class="pri" data-acmd="${esc(a.id)}">${ic('camion')}C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">${ic('boite')}Je l’ai déjà</button></div>`:''}</li>`;
   $('wAtt').hidden=!attO.length&&!lateL.length;
   $('wAtt').innerHTML=`${trou}<div class="dh"><h2>À commander</h2></div><ul class="atto avant">`+attO.filter(x=>!x.later).map(ordH).join('')
-    +lateL.map(({a})=>`<li class="urg"><div class="ath"><span>${esc(a.titre)}</span></div><span class="wh">livraison en retard (prévue le ${fmtJ(a.liv)})</span><small>relance le fournisseur, ou note la nouvelle date</small>${canWrite?`<div class="sab"><button type="button" data-arecu="${esc(a.id)}">C’est arrivé</button><button type="button" data-ed="${esc(a.id)}">Nouvelle date</button></div>`:''}</li>`).join('')+'</ul>'
+    +lateL.map(({a})=>`<li class="urg"><div class="ath"><span>${esc(a.titre)}</span></div><span class="wh">livraison en retard (prévue le ${fmtJ(a.liv)})</span><small>relance le fournisseur, ou note la nouvelle date</small>${canWrite?`<div class="sab"><button type="button" data-arecu="${esc(a.id)}">${ic('boite')}C’est arrivé</button><button type="button" data-ed="${esc(a.id)}">${ic('cal')}Nouvelle date</button></div>`:''}</li>`).join('')+'</ul>'
     +(attO.some(x=>x.later)?`<details class="ghelp"><summary>Plus tard, quand l’argent sera là (${attO.filter(x=>x.later).length})</summary><ul class="atto">${attO.filter(x=>x.later).map(ordH).join('')}</ul></details>`:'');
   const nW=attA.reduce((s,x)=>s+x.dd.length,0);
   const attP=W.filter(t=>!t.fait&&(r=>r&&r.st==='attente'&&!r.achat&&r.prime)(pl.res.get(t.id)));
@@ -315,7 +315,7 @@ function ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,gauge,capP}){
     const hRow=mine.filter(x=>!x.done&&!x.oth).reduce((s,x)=>s+x.h,0),hOth=mine.filter(x=>x.oth).reduce((s,x)=>s+x.h,0);
     const pp=one==='qui'&&rowWho?P.find(p=>p.nom===rowWho):null,capRow=pp?ds.filter(d=>d>=td).reduce((s,d)=>s+capP(pp,d),0):0;
     const wkRow=pp?[0,1,2,3,4,5,6].reduce((s,i)=>s+capOf(pp,addD(td,i)),0):0;
-    h+=`<div class="gl" style="grid-row:${row}/span ${L}">${lbl}<small>${hh(hRow)} prévues${hOth?` ici · ${hh(hOth)} ailleurs`:''}${capRow?` / ${hh(capRow)}`:''}</small>${pp&&canWrite?`<button type="button" class="lk glh" data-gopers="${esc(pp.nom)}" title="Voir ou changer les heures de ${esc(pp.nom)}">${hh(wkRow)} par semaine</button>`:''}</div>`;
+    h+=`<div class="gl" style="grid-row:${row}/span ${L}">${lbl}<small>${hh(hRow)} prévues${hOth?` ici · ${hh(hOth)} ailleurs`:''}${capRow?` / ${hh(capRow)}`:''}</small>${pp&&canWrite?`<button type="button" class="lk glh" data-gopers="${esc(pp.nom)}" title="Voir ou changer les heures de ${esc(pp.nom)}">${ic('edit')} ${hh(wkRow)} par semaine</button>`:''}</div>`;
     /* fonds de cases (une par jour, sur toute la hauteur de la ligne) */
     h+=ds.map((d,i)=>`<div class="gc${d<td?' past':d===td?' td':wd(d)>4?' we':''}" data-gd="${d}" data-gk="${esc(dk)}" style="grid-column:${i+2};grid-row:${row}/span ${L}"${d>=td&&canWrite?` title="Clique pour ajouter une tâche ici"`:''}></div>`).join('');
     for(const sg of segs){if(sg.oth){const pn=(projects.find(p=>p.id===sg.t.projet)||{}).nom||'';
@@ -334,7 +334,7 @@ function ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,gauge,capP}){
 /* Budget mois par mois : quand chaque achat (et chaque artisan) sera payé, d'après l'argent de côté, les rentrées
    mensuelles et le moment où les travaux en ont besoin. Rien n'est enregistré : c'est un calcul. */
 function moisHTML(){const p=curProj();if(!p)return'';const td=today(),T=tasks.filter(t=>(isAchat(t)||t.art)),sansPrix=T.filter(t=>!t.fait&&t.sa!=='recu'&&!(num(t.pe)>0)&&!(num(t.pp)>0)).length;
-  const np=sansPrix?`<p class="mnp">${sansPrix} achat${sansPrix>1?'s':''} sans prix ${sansPrix>1?'ne sont':'n’est'} pas compté${sansPrix>1?'s':''} : ${sansPrix>1?'ils ne seront':'il ne sera'} jamais décalé${sansPrix>1?'s':''} faute d’argent. ${canWrite?'<button type="button" class="lk" data-prix="*sans">Ajouter des prix ›</button>':''}</p>`:'';
+  const np=sansPrix?`<p class="mnp">${sansPrix} achat${sansPrix>1?'s':''} sans prix ${sansPrix>1?'ne sont':'n’est'} pas compté${sansPrix>1?'s':''} : ${sansPrix>1?'ils ne seront':'il ne sera'} jamais décalé${sansPrix>1?'s':''} faute d’argent. ${canWrite?'<button type="button" class="ib" data-prix="*sans">'+ic('prix')+'Ajouter des prix</button>':''}</p>`:'';
   if(!argentOn(p))return`<div class="h3">Mois par mois</div><div class="sai mset">${mascot('reflechit',false)}<div class="mtx"><p><b>Je ne sais pas encore combien vous pouvez dépenser.</b> Sans ça, je mets chaque achat au moment où les travaux en ont besoin, même si l’argent n’est pas là.</p>${canWrite?`<div class="mfl"><label>De côté aujourd’hui<span><input id="mArg" type="number" min="0" step="50" inputmode="decimal" placeholder="0"> €</span></label><label>Mis de côté chaque mois<span><input id="mRent" type="number" min="0" step="50" inputmode="decimal" placeholder="ex. 250"> €</span></label><button type="button" class="pri" data-msave>Étaler mes achats</button></div>`:''}</div></div>${np}`;
   const F=fonds(),base=F&&F.base,need=t=>{const r=base&&base.res.get(t.id);return r&&r.start||''};
   const L=[];for(const t of T){if(t.fait&&!t.art)continue;if(t.art&&t.fait)continue;if(t.sa==='recu'||num(t.pp)>0||!(num(t.pe)>0))continue;
@@ -345,7 +345,7 @@ function moisHTML(){const p=curProj();if(!p)return'';const td=today(),T=tasks.fi
   const sans=L.filter(x=>!x.d),dep=num(p.argent),mo=num(p.rentree),mNom=k=>new Date(k+'-15T12:00:00').toLocaleDateString('fr-BE',{month:'long',year:k.slice(0,4)===td.slice(0,4)?undefined:'numeric'});
   const card=(k,l)=>{const tot=l.reduce((s,x)=>s+x.amt,0);return`<div class="mcard${k===mk(td)?' now':''}"><div class="mh"><b>${esc(mNom(k).replace(/^./,m=>m.toUpperCase()))}</b><span>${eur(tot)}</span></div><ul>${l.slice(0,5).map(x=>`<li><button type="button" data-ed="${esc(x.t.id)}"><span>${x.t.art?ic('tool'):ic('achat')}<span class="mt">${esc(x.t.titre.replace(/^(acheter|achat)\s+/i,'').replace(/^./,m=>m.toUpperCase()))}${x.t.piece?`<small>${esc(x.t.piece)}</small>`:''}</span></span><em>${eur(x.amt)}</em></button></li>`).join('')}${l.length>5?`<li class="more">+ ${l.length-5} autre${l.length>6?'s':''}</li>`:''}</ul></div>`};
   const ks=[...months.keys()],man=(F&&F.by[p.id]||{}).manque||0;
-  return`<div class="h3">Mois par mois <small class="h3s">${dep?eur(dep)+' de côté':'rien de côté'}${mo?' · + '+eur(mo)+' par mois':''} · ${canWrite?'<button type="button" class="lk" data-mchg>changer</button>':''}</small></div>
+  return`<div class="h3">Mois par mois <small class="h3s">${dep?eur(dep)+' de côté':'rien de côté'}${mo?' · + '+eur(mo)+' par mois':''} ${canWrite?'<button type="button" class="ib" data-mchg>'+ic('edit')+'Changer</button>':''}</small></div>
   <div class="mois">${ks.slice(0,6).map(k=>card(k,months.get(k))).join('')}${ks.length>6?`<div class="mcard more"><div class="mh"><b>Ensuite</b><span>${eur(ks.slice(6).reduce((s,k)=>s+months.get(k).reduce((a,x)=>a+x.amt,0),0))}</span></div><p>jusqu’en ${esc(mNom(ks[ks.length-1]))}</p></div>`:''}${sans.length?`<div class="mcard manque"><div class="mh"><b>Pas encore financé</b><span>${eur(sans.reduce((s,x)=>s+x.amt,0))}</span></div><p>Il manque ${eur(man)} : sans rentrées chaque mois, ces achats attendent.</p></div>`:''}</div>${ks.length||sans.length?'':'<p class="mnp">Rien à payer pour l’instant.</p>'}${np}`}
 function renderAchats(rs){
   /* achats + travaux confiés à un artisan (leur coût fait partie du budget) */
@@ -360,15 +360,15 @@ function renderAchats(rs){
   {const so=aSortir(cur),tot=so.reduce((s,x)=>s+x.amt,0);$('kSortir').hidden=!so.length;if(typeof prmBudget==='function')prmBudget();
    const quand=x=>x.t.art?'artisan · '+fmtJ(x.d).replace(/^\S+ /,''):x.t.sa==='commande'?'livré '+fmtJ(x.d).replace(/^\S+ /,''):x.d<td?'en retard, dès que possible':x.d===td?'à commander aujourd’hui':'à commander avant le '+fmtJ(x.d).replace(/^\S+ /,'');
    const ouvert=$('kSortir').classList.contains('open');
-   $('kSortir').innerHTML=`<div class="sai">${mascot('reflechit',false)}<p><b>${eur(tot)}</b> à dépenser ces 30 prochains jours, pour ${so.length} achat${so.length>1?'s':''}.</p><div class="sab"><button type="button" data-sortir>${ouvert?'Masquer':'Voir le détail'}</button></div></div>`
+   $('kSortir').innerHTML=`<div class="sai">${mascot('reflechit',false)}<p><b>${eur(tot)}</b> à dépenser ces 30 prochains jours, pour ${so.length} achat${so.length>1?'s':''}.</p><div class="sab"><button type="button" data-sortir>${ic('liste')}${ouvert?'Masquer':'Voir le détail'}</button></div></div>`
      +(ouvert?`<ul class="solist">${so.map(x=>`<li><button type="button" data-ed="${esc(x.t.id)}"><span class="st">${esc(x.t.titre)}<small>${x.t.piece?esc(x.t.piece):''}</small></span><span class="sw${x.d<=td&&!x.t.art&&x.t.sa!=='commande'?' now':''}">${quand(x)}</span><b>${eur(x.amt)}</b></button></li>`).join('')}</ul>`:'')}
   $('kMois').innerHTML=moisHTML();
   const noPrice=items.filter(t=>!prevu(t)).length,rn=rs.map(x=>x.n),BR=[...B.rooms].sort((a,b)=>(rn.indexOf(a.n)+1||999)-(rn.indexOf(b.n)+1||999));
   $('tRooms').innerHTML=BR.map(r=>{const np=r.it.filter(t=>!prevu(t)).length;
-    return`<tr data-prix="${esc(r.n)}" tabindex="${canWrite?0:-1}"><td>${esc(r.n)}${np?` <small class="np">${np} sans prix</small>`:''}<span class="edt">${canWrite?'Mettre à jour ›':''}</span></td>
+    return`<tr data-prix="${esc(r.n)}" tabindex="${canWrite?0:-1}"><td>${esc(r.n)}${np?` <small class="np">${np} sans prix</small>`:''}<span class="edt">${canWrite?ic('prix')+'Mettre les prix':''}</span></td>
       <td>${canWrite?`<input class="env" type="number" min="0" step="100" inputmode="decimal" data-env="${esc(r.n)}" value="${r.env||''}" placeholder="—" aria-label="Enveloppe pour ${esc(r.n)}">`:r.env?eur(r.env):'—'}</td><td>${eur(r.est)}</td><td>${eur(r.paid)}</td><td>${eur(r.base-r.paid)}</td></tr>`}).join('');
   const sum=k=>B.rooms.reduce((s,r)=>s+r[k],0);
-  $('tFoot').innerHTML=`<tr><td>Total${noPrice?` <button type="button" class="lk np2" data-prix="*sans">${noPrice} ligne${noPrice>1?'s':''} sans prix ›</button>`:''}</td><td>${sum('env')?eur(sum('env')):''}</td><td>${eur(sum('est'))}</td><td>${eur(paid)}</td><td>${eur(B.base-paid)}</td></tr>`
+  $('tFoot').innerHTML=`<tr><td>Total${noPrice?` <button type="button" class="ib np2" data-prix="*sans">${ic('prix')}${noPrice} ligne${noPrice>1?'s':''} sans prix</button>`:''}</td><td>${sum('env')?eur(sum('env')):''}</td><td>${eur(sum('est'))}</td><td>${eur(paid)}</td><td>${eur(B.base-paid)}</td></tr>`
     +(items.some(t=>t.art)?(()=>{const a=items.filter(t=>t.art),e=a.reduce((s,t)=>s+num(t.pe),0),p=a.reduce((s,t)=>s+num(t.pp),0);return`<tr class="sub"><td>dont artisans</td><td></td><td>${eur(e)}</td><td>${eur(p)}</td><td>${eur(a.reduce((s,t)=>s+(num(t.pp)?0:num(t.pe)),0))}</td></tr>`})():'')
     +(B.imp?`<tr class="sub"><td>Imprévus (${B.marge} %)</td><td></td><td></td><td></td><td>${eur(B.imp)}</td></tr><tr><td>Budget probable</td><td></td><td></td><td>${eur(paid)}</td><td>${eur(aPayer)}</td></tr>`:'');
   const q=st.aq.toLowerCase();
@@ -381,10 +381,10 @@ function renderAchats(rs){
     return`<div class="shop"><h4>${esc(k)}<span>${[na?`${na} achat${na>1?'s':''}`:'',nr?`${nr} artisan${nr>1?'s':''}`:''].filter(Boolean).join(' · ')}${s?' · '+eur(s):''}</span></h4>`+l.map(t=>{
       const late=t.sa==='commande'&&t.liv&&t.liv<td;
       const sub=[st.g==='mag'?t.piece:(t.mag||''),!t.art&&!t.sa&&!t.fait?cmdTxt(t):'',!t.art&&t.sa==='commande'&&t.liv?(late?'livraison en retard ('+fmtD(t.liv)+')':'livraison prévue '+fmtD(t.liv)):''].filter(Boolean);
-      const px=num(t.pp)?`${num(t.pe)&&num(t.pe)!==num(t.pp)?`<s>${eur(num(t.pe))}</s> `:''}<b>${eur(num(t.pp))}</b><br><small>payé</small>`:num(t.pe)?`≈ ${eur(num(t.pe))}<br><small>estimé</small>`:'<small>pas de prix</small>';
+      const px=num(t.pp)?`${num(t.pe)&&num(t.pe)!==num(t.pp)?`<s>${eur(num(t.pe))}</s> `:''}<b>${eur(num(t.pp))}</b><br><small>payé</small>`:num(t.pe)?`≈ ${eur(num(t.pe))}<br><small>estimé</small>`:canWrite?`<button type="button" class="ib" data-ed="${esc(t.id)}">${ic('prix')}Mettre un prix</button>`:'<small>pas de prix</small>';
       const deb=tasks.filter(x=>!x.fait&&needs(x,t.id));
       return`<div class="it row"><div>${t.art?`<span class="ach art">${ic('tool')}Artisan</span> `:''}${ttl(t)}<div class="meta">${st.g==='mag'?chipP(t.piece):''}${sub.slice(st.g==='mag'?1:0).map((x,i)=>`<span class="${late&&x.startsWith('livraison en retard')?'late':''}">${esc(x)}</span>`).join('')}</div>${deb.length&&!t.fait&&t.sa!=='recu'?`<div class="lnkl lock">${ic('lock')}pour ${deb.map(chipT).join('')}</div>`:''}</div><div class="px">${px}</div>`+
-      (t.art?`<div class="meta">${t.fait?'travail fait':'travail à faire'}</div>`:canWrite?`<div class="st3" role="group" aria-label="Statut de ${esc(t.titre)}">${Object.entries(ST).map(([v,l])=>`<button data-sa="${v}" data-v="${v}" data-id="${esc(t.id)}" aria-pressed="${(t.sa||'')===v}">${l}</button>`).join('')}</div>`:`<div class="meta">${ST[t.sa||'']}</div>`)+`</div>`}).join('')+`</div>`}).join('')||`<p class="empty">${items.length?'Aucun achat ne correspond.':'Aucun achat pour l’instant. Clique sur « + Nouvel achat » en haut pour noter le premier.'}</p>`;
+      (t.art?`<div class="meta">${t.fait?'travail fait':'travail à faire'}</div>`:canWrite?`<div class="st3" role="group" aria-label="Statut de ${esc(t.titre)}">${Object.entries(ST).map(([v,l])=>`<button data-sa="${v}" data-v="${v}" data-id="${esc(t.id)}" aria-pressed="${(t.sa||'')===v}">${ic({commande:'camion',recu:'boite'}[v]||'achat')}${l}</button>`).join('')}</div>`:`<div class="meta">${ST[t.sa||'']}</div>`)+`</div>`}).join('')+`</div>`}).join('')||`<p class="empty">${items.length?'Aucun achat ne correspond.':'Aucun achat pour l’instant. Clique sur « + Nouvel achat » en haut pour noter le premier.'}</p>`;
 }
 
 let xact=null;

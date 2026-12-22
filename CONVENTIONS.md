@@ -85,6 +85,19 @@ Liens entre concepts :
 - la fiche d'une tâche commence par son chemin (Chantier › Pièce), ce qu'elle attend, quand et par qui elle est prévue, ce qu'elle débloque ;
 - dans le planning, chaque barre porte sa pièce, chaque personne ses heures par semaine, et un chariot marque les jours de livraison.
 
+## Boutons à icône (22 déc. 2026)
+
+Pour quelqu'un de pressé ou perdu : ce qu'on peut faire se voit d'un coup d'œil, sans lire ni chercher.
+- **Une action n'est jamais une simple phrase cliquable ni un mot souligné** : c'est un bouton `.ib` (cadre, icône, mot). Ce qui se déplie est une ligne avec son icône et une flèche à droite.
+- **Toujours un mot à côté de l'icône** (peu d'icônes se comprennent seules), court : 1 à 3 mots.
+- **Une icône = un seul sens**, partout. Dictionnaire `IC` (base.js) : ok = fait, tard = pas maintenant, stop = bloqué, achat = à acheter, camion = commandé, boite = reçu ou déjà là, prix = mettre un prix, homie = choisir qui, gens = le foyer, clock = heures et durée, cal = date, absent = absence, aide = comment faire, edit = changer, retour, liste, graph, garantie, entretien, pdf.
+- Chaque pièce a son image, devinée d'après son nom (`icP`), la maison sinon.
+- **On touche sans viser** : 44 px sur téléphone (38 au moins dans une ligne serrée) ; dans la fiche d'une tâche, toute la ligne répond.
+- Rien n'apparaît seulement au survol : au doigt, on ne survole pas.
+- Oui/non : un interrupteur sur toute la ligne (`.swl`), jamais une petite case.
+- Une seule action en terre cuite par bloc ; les autres restent blanches.
+- Test : thème `telephone` (« boutons à icône », « aucune action cachée dans une simple phrase »).
+
 ## Étapes du chantier
 
 Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → Murs, isolation, plâtre → Sols → Carrelage → Menuiserie et équipements → Peinture → Finitions et nettoyage.

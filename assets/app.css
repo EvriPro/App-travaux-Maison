@@ -133,7 +133,7 @@ main{padding-top:18px;padding-bottom:80px}
 .ltt{display:flex;align-items:center;gap:8px;min-width:0}.ltt .tt{min-width:0}
 .lq,.ld{border:0;background:none;text-align:left;font-size:15px;color:var(--ink);padding:6px 6px;margin-left:-6px;border-radius:5px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
 .lq:hover:not(:disabled),.ld:hover:not(:disabled){background:var(--line)}
-.ph{color:var(--mute);opacity:0;font-size:14px}.lr:hover .ph,.lq:focus .ph,.ld:focus .ph{opacity:1}
+.lr .ph{color:var(--mute);font-size:14px}
 .ldin{width:90px;height:34px;border:1px solid var(--yel);border-radius:5px;padding:0 8px;font-size:15px;background:var(--card)}
 .ldt{font-size:14px;color:var(--mute);white-space:nowrap}.ldt.late{color:var(--red);font-weight:600}
 .lr.qa{border-bottom:0;min-height:40px;cursor:default}.lr.qa:hover{background:none}
@@ -142,7 +142,7 @@ main{padding-top:18px;padding-bottom:80px}
 .rh h2[data-fold],.rh2 h3[data-fold]{cursor:pointer}
 .lmenu{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px #0003;padding:6px;display:grid;min-width:200px}
 .lmenu button{display:flex;align-items:center;gap:8px;min-height:38px;border:0;background:none;text-align:left;padding:0 8px;border-radius:5px;font-size:15px}.lmenu button:hover{background:var(--line)}
-@media(max-width:700px){.lr{grid-template-columns:26px 36px 0 minmax(0,1fr) auto auto 0;gap:0 6px}.lr .ldt,.hdl{visibility:hidden;overflow:hidden}.lq{font-size:0;gap:0}.lq .who{font-size:13px}.lq .ph{font-size:13px}.ph{opacity:1}.qadd{grid-column:2/-1}}
+@media(max-width:700px){.lr{grid-template-columns:26px 36px 0 minmax(0,1fr) auto auto 0;gap:0 6px}.lr .ldt,.hdl{visibility:hidden;overflow:hidden}.lq{font-size:0;gap:0}.lq .who{font-size:13px}.lq .ph{font-size:13px}.qadd{grid-column:2/-1}}
 .rh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .rh h2{font-size:21px}
 .rh span{color:var(--mute);font-size:14px;white-space:nowrap}
@@ -1029,3 +1029,80 @@ details.surv[open]>summary::after{transform:rotate(90deg)}
 .bilw .acts{display:flex;justify-content:flex-end}.bilw .acts button{height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--yel);background:var(--yel);color:var(--onacc);font:700 15px/1 var(--fb);cursor:pointer}
 .bilv{display:block;margin-top:12px;text-decoration:underline}#bilIn li b::first-letter{text-transform:uppercase}#bilIn li b{display:block}
 @media(max-width:600px){.bildlg{width:100%}.bilw{max-height:none}}
+
+/* Boutons à icône (22 déc. 2026) : une action n'est jamais une simple phrase. Un bouton se voit (cadre), se comprend
+   (une icône et un mot) et se touche sans viser (44 px sur téléphone). Règles : CONVENTIONS.md, « Boutons à icône ». */
+.ib,#vMaison .entadd,.entfi .ib,.gfree .ib{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;margin:0;padding:4px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 14.5px/1.2 var(--fb);text-decoration:none;text-align:left;cursor:pointer;box-shadow:var(--sh);vertical-align:middle;white-space:nowrap}
+.ib:hover{border-color:var(--yel);background:var(--hov)}
+.ib .svi,.sab .svi,.nxb .svi,.hmb .svi,.hmreg .acts .svi,.entb .svi,.mpdf .svi,.sob .svi{width:18px;height:18px;flex:none}
+.ib .svi{color:var(--yel2)}
+:is(.sab,.nxb,.hmb,.entb,.sob) button,.hmreg .acts button,.mpdf{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+:is(.sab,.nxb,.hmb,.entb) button:not(.pri) .svi,.hmreg .acts button:not(.pri) .svi,.mpdf .svi{color:var(--yel2)}
+.gfree .ib{margin-left:10px}.sai .ib{min-height:36px;padding:2px 10px;font-size:14px;margin:4px 0 0}
+.info{position:relative}.info::after{content:"";position:absolute;inset:-12px}
+/* Ce qui se déplie : une ligne avec son icône, comme un bouton, et la flèche à droite */
+.nxa>summary,.nxs>summary.nxh,.gmore>summary,.ghelp>summary,.regav>summary,.aided>summary,details.more>summary{min-height:48px;list-style:none}
+:is(.nxa,.nxs,.gmore,.ghelp)>summary{padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:700;gap:10px}
+:is(.nxa,.nxs,.gmore,.ghelp,.regav,.aided,.more)>summary:hover{color:var(--yel2)}
+:is(.nxa,.nxs,.gmore,.ghelp,.regav,.aided,.more)>summary::-webkit-details-marker{display:none}
+:is(.nxa,.nxs,.gmore,.regav,.aided,.more)>summary>.svi{width:20px;height:20px;color:var(--yel2)}
+.nxa>summary::before,.aided>summary::before,.regav>summary::before{content:none}
+:is(.nxa,.nxs,.gmore,.ghelp,.regav,.aided,.more)>summary::after{content:"›";margin-left:auto;font-size:22px;font-weight:400;line-height:1;color:var(--mute);transition:transform .2s}
+:is(.nxa,.nxs,.gmore,.ghelp,.regav,.aided,.more)[open]>summary::after{transform:rotate(90deg)}
+.nxs{border-top:0;padding-top:0;margin-top:8px}.nxa .aide{padding:8px 4px 0}
+.aided>summary{padding:0 12px;border:1px solid var(--line);border-radius:12px;font-weight:700}
+.regav>summary{padding:8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.regav>summary small{order:3;flex-basis:100%}
+/* Pièces : chacune a son image */
+.pcn{display:flex;align-items:center;gap:12px}
+.pcic{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--yel2)}.pcic .svi{width:26px;height:26px}
+.rh h2{display:flex;align-items:center;gap:12px}.rh .pcic{color:var(--yel2)}.rh span:not(.pcic){white-space:normal}
+#wRooms .pgn{display:flex;align-items:center;gap:8px}#wRooms .pgn .svi{width:20px;height:20px;color:var(--yel2)}
+.pmes{justify-items:start}.pmesl .ib{min-height:36px}
+.ptop{margin:4px 0 12px}
+/* Ligne d'une tâche : « Qui ? » et « Durée ? » se voient sans survol */
+.lr .ph{display:inline-flex;align-items:center;gap:4px;opacity:1;padding:4px 9px;border:1px dashed color-mix(in srgb,var(--yel) 55%,var(--line));border-radius:99px;color:var(--yel2);font-size:13px;font-weight:700}
+.lr :is(.lq,.ld){min-height:40px}
+.kit .addf{display:inline-flex;align-items:center;gap:6px;width:auto;height:40px;padding:0 14px;border-radius:12px;font-weight:700;color:var(--yel2);border-color:color-mix(in srgb,var(--amb) 60%,transparent)}
+.lr.qa{display:block}.qal{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:10px;padding:0 14px;border:1.5px dashed color-mix(in srgb,var(--yel) 55%,var(--line));border-radius:12px;background:var(--card);cursor:text}
+.qal .svi{width:20px;height:20px;color:var(--yel)}.qal .qadd{flex:1;height:46px;border:0}.qal:focus-within{border-style:solid;border-color:var(--yel)}
+/* Fiche d'une tâche : on touche n'importe où sur la ligne pour la changer */
+.fsum .lnk{width:104px;display:flex;align-items:center;gap:8px;padding-top:0;min-height:32px}.fsum .lnk .svi{width:20px;height:20px;color:var(--yel2)}
+.fsum .lnh{position:relative}.fsum .lnv{justify-content:center;min-height:32px}
+.fsum .lnc{min-height:32px;padding:2px 10px;font-size:13.5px;text-decoration:none;box-shadow:none;color:var(--ink)}.fsum .lnc .svi{width:15px;height:15px}
+.fsum .lnc::after{content:"";position:absolute;inset:-9px -12px}.fsum .lnv :is(button,label,a,.chp,.ecat){position:relative;z-index:1}
+.fphh .ib{margin-left:auto}
+/* Idées toutes prêtes de SoonAi : trois boutons visibles d'un coup, sans défiler */
+.sosug{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible}
+.sosug button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:72px;padding:8px 4px;border-radius:14px;white-space:normal;font-weight:700;line-height:1.15;box-shadow:var(--sh)}
+.sosug .svi{width:24px;height:24px;color:var(--yel2)}
+.soph .svi{width:24px;height:24px;color:var(--yel)}.aiph .svi{width:20px;height:20px}
+/* Budget : statut d'un achat, prix à mettre */
+.st3 button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px}.st3 .svi{width:17px;height:17px}
+.rooms .edt{opacity:1;display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-left:12px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);white-space:nowrap}.rooms .edt .svi{width:16px;height:16px;color:var(--yel2)}.rooms .edt:empty{display:none}
+.rooms .np2{font-weight:700;color:var(--amb);margin-left:8px}
+/* Ma maison : onglets avec image ; Réglages : interrupteurs au lieu de petites cases */
+.mtabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px}.mtabs .svi{width:18px;height:18px}
+.mpdf{height:40px}
+.mhome::after{content:"›";font-size:28px;line-height:1;color:var(--yel)}.mhome{flex-wrap:nowrap}.mhome>div:first-child{flex:1}
+.frm .swl{gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;font-weight:700}
+.swl>.svi{width:22px;height:22px;color:var(--yel2)}.swl>span{flex:1}.swl small{display:block;font-weight:400;color:var(--mute)}
+.frm .swl input{appearance:none;flex:none;width:46px;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:99px;background:light-dark(#b9b2ac,#4a5060);position:relative;cursor:pointer;transition:background .15s}
+.frm .swl input::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.frm .swl input:checked{background:var(--ok)}.frm .swl input:checked::after{transform:translateX(18px)}
+.acct .menu button .svi{width:18px;height:18px;margin-right:8px;vertical-align:-4px}
+button.chp{height:32px;border-radius:16px;padding:0 11px}button.chp.tk{border-radius:9px}
+@media(max-width:600px){
+  .ib,.sab button,.hmb button{min-height:44px!important}.fsum .lnc,.sai .ib,.pmesl .ib{min-height:38px!important}
+  .hmb{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.hmb button{flex-direction:column;gap:4px;padding:8px 4px;min-height:64px!important;font-weight:700;font-size:13.5px}.hmb .svi{width:22px;height:22px}
+  .mhome{flex-wrap:wrap;position:relative}.mhome>div:first-child{flex:1 0 100%;padding-right:24px}.mhome::after{position:absolute;right:16px;top:12px}
+  .mtabs{display:flex}.mtabs button{flex:1;padding:6px 4px;flex-direction:column;gap:2px;height:58px;font-size:14px}.mtabs .svi{width:22px;height:22px}
+  .lq .ph,.lr .ph{font-size:13px}.ld .ph{padding:4px 8px}
+  .st3 button{padding:0 6px}.rooms .edt{margin-left:auto}
+  :is(.sab,.nxb,.sob) button{white-space:nowrap}.nxb button{font-size:14.5px;gap:5px}
+  .atto .sab,.hmreg .acts{flex-wrap:nowrap;gap:6px}.atto .sab button,.hmreg .acts button{flex:1 1 auto;padding:0 8px;font-size:15px}
+  /* fiche : l'icône, le nom et le bouton sur une ligne, la valeur dessous sur toute la largeur */
+  .fsum .lnh{flex-wrap:wrap;gap:0 10px;align-items:center}.fsum .lnk{flex:1}.fsum .lnc{order:2}.fsum .lnv{order:3;flex:1 0 100%;padding-left:28px;min-height:0}
+}
+.notreg,.corb{padding:20px}.bilv{margin-top:12px;display:inline-flex;text-decoration:none}.notreg .hint{margin:8px 0 0}
+.sai .sab .lk{text-decoration:none}
+.gl .glh{display:inline-flex;align-items:center;gap:3px;text-align:left;font-weight:700}.gl .glh .svi{color:var(--yel2)}

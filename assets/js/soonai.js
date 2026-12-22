@@ -148,17 +148,18 @@ let soRep=false,soHi=0,soKey='';
 const SO_OP={ajouter_tache:['t','cal','Nouvelle tâche'],modifier_tache:['t','cal','Tâche à changer'],marquer_fait:['g','cal','C’est fait'],ajouter_fourniture:['a','achat','À acheter'],
   statut_achat:['a','achat','Achat'],modifier_achat:['a','achat','Achat'],exception_heures:['g','clock','Heures des Homies'],regler_argent:['a','eur','Argent']};
 const SO_VIDE=['Refaire la salle de bain','Repeindre le salon','Rénover la cuisine'];
-const SO_SUG=[['Le bilan de ma semaine',AI_BILAN],['On a pris du retard : que faire ?'],['Qu’est-ce que je dois commander ?']];
+/* [question, ce qui part à SoonAi si différent, mot court affiché sous l'icône, icône] */
+const SO_SUG=[['Le bilan de ma semaine',AI_BILAN,'Mon bilan','graph'],['On a pris du retard : que faire ?','','Un retard ?','alerte'],['Qu’est-ce que je dois commander ?','','Quoi commander ?','achat']];
 /* Les cartes du jour : la prochaine tâche, les commandes urgentes, un retard, l'artisan qui vient, le budget. */
 function soJour(pl){const td=pl.td,me=moi(),out=[],W=tasks.filter(t=>t.cat!=='Achat'),todo=W.filter(t=>!t.fait);
   const dl=d=>jourDit(d,td),n0=prochaines(pl,me,1)[0];
   if(n0){const r=pl.res.get(n0.t.id);out.push({k:'t',ic:'cal',h:`À faire ${dl(n0.d)} · ${r&&r.est?'≈ 2 h':hh(r?r.h:mid(n0.t))}`,n:n0.t.titre,d:n0.t.piece||'',ed:n0.t.id,
-    b:canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">✓ C’est fait</button><button type="button" data-later="${esc(n0.t.id)}">Pas maintenant</button>`:''})}
+    b:canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">${ic('ok')}C’est fait</button><button type="button" data-later="${esc(n0.t.id)}">${ic('tard')}Pas maintenant</button>`:''})}
   const av=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande'&&!(f=>f&&(f.manque||f.d>td))(fondsDe(a.id))&&(cmdUrg(a)||((x=>x&&x<=td)(cmdAvant(a)))))
     .map(a=>({a,deb:tasks.filter(t=>!t.fait&&needs(t,a.id)),c:cmdAvant(a)})).filter(x=>x.deb.length).sort((x,y)=>(x.c||'').localeCompare(y.c||''));
   for(const{a,deb,c}of av.slice(0,2))out.push({k:c&&c<td?'r':'a',ic:'achat',h:c&&c<td?'À commander, en retard':c===td?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander',
     n:a.titre,d:`pour pouvoir « ${deb[0].titre} »${num(a.pe)?' · ≈ '+eur(num(a.pe)):''}`,ed:a.id,
-    b:canWrite?`<button type="button" class="pri" data-acmd="${esc(a.id)}">C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">Je l’ai déjà</button>`:''});
+    b:canWrite?`<button type="button" class="pri" data-acmd="${esc(a.id)}">${ic('camion')}C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">${ic('boite')}Je l’ai déjà</button>`:''});
   for(const a of alertsOf(pl,todo,tasks.filter(isAchat),7,false).filter(a=>a.k==='r'&&a.l!=='Bloquée'&&!out.some(o=>o.ed===a.t.id)).slice(0,1))
     out.push({k:'r',ic:'clock',h:a.l,n:a.t.titre,d:a.txt,ed:a.t.id,b:`<button type="button" data-ed="${esc(a.t.id)}">Ouvrir</button>`});
   for(let i=0;i<7;i++){const d=addD(td,i),x=(pl.days.get(d)||[]).find(x=>x.t.projet===cur&&x.who==='Artisan'&&!x.t.fait);
@@ -199,7 +200,7 @@ function renderSoon(pl){
     html=(ga?ga.go.map((g,k)=>`<div class="socd sogo" style="--i:${k}"><div class="sok">${ic(g.k==='budget'?'eur':g.k==='achat'?'achat':g.k==='piece'?'piece':'cal')}<span>${g.k==='budget'?'Budget':g.k==='achat'?'Achat':g.k==='piece'?'Pièce':'Tâche'}</span></div><div class="sogr"><span class="son">${esc(g.lbl)}</span><button type="button" class="pri" data-aigo="${gi}:${k}">Ouvrir</button></div></div>`).join(''):'')+j.out.map(soCard).join('');key='j'+gi+j.out.map(c=>c.ed||c.h).join()}
   cd.innerHTML=html;cd.classList.toggle('anim',key!==soKey);soKey=key;
   $('soBot').hidden=!canWrite||aiProps.length>0;$('soFrm').querySelector('.pri').disabled=aiBusy;
-  $('soSug').innerHTML=aiBusy||aiProps.length?'':(tasks.length?SO_SUG:SO_VIDE.map(x=>[x])).map(([t,m])=>`<button type="button" data-sosug="${esc(m||t)}">${esc(t)}</button>`).join('')}
+  $('soSug').innerHTML=aiBusy||aiProps.length?'':(tasks.length?SO_SUG:SO_VIDE.map(x=>[x,'',x,RIC.some(([r])=>r.test(norm(x)))?'':'piece'])).map(([t,m,c,i])=>`<button type="button" data-sosug="${esc(m||t)}" title="${esc(t)}">${i?ic(i):icP(t)}<span>${esc(c)}</span></button>`).join('')}
 function soKeepTxt(){const ps=aiProps.filter(p=>p.on),n=ps.length,t=ps.filter(p=>p.op==='ajouter_tache').length;
   return!n?'Rien de coché':t===n?`Garder ${n>1?'ces '+n+' tâches':'cette tâche'}`:`Garder ${n>1?'ces '+n+' changements':'ce changement'}`}
 function soAsk(m){if(!canWrite||aiBusy)return;soRep=true;$('soIn').value='';soFit();return aiSend(m)}
