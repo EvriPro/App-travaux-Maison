@@ -1020,3 +1020,12 @@ details.surv[open]>summary::after{transform:rotate(90deg)}
 .prmtl li{flex:1;border-top:4px solid var(--line);padding-top:4px}.prmtl li.d{border-color:var(--ok)}.prmtl li.n{border-color:var(--yel);color:var(--ink);font-weight:800}
 .prmbl{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center;background:var(--hov);border-radius:10px;padding:6px 9px;margin-top:6px}
 .pflieu{display:block;color:var(--mute);font-size:13px;margin-top:4px;min-height:1em}
+/* Bilan du lundi : la fenêtre ouverte par la notification de SoonAi */
+.bilw{padding:20px 18px 16px;display:grid;gap:12px;max-height:88vh;overflow:auto}
+.bilh{display:flex;gap:14px;align-items:center}.bilh .masc{width:92px;height:auto;flex:none}.bilh h2{margin:0;font-size:22px;padding-right:36px}.bilh p{margin:4px 0 0}
+#bilIn h3{margin:14px 0 4px;font-size:15px}#bilIn h3 small{color:var(--mute);font-weight:500}
+#bilIn ul{list-style:none;margin:0;padding:0}#bilIn li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}#bilIn li:first-child{border-top:0}
+#bilIn li b{font-weight:600}#bilIn li small{display:block;color:var(--mute);font-size:13px}.bilok{color:var(--ok);font-weight:800}
+.bilw .acts{display:flex;justify-content:flex-end}.bilw .acts button{height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--yel);background:var(--yel);color:var(--onacc);font:700 15px/1 var(--fb);cursor:pointer}
+.bilv{display:block;margin-top:12px;text-decoration:underline}#bilIn li b::first-letter{text-transform:uppercase}#bilIn li b{display:block}
+@media(max-width:600px){.bildlg{width:100%}.bilw{max-height:none}}

@@ -28,6 +28,8 @@ check('B ne voit pas les rappels de A',q("select count(*) from rappels",B)[1]=='
 check('B ne peut pas écrire un rappel dans le foyer de A',not q(f"insert into rappels(foyer_id,jour,titre) values ('{fa}',current_date,'pirate')",B)[0])
 q("update rappels set titre='pirate'",B);q("delete from rappels",B)
 check('B ne peut ni modifier ni effacer les rappels de A',su("select titre from rappels")[1]=='3 h de chantier')
+check('le bilan du lundi s’enregistre avec le rappel',q(f"insert into rappels(foyer_id,personne,jour,titre,bilan_titre,bilan_corps) values ('{fa}','Alex',current_date+1,'3 h de chantier','Bravo Alex !','Poncer') on conflict (foyer_id,personne,jour) do update set bilan_titre=excluded.bilan_titre,bilan_corps=excluded.bilan_corps",A)[0] and su("select bilan_titre from rappels")[1]=='Bravo Alex !')
+check('un bilan trop long est refusé',not q(f"update rappels set bilan_corps=repeat('x',1001) where foyer_id='{fa}'",A)[0])
 # photos
 su("insert into storage.buckets(id,name) values ('photos','photos') on conflict do nothing")
 check('A range une photo dans son foyer',q(f"insert into storage.objects(bucket_id,name) values ('photos','{fa}/t1/1.jpg')",A)[0])
