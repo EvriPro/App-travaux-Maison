@@ -65,7 +65,7 @@ function drawNotif(){const el=$('notReg');if(!el)return;el.hidden=!sb||!FOYER;if
   else if(!pushOk())body=`<p>Ce navigateur ne gère pas les notifications. Sur Android, ouvre HomeSoon dans <b>Chrome</b> ; sur iPhone, ajoute-le à l’écran d’accueil depuis Safari.</p>`;
   else if(notif.sub)body=`<p class="non">✓ Activées sur cet appareil : ton programme arrive chaque matin à ${notifH()}.</p><div class="nrow">${P.length?sel:''}${hsel}<button type="button" data-nessai ${notif.busy?'disabled':''}>M’envoyer un essai</button><button type="button" class="lk" data-noff ${notif.busy?'disabled':''}>Désactiver</button></div>`;
   else body=`<div class="nrow">${P.length?sel:''}${hsel}<button type="button" class="pri" data-non ${notif.busy?'disabled':''}>${notif.busy?'Activation…':'Activer les notifications'}</button></div>`;
-  el.innerHTML=`<h2>🔔 Ton programme chaque matin</h2><p class="hint">Une notification à ${notifH()} avec les travaux prévus ce jour-là, les achats à commander et les livraisons attendues. Réglage pour <b>cet appareil</b> : chacun active le sien.</p>${body}${notif.msg?`<p class="hint err">${esc(notif.msg)}</p>`:''}`}
+  el.innerHTML=`<h2>🔔 Ton programme chaque matin</h2><p class="hint">Une notification à ${notifH()} avec les travaux prévus ce jour-là, les achats à commander et les livraisons attendues. ${BIL_ON?'Le lundi, SoonAi te félicite aussi pour tout ce qui a été fait la semaine passée. ':''}Réglage pour <b>cet appareil</b> : chacun active le sien.</p>${body}${BIL_ON?'<button type="button" class="lk bilv" data-bilan>Voir le bilan de la semaine passée</button>':''}${notif.msg?`<p class="hint err">${esc(notif.msg)}</p>`:''}`}
 function notifNote(){if(!sb||!FOYER||!canWrite||!notif.checked||notif.sub||LS.get('hs_notif_vu')||(!pushOk()&&!isIOS))return'';
   return`<div class="sai nnote">${mascot('content',false)}<p><b>Reçois ton programme chaque matin à ${notifH()}.</b> Ce que tu as à faire ce jour-là, et ce qu’il faut commander.</p><div class="sab"><button type="button" class="pri" data-non>${isIOS&&!standalone()?'Comment faire ?':'Activer'}</button><button type="button" class="lk" data-nlater>Plus tard</button></div></div>`}
 document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-npers]');if(s)notifSetPers(s.value);const h=e.target.closest&&e.target.closest('[data-nheure]');if(h)notifSetHeure(h.value)});
@@ -92,11 +92,49 @@ function rappelsRows(){const td=today(),pl=plan(null),P=people().map(p=>p.nom),r
       if(liv.length)lines.push('📦 Livraison prévue : '+liv.map(quoiA).join(', '));
       if(ent.length)lines.push('🔧 Ma maison : '+ent.slice(0,2).join(' · ')+(ent.length>2?'…':''));
       const titre=h?`${who?who+', aujourd’hui':'Aujourd’hui'} : ${hTxt(h)} de chantier`:cmd.length?`Aujourd’hui : ${cmd.length>1?cmd.length+' achats':'un achat'} à commander`:liv.length?'Aujourd’hui : une livraison est prévue':ent.length?'Ma maison : un entretien à prévoir':'';
-      rows.push({foyer_id:FOYER,personne:who,jour:d,titre,corps:titre?lines.join('\n'):''})}}
+      const bil=BIL_ON&&wd(d)===0?bilanMsg(d,who):['',''];
+      rows.push({foyer_id:FOYER,personne:who,jour:d,titre,corps:titre?lines.join('\n'):'',bilan_titre:bil[0],bilan_corps:bil[1]})}}
   return rows}
 async function doRappels(){if(!sb||!FOYER||!canWrite||!notifActif())return;let rows;try{rows=rappelsRows()}catch(e){console.error(e);return}
   const sig=JSON.stringify(rows);if(sig===rapSig)return;
-  const {error}=await sb.from('rappels').upsert(rows.map(r=>({...r,updated_at:new Date().toISOString()})),{onConflict:'foyer_id,personne,jour'});if(!error)rapSig=sig;else console.error(error)}
+  const envoi=sans=>sb.from('rappels').upsert(rows.map(({bilan_titre,bilan_corps,...r})=>({...r,...(sans?{}:{bilan_titre,bilan_corps}),updated_at:new Date().toISOString()})),{onConflict:'foyer_id,personne,jour'});
+  let {error}=await envoi(false);
+  if(error&&/bilan_/.test(error.message||''))({error}=await envoi(true)); /* base pas encore à jour (bilan_semaine.sql) : le programme du matin part quand même */
+  if(!error)rapSig=sig;else console.error(error)}
+
+/* ---------- Bilan du lundi ----------
+   Chaque lundi, à l'heure du programme, SoonAi félicite pour ce qui a été coché du lundi au dimanche d'avant, tous
+   chantiers confondus. Tout est calculé ici, sans IA : le message ne cite que ce qui a vraiment été coché. Une semaine
+   sans rien de fait n'envoie rien. Toucher la notification ouvre #bilan : la liste complète. */
+const BIL_MOTS=['Petit à petit, ça prend forme !','Ça avance, et ça se voit.','Chaque tâche cochée compte.','Beau travail, vraiment.','Voilà une semaine bien remplie !'];
+const lundi=d=>addD(d,-wd(d));
+/* la semaine qui finit la veille de ce lundi */
+function bilanSem(lun){const du=addD(lun,-7),au=addD(lun,-1),ids=new Set(projects.map(p=>p.id)),
+    L=all.filter(t=>ids.has(t.projet)&&t.fait&&t.faitLe>=du&&t.faitLe<=au).sort((a,b)=>a.faitLe.localeCompare(b.faitLe));
+  return{du,au,faits:L.filter(t=>t.cat!=='Achat'),achats:L.filter(t=>t.cat==='Achat')}}
+const bilanH=l=>l.filter(isWork).reduce((s,t)=>s+(num(t.hr)||mid(t)),0);
+const nbT=n=>n>1?n+' tâches faites':'1 tâche faite',nbA=n=>n>1?n+' achats reçus':'1 achat reçu';
+function bilanMsg(lun,who){const{faits,achats}=bilanSem(lun);if(!faits.length&&!achats.length)return['',''];
+  const miens=who?faits.filter(t=>!t.art&&norm(t.qui)===norm(who)):[],l=miens.length?miens:faits,h=bilanH(l),c=s=>s.length>70?s.slice(0,69)+'…':s,
+    liste=(a,f)=>a.slice(0,4).map(t=>c(f(t))).join(', ')+(a.length>4?` et ${a.length-4} autre${a.length>5?'s':''}`:''),lines=[];
+  if(l.length)lines.push('✓ '+liste(l,t=>t.titre));
+  if(miens.length&&faits.length>miens.length)lines.push(`🤝 Avec les autres : ${faits.length} tâches en tout`);
+  if(achats.length)lines.push('📦 Reçu : '+liste(achats,quoiA));
+  lines.push((h?`Environ ${hTxt(h)} de travail. `:'')+BIL_MOTS[Math.round(D(lun)/6048e5)%BIL_MOTS.length]+' SoonAi');
+  return[`Bravo${miens.length?' '+who:people().length>1?' l’équipe':''} ! ${l.length?nbT(l.length):nbA(achats.length)} la semaine passée`,lines.join('\n')]}
+function openBilan(){const{du,au,faits,achats}=bilanSem(lundi(today())),h=bilanH(faits),vide=!faits.length&&!achats.length,by=new Map();
+  for(const t of faits){const k=[t.piece,chantierDe(t)].join('|');if(!by.has(k))by.set(k,[]);by.get(k).push(t)}
+  const li=(t,s)=>`<li><span class="bilok" aria-hidden="true">✓</span><span><b>${esc(t.cat==='Achat'?quoiA(t):t.titre)}</b><small>${s}</small></span></li>`,
+    sec=(n,l)=>`<h3>${n}</h3><ul>${l}</ul>`;
+  $('bilIn').innerHTML=`<div class="bilh">${mascotAssis(vide?'content':'bravo',vide?'salut':'bravo',vide?0:3)}<div><h2>${vide?'Une semaine calme':'Bravo'+(people().length>1?' l’équipe':'')+' !'}</h2><p class="hint">Du ${fmtJ(du)} au ${fmtJ(au)}</p>
+    <p>${vide?'Rien n’a été coché la semaine passée, et ce n’est pas grave : le planning s’est recalé tout seul.':`<b>${[faits.length?nbT(faits.length):'',achats.length?nbA(achats.length):''].filter(Boolean).join(' et ')}</b>${h?`, environ ${hTxt(h)} de travail`:''}. ${BIL_MOTS[Math.round(D(lundi(today()))/6048e5)%BIL_MOTS.length]}`}</p></div></div>`
+    +[...by].map(([k,l])=>{const[p,ch]=k.split('|');return sec(esc(p)+(ch?` <small>${ch}</small>`:''),l.map(t=>li(t,[quiDe(t),fmtJ(t.faitLe)].filter(Boolean).join(' · '))).join(''))}).join('')
+    +(achats.length?sec('Achats reçus',achats.map(t=>li(t,[esc(t.piece),fmtJ(t.faitLe)].join(' · '))).join('')):'');
+  if(!$('bilDlg').open)$('bilDlg').showModal()}
+/* la notification ouvre …#bilan : on montre la fenêtre par-dessus SoonAi, une seule fois */
+function bilanLien(){if(location.hash!=='#bilan'||!started)return;history.replaceState(null,'','#soonai');render();if(BIL_ON)openBilan()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-bilan]'))openBilan()});
+$('bilOk').addEventListener('click',()=>$('bilDlg').close());
 
 /* ---------- Page Réglages ---------- */
 /* On ne remet pas à zéro une section en cours de modification (les mises à jour en direct appellent render). */

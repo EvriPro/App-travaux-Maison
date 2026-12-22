@@ -126,9 +126,9 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('PW_CHROME') or None)
     pg=new(b)
     # Données communes à plusieurs thèmes (un thème doit pouvoir tourner seul)
-    INIT_PUSH="""window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};const mk=()=>({endpoint:'https://push.example/abc',toJSON(){return{endpoint:this.endpoint,keys:{p256dh:'P',auth:'A'}}},unsubscribe:async()=>{sessionStorage.removeItem('sub');window.__SUB=null;return true}});
+    INIT_PUSH="""window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};const mk=()=>({endpoint:'https://push.example/abc',toJSON(){return{endpoint:this.endpoint,keys:{p256dh:'P',auth:'A'}}},unsubscribe:async()=>{sessionStorage.removeItem('sub');window.__SUB=null;window.__DEJA=0;return true}});
       window.__SUB=sessionStorage.getItem('sub')?mk():null;
-      window.__REG={pushManager:{getSubscription:async()=>window.__SUB,subscribe:async o=>{window.__KEY=o.applicationServerKey.length;sessionStorage.setItem('sub','1');window.__SUB=mk();return window.__SUB}}};
+      window.__REG={pushManager:{getSubscription:async()=>window.__SUB||(window.__SUB=window.__DEJA?mk():null),subscribe:async o=>{window.__KEY=o.applicationServerKey.length;sessionStorage.setItem('sub','1');window.__SUB=mk();return window.__SUB}}};
       Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:{getRegistration:async()=>window.__REG,register:async()=>window.__REG,ready:Promise.resolve(window.__REG)}});
       window.PushManager=window.PushManager||function(){};if(!window.Notification)window.Notification=function(){};Notification.requestPermission=async()=>'granted';
       try{Object.defineProperty(Notification,'permission',{configurable:true,get:()=>'default'})}catch(e){} /* certains Chromium sans écran répondent « denied » d'office */"""
@@ -672,6 +672,7 @@ with sync_playwright() as p:
         check('notifications : la note de Ma semaine disparaît une fois activées',pg.locator('#wNext .nnote').count()==0)
         try:pg.wait_for_function("sessionStorage.getItem('sub')&&!notif.busy",timeout=15000)  # activation finie avant de recharger (machine lente)
         except Exception:pass
+        pg.add_init_script('window.__DEJA=1')  # l'appareil reste abonné après rechargement (en file://, Chromium perd parfois sessionStorage : test fragile de la nuit)
         go(pg,'#reglages')
         try:pg.wait_for_function("document.getElementById('notReg').innerText.includes('Activées')",timeout=15000)
         except Exception:pass
@@ -685,6 +686,28 @@ with sync_playwright() as p:
         check('réglages : « M’envoyer un essai » appelle la fonction avec cet appareil',pg.evaluate("AI.length&&AI[AI.length-1].endpoint==='https://push.example/abc'"))
         pg.click('#notReg [data-noff]');pg.wait_for_timeout(300)
         check('réglages : désactiver supprime l’abonnement',pg.evaluate("(window.RAP||[]).some(x=>x[0]==='abonnements'&&x[1]==='delete')&&!window.__SUB") and 'Activer les notifications' in pg.inner_text('#notReg'))
+    if T('notifications'):
+        # --- bilan du lundi : SoonAi félicite pour la semaine passée (NOW = samedi 5 déc. 2026)
+        RL="(()=>{const u=(window.RAP||[]).filter(x=>x[0]==='rappels'&&Array.isArray(x[1]));return u.length?u[u.length-1][1]:[]})()"
+        pg=new(b);pg.add_init_script(INIT_PUSH+GR+"window.FAKE_EXTRA=[{collection:'tasks',id:'bz',data:{projet:'p1',piece:'Salon',pieceOrdre:2,titre:'Acheter les spots',cat:'Achat',min:0,max:0,qui:'',ordre:9,fait:true,sa:'recu',faitLe:'2026-12-03',pe:40}}]");pg.goto(U+'#bord')  # une seule ouverture : c'est elle qui abonne l'appareil et prépare les messages
+        pg.wait_for_timeout(1200)
+        rows=pg.evaluate(RL);bi={r['personne']:r for r in rows if r['bilan_titre']}
+        check('bilan : préparé pour lundi seulement, pour chaque Homie et pour tout le monde',set(bi)=={'','Alex','Noa'} and {r['jour'] for r in bi.values()}=={'2026-12-07'},[(r['jour'],r['personne'],r['bilan_titre']) for r in bi.values()])
+        a=bi.get('Alex',{'bilan_titre':'','bilan_corps':''})
+        check('bilan : félicite la personne pour ses tâches de la semaine, et cite le reste du foyer',a['bilan_titre']=='Bravo Alex ! 1 tâche faite la semaine passée' and 'Nettoyage' in a['bilan_corps'] and '2 tâches en tout' in a['bilan_corps'] and 'Reçu : les spots' in a['bilan_corps'] and 'Vieux 3' not in a['bilan_corps'],a)
+        t=bi.get('',{'bilan_titre':'','bilan_corps':''})
+        check('bilan : « tout le monde » reçoit celui de l’équipe, sans les semaines d’avant','l’équipe ! 2 tâches faites' in t['bilan_titre'] and 'Vieux 3' in t['bilan_corps'] and 'Vieux 2' not in t['bilan_corps'],t)
+        # la notification ouvre #bilan : la liste complète de la semaine finie (celle du 23 au 29 nov.)
+        pg=new(b);pg.add_init_script(INIT_PUSH);pg.goto(U+'#bilan');pg.wait_for_timeout(800)
+        tx=pg.inner_text('#bilDlg')
+        check('bilan : la notification ouvre la liste de la semaine passée, sans rien écrire',pg.evaluate("document.getElementById('bilDlg').open&&location.hash")=='#soonai' and 'Vieux 2' in tx and 'Vieux 3' not in tx and 'Vieux 1' not in tx and nw(pg)==0 and not pg.errs,(tx,pg.errs))
+        pg.click('#bilOk');pg.wait_for_timeout(200);check('bilan : « Continuer » ferme la fenêtre',not pg.evaluate("document.getElementById('bilDlg').open"))
+        pg.evaluate("location.hash='#bilan'");pg.wait_for_timeout(300);check('bilan : HomeSoon déjà ouvert, la notification le montre aussi',pg.evaluate("document.getElementById('bilDlg').open"));pg.click('#bilOk');pg.wait_for_timeout(200)
+        go(pg,'#reglages');pg.click('#notReg [data-bilan]');pg.wait_for_timeout(200);check('bilan : aussi dans Réglages',pg.evaluate("document.getElementById('bilDlg').open"))
+        # semaine sans rien de coché : aucune notification, aucun reproche
+        check('bilan : une semaine vide n’envoie rien',pg.evaluate("JSON.stringify(bilanMsg('2026-08-03',''))")=='["",""]')
+        # base pas encore à jour : le programme du matin est enregistré quand même
+        check('bilan : sans les nouvelles colonnes, le programme du matin part quand même',pg.evaluate("""(async()=>{const f=sb.from,vu=[];sb.from=n=>n==='rappels'?{upsert:async r=>{vu.push('bilan_titre' in r[0]);return{error:'bilan_titre' in r[0]?{message:"Could not find the 'bilan_corps' column"}:null}}}:f(n);rapSig='';notifsReg={actif:true};await doRappels();sb.from=f;return JSON.stringify(vu)+!!rapSig})()""")=='[true,false]true')
     if T('notifications'):
         # --- le bouton ne reste jamais muet : refus, navigateur qui ne répond pas (Samsung Internet)
         pg=new(b);pg.add_init_script(INIT_PUSH+";Notification.requestPermission=async()=>'denied'");go(pg,'#bord');pg.wait_for_timeout(300)

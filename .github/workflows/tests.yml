@@ -53,6 +53,8 @@ jobs:
           $P -f invitations_accord.sql   # relançable sans risque
           $P -f place_foyer.sql
           $P -f place_foyer.sql   # relançable sans risque
+          $P -f bilan_semaine.sql
+          $P -f bilan_semaine.sql   # relançable sans risque
       - run: python3 supabase/tests/rls_test.py
       - run: python3 supabase/tests/rls_rappels_photos.py
       - run: python3 supabase/tests/rls_securite.py

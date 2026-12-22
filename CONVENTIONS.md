@@ -149,6 +149,7 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 ## Photos et notifications
 - Photos : stockage privé Supabase `photos/<foyer>/<tâche>/<horodatage>.jpg` ; la tâche garde `photos:[{p,d}]`. Réduites à 1600 px avant l'envoi.
 - Notifications du matin (7 h 30) : un abonnement par appareil (table `abonnements`, pour un Homie ou tout le monde). HomeSoon prépare les messages des 14 prochains jours (table `rappels`) quand le foyer a activé les notifications (`reglages/notifs`). La fonction `rappels` les envoie (tâche planifiée `homesoon-rappels`).
+- **Bilan du lundi** (interrupteur `BIL_ON`, base.js) : le lundi, à l'heure du programme, une deuxième notification où SoonAi félicite pour ce qui a été coché du lundi au dimanche d'avant (tous les chantiers). Préparé par HomeSoon avec les rappels (`bilanMsg` dans reglages.js, colonnes `bilan_titre` et `bilan_corps` de `rappels`, voir `supabase/bilan_semaine.sql`), jamais par l'IA. Semaine sans rien de fait : pas de notification. La toucher ouvre `#bilan` (`#bilDlg`, la liste complète), aussi accessible dans Réglages › notifications. Mise en prod dans cet ordre : le SQL, la fonction `rappels`, puis `main`.
 
 ## Données et versions
 - Rien n'est écrit en base sans une action de l'utilisateur (sauf les messages `rappels`, préparés une fois les notifications activées par quelqu'un du foyer).

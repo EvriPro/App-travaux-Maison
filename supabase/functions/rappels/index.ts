@@ -4,6 +4,8 @@
 //  1. Par la tâche planifiée de Supabase (pg_cron), toutes les 15 minutes, avec l'en-tête « x-cron-secret ».
 //     Chaque appareil reçoit le rappel de son jour à l'heure qu'il a choisie (7 h 30 par défaut), dans son propre
 //     fuseau horaire (colonnes fuseau et heure de la table abonnements), une seule fois par jour.
+//     Le lundi, le bilan de la semaine passée (colonnes bilan_titre et bilan_corps, voir bilan_semaine.sql) part en même
+//     temps, dans une notification à part.
 //  2. Par HomeSoon, avec la connexion de la personne (bouton « M'envoyer un essai ») : elle envoie tout de suite
 //     un essai sur les appareils de cette personne, et rien aux autres.
 //
@@ -124,11 +126,14 @@ Deno.serve(async (req) => {
     if (a.dernier_envoi === jour) continue;
     const ecart = minutes(heure) - minutes(h);
     if (!forcer && (ecart < 0 || ecart > RETARD_MAX)) continue;
-    const { data: r } = await db.from("rappels").select("titre,corps")
-      .eq("foyer_id", a.foyer_id).eq("personne", a.personne).eq("jour", jour).neq("titre", "").maybeSingle();
-    if (!r) continue;
+    // « * » : marche aussi tant que les colonnes du bilan n'existent pas encore dans la base.
+    const { data: r } = await db.from("rappels").select("*")
+      .eq("foyer_id", a.foyer_id).eq("personne", a.personne).eq("jour", jour).maybeSingle();
+    if (!r || (!r.titre && !r.bilan_titre)) continue;
     rappels++;
-    const st = await pousser(a, { title: r.titre, body: r.corps, url: "./#bord", tag: `homesoon-${jour}` });
+    let st = "ok";
+    if (r.bilan_titre) st = await pousser(a, { title: r.bilan_titre, body: r.bilan_corps, url: "./#bilan", tag: `homesoon-bilan-${jour}` });
+    if (r.titre && st !== "perime") st = await pousser(a, { title: r.titre, body: r.corps, url: "./#bord", tag: `homesoon-${jour}` });
     if (st === "perime") { perimes++; await db.from("abonnements").delete().eq("endpoint", a.endpoint); continue; }
     if (st === "ok") envoyes++;
     await db.from("abonnements").update({ dernier_envoi: jour }).eq("endpoint", a.endpoint);
