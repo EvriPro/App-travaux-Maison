@@ -199,7 +199,6 @@ function render(){if(started)introFor(view());queueMicrotask(()=>{phHydrate();pr
   /* catégories proposées : la liste standard, puis celles des tâches qui n'en sont pas une variante (casse, accents, pluriel) */
   {const key=c=>norm(c).replace(/s$/,''),seen=new Set(),l=[];for(const c of[...etapes().flatMap(e=>e.cats),...cats]){const k=key(c);if(!seen.has(k)){seen.add(k);l.push(c)}}
    $('dlCats').innerHTML=l.map(c=>`<option value="${esc(c)}">`).join('')}
-  $('dlPieces').innerHTML=rs.map(x=>`<option value="${esc(x.n)}">`).join('');
   $('dlMag').innerHTML=[...new Set(all.map(t=>t.mag).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
   if(v==='bord'){renderBord(pl);return}
   if(v==='soonai'){renderSoon(pl);return}

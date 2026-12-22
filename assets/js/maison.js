@@ -123,7 +123,7 @@ function openDlg(id,pre){
   $('dlFour').innerHTML=tasks.filter(x=>x.cat==='Achat').map(a=>`<option value="${esc(a.titre)}">`).join('');
   set('fMag',t.mag);set('fRef',t.ref);set('fGar',t.gar);set('fArtN',t.artNom);set('fArtT',t.artTel);set('fSt',t.sa||'');set('fPe',num(t.pe)||'');set('fPp',num(t.pp)||'');set('fLiv',t.liv);set('fDel',num(t.del)||'');
   $('fMoreD').open=!!(t.note||(t.fait&&num(t.hr)));
-  $('fPieceC').innerHTML=rooms().slice(0,10).map(r=>`<button type="button" data-pc="${esc(r.n)}">${esc(r.n)}</button>`).join('');
+  pieceSel(t.piece);
   fWhen=t.date?'jour':t.debut?'avant':'';
   $('fCtx').hidden=!id;if(id)$('fCtx').innerHTML=ctxHTML(t);if(typeof prmDraw==='function')prmDraw(id&&PRIMES_ON?t:null);
   catAuto=!t.cat;$('fEtpS').innerHTML='<option value="">Aucune : garde sa place dans la pièce</option>'+etapes(t.projet||cur).map((e,i)=>`<option value="e${i}">${i+1}. ${esc(e.n)}</option>`).join('')+'<option value="achat">C’est un achat (pas de temps de travail)</option>';
@@ -149,8 +149,16 @@ function devApply(){if(editId||$('fCat').value.trim()==='Achat'||!$('dlg').open)
     if(fourD.some(f=>a?f.id===a.id:norm(f.titre)===norm(s.titre)))continue;
     fourD.push(a?{id:a.id,titre:a.titre,sug:true,off:off.has(norm(a.titre))}:{titre:s.titre,pe:s.pe,sug:true,off:off.has(norm(s.titre))})}
   drawFour()}
-$('fTitre').addEventListener('input',devApply);$('fPiece').addEventListener('input',devApply);
-$('fPieceC').addEventListener('click',e=>{if(e.target.closest('[data-pc]'))devApply()});
+/* Pièce : un simple menu déroulant avec les pièces du chantier ; « + Nouvelle pièce… » ouvre un champ pour en nommer une autre.
+   #fPiece (caché) garde le nom choisi, c'est lui que lit le reste de la fiche. */
+function pieceSel(v){v=String(v||'').trim();const rs=rooms().map(r=>r.n).filter(Boolean),k=rs.some(n=>norm(n)===norm(v));
+  $('fPieceS').innerHTML=(v?'':'<option value="" disabled selected>Choisis une pièce</option>')+rs.map(n=>`<option value="${esc(n)}" ${norm(n)===norm(v)?'selected':''}>${esc(n)}</option>`).join('')
+    +(v&&!k?`<option value="${esc(v)}" selected>${esc(v)}</option>`:'')+'<option value="__new">+ Nouvelle pièce…</option>';
+  $('fPieceN').hidden=true;$('fPieceN').required=false;$('fPieceN').value='';$('fPiece').value=v}
+$('fPieceS').addEventListener('change',()=>{const nw=$('fPieceS').value==='__new';$('fPieceN').hidden=!nw;$('fPieceN').required=nw;
+  $('fPiece').value=nw?$('fPieceN').value.trim():$('fPieceS').value;if(nw)$('fPieceN').focus();devApply();fMode()});
+$('fPieceN').addEventListener('input',()=>{$('fPiece').value=$('fPieceN').value.trim();devApply();fMode()});
+$('fTitre').addEventListener('input',devApply);
 $('fFourL').addEventListener('change',e=>{const c=e.target.closest('[data-fs]');if(c){fourD[+c.dataset.fs].off=!c.checked;drawFour()}});
 function addFour(){const v=$('fFourIn').value.trim();if(!v)return;const a=tasks.find(x=>x.cat==='Achat'&&norm(x.titre)===norm(v));
   if(!fourD.some(f=>a?f.id===a.id:norm(f.titre)===norm(v)))fourD.push(a?{id:a.id,titre:a.titre}:{titre:v});$('fFourIn').value='';drawFour();lnOpen('four');$('fFourIn').focus()}

@@ -287,7 +287,7 @@ with sync_playwright() as p:
         # --- nouvelle tâche : HomeSoon devine la durée et les fournitures, résumé en lignes « changer »
         pg=new(b,390,844);go(pg,'#bord');pg.evaluate("openDlg(null)");pg.wait_for_timeout(150)
         check('fiche courte : durée, qui, quand repliés en lignes',not pg.is_visible('#fDurP') and not pg.is_visible('#fWhen') and not pg.is_visible('#fFourIn') and pg.inner_text('#fSumWhen')=='Dès que possible')
-        pg.fill('#fTitre','Peindre les murs');pg.click('#fPieceC [data-pc="Salon"]');pg.wait_for_timeout(100)
+        pg.fill('#fTitre','Peindre les murs');pg.select_option('#fPieceS','Salon');pg.wait_for_timeout(100)
         mn,mx=float(pg.input_value('#fMin') or 0),float(pg.input_value('#fMax') or 0)
         check('durée devinée d’après le titre et la pièce',0<mn<=mx and 'modèles' in pg.inner_text('#fSumDurS') and 'h' in pg.inner_text('#fSumDur'),(mn,mx,pg.inner_text('#fSumDurS')))
         sg=pg.locator('#fFourL [data-fs]')
@@ -300,18 +300,29 @@ with sync_playwright() as p:
         w=pg.evaluate('W[W.length-1]');rows=w if isinstance(w,list) else [w]
         t=[r['data'] for r in rows if r['data']['cat']!='Achat'];a=[r for r in rows if r['data']['cat']=='Achat']
         check('fourniture cochée créée aux achats, avec son prix indicatif, et reliée',nw(pg)==n+1 and len(t)==1 and len(a)==1 and a[0]['data']['pe']>0 and t[0]['attends']==[a[0]['id']],json.dumps(w)[:400])
-        pg.evaluate("openDlg(null)");pg.wait_for_timeout(100);pg.fill('#fTitre','Peindre les murs');pg.click('#fPieceC [data-pc="Salon"]');pg.wait_for_timeout(50)
+        pg.evaluate("openDlg(null)");pg.wait_for_timeout(100);pg.fill('#fTitre','Peindre les murs');pg.select_option('#fPieceS','Salon');pg.wait_for_timeout(50)
         sg=pg.locator('#fFourL [data-fs]');check('déjà dans les achats de la pièce : repris, pas doublé',sg.count()==1 and '≈' not in pg.inner_text('#fFourL') and 'nouvelle' not in pg.inner_text('#fFourL'),pg.inner_text('#fFourL'))
         m2=pg.input_value('#fMin')
         sg.first.uncheck();pg.wait_for_timeout(50);n=nw(pg);pg.click('#frm .pri');pg.wait_for_timeout(300)
         w=pg.evaluate('W[W.length-1]');rows=w if isinstance(w,list) else [w]
         check('fourniture décochée : rien de relié',nw(pg)==n+1 and len(rows)==1 and rows[0]['data']['attends']==[],json.dumps(w)[:300])
-        pg.evaluate("openDlg(null)");pg.wait_for_timeout(100);pg.fill('#fTitre','Peindre les murs');pg.click('#fPieceC [data-pc="Cuisine"]');pg.wait_for_timeout(50)
+        pg.evaluate("openDlg(null)");pg.wait_for_timeout(100);pg.fill('#fTitre','Peindre les murs');pg.select_option('#fPieceS','Cuisine');pg.wait_for_timeout(50)
         check('même titre déjà estimé : sa durée passe avant les modèles',pg.input_value('#fMin')==m2 and 'avais prévu pour « Peindre les murs » (Salon)' in pg.inner_text('#fSumDurS'),pg.inner_text('#fSumDurS'))
         pg.fill('#fTitre','Ranger le grenier');pg.wait_for_timeout(50)
         check('titre inconnu : « je ne sais pas », aucune fourniture inventée',pg.input_value('#fMin')=='' and pg.inner_text('#fSumDur')=='Je ne sais pas' and pg.locator('#fFourL [data-fs]').count()==0)
         pg.click('#bCancel');pg.evaluate("openDlg('c')");pg.wait_for_timeout(100)
         check('tâche existante : rien n’est deviné, le résumé montre ses valeurs',pg.inner_text('#fSumT').startswith('Les détails') and pg.locator('#fFourL [data-fs]').count()==0)
+        # --- pièce : un menu déroulant avec toutes les pièces du chantier, et « + Nouvelle pièce… »
+        pg.click('#bCancel');pg.evaluate("openDlg(null)");pg.wait_for_timeout(100)
+        o=pg.evaluate("[...document.querySelectorAll('#fPieceS option')].map(x=>x.value)");rs=pg.evaluate("rooms().map(r=>r.n)")
+        check('pièce : menu déroulant avec toutes les pièces du chantier, sans pièce choisie d’avance',pg.input_value('#fPieceS')=='' and o[0]=='' and o[1:-1]==rs and o[-1]=='__new' and not pg.is_visible('#fPieceN'),(o,rs))
+        pg.fill('#fTitre','Isoler les combles');pg.select_option('#fPieceS','__new');pg.wait_for_timeout(50)
+        check('« + Nouvelle pièce… » ouvre un champ pour la nommer',pg.is_visible('#fPieceN') and pg.evaluate("document.activeElement.id")=='fPieceN')
+        pg.fill('#fPieceN','Grenier');n=nw(pg);pg.click('#frm .pri');pg.wait_for_timeout(300)
+        w=pg.evaluate('W[W.length-1]');rows=w if isinstance(w,list) else [w]
+        check('nouvelle pièce : la tâche y est créée',nw(pg)==n+1 and rows[0]['data']['piece']=='Grenier',json.dumps(w)[:300])
+        pg.evaluate("openDlg('c')");pg.wait_for_timeout(100)
+        check('tâche existante : sa pièce est choisie dans le menu',pg.input_value('#fPieceS')==pg.evaluate("tasks.find(t=>t.id==='c').piece"));pg.click('#bCancel')
         check('fiche sans erreur',not pg.errs,pg.errs)
     if T('pieces'):
         # --- mesures des pièces : notées une fois, elles servent aux durées et aux quantités
