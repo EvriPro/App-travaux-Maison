@@ -920,6 +920,8 @@ with sync_playwright() as p:
         a=pg.evaluate('AI[AI.length-1]');ai=a['contexte']['aides']
         check('Une aide pour ça ? : SoonAi reçoit la question et les fiches du catalogue',pg.evaluate("document.getElementById('aiDlg').hidden")==False and 'Isoler la toiture' in a['message'] and ai['region']=='Wallonie' and any(x['nom']=='Rénopack' for x in ai['pour_la_tache']['aides']) and 'invente' in ai['consigne'],[pg.evaluate("document.getElementById('aiDlg').hidden"),a['message'],ai['region'],ai['pour_la_tache'] and [x['nom'] for x in ai['pour_la_tache']['aides']]])
         check('SoonAi : la question suivante ne porte plus la fiche de la tâche',pg.evaluate("aiCtx().aides.pour_la_tache")is None)
+        px=a['contexte'].get('prix_indicatifs') or {}
+        check('SoonAi reçoit le catalogue des prix indicatifs (fournitures et artisans), lisible',any(x['quoi'].startswith('Carrelage') and x['euros']>0 for x in px.get('fournitures',[])) and any(x['quoi'].startswith('Pose de carrelage') for x in px.get('main_d_oeuvre_artisan',[])) and 'indicati' in px.get('consigne','') and all(not x['quoi'].islower() or ' ' in x['quoi'] for x in px['fournitures']+px['main_d_oeuvre_artisan']),px and px.get('fournitures',[])[:3])
         pg.evaluate("closeAI();openDlg('pr2')");pg.wait_for_timeout(200)
         check('Garde-fou : façade, le permis d’urbanisme est rappelé',pg.locator('#fPrm .prmgf').count()==1 and 'permis d’urbanisme' in pg.inner_text('#fPrm .prmgf'))
         pg.evaluate("maisonReg={...maisonReg,foyer:{cp:'9000'}};openDlg('pr3')");pg.wait_for_timeout(200);tx=pg.inner_text('#fPrm')

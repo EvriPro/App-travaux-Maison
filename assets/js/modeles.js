@@ -216,6 +216,19 @@ const PRIX={annee:2026,
     peint_min:40,peint_l:12,peint_l_humide:14},
   art:{demol_m2:40,plomb_gros:1000,plomb:500,elec_base:300,elec_m2:15,prep_m2:8,peint_m2:12,sol_m2:20,carr_m2:45,
     douche:600,bain:500,vasque:200,wc_susp:400,wc_pose:150,cuis_m:250,porte:120}};
+/* Le même catalogue, lisible, pour SoonAi (aiCtx → prix_indicatifs) : il ne fait que le lire, donc pas de réglage pour l'autoriser. */
+const PRIX_NOM={mat:{benne:'Location d’une benne',sacs:'Sacs à gravats',plomb_gros:'Plomberie (salle d’eau, WC ou cuisine) : tuyaux, raccords',plomb:'Plomberie simple : tuyaux, raccords',
+    elec_base:'Électricité : base (prises, interrupteurs, éclairage)',elec_m2:'Électricité : en plus par m² de pièce',enduit_base:'Enduit et abrasifs : base',enduit_m2:'Enduit : par m² de mur',
+    sol_m2:'Sol (stratifié, vinyle…) et sous-couche, par m²',plinthe_m:'Plinthes, par mètre',carr_m2:'Carrelage, colle et joints, par m²',cuis_m:'Meubles de cuisine, par mètre',
+    plan_m:'Plan de travail, par mètre',electromenager:'Électroménager (lot)',credence_m:'Crédence, par mètre',baignoire:'Baignoire',douche:'Douche (receveur, paroi, mitigeur)',
+    vasque:'Meuble vasque et robinet',wc_susp:'WC suspendu (bâti compris)',wc_pose:'WC à poser',habillage:'Habillage de baignoire',porte:'Porte intérieure (bloc-porte)',
+    peint_min:'Peinture : minimum par pièce',peint_l:'Peinture, par litre',peint_l_humide:'Peinture pièce humide, par litre'},
+  art:{demol_m2:'Démolition, par m²',plomb_gros:'Plomberie (salle d’eau, WC ou cuisine)',plomb:'Plomberie simple',elec_base:'Électricité : base',elec_m2:'Électricité : en plus par m²',
+    prep_m2:'Préparer les murs, par m²',peint_m2:'Peinture, par m²',sol_m2:'Pose de sol, par m²',carr_m2:'Pose de carrelage, par m²',douche:'Installer une douche',bain:'Installer une baignoire',
+    vasque:'Installer une vasque',wc_susp:'Installer un WC suspendu',wc_pose:'Installer un WC à poser',cuis_m:'Monter une cuisine, par mètre',porte:'Poser une porte'}};
+function prixCtx(){const L=(o,n)=>Object.entries(o).map(([k,v])=>({quoi:n[k]||k,euros:v}));
+  return{consigne:`Prix indicatifs de HomeSoon (milieu de gamme, Belgique, ${PRIX.annee}), ceux qu'il utilise pour préparer une nouvelle pièce. Sers-t'en pour estimer un prix ou un budget, dis que c'est une moyenne indicative et qu'un devis ou le magasin donnera le vrai prix. Pour ce qui n'est pas dans la liste, donne une fourchette prudente.`,
+    fournitures:L(PRIX.mat,PRIX_NOM.mat),main_d_oeuvre_artisan:L(PRIX.art,PRIX_NOM.art)}}
 function genPiece(rt,s,B,ans,art,m){s=Math.max(1,num(s)||1);
   const g=geo(s,m||{fe:rt in FE0?FE0[rt]:1}),r=[],has=k=>B.has(k),q=(b,k)=>{const x=(ans[b]||{})[k];return x===undefined||x===''?brQ(rt,b,k):x};
   const sa=has('sanit')?{eq:q('sanit','eq'),v:q('sanit','vasque')==='oui',wc:q('sanit','wc')}:{eq:'aucun',v:false,wc:'aucun'};

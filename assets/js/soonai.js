@@ -22,7 +22,7 @@ const aiOk=op=>!!aiCfg[AI_OP[op]];
 const aiAchStat=a=>a.sa==='recu'||a.fait?'reçu':a.sa==='commande'?'commandé':'à acheter';
 function aiCtx(){const P=plan(cur).res,p=curProj()||{},fin=[...tasks].filter(t=>!t.fait).map(t=>(P.get(t.id)||{}).end||'').sort().pop()||'';
   const tk=tasks.filter(t=>t.cat!=='Achat'),ac=tasks.filter(t=>t.cat==='Achat');
-  return{aides:typeof prmCtx==='function'?prmCtx():undefined,aujourdhui:today(),chantier:p.nom||'',piece_ouverte:pieceOpen||'',fin_estimee:fin,peut_proposer:AI_FAM.filter(f=>aiCfg[f[0]]).map(f=>f[1]),
+  return{aides:typeof prmCtx==='function'?prmCtx():undefined,prix_indicatifs:typeof prixCtx==='function'?prixCtx():undefined,aujourdhui:today(),chantier:p.nom||'',piece_ouverte:pieceOpen||'',fin_estimee:fin,peut_proposer:AI_FAM.filter(f=>aiCfg[f[0]]).map(f=>f[1]),
     argent:{disponible:num(p.argent),rentrees_par_mois:num(p.rentree),plafond:num(p.plafond),marge_imprevus_pct:margeOf(p),budget_probable:budgetOf(cur).prob,deja_paye:budgetOf(cur).paid},
     personnes:people().map(x=>({nom:x.nom,heures_lun_dim:x.h})),exceptions_heures:dsp().exc||[],
     etapes:etapes(cur).map(e=>e.n),pieces:rooms().map(r=>r.n),
