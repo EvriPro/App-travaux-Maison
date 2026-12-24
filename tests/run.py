@@ -29,7 +29,7 @@ THEMES={
  'primes':'Aides et primes : profil du foyer, aides d’une tâche, suivi, tâche en attente de l’accord, SoonAi',
  'sechage':'temps de séchage : la suite attend, fiche, « Ça sèche », barres du planning (version d’essai)',
  'meteo':'alerte pluie : tâches dehors, jour sec proposé, code postal, hors ligne (version d’essai)',
- 'devis':'Comparer les devis d’un artisan : ajouter, choisir, prix prévu, date reprise par les aides (version d’essai)',
+ 'devis':'Comparer les devis d’un artisan : ajouter, choisir, prix prévu, date reprise par les aides',
  'correctifs':'bugs déjà corrigés (revues et tests exploratoires) : à ne pas voir revenir',
  'android':'Play Store : manifeste, icônes, fichiers servis',
  'fiabilite':'corbeille, modifications en même temps, journal d’erreurs',
@@ -1063,13 +1063,11 @@ with sync_playwright() as p:
         check('Flandre : la prime pompe à chaleur, pas le Rénopack',all(x in tx for x in['pompe à chaleur','Gand, Flandre']) and 'Rénopack' not in tx,tx[:300])
         check('Aides : aucune erreur',not pg.errs,pg.errs)
     if T('devis'):
-        # --- Comparer les devis d'un artisan (DEVIS_ON, version d'essai)
+        # --- Comparer les devis d'un artisan (DEVIS_ON, en prod le 24 déc.)
         EX="""window.FAKE_EXTRA=[{collection:'tasks',id:'dv1',data:{projet:'p1',piece:'Grenier',pieceOrdre:4,titre:'Isoler la toiture',cat:'Isolation',min:16,max:20,qui:'',art:true,pe:5000,artNom:'Ancien',artTel:'0400',ordre:1,fait:false}},
           {collection:'reglages',id:'maison',data:{foyer:{cp:'5000',occ:'proprio',an:'a1960',rev:2}}}];"""
         pg=new(b);pg.add_init_script(EX);go(pg,'#taches');pg.evaluate("openDlg('dv1')");pg.wait_for_timeout(200)
-        if not pg.evaluate('DEVIS_ON'):
-            check('Devis : cachés en prod',pg.locator('#fDevis').is_hidden() and pg.locator('.prmdv').count()==0 and pg.inner_text('#fPeT')=='Prix du devis')
-        pg=new(b);pg.add_init_script(EX);go(pg,'?env=test#taches');n=nw(pg)
+        check('Devis : en prod',pg.evaluate("ENV==='prod'&&DEVIS_ON") and pg.locator('#fDevis [data-dvnew]').is_visible());pg.evaluate("document.getElementById('dlg').close()");n=nw(pg)
         T1="all.find(x=>x.id==='dv1')"
         def ajoute(nom,prix,date,tel='',note=''):
             pg.click('#fDevis [data-dvnew]');pg.wait_for_timeout(100);pg.fill('#dvN',nom);pg.fill('#dvP',prix);pg.fill('#dvD',date);pg.fill('#dvTel',tel);pg.fill('#dvNote',note);pg.click('#dvFrm .pri');pg.wait_for_timeout(250)
