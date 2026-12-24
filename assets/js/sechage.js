@@ -1,4 +1,4 @@
-/* ---------- Temps de séchage (version d'essai seulement tant que SECH_ON est faux en prod) ----------
+/* ---------- Temps de séchage (en prod depuis le 24 déc. ; SECH_ON=false le cache partout) ----------
    Une chape, un enduit, un plafonnage… : la suite de la pièce attend que ce soit sec, à partir du jour où la tâche finit (prévu ou réel).
    t.sec = nombre de jours choisi dans la fiche (0 = aucun). Sans choix, HomeSoon le devine d'après le titre (SECH_CAT) : rien n'est écrit.
    Le calcul est dans calculs.js (planCore : DR, sechPour) ; ici, ce qui est deviné et ce qui s'affiche. */

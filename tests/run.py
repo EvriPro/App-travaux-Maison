@@ -27,8 +27,8 @@ THEMES={
  'maison':'Ma maison (le carnet)',
  'entretiens':'Ma maison › Entretiens : propositions, prochaine date, C’est fait, Planifier',
  'primes':'Aides et primes : profil du foyer, aides d’une tâche, suivi, tâche en attente de l’accord, SoonAi',
- 'sechage':'temps de séchage : la suite attend, fiche, « Ça sèche », barres du planning (version d’essai)',
- 'meteo':'alerte pluie : tâches dehors, jour sec proposé, code postal, hors ligne (version d’essai)',
+ 'sechage':'temps de séchage : la suite attend, fiche, « Ça sèche », barres du planning',
+ 'meteo':'alerte pluie : tâches dehors, jour sec proposé, code postal, hors ligne',
  'devis':'Comparer les devis d’un artisan : ajouter, choisir, prix prévu, date reprise par les aides',
  'correctifs':'bugs déjà corrigés (revues et tests exploratoires) : à ne pas voir revenir',
  'android':'Play Store : manifeste, icônes, fichiers servis',
@@ -126,6 +126,7 @@ def check(name,cond,info=''):
 def nw(pg):return pg.evaluate('window.W.length')
 def new(b,w=1200,h=1000,scheme='light'):
     pg=b.new_page(viewport={'width':w,'height':h},color_scheme=scheme);pg.clock.install(time=NOW)
+    pg.route('https://api.open-meteo.com/**',lambda r:r.abort())  # jamais la vraie météo pendant les tests
     errs=[];pg.on('pageerror',lambda x:errs.append(str(x)));pg.errs=errs;return pg
 def go(pg,h):pg.goto(U+h);pg.reload();pg.wait_for_timeout(450)
 with sync_playwright() as p:
@@ -941,7 +942,7 @@ with sync_playwright() as p:
         d=pg.evaluate("(W.flat().filter(w=>w&&w.collection==='reglages'&&w.id==='maison').pop()||{}).data")
         check('Réglages : cocher enregistre le chantier comme « ma maison »',d=={'chantier':'p1'},d)
     if T('sechage'):
-        # --- Temps de séchage (SECH_ON, version d'essai) : NOW = sam. 5 déc. 2026
+        # --- Temps de séchage (SECH_ON) : NOW = sam. 5 déc. 2026
         SX="""window.FAKE_EXTRA=[
           {collection:'tasks',id:'s1',data:{projet:'p1',piece:'Cave',pieceOrdre:5,titre:'Couler la chape',cat:'Sols',min:2,max:2,qui:'Alex',ordre:1,fait:true,faitLe:'2026-12-04'}},
           {collection:'tasks',id:'s2',data:{projet:'p1',piece:'Cave',pieceOrdre:5,titre:'Poser le carrelage au sol',cat:'Carrelage',min:2,max:2,qui:'Alex',ordre:2,fait:false}},
@@ -949,10 +950,8 @@ with sync_playwright() as p:
           {collection:'tasks',id:'s4',data:{projet:'p1',piece:'Grenier',pieceOrdre:0,titre:'Peindre les murs',cat:'Peinture',min:2,max:2,qui:'Noa',ordre:2,fait:false}},
           {collection:'tasks',id:'s5',data:{projet:'p1',piece:'Grenier',pieceOrdre:0,titre:'Poncer le parquet du haut',cat:'Sols',min:1,max:1,qui:'Alex',ordre:3,fait:false,date:'2026-12-09'}}];"""
         ST="id=>{const r=plan(cur).res.get(id);return r&&r.start}"
-        pg=new(b);pg.add_init_script(SX);go(pg,'#bord')
-        check('Séchage : caché en prod, rien ne change',not pg.evaluate('SECH_ON') and pg.evaluate(ST,'s4')=='2026-12-10' and pg.locator('#wSech').is_hidden() and pg.locator('.gb.sech').count()==0,pg.evaluate(ST,'s4'))
-        pg.evaluate("openDlg('s4')");check('Séchage : pas de ligne dans la fiche en prod',pg.locator('#fSechL').is_hidden() and pg.evaluate("document.getElementById('fSechAdd').hidden&&document.getElementById('fDehL').hidden"))
-        pg=new(b);pg.add_init_script(SX);go(pg,'?env=test#bord');n=nw(pg)
+        pg=new(b);pg.add_init_script(SX);go(pg,'#bord');n=nw(pg)
+        check('Séchage : en prod',pg.evaluate('SECH_ON'))
         check('Séchage : deviné d’après le titre',pg.evaluate("['Couler la chape','Enlever la chape','Plafonner le salon','Enduire les murs','Poncer l’enduit','Peindre les murs','Préparer les murs : reboucher, poncer','Ragréage du sol','Poser le carrelage'].map(x=>sechJ({titre:x,cat:'Sols'}))")==[28,0,21,3,0,0,0,2,1],pg.evaluate("sechJ({titre:'Ragréage du sol',cat:'Sols'})"))
         check('Séchage : une tâche déjà faite retient la suite (chape du 4 déc., 28 jours)',pg.evaluate(ST,'s2')>='2027-01-02' and pg.evaluate("plan(cur).res.get('s2').sech.t.id")=='s1',pg.evaluate(ST,'s2'))
         check('Séchage : une tâche prévue le 7 retient la peinture jusqu’au 11',pg.evaluate(ST,'s4')=='2026-12-11',pg.evaluate(ST,'s4'))
@@ -978,20 +977,20 @@ with sync_playwright() as p:
         check('C’est fait : le message dit combien de temps laisser sécher','laisse sécher 1 semaine' in pg.inner_text('#toastT'),pg.inner_text('#toastT'))
         check('Séchage : aucune erreur',not pg.errs,pg.errs)
     if T('meteo'):
-        # --- Alerte pluie (METEO_ON, version d'essai) ; prévisions simulées, jamais Open-Meteo
+        # --- Alerte pluie (METEO_ON) ; prévisions simulées, jamais Open-Meteo
         MX="""window.FAKE_EXTRA=[{collection:'reglages',id:'maison',data:CP},
           {collection:'tasks',id:'m1',data:{projet:'p1',piece:'Extérieur',pieceOrdre:0,titre:'Peindre la façade',cat:'Peinture',min:2,max:2,qui:'Alex',ordre:1,fait:false}},
           {collection:'tasks',id:'m2',data:{projet:'p1',piece:'Garage',pieceOrdre:0,titre:'Peindre les murs',cat:'Peinture',min:1,max:1,qui:'Noa',ordre:1,fait:false}}];"""
-        def met(cp="{foyer:{cp:'5000'}}",pluie=(0,1),ko=False,env='?env=test',h='#bord'):
+        def met(cp="{foyer:{cp:'5000'}}",pluie=(0,1),ko=False,h='#bord'):
             pg=new(b);pg.add_init_script(MX.replace('CP}',cp+'}'));pg.vus=[]
             def rep(r):
                 pg.vus.append(r.request.url)
                 if ko:return r.abort()
                 js=['2026-12-%02d'%(5+i) for i in range(10)]
                 r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=json.dumps({'daily':{'time':js,'precipitation_sum':[6 if i in pluie else .3 for i in range(10)],'precipitation_probability_max':[80 if i in pluie else 20 for i in range(10)]}}))
-            pg.route('https://api.open-meteo.com/**',rep);go(pg,env+h);pg.wait_for_timeout(300);return pg
-        pg=met(env='');check('Pluie : cachée en prod, aucun appel',not pg.evaluate('METEO_ON') and not pg.vus and pg.locator('#wPluie').is_hidden(),pg.vus)
+            pg.route('https://api.open-meteo.com/**',rep);go(pg,h);pg.wait_for_timeout(300);return pg
         pg=met();n=nw(pg);tx=pg.inner_text('#wPluie')
+        check('Pluie : en prod',pg.evaluate('METEO_ON'))
         check('Pluie : alerte pour la tâche dehors, pas pour celle dedans','Peindre la façade' in tx and 'aujourd’hui' in tx and 'Peindre les murs' not in tx,tx)
         check('Pluie : la source est citée avec un lien, et la région',pg.locator('#wPluie a[href="https://open-meteo.com/"]').count()==1 and 'Namur' in tx)
         check('Pluie : seul un point arrondi part, pas le code postal',len(pg.vus)>=1 and 'latitude=50.5&longitude=4.9' in pg.vus[-1] and '5000' not in pg.vus[-1],pg.vus)

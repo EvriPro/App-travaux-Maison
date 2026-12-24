@@ -160,13 +160,13 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - SoonAi : « Une aide pour ça ? » envoie une question préparée ; `aiCtx().aides` (`prmCtx`) donne la consigne, la région, le profil, les fiches de la tâche et les aides suivies. Aucun changement de la fonction serveur. SoonAi reste ouvert au lieu de ramener à la tâche (`prmSansGo`).
 - Tests : thème `primes`.
 
-## Séchage et météo (version d'essai depuis le 24 déc.)
-- Interrupteurs `SECH_ON` et `METEO_ON` (base.js), vrais dans la version d'essai seulement (`ENV==='test'`).
+## Séchage et météo (en prod le 24 déc.)
+- Interrupteurs `SECH_ON` et `METEO_ON` (base.js), vrais partout (`false` = les cacher).
 - **Séchage** (`assets/js/sechage.js`) : `t.sec` = jours de séchage choisis dans la fiche (0 = aucun). Sans choix, deviné d'après le titre (`SECH_CAT` : chape 28, plafonnage 21, cimentage 14, enduit 3, ragréage 2, étanchéité et carrelage 1) et jamais écrit. Compté en jours de calendrier à partir du jour où la tâche finit, prévu ou réel. Dans `planCore`, la suite de la pièce (étapes suivantes, et plus loin dans la même étape) attend (`r.sech`) ; une tâche à jour fixé n'est pas déplacée, elle est signalée « Pas sec » (`r.pasSec`). Les autres pièces n'attendent pas.
 - Écrans : ligne « Séchage » de la fiche (sinon « Laisser sécher après » dans Plus d'options), carte « Ça sèche » de Ma semaine (« C'est sec », « Encore 2 jours »), barres hachurées bleues du planning.
 - **Pluie** (`assets/js/meteo.js`) : une tâche est dehors si `t.deh` le dit, sinon d'après son titre et sa pièce. Un jour de pluie = au moins 2 mm avec au moins 50 % de risque. Carte « Pluie prévue » dans « À ton attention », nuage dans le planning, carte de SoonAi. HomeSoon propose le prochain jour sec, **il ne déplace jamais tout seul** ; « Je garde » se retient sur l'appareil.
 - Prévisions Open-Meteo, appelées par le navigateur, sans clé, gardées 3 h sur l'appareil, seulement si une tâche dehors est prévue dans les 10 jours. Seule la ville de référence de la zone du code postal (`MET_Z`) est envoyée. Injoignable : pas d'alerte, pas d'erreur. Obligatoire : le lien « Météo : Open-Meteo.com » à côté des données.
-- Avant la prod : dire Open-Meteo dans la politique de confidentialité du site (legal.html FR/EN/NL). L'accès gratuit est réservé aux apps sans abonnement ni publicité : à revoir si HomeSoon devient payant.
+- La politique de confidentialité du site (legal.html FR/EN/NL) cite Open-Meteo. L'accès gratuit est réservé aux apps sans abonnement ni publicité : à revoir si HomeSoon devient payant.
 - Tests : thèmes `sechage` et `meteo` (prévisions simulées).
 
 ## Comparer les devis (en prod le 24 déc.)
