@@ -125,10 +125,10 @@ function fMode(){const a=$('fCat').value.trim()==='Achat',art=$('fQui').value===
   $('fTitreL').textContent=a?'Ce qu’il faut acheter':'Ce qu’il faut faire';$('fTitre').placeholder=a?'ex. Carrelage 60×60, 12 m²':'ex. Peindre le plafond';
   $('dlgT').textContent=a?(neu?'Nouvel achat':'Modifier l’achat'):(neu?'Nouvelle tâche':'Modifier la tâche');
   $('bSave').textContent=neu?(a?'Ajouter l’achat':'Créer la tâche'):'Enregistrer';
-  $('fAchFs').hidden=!a&&!art;$('fAchLg').textContent=a?'L’achat':'L’artisan';$('fPeT').textContent=a?'Prix estimé':'Prix du devis';
+  $('fAchFs').hidden=!a&&!art;$('fAchLg').textContent=a?'L’achat':'L’artisan';$('fPeT').textContent=a?'Prix estimé':DEVIS_ON?'Prix prévu':'Prix du devis';
   $('fStL').hidden=$('fMagL').hidden=$('fRefL').hidden=!a;$('fArtNL').hidden=$('fArtTL').hidden=a||!art;$('fGarL').hidden=!(a?st==='recu':art);$('fLivL').hidden=!(a&&st==='commande');$('fDelL').hidden=!(a&&st==='');$('fPpL').hidden=a?st==='':false;
   $('fAchH').textContent=a?(st===''?'Pas encore commandé : HomeSoon compte une livraison après le délai habituel, et te dit avant quand commander.':st==='commande'?'Note la date de livraison annoncée : les tâches qui attendent cet achat se calent dessus.':'Reçu : les tâches qui l’attendaient peuvent commencer.')
-    :'Le prix du devis compte dans le budget. L’artisan ne prend pas vos heures.';
+    :(DEVIS_ON?'Le devis choisi remplit le prix, le nom et le téléphone. ':'Le prix du devis compte dans le budget. ')+'L’artisan ne prend pas vos heures.';
   $('fHrL').hidden=a||!fT.fait;$('fMoreS').textContent=a?'(étape, note)':fT.fait?'(étape, temps passé, note)':'(étape, note)';
   const d=$('fMin').value,x=$('fMax').value;for(const b of $('fDurP').children){const v=b.dataset.dur;b.classList.toggle('on',v===''?!d&&!x:d===v&&x===v)}
   for(const b of $('fWhen').children)b.classList.toggle('on',b.dataset.when===fWhen);
@@ -142,7 +142,7 @@ function fMode(){const a=$('fCat').value.trim()==='Achat',art=$('fQui').value===
   {const dt=fWhen==='jour'?$('fDate').value:fWhen==='avant'?$('fDebut').value:'';
     $('fSumWhen').textContent=fWhen&&dt?(fWhen==='jour'?'Le ':'Pas avant le ')+fmtJ(dt):'Dès que possible'}
   $('fFourS').textContent=fourD.some(f=>!f.off)?'':fourD.length?'Rien de coché':'Rien pour l’instant';
-  sechMode();metMode();lnSet()}
+  sechMode();metMode();lnSet();if(typeof dvDraw==='function')dvDraw()}
 let durAuto=false,durSrc='',lnO=new Set();
 function lnSet(){for(const l of $('fSum').querySelectorAll('.ln')){const o=lnO.has(l.dataset.ln);l.classList.toggle('open',o);const c=l.querySelector('.lnc');c.innerHTML=o?ic('ok')+'ok':l.dataset.ln==='four'?ic('plus')+'ajouter':ic('edit')+'changer';c.setAttribute('aria-expanded',o)}}
 function lnOpen(k){lnO.add(k);lnSet()}

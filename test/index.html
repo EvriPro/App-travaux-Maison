@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="[TEST] HomeSoon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23b0502c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/app.css?v=bf215e7cbd">
+<link rel="stylesheet" href="../assets/app.css?v=fcb228adb7">
 </head>
 <body class="out">
 
@@ -239,6 +239,7 @@
         <div class="lnb"><input id="fFourIn" list="dlFour" autocomplete="off" placeholder="ex. Carrelage 60×60 (Entrée)" aria-label="Ajouter une fourniture"><datalist id="dlFour"></datalist>
           <p class="hint">Ce qu’il faut acheter pour faire cette tâche. Une nouvelle fourniture s’ajoute aux achats ; la tâche attend qu’elle soit commandée. <button type="button" class="info" data-help="four" aria-label="Explication">i</button></p></div></div>
     </div>
+    <div id="fDevis" class="full fph dv" hidden></div>
     <fieldset class="full fs" id="fAchFs"><legend id="fAchLg">L’achat</legend>
       <label class="full" id="fStL">Où en est-il ?<select id="fSt"><option value="">À acheter</option><option value="commande">Commandé</option><option value="recu">Reçu</option></select></label>
       <label id="fPeL"><span id="fPeT">Prix estimé</span><span class="qn"><input id="fPe" type="number" min="0" step="1" inputmode="decimal"> €</span></label>
@@ -413,6 +414,18 @@
   </form>
 </dialog>
 <dialog id="bilDlg" class="bildlg" aria-label="Bilan de la semaine passée"><div class="bilw"><div id="bilIn"></div><div class="acts"><button type="button" class="pri" id="bilOk" autofocus>Continuer</button></div></div></dialog>
+<dialog id="devisDlg" class="entdlg">
+  <form id="dvFrm" class="frm">
+    <h2 id="dvT">Ajouter un devis</h2>
+    <p class="recap full" id="dvR"></p>
+    <label class="full">Artisan<input id="dvN" required maxlength="80" autocomplete="off" placeholder="ex. Plomberie Dupont"></label>
+    <label>Prix, TVA comprise<span class="qn"><input id="dvP" type="number" min="1" step="any" inputmode="decimal" required> €</span></label>
+    <label>Date du devis<input id="dvD" type="date"></label>
+    <label class="full">Ce qui est compris (facultatif)<input id="dvNote" maxlength="300" placeholder="ex. fournitures et évacuation, délai 3 semaines"></label>
+    <label class="full">Téléphone (facultatif)<input id="dvTel" type="tel" inputmode="tel" maxlength="30" autocomplete="off" placeholder="ex. 0470 12 34 56"></label>
+    <div class="acts"><button type="button" class="del" id="dvDel">Supprimer</button><button type="button" id="dvCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
 <dialog id="entFaitDlg" class="entdlg">
   <form id="entFaitFrm" class="frm">
     <h2>C’est fait</h2>
@@ -506,18 +519,19 @@
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastY" class="alt" hidden></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
 
 <script src="../assets/vendor/supabase-js-2.120.0.js"></script>
-<script src="../assets/js/base.js?v=9abc521eb2"></script>
+<script src="../assets/js/base.js?v=6b83a41f7a"></script>
 <script src="../assets/js/calculs.js?v=dad07e8891"></script>
 <script src="../assets/js/modeles.js?v=f9c71edf67"></script>
 <script src="../assets/js/soonai.js?v=c7e1de4d1a"></script>
-<script src="../assets/js/interface.js?v=e66c38aa9e"></script>
+<script src="../assets/js/interface.js?v=259fd10957"></script>
 <script src="../assets/js/pieces.js?v=5147fd30c1"></script>
-<script src="../assets/js/ecrans.js?v=4044912005"></script>
+<script src="../assets/js/ecrans.js?v=dbadc8f00e"></script>
 <script src="../assets/js/enregistrement.js?v=7516f91f17"></script>
 <script src="../assets/js/maison.js?v=5ad67a2dc4"></script>
-<script src="../assets/js/primes.js?v=82f3c82005"></script>
+<script src="../assets/js/primes.js?v=4ae4c40936"></script>
 <script src="../assets/js/sechage.js?v=1534fe1859"></script>
 <script src="../assets/js/meteo.js?v=adc3b549ff"></script>
+<script src="../assets/js/devis.js?v=d97cd7d463"></script>
 <script src="../assets/js/entretiens.js?v=d5ab5a8937"></script>
 <script src="../assets/js/reglages.js?v=76cce0c200"></script>
 <script src="../assets/js/connexion.js?v=af0bd0f41a"></script>

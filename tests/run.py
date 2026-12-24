@@ -29,6 +29,7 @@ THEMES={
  'primes':'Aides et primes : profil du foyer, aides d’une tâche, suivi, tâche en attente de l’accord, SoonAi',
  'sechage':'temps de séchage : la suite attend, fiche, « Ça sèche », barres du planning (version d’essai)',
  'meteo':'alerte pluie : tâches dehors, jour sec proposé, code postal, hors ligne (version d’essai)',
+ 'devis':'Comparer les devis d’un artisan : ajouter, choisir, prix prévu, date reprise par les aides (version d’essai)',
  'correctifs':'bugs déjà corrigés (revues et tests exploratoires) : à ne pas voir revenir',
  'android':'Play Store : manifeste, icônes, fichiers servis',
  'fiabilite':'corbeille, modifications en même temps, journal d’erreurs',
@@ -53,6 +54,7 @@ MOTS={
  'primes':r'prm|PRM_|PRIMES_|primes|fPrm|kAides|pfCp',
  'sechage':r'sech|SECH_|fSec|wSech|DR\b',
  'meteo':r'met[A-Z]|METEO_|MET_|deh[A-Z]|dehors|fDeh|wPluie|gMeteo|pluie',
+ 'devis':r'devis|DEVIS_|dv[A-Z]|fDevis',
  'fiabilite':r'corb|conflit|updated_at|_vu|ERR|erreurs',
 }
 args=[a for a in sys.argv[1:]]
@@ -1060,6 +1062,58 @@ with sync_playwright() as p:
         pg.evaluate("maisonReg={...maisonReg,foyer:{cp:'9000'}};openDlg('pr3')");pg.wait_for_timeout(200);tx=pg.inner_text('#fPrm')
         check('Flandre : la prime pompe à chaleur, pas le Rénopack',all(x in tx for x in['pompe à chaleur','Gand, Flandre']) and 'Rénopack' not in tx,tx[:300])
         check('Aides : aucune erreur',not pg.errs,pg.errs)
+    if T('devis'):
+        # --- Comparer les devis d'un artisan (DEVIS_ON, version d'essai)
+        EX="""window.FAKE_EXTRA=[{collection:'tasks',id:'dv1',data:{projet:'p1',piece:'Grenier',pieceOrdre:4,titre:'Isoler la toiture',cat:'Isolation',min:16,max:20,qui:'',art:true,pe:5000,artNom:'Ancien',artTel:'0400',ordre:1,fait:false}},
+          {collection:'reglages',id:'maison',data:{foyer:{cp:'5000',occ:'proprio',an:'a1960',rev:2}}}];"""
+        pg=new(b);pg.add_init_script(EX);go(pg,'#taches');pg.evaluate("openDlg('dv1')");pg.wait_for_timeout(200)
+        if not pg.evaluate('DEVIS_ON'):
+            check('Devis : cachés en prod',pg.locator('#fDevis').is_hidden() and pg.locator('.prmdv').count()==0 and pg.inner_text('#fPeT')=='Prix du devis')
+        pg=new(b);pg.add_init_script(EX);go(pg,'?env=test#taches');n=nw(pg)
+        T1="all.find(x=>x.id==='dv1')"
+        def ajoute(nom,prix,date,tel='',note=''):
+            pg.click('#fDevis [data-dvnew]');pg.wait_for_timeout(100);pg.fill('#dvN',nom);pg.fill('#dvP',prix);pg.fill('#dvD',date);pg.fill('#dvTel',tel);pg.fill('#dvNote',note);pg.click('#dvFrm .pri');pg.wait_for_timeout(250)
+        pg.evaluate("openDlg('a')");pg.wait_for_timeout(150)
+        check('Devis : pas pour la tâche d’un Homie',pg.locator('#fDevis').is_hidden());pg.evaluate("document.getElementById('dlg').close();openDlg('dv1')");pg.wait_for_timeout(200)
+        check('Devis : bloc vide avec un bouton, rien d’écrit',pg.locator('#fDevis [data-dvnew]').is_visible() and nw(pg)==n)
+        check('Aides : le Rénopack rappelle qu’il faut un devis','Pas encore de devis' in pg.inner_text('#fPrm [data-prmk="renopack"]'))
+        pg.evaluate("document.getElementById('fMoreD').open=true");pg.fill('#fNote','note en cours')
+        ajoute('Toiture Dupont','8400','2026-12-01','0470 12 34 56','évacuation comprise');ajoute('Martin <b>Toits</b>','7900','2026-12-03');ajoute('Isol Plus','9150.5','2026-11-20')
+        d=pg.evaluate("W[W.length-1]");tx=pg.inner_text('#fDevis')
+        check('Devis : trois devis enregistrés sur la tâche, prix prévu inchangé',d['id']=='dv1' and len(d['data']['dv']['l'])==3 and d['data']['pe']==5000,d)
+        noms=pg.eval_on_selector_all('#fDevis .dvh b','L=>L.map(x=>x.textContent)')
+        check('Devis : du moins cher au plus cher, avec l’écart',noms==['Martin <b>Toits</b>','Toiture Dupont','Isol Plus'] and 'le moins cher' in tx and '500' in tx and 'évacuation comprise' in tx,(noms,tx))
+        check('Devis : ce qu’on tapait dans la fiche est resté',pg.input_value('#fNote')=='note en cours')
+        check('Aides : plusieurs devis, il faut choisir','3 devis notés' in pg.inner_text('#fPrm [data-prmk="renopack"]'))
+        pg.click('#fDevis .dvc:nth-child(2) [data-dvok]');pg.wait_for_timeout(250);t=pg.evaluate(T1)
+        check('Choisir : prix prévu, nom et téléphone de l’artisan',t['pe']==8400 and t['artNom']=='Toiture Dupont' and t['artTel']=='0470 12 34 56' and pg.input_value('#fPe')=='8400',t)
+        tx=pg.inner_text('#fPrm [data-prmk="renopack"]')
+        check('Aides : la date du devis choisi est reprise','Devis du' in tx and '1 déc.' in tx and 'Toiture Dupont' in tx,tx)
+        pg.click('#bSave');pg.wait_for_timeout(300);t=pg.evaluate(T1)
+        check('Enregistrer la fiche garde les devis et le choix',len(t['dv']['l'])==3 and bool(t['dv']['ok']) and t['pe']==8400 and t['note']=='note en cours',t)
+        check('Budget : le prix du devis choisi est compté',pg.evaluate("budgetOf('p1').rooms.find(r=>r.n==='Grenier').prevu")==8400)
+        pg.evaluate("openDlg('dv1')");pg.wait_for_timeout(150);pg.click('#fDevis .dvc.on [data-dvedit]');pg.wait_for_timeout(100);pg.fill('#dvP','8000');pg.click('#dvFrm .pri');pg.wait_for_timeout(250)
+        check('Changer le prix du devis choisi change le prix prévu',pg.evaluate(T1+'.pe')==8000)
+        pg.click('#fDevis .dvc:nth-child(1) [data-dvok]');pg.wait_for_timeout(250);t=pg.evaluate(T1)
+        check('Changer d’artisan ne garde pas le téléphone du précédent',t['pe']==7900 and t['artTel']=='',t)
+        pg.click('#fDevis [data-dvno]');pg.wait_for_timeout(250);t=pg.evaluate(T1)
+        check('Annuler le choix remet l’estimation et l’artisan d’avant',t['pe']==5000 and t['artNom']=='Ancien' and t['artTel']=='0400' and not t['dv']['ok'],t)
+        pg.evaluate("document.getElementById('dlg').close();location.hash='#achats'");pg.wait_for_timeout(400)
+        check('Budget : « Choisir un devis (3) »','Choisir un devis (3)' in pg.inner_text('#shop'));pg.click('#shop [data-dvopen]');pg.wait_for_timeout(250)
+        check('Budget : le bouton ouvre la fiche',pg.locator('#fDevis .dvc').count()==3 and pg.locator('#fDevis').is_visible())
+        pg.click('#fDevis .dvc:nth-child(1) [data-dvok]');pg.wait_for_timeout(200);pg.click('#fDevis .dvc.on [data-dvedit]');pg.wait_for_timeout(100);pg.click('#dvDel');pg.wait_for_timeout(250);t=pg.evaluate(T1)
+        check('Supprimer le devis choisi : le prix d’avant revient',len(t['dv']['l'])==2 and t['pe']==5000 and t['artNom']=='Ancien',t)
+        pg.click('#fDevis .dvc:nth-child(1) [data-dvok]');pg.wait_for_timeout(200);pg.evaluate("document.getElementById('dlg').close()");pg.wait_for_timeout(100);pg.click('#toastB');pg.wait_for_timeout(250);t=pg.evaluate(T1)
+        check('Annuler (bandeau) défait le choix',t['pe']==5000 and not t['dv']['ok'],t)
+        pg.evaluate("window.FAKE_FAIL=true;openDlg('dv1')");pg.wait_for_timeout(150);pg.click('#fDevis .dvc:nth-child(1) [data-dvok]');pg.wait_for_timeout(300)
+        check('Enregistrement raté : le choix et le prix reviennent comme avant',pg.evaluate(T1+'.pe')==5000 and pg.locator('#fDevis .dvc.on').count()==0 and pg.input_value('#fPe')=='5000')
+        pg.evaluate("window.FAKE_FAIL=false;document.getElementById('dlg').close();"+T1+".date='2026-11-10';openDlg('dv1')");pg.wait_for_timeout(150);pg.click('#fDevis .dvc:nth-child(1) [data-dvok]');pg.wait_for_timeout(250)
+        check('Aides : un devis daté d’après le début des travaux est signalé','daté d’après le début' in pg.inner_text('#fPrm [data-prmk="renopack"]'),pg.inner_text('#fPrm [data-prmk="renopack"]'))
+        pg.evaluate("document.getElementById('dlg').close();openDlg('a');document.getElementById('fQui').value='__art';fMode()");pg.wait_for_timeout(100);ajoute('Menuiserie Leroy','300','2026-12-04')
+        t=pg.evaluate("all.find(x=>x.id==='a')");check('Un devis confirme « Un artisan » choisi dans la fiche',t['art'] and t['qui']=='' and len(t['dv']['l'])==1,t)
+        pg.evaluate("document.getElementById('dlg').close();openDlg(null,{piece:'Cuisine',cat:'Menuiserie',art:true})");pg.wait_for_timeout(150)
+        check('Nouvelle tâche : les devis viennent après la création','Crée d’abord' in pg.inner_text('#fDevis') and pg.locator('#fDevis button').count()==0)
+        check('Devis : aucune erreur',not pg.errs,pg.errs)
     if T('correctifs'):
         # --- Tests de la nuit du 14 au 18 déc. : sur téléphone, le bandeau « Annuler » était étiré sous la fenêtre SoonAi, impossible à toucher
         pg=new(b,390,844);go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)
