@@ -22,7 +22,7 @@ const aiOk=op=>!!aiCfg[AI_OP[op]];
 const aiAchStat=a=>a.sa==='recu'||a.fait?'reçu':a.sa==='commande'?'commandé':'à acheter';
 function aiCtx(){const P=plan(cur).res,p=curProj()||{},fin=[...tasks].filter(t=>!t.fait).map(t=>(P.get(t.id)||{}).end||'').sort().pop()||'';
   const tk=tasks.filter(t=>t.cat!=='Achat'),ac=tasks.filter(t=>t.cat==='Achat');
-  return{aides:typeof prmCtx==='function'?prmCtx():undefined,prix_indicatifs:typeof prixCtx==='function'?prixCtx():undefined,aujourdhui:today(),chantier:p.nom||'',piece_ouverte:pieceOpen||'',fin_estimee:fin,peut_proposer:AI_FAM.filter(f=>aiCfg[f[0]]).map(f=>f[1]),
+  return{fonctions_homesoon:repCtx(),aides:typeof prmCtx==='function'?prmCtx():undefined,prix_indicatifs:typeof prixCtx==='function'?prixCtx():undefined,aujourdhui:today(),chantier:p.nom||'',piece_ouverte:pieceOpen||'',fin_estimee:fin,peut_proposer:AI_FAM.filter(f=>aiCfg[f[0]]).map(f=>f[1]),
     argent:{disponible:num(p.argent),rentrees_par_mois:num(p.rentree),plafond:num(p.plafond),marge_imprevus_pct:margeOf(p),budget_probable:budgetOf(cur).prob,deja_paye:budgetOf(cur).paid},
     personnes:people().map(x=>({nom:x.nom,heures_lun_dim:x.h})),exceptions_heures:dsp().exc||[],
     etapes:etapes(cur).map(e=>e.n),pieces:rooms().map(r=>r.n),
@@ -85,7 +85,7 @@ const AI_BILAN='Fais-moi le bilan de la semaine : ce qu’on a fait ces 7 dernie
 const AI_PHOTO_Q='Qu’est-ce que tu vois sur cette photo, et qu’est-ce que je dois faire ?';
 function aiImgDraw(){const el=$('aiImg');el.hidden=!aiImg;el.innerHTML=aiImg?`<img src="${esc(aiImg.url)}" alt="Photo à envoyer"><span>Photo prête : écris ta question ou envoie directement.</span><button type="button" data-aiimgx>Retirer</button>`:'';
   {const so=$('soImg');so.hidden=!aiImg;so.innerHTML=aiImg?`<img src="${esc(aiImg.url)}" alt="Photo à envoyer"><span>Photo prête : écris ta question ou envoie directement.</span><button type="button" data-soimgx>Retirer</button>`:''}
-  $('aiIn').placeholder=aiImg?'Ex. C’est grave, cette fissure ?':'Ex. On a trouvé une fuite sous la baignoire'}
+  $('aiIn').placeholder=aiImg?'C’est grave ?':'Ta question…'}
 async function aiPhoto(f){if(!f||!/^image\//.test(f.type))return;const blob=await shrink(f,1280);
   if(blob.size>3.5e6){toast('Photo trop lourde : essaie une photo plus petite.');return}
   const data=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=ko;r.readAsDataURL(blob)}).catch(()=>'');
@@ -198,7 +198,7 @@ function renderSoon(pl){
       +`<div class="sokeep"><button type="button" class="pri" id="soKeep" ${n?'':'disabled'}>${soKeepTxt()}</button><small>Rien n’est changé tant que tu ne cliques pas. Tout reste annulable.</small><button type="button" class="lk" id="soDrop">Tout écarter</button></div>`;
     key='p'+aiLog.length}
   else{const ga=q?rep.find(m=>m.go&&m.go.length):null,gi=ga?aiLog.indexOf(ga):-1;
-    html=(ga?ga.go.map((g,k)=>`<div class="socd sogo" style="--i:${k}"><div class="sok">${ic(g.k==='budget'?'eur':g.k==='achat'?'achat':g.k==='piece'?'piece':'cal')}<span>${g.k==='budget'?'Budget':g.k==='achat'?'Achat':g.k==='piece'?'Pièce':'Tâche'}</span></div><div class="sogr"><span class="son">${esc(g.lbl)}</span><button type="button" class="pri" data-aigo="${gi}:${k}">Ouvrir</button></div></div>`).join(''):'')+j.out.map(soCard).join('');key='j'+gi+j.out.map(c=>c.ed||c.h).join()}
+    html=(ga?ga.go.map((g,k)=>`<div class="socd sogo" style="--i:${k}"><div class="sok">${ic(g.k==='ecran'?'aide':g.k==='budget'?'eur':g.k==='achat'?'achat':g.k==='piece'?'piece':'cal')}<span>${g.k==='ecran'?'Dans HomeSoon':g.k==='budget'?'Budget':g.k==='achat'?'Achat':g.k==='piece'?'Pièce':'Tâche'}</span></div><div class="sogr"><span class="son">${esc(g.lbl)}</span><button type="button" class="pri" data-aigo="${gi}:${k}">Ouvrir</button></div></div>`).join(''):'')+j.out.map(soCard).join('');key='j'+gi+j.out.map(c=>c.ed||c.h).join()}
   cd.innerHTML=html;cd.classList.toggle('anim',key!==soKey);soKey=key;
   $('soBot').hidden=!canWrite||aiProps.length>0;$('soFrm').querySelector('.pri').disabled=aiBusy;
   $('soSug').innerHTML=aiBusy||aiProps.length?'':(tasks.length?SO_SUG:SO_VIDE.map(x=>[x,'',x,RIC.some(([r])=>r.test(norm(x)))?'':'piece'])).map(([t,m,c,i])=>`<button type="button" data-sosug="${esc(m||t)}" title="${esc(t)}">${i?ic(i):icP(t)}<span>${esc(c)}</span></button>`).join('')}
@@ -233,6 +233,7 @@ const aiOu=()=>{const v=view();return v==='soonai'?'sur l’accueil':v==='taches
 const AI_BUD=/(^|[^a-z])(budget|couts?|couter|coute|coutera|combien|prix|depenses?|euros?)([^a-z]|$)|€/;
 function aiHas(s,x){const n=norm(x);if(n.length<2)return false;if(n.length>=4)return s.includes(n);return new RegExp('(^|[^a-z0-9])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)').test(s)}
 function aiGo(q,t){const Q=norm(q),T=norm(t),out=[],add=g=>{if(!out.some(o=>o.k===g.k&&o.id===g.id))out.push(g)};
+  const ec=repGo(Q);if(ec){const l=[ec];l.auto=true;return l} /* « où est… ? » : l'endroit lui-même (reperes.js) */
   const it=x=>x.cat==='Achat'?{k:'achat',id:x.id,lbl:x.titre}:{k:'tache',id:x.id,lbl:x.titre};
   const items=tasks.filter(x=>x.titre&&norm(x.titre).length>=6).sort((a,b)=>b.titre.length-a.titre.length);
   const qR=rooms().filter(r=>r.n&&aiHas(Q,r.n)),tR=rooms().filter(r=>r.n&&aiHas(T,r.n)),qI=items.filter(x=>aiHas(Q,x.titre)),tI=items.filter(x=>aiHas(T,x.titre));
@@ -243,7 +244,7 @@ function aiGo(q,t){const Q=norm(q),T=norm(t),out=[],add=g=>{if(!out.some(o=>o.k=
   for(const r of tR)add({k:'piece',id:r.n,lbl:r.n});
   if(AI_BUD.test(T))add({k:'budget',lbl:'Budget'});
   const r=out.slice(0,3);r.auto=!!r.length&&(AI_BUD.test(Q)||qI.length>0||qR.length>0||tI.length+tR.length===1);return r}
-function aiGoOpen(g,a){if(!g)return;const t=g.id&&g.k!=='piece'?tasks.find(x=>x.id===g.id):null;if((g.k==='tache'||g.k==='achat')&&!t)return;
+function aiGoOpen(g,a){if(!g)return;if(g.k==='ecran')return repOpen(g,a);const t=g.id&&g.k!=='piece'?tasks.find(x=>x.id===g.id):null;if((g.k==='tache'||g.k==='achat')&&!t)return;
   const gs=a&&a.go||[],hl=g.k==='piece'?(gs.find(o=>(o.k==='tache'||o.k==='achat')&&(tasks.find(x=>x.id===o.id)||{}).piece===g.id)||{}).id:g.k==='budget'?(gs.find(o=>o.k==='achat')||{}).id:g.id;
   const h=g.k==='budget'||g.k==='achat'?'#achats':'#taches',pc=g.k==='piece'?g.id:g.k==='tache'?t.piece:pieceOpen;
   if(!aiBack||aiBack.done)aiBack={hash:location.hash||'#soonai',piece:pieceOpen,moved:location.hash!==h};
@@ -256,7 +257,7 @@ function aiGoOpen(g,a){if(!g)return;const t=g.id&&g.k!=='piece'?tasks.find(x=>x.
     if(el){el.classList.add('aihl');el.scrollIntoView({block:'center',behavior:'smooth'})}
     aiPeek(a,g,!!el)},280)}
 function aiPeek(a,g,vu){const p=$('aiPeek');if(!a){p.hidden=true;return}
-  $('aiPkT').innerHTML=(g?`<span class="aipo">${g.k==='budget'?'Voici le budget.':`Voici « ${esc(g.lbl)} ».`}${vu&&g.k==='piece'?' J’ai entouré ce dont je parle.':''}</span> `:'')+esc(a.t).replace(/\n/g,'<br>');
+  $('aiPkT').innerHTML=(g?`<span class="aipo">${g.k==='budget'?'Voici le budget.':`Voici « ${esc(g.lbl)} ».`}${vu&&g.k==='piece'?' J’ai entouré ce dont je parle.':vu&&g.k==='ecran'?' J’ai entouré l’endroit.':''}</span> `:'')+esc(a.t).replace(/\n/g,'<br>');
   $('aiPkBack').hidden=!aiBack;p.hidden=false;document.body.classList.add('aipeek');$('aiPkT').scrollTop=0}
 function aiPeekHide(){$('aiPeek').hidden=true;document.body.classList.remove('aipeek')}
 function aiRetour(){const b=aiBack;aiPeekHide();for(const o of document.querySelectorAll('.aihl'))o.classList.remove('aihl');if(!b)return;b.done=true;
