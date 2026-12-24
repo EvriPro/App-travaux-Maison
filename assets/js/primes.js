@@ -12,6 +12,14 @@ const PRM_TYPE={pret:'prêt',prime:'prime',tva:'TVA',info:'suspendue'};
 const PRM_REV=[['1','jusqu’à 28 900 €'],['2','28 900 à 41 100 €'],['3','41 100 à 67 100 €'],['4','67 100 à 122 800 €'],['5','plus'],['0','je ne sais pas']];
 const PRM_AN=[['a1960','avant 1960'],['a2000','1960 à 2000'],['a2015','2001 à 2015'],['n','après 2015']];
 const PRM_OCC=[['proprio','propriétaire, j’y habite'],['loc','je loue'],['bailleur','propriétaire, je loue à quelqu’un']];
+/* Les sites officiels de chaque région : là où on se renseigne et où on demande, jamais un site commercial */
+const PRM_OFF={
+  w:[['SWCS','pour demander le prêt, jusqu’à 2 enfants à charge','https://www.swcs.be/solutions/renover'],
+     ['Fonds du Logement de Wallonie','pour demander le prêt, à partir de 3 enfants à charge','https://www.flw.be/'],
+     ['Guichets Énergie Wallonie','des conseils gratuits et neutres','https://www.wallonie.be/fr/demarches/contacter-les-guichets-energie-wallonie']],
+  b:[['Bruxelles Environnement','les primes Renolution','https://environnement.brussels/citoyen/services-et-demandes/primes-et-aides-financieres/les-primes-renolution'],
+     ['Homegrade','des conseils gratuits','https://homegrade.brussels/']],
+  f:[['Vlaanderen.be','primes et prêts pour rénover (en néerlandais)','https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie/mijn-verbouwpremie/wijzigingen-mijn-verbouwpremie-vanaf-2026']]};
 /* ok(foyer, tâche) : true = ça colle, false = exclu, null = à vérifier (profil incomplet) */
 const PRM_CAT=[
   {k:'tva6',r:'be',type:'tva',nom:'TVA à 6 % sur les travaux',
@@ -23,20 +31,20 @@ const PRM_CAT=[
   {k:'renopack',r:'w',type:'pret',avant:true,nom:'Rénopack',
    montant:'Prêt à 0 % jusqu’à 75 000 €, dont jusqu’à 45 % à ne pas rembourser (50 % avec des écomatériaux)',
    cond:['Revenus imposables du foyer jusqu’à 67 100 €','Tu y habites (ou au plus tard 24 mois après le prêt)','Audit logement de moins d’un an, avant les travaux','Le logement doit gagner en label PEB (ex. F ou G vers D au moins)'],
-   etapes:['Faire réaliser l’audit logement','Introduire la demande (ouverture prévue début 2027, préinscription à la SWCS possible)','Attendre l’accord avant de commencer'],
-   url:'https://www.wallonie.be/fr/demarches/beneficier-du-financement-de-vos-travaux-de-renovation',
+   etapes:['Faire réaliser l’audit logement','Introduire la demande à la SWCS (à partir du 11 janvier 2027) ou au Fonds du Logement de Wallonie (3 enfants à charge ou plus)','Attendre l’accord avant de commencer'],
+   url:'https://wallonie.be/fr/actualites/renovation-energetique-le-nouveau-regime-de-soutien-entre-en-vigueur-le-1er-octobre',maj:'2026-12-24',
    vise:t=>PRM_ENER.test(norm(t.titre)),ok:f=>f.occ&&f.occ!=='proprio'?false:!f.rev?null:+f.rev<=3},
   {k:'renopret',r:'w',type:'pret',avant:true,nom:'Rénoprêt',
    montant:'Prêt à 0 % ou à taux réduit pour les travaux de rénovation',
    cond:['Revenus imposables du foyer de 67 100 à 122 800 €, ou propriétaire qui loue le logement','Audit logement avant les travaux'],
    etapes:['Faire réaliser l’audit logement','Introduire la demande de prêt','Attendre l’accord avant de commencer'],
-   url:'https://www.wallonie.be/fr/demarches/beneficier-du-financement-de-vos-travaux-de-renovation',
+   url:'https://wallonie.be/fr/actualites/renovation-energetique-le-nouveau-regime-de-soutien-entre-en-vigueur-le-1er-octobre',maj:'2026-12-24',
    vise:t=>PRM_ENER.test(norm(t.titre)),ok:f=>f.occ==='bailleur'?true:f.occ==='loc'?false:!f.rev?null:+f.rev===4},
   {k:'renolution',r:'b',type:'info',nom:'Primes Renolution',
    montant:'Suspendues : rien pour les factures de 2025 et 2026',
-   cond:['Un prêt à 0 % est annoncé pour le printemps 2027','En attendant : TVA à 6 %, crédit Ecoreno du Fonds du Logement, conseils gratuits de Homegrade (1810)'],
+   cond:['Un prêt à 0 % est annoncé pour le printemps 2027, mais ses règles ne sont pas encore publiées','En attendant : TVA à 6 %, crédit Ecoreno du Fonds du Logement, conseils gratuits de Homegrade (1810)'],
    url:'https://environnement.brussels/citoyen/services-et-demandes/primes-et-aides-financieres/les-primes-renolution',
-   vise:t=>PRM_ENER.test(norm(t.titre)),ok:()=>null,suiv:false},
+   vise:t=>PRM_ENER.test(norm(t.titre)),ok:()=>null,suiv:false,maj:'2026-12-24'},
   {k:'vbp_pac',r:'f',type:'prime',nom:'Mijn VerbouwPremie · pompe à chaleur',
    montant:'1 500 € (air-eau), 800 € (hybride), 450 € (chauffe-eau) pour la plupart des revenus, au plus 20 à 25 % de la facture',
    cond:['Posée par un entrepreneur','Demande après la facture finale, sur le VerbouwLoket'],
@@ -83,7 +91,10 @@ const PRM_NEXT={suivie:['demandee','C’est demandé'],demandee:['accordee','C�
 /* pour calculs.js : la tâche attend-elle l'accord d'une aide à demander avant les travaux ? */
 function prmAttend(t){if(!PRIMES_ON||!t.prm)return null;const S=prmSuivi(t);
   for(const k in S){const c=PRM_CAT.find(x=>x.k===k);if(c&&c.avant&&(S[k].st==='suivie'||S[k].st==='demandee'))return c}return null}
-const prmSrc=c=>`<a class="prmsrc" href="${esc(c.url)}" target="_blank" rel="noopener">↗ Page officielle · infos du ${fmtJ(PRM_INFOS).replace(/^\S+ /,'')}</a>`;
+const prmSrc=c=>`<a class="prmsrc" href="${esc(c.url)}" target="_blank" rel="noopener">↗ Page officielle · infos du ${fmtJ(c.maj||PRM_INFOS).replace(/^\S+ /,'')}</a>`;
+/* la liste repliée des sites officiels de la région (fiche d'une tâche et page Budget) */
+function prmOff(){const r=prmRegion(prmFoyer().cp),L=PRM_OFF[r];if(!L)return'';
+  return`<details class="prmoff"><summary>Sites officiels · ${PRM_REG[r]}</summary><ul>${L.map(([n,d,u])=>`<li><a class="prmsrc" href="${esc(u)}" target="_blank" rel="noopener">↗ ${esc(n)}</a> <span>${esc(d)}</span></li>`).join('')}</ul><p class="hint">Une publicité pour une prime peut mener à une entreprise privée, pas à la Région.</p></details>`}
 function prmCarte(t,x){const c=x.c,s=prmSuivi(t)[c.k],tg=c.type==='info'?'info':c.type;
   return`<div class="prmc${s?' suivie':''}" data-prmk="${c.k}"><div class="prmt"><b>${esc(c.nom)}</b><span class="prmtag ${tg}">${PRM_TYPE[c.type]} · ${PRM_REG[c.r]}</span></div>
     <div class="prmm">${esc(c.montant)}</div>
@@ -101,14 +112,14 @@ function prmFiche(t){if(!PRIMES_ON||!prmIsT(t))return'';const L=prmPour(t),G=prm
   if(L.length){const n=L.filter(x=>x.c.type!=='info').length;
     b+=`<div class="prmh">${n?`Aides possibles (${n})`:'Aides'}${r?` <small>${esc(prmLieu(f.cp))}</small>`:''}</div>`+L.map(x=>prmCarte(t,x)).join('')}
   if(!r&&(L.length||PRM_ENER.test(norm(t.titre))))b+=`<div class="prmnof">Dis à HomeSoon où est ta maison pour voir les aides de ta région. <button type="button" class="lk" data-prmfoyer>Mon profil</button></div>`;
-  if(L.length||PRM_ENER.test(norm(t.titre)))b+=`${r?`<div class="prmprof">Profil : ${esc(prmLieu(f.cp))} · <button type="button" class="lk" data-prmfoyer>changer</button></div>`:''}<button type="button" class="prmask" data-prmask="${esc(t.id)}">${mascot('content',false)}<span>Une aide pour ça ? <b>Demander à SoonAi</b></span></button>
+  if(L.length||PRM_ENER.test(norm(t.titre)))b+=`${prmOff()}${r?`<div class="prmprof">Profil : ${esc(prmLieu(f.cp))} · <button type="button" class="lk" data-prmfoyer>changer</button></div>`:''}<button type="button" class="prmask" data-prmask="${esc(t.id)}">${mascot('content',false)}<span>Une aide pour ça ? <b>Demander à SoonAi</b></span></button>
     <p class="hint">Trouvé par HomeSoon d’après ta région, sans IA. Pense aussi aux primes de ta commune : SoonAi peut t’aider à les chercher.</p>`;
   return b}
 function prmDraw(t){const el=$('fPrm');if(!el)return;const h=t?prmFiche(t):'';el.hidden=!h;el.innerHTML=h;el.dataset.tid=t?t.id:''}
 /* le bloc « Aides demandées » de la page Budget (#kAides) */
 function prmBudget(){const el=$('kAides');if(!el)return;if(!PRIMES_ON){el.hidden=true;return}
   const L=[];for(const t of tasks)for(const [k,s] of Object.entries(prmSuivi(t))){const c=PRM_CAT.find(x=>x.k===k);if(c)L.push({t,c,s})}
-  el.hidden=!L.length;if(!L.length){el.innerHTML='';return}
+  const off=prmOff();el.hidden=!L.length&&!off;if(!L.length){el.innerHTML=off?`<div class="h3">Aides et primes</div>${off}`:'';return}
   const o={suivie:0,demandee:1,accordee:2,recue:3};L.sort((a,b)=>(o[a.s.st]??9)-(o[b.s.st]??9));
   const nA=L.filter(x=>x.s.st==='suivie').length;
   el.innerHTML=`<div class="h3">Aides et primes <small class="h3s">${L.length} suivie${L.length>1?'s':''}${nA?`, dont ${nA} à demander`:''}</small></div>`+L.map(({t,c,s})=>{
@@ -117,7 +128,7 @@ function prmBudget(){const el=$('kAides');if(!el)return;if(!PRIMES_ON){el.hidden
       <div class="prmm">pour « <button type="button" class="lk" data-ed="${esc(t.id)}">${esc(t.titre)}</button> » · ${esc(t.piece||'')}</div>
       <ol class="prmtl">${['À demander','Demandée','Accordée','Reçue'].map((n,j)=>`<li class="${j<i?'d':j===i?'n':''}">${n}</li>`).join('')}</ol>
       ${bl?`<div class="prmbl">${ic('lock')}« ${esc(t.titre)} » attend l’accord pour entrer dans le planning</div>`:''}
-      ${canWrite&&PRM_NEXT[s.st]?`<div class="prmst"><button type="button" class="pri" data-prmnext="${c.k}" data-tid="${esc(t.id)}">${PRM_NEXT[s.st][1]}</button></div>`:''}</div>`}).join('')}
+      ${canWrite&&PRM_NEXT[s.st]?`<div class="prmst"><button type="button" class="pri" data-prmnext="${c.k}" data-tid="${esc(t.id)}">${PRM_NEXT[s.st][1]}</button></div>`:''}</div>`}).join('')+off}
 /* enregistrer le suivi sur la tâche (annulable) */
 function prmSet(tid,k,st){const t=all.find(x=>x.id===tid);if(!t||!canWrite)return;const c=PRM_CAT.find(x=>x.k===k);if(!c)return;
   const P={...prmSuivi(t)};if(st)P[k]={st,d:today()};else delete P[k];
@@ -142,7 +153,8 @@ function prmAsk(tid){const t=all.find(x=>x.id===tid);if(!t||!canWrite)return;prm
 function prmCtx(){if(!PRIMES_ON)return undefined;const f=prmFoyer(),r=prmRegion(f.cp),t=prmAskT&&all.find(x=>x.id===prmAskT);
   const fiche=c=>({nom:c.nom,niveau:PRM_REG[c.r],type:PRM_TYPE[c.type],montant:c.montant,conditions:c.cond,a_demander_avant_les_travaux:!!c.avant,demarches:c.etapes||[],source:c.url});
   const suivies=[];for(const x of tasks)for(const [k,s] of Object.entries(prmSuivi(x))){const c=PRM_CAT.find(y=>y.k===k);if(c)suivies.push({tache_id:x.id,aide:c.nom,statut:PRM_ST[s.st]||s.st})}
-  return{consigne:`Catalogue d'aides de HomeSoon, infos du ${PRM_INFOS}. Appuie-toi uniquement sur ces fiches : n'invente ni montant ni condition, et cite la page officielle. Les primes communales ne sont pas dans le catalogue : dis de vérifier sur le site de la commune. Si une aide se demande avant les travaux, propose les démarches comme nouvelles tâches dans la même pièce, avant la tâche, et rappelle que la tâche attend l'accord (bouton « Je la demande » dans sa fiche). Reste prudent : ce n'est pas un avis juridique ni financier.`,
+  return{consigne:`Catalogue d'aides de HomeSoon, infos du ${PRM_INFOS}. Appuie-toi uniquement sur ces fiches : n'invente ni montant ni condition, et cite la page officielle. Pour savoir où se renseigner ou demander, donne les sites de sites_officiels, jamais un site commercial. Les primes communales ne sont pas dans le catalogue : dis de vérifier sur le site de la commune. Si une aide se demande avant les travaux, propose les démarches comme nouvelles tâches dans la même pièce, avant la tâche, et rappelle que la tâche attend l'accord (bouton « Je la demande » dans sa fiche). Reste prudent : ce n'est pas un avis juridique ni financier.`,
+    sites_officiels:(PRM_OFF[r]||[]).map(([nom,pour,adresse])=>({nom,pour,adresse})),
     region:r?PRM_REG[r]:'inconnue (le foyer n’a pas encore donné son code postal)',profil:{proprietaire_occupant:f.occ==='proprio',annees:(PRM_AN.find(a=>a[0]===f.an)||[])[1]||'',revenus:(PRM_REV.find(a=>a[0]===String(f.rev))||[])[1]||''},
     pour_la_tache:t?{tache_id:t.id,titre:t.titre,piece:t.piece,artisan:!!t.art,aides:prmPour(t).map(x=>fiche(x.c)),a_verifier:prmGarde(t).map(g=>g.t.replace(/<[^>]+>/g,''))}:null,
     aides_suivies:suivies}}
