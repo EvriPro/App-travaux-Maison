@@ -345,7 +345,7 @@ with sync_playwright() as p:
         check('téléphone : aucune page plus large que l’écran',not large,large)
         o=new(b);go(o,'#accueil');op=lambda q:o.evaluate("q=>getComputedStyle(document.querySelector(q).closest('.ph')).opacity",q);v1=op('#prioBtn');go(o,'#maison');v2=op('#mPdf');o.close()
         check('ordinateur : « Changer l’ordre » et « Exporter en PDF » se voient (ils étaient transparents)',v1=='1' and v2=='1',(v1,v2))
-        go(pg,'#accueil');pg.click('#hHm [data-foyer]');pg.wait_for_timeout(200);check('accueil : « Inviter » ouvre Mon foyer',pg.evaluate("document.getElementById('invDlg').open"));pg.keyboard.press('Escape')
+        go(pg,'#accueil');pg.click('#hHm [data-foyer]');pg.wait_for_timeout(200);check('accueil : « Inviter » ouvre Mon foyer',pg.evaluate("document.getElementById('invDlg').open"));pg.keyboard.press('Escape');pg.wait_for_timeout(200)  # fermer revient d'un cran dans l'historique : attendre avant de changer de page
         go(pg,'#taches');pg.locator('.pcard').first.click();pg.wait_for_timeout(200);pg.locator('#list .tt').first.click();pg.wait_for_timeout(200)
         pg.click('#fSum [data-ln="dur"] .lnk',force=True);check('fiche : toucher la ligne « Durée » l’ouvre, sans viser « changer »',pg.is_visible('#fDurP'));pg.close()
     if T('pieces'):
