@@ -169,8 +169,8 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - La politique de confidentialité du site (legal.html FR/EN/NL) cite Open-Meteo. L'accès gratuit est réservé aux apps sans abonnement ni publicité : à revoir si HomeSoon devient payant.
 - Tests : thèmes `sechage` et `meteo` (prévisions simulées).
 
-## Comparer les devis (version d'essai, 24 déc.)
-- Interrupteur `DEVIS_ON` (base.js) : `ENV==='test'` pour l'instant, `true` pour la mise en prod.
+## Comparer les devis (en prod le 24 déc.)
+- Interrupteur `DEVIS_ON` (base.js), vrai partout (`false` = les cacher).
 - Code : `assets/js/devis.js`. Bloc `#fDevis` de la fiche d'une tâche confiée à **un artisan** (jamais un achat ni un Homie), fenêtre `#devisDlg`. Cinq devis au plus, du moins cher au plus cher, avec l'écart.
 - Stocké sur la tâche : `t.dv = {l:[{id, n, tel, p, d, note}], ok, av}`. Choisir un devis remplit `t.pe`, `t.artNom`, `t.artTel` : budget, argent et Ma maison suivent sans connaître les devis. `av` garde ce qu'il y avait avant ; « Ne plus choisir » le remet, sauf ce qui a été changé à la main depuis.
 - Chaque geste est enregistré tout de suite (annulable), sans toucher au reste de la fiche en cours de saisie.
