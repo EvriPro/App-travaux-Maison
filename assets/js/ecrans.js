@@ -13,6 +13,7 @@ function alertsOf(pl,list,achats,per,each){
     if(r.st==='attente'&&t.date)out.push({k:'r',l:'Bloquée',t,txt:r.achat?`prévue le ${fmtD(t.date)}, mais « ${r.achat.titre} » n’est pas encore commandé`:`prévue le ${fmtD(t.date)}, mais elle attend l’accord de l’aide « ${r.prime?r.prime.nom:''} »`,o:1});
     else if(r.st==='bloque')out.push({k:'r',l:'Bloquée',t,txt:`attend « ${r.achat.titre} », ${r.why}`,o:1});
     else if(r.liv&&t.date&&t.date<r.liv)out.push({k:'r',l:'Conflit',t,txt:`prévue le ${fmtD(t.date)}, mais la livraison est prévue le ${fmtD(r.liv)}`,o:1});
+    if(r.pasSec)out.push({k:'r',l:'Pas sec',t,txt:`prévue le ${fmtD(t.date)}, mais « ${r.pasSec.t.titre} » sèche jusqu’au ${fmtD(r.pasSec.d)}`,o:1});
     if(r.st==='horizon')out.push({k:'',l:'Pas planifiée',t,txt:'pas assez d’heures prévues dans les 2 ans à venir',o:4});
     if(r.st==='nodispo')out.push({k:'',l:'Pas planifiée',t,txt:'aucun Homie n’a d’heures pour l’instant',o:4});}
   const sd=list.filter(t=>(r=>r.est&&r.st!=='attente')(pl.res.get(t.id)||{}));
@@ -91,7 +92,7 @@ function renderBord(pl){
   const capD=d=>pl.capTot(d);
   const f=finOf(pl,todo);
   $('bWarn').innerHTML=dispoBanner();$('addBtn').textContent='+ Nouvelle tâche';
-  weekHTML(pl,f,W);
+  weekHTML(pl,f,W);sechHTML(pl);const nPl=metHTML(pl);
   /* Une même tâche répartie entre plusieurs personnes le même jour = une seule ligne. */
   const group=it=>{const m=new Map();for(const x of it){let g=m.get(x.t.id);if(!g){g={t:x.t,parts:[],h:0,late:x.late,fix:x.fix};m.set(x.t.id,g)}
     const p=g.parts.find(p=>p.who===x.who);if(p)p.h+=x.h;else g.parts.push({who:x.who,h:x.h});g.h+=x.h}return[...m.values()]};
@@ -123,7 +124,7 @@ function renderBord(pl){
   $('dPlan').textContent=hh(tot)+' prévues sur la période'+(f.att?` · ${f.att} tâche${f.att>1?'s':''} en attente d’un achat, hors planning`:'')+(pl.cal.n>=2&&Math.abs(pl.cal.g-1)>.05?` · durées ${pl.cal.g>1?'allongées':'raccourcies'} de ${Math.round(Math.abs(pl.cal.g-1)*100)} % d’après le temps vraiment passé jusqu’ici`:'');
   /* alertes */
   /* les tâches bloquées et les livraisons sont déjà dans « Achats à prévoir » */
-  {const al=alertsOf(pl,todo,[],per,true).filter(a=>a.l!=='Bloquée');$('surv').hidden=!al.length;$('zAtt').hidden=$('surv').hidden&&$('wAtt').hidden;$('zAttN').textContent=(Number($('zAttN').dataset.n||0)+al.length)||'';$('survN').textContent=al.length||'';
+  {const al=alertsOf(pl,todo,[],per,true).filter(a=>a.l!=='Bloquée');$('surv').hidden=!al.length;$('zAtt').hidden=$('surv').hidden&&$('wAtt').hidden&&$('wPluie').hidden;$('zAttN').textContent=(Number($('zAttN').dataset.n||0)+al.length+nPl)||'';$('survN').textContent=al.length||'';
   $('bAlerts').innerHTML=alertHTML(al,false,alAll?999:8,canWrite);}
 }
 /* ---------- Ma semaine ---------- */
@@ -272,7 +273,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c||!ca
 function gRange(td,per){
   if(per===30){const d=D(td);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+gOff);const a=d.toISOString().slice(0,10);const e=new Date(d);e.setUTCMonth(e.getUTCMonth()+1);e.setUTCDate(0);return{a,n:e.getUTCDate()}}
   return{a:addD(td,gOff*per),n:per}} /* semaine et 2 semaines : à partir d'aujourd'hui */
-function ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,gauge,capP}){
+function ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,res:pl0,gauge,capP}){
   const {a,n}=gRange(td,per),ds=[...Array(n)].map((_,i)=>addD(a,i)),lv=['qui'],one='qui';
   const d0=D(a),d1=D(ds[n-1]);
   $('gLbl').textContent=per===30?MOIS[d0.getUTCMonth()].replace('.','')+' '+d0.getUTCFullYear():`${d0.getUTCDate()} ${MOIS[d0.getUTCMonth()]} – ${d1.getUTCDate()} ${MOIS[d1.getUTCMonth()]} ${d1.getUTCFullYear()}`;
@@ -282,6 +283,7 @@ function ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,gauge,capP}){
   ds.forEach((d,i)=>{if(d>=td){for(const x of dayItems(d)){items.push({...x,i,done:false});tot+=x.h}for(const x of dayOthers(d))if(x.who!=='Artisan')items.push({...x,i,done:false,oth:true})}});
   for(const t of W)if(t.fait&&t.faitLe&&t.faitLe>=a&&t.faitLe<=ds[n-1]&&isWork(t)){const p=personOf(t);
     items.push({t,who:p?p.nom:'',h:num(t.hr)||mid(t),i:ds.indexOf(t.faitLe),done:true})}
+  items.push(...sechItems(ds,W,pl0));metLeg(ds);
   /* lignes */
   /* une ligne par combinaison des niveaux de regroupement (ex. Personne › Pièce) */
   const vals=x=>lv.map(l=>gKey(x.t,l,x.who)),keyOf=x=>JSON.stringify(vals(x));
@@ -291,17 +293,17 @@ function ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,gauge,capP}){
   const M=per===30,cls=M?' m':per===14?' w2':'',livs=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa==='commande'&&a.liv);
   let h=`<div class="gh">${lv.map(l=>GBL[l]).join(' › ')}</div>`+ds.map((d,i)=>{const it=d>=td?dayItems(d):[],u=it.reduce((s,x)=>s+x.h,0),c=capD(d),dd=D(d);
     const lab=M?`${JOURS[wd(d)].slice(0,2)} ${dd.getUTCDate()}`:`${JOURS[wd(d)]} ${dd.getUTCDate()}`;
-    const uo=d>=td?dayItems(d).filter(x=>x.who!=='Artisan').reduce((s,x)=>s+x.h,0):0,ot=d>=td?dayOthers(d).filter(x=>x.who!=='Artisan').reduce((s,x)=>s+x.h,0):0,lv2=livs.filter(a=>a.liv===d),inner=`<b>${lab}${lv2.length?`<span class="gliv" title="Livraison : ${esc(lv2.map(a=>a.titre).join(', '))}">${ic('achat')}</span>`:''}</b>${d>=td&&!M?`<small>${hh(uo)} sur ${hh(c)}</small>${ot?`<small class="goth">+ ${hh(ot)} ailleurs</small>`:''}${gauge(uo+ot,c)}`:''}`;
+    const uo=d>=td?dayItems(d).filter(x=>x.who!=='Artisan').reduce((s,x)=>s+x.h,0):0,ot=d>=td?dayOthers(d).filter(x=>x.who!=='Artisan').reduce((s,x)=>s+x.h,0):0,lv2=livs.filter(a=>a.liv===d),inner=`<b>${lab}${lv2.length?`<span class="gliv" title="Livraison : ${esc(lv2.map(a=>a.titre).join(', '))}">${ic('achat')}</span>`:''}${metPluie(d)?`<span class="gplu" title="Pluie prévue">${ic('pluie')}</span>`:''}</b>${d>=td&&!M?`<small>${hh(uo)} sur ${hh(c)}</small>${ot?`<small class="goth">+ ${hh(ot)} ailleurs</small>`:''}${gauge(uo+ot,c)}`:''}`;
     return d>=td?`<button type="button" class="gh${d===td?' td':''}${selD===d?' sel':''}" data-day="${d}" title="${fmtJ(d)} : ${hh(uo)} prévues ici${ot?', '+hh(ot)+' sur tes autres chantiers':''}, sur ${hh(c)} possibles. Clique pour voir ce jour en détail.">${inner}</button>`
       :`<div class="gh${d===td?' td':''}" title="${d===td?'Aujourd’hui, ':''}${fmtJ(d)}">${inner}</div>`}).join('');
   $('gLeg').innerHTML=P.map(p=>`<span class="sw"><span class="mb" style="background:${colOf(p.nom)}"></span>${esc(p.nom)}</span>`).join('')
-    +'<span class="sep"></span><span class="sw"><span class="mb late"></span>en retard</span><span class="sw"><span class="mb fix"></span>jour fixé</span><span class="sw"><span class="mb done"></span>déjà faite</span>'+(P.length>1?'<span class="sw"><span class="mb free"></span>personne n’est désigné</span>':'')+(actives().length>1?'<span class="sw"><span class="mb oth"></span>autre chantier</span>':'')+'<span class="sw" style="color:var(--amb)">'+ic('achat')+'<span style="color:var(--ink)">livraison prévue</span></span>';
+    +'<span class="sep"></span><span class="sw"><span class="mb late"></span>en retard</span><span class="sw"><span class="mb fix"></span>jour fixé</span><span class="sw"><span class="mb done"></span>déjà faite</span>'+(P.length>1?'<span class="sw"><span class="mb free"></span>personne n’est désigné</span>':'')+(actives().length>1?'<span class="sw"><span class="mb oth"></span>autre chantier</span>':'')+'<span class="sw" style="color:var(--amb)">'+ic('achat')+'<span style="color:var(--ink)">livraison prévue</span></span>'+(SECH_ON?'<span class="sw"><span class="mb sech"></span>ça sèche</span>':'');
   if(!rowsK.length)return $('gantt').innerHTML=h+'<div class="gempty">Rien à afficher sur cette période.</div>',$('gantt').className='gantt'+cls,$('gantt').style.setProperty('--n',n),tot;
   let row=2;
   for(const k of rowsK){
     /* barres : jours consécutifs d'une même tâche (et même état) fusionnés */
     const mine=items.filter(x=>keyOf(x)===k),by=new Map();
-    for(const x of mine){const id=x.t.id+(x.done?'#f':'');let o=by.get(id);if(!o){o={t:x.t,done:x.done,oth:!!x.oth,late:!!x.late,fix:!!x.fix,days:new Map(),who:new Map()};by.set(id,o)}
+    for(const x of mine){const id=x.t.id+(x.done?'#f':x.sec?'#s':'');let o=by.get(id);if(!o){o={t:x.t,done:x.done,sec:!!x.sec,oth:!!x.oth,late:!!x.late,fix:!!x.fix,days:new Map(),who:new Map()};by.set(id,o)}
       o.days.set(x.i,(o.days.get(x.i)||0)+x.h);if(x.who)o.who.set(x.who,(o.who.get(x.who)||0)+x.h)}
     const segs=[];
     for(const o of by.values()){const is=[...o.days.keys()].sort((x,y)=>x-y);let s0=is[0],p=is[0];
@@ -320,6 +322,7 @@ function ganttHTML({td,per,P,W,dayItems,dayOthers,capD,ry,gauge,capP}){
     h+=ds.map((d,i)=>`<div class="gc${d<td?' past':d===td?' td':wd(d)>4?' we':''}" data-gd="${d}" data-gk="${esc(dk)}" style="grid-column:${i+2};grid-row:${row}/span ${L}"${d>=td&&canWrite?` title="Clique pour ajouter une tâche ici"`:''}></div>`).join('');
     for(const sg of segs){if(sg.oth){const pn=(projects.find(p=>p.id===sg.t.projet)||{}).nom||'';
         h+=`<button type="button" class="gb oth" data-popen="${esc(sg.t.projet)}" style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3}" title="Autre chantier : ${esc(pn)} · ${esc(sg.t.titre)} · ${hh(sg.h)} — clique pour ouvrir ce chantier">${esc(pn)} · ${esc(sg.t.titre)}</button>`;continue}
+      if(sg.sec){h+=`<button type="button" class="gb sech" data-ed="${esc(sg.t.id)}" style="grid-row:${row+sg.l};grid-column:${sg.s+2}/${sg.e+3}" title="« ${esc(sg.t.titre)} » sèche jusqu’au ${fmtJ(sechFin(sg.t,pl0.get(sg.t.id)))}">${ic('seche')} sèche<span class="gbp"> · ${esc(sg.t.titre)}</span></button>`;continue}
       const col=sg.done?'#9a978f':colOf(qi>=0?rowWho:([...sg.who.keys()][0]||''));
       const sub=[lv.includes('piece')?'':sg.t.piece,qi>=0?'':[...sg.who.entries()].map(([w,x])=>`${w.slice(0,2)} ${hh(x)}`).join(' · ')].filter(Boolean).join(' · ');
       const free=P.length>1&&!sg.done&&!personOf(sg.t)&&!sg.t.art; /* seul sur le projet : rien à attribuer */

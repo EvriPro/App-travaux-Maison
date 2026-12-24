@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HomeSoon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23b0502c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=902271a196">
+<link rel="stylesheet" href="assets/app.css?v=bf215e7cbd">
 </head>
 <body class="out">
 
@@ -123,6 +123,7 @@
   <div class="wrap">
     <div id="bWarn"></div>
     <div class="zone zatt" id="zAtt" hidden><div class="zh"><i></i><b>À ton attention</b><span class="zn" id="zAttN"></span></div>
+      <section class="bcard" id="wPluie" aria-label="Pluie prévue" hidden></section>
       <section class="bcard" id="wAtt" aria-label="À ton attention"></section>
       <details id="surv" class="bcard surv"><summary><h2>À surveiller</h2><span class="zn" id="survN"></span></summary><div id="bAlerts"></div></details>
     </div>
@@ -131,6 +132,7 @@
       <section class="bcard wk1" id="wNext" aria-label="Ta prochaine étape"></section>
       <section class="bcard wk2" id="wFin" aria-label="Date de fin"></section>
     </div>
+    <section class="bcard" id="wSech" aria-label="Ça sèche" hidden></section>
     <section class="bcard" id="wRooms" aria-label="Où en sont les pièces" hidden></section>
     <div class="bcard" id="pCard"><div class="dh" id="planning"><h2>Planning</h2></div>
     <p class="gfree" id="gFree" hidden></p>
@@ -140,6 +142,7 @@
       <select id="gPer" aria-label="Durée affichée"><option value="7">Semaine</option><option value="14">2 semaines</option><option value="30">Mois</option></select>
     </div>
     <div class="gwrap"><div class="gantt" id="gantt"></div></div>
+    <p class="metp" id="gMeteo" hidden></p>
     <details class="ghelp"><summary>Couleurs et mode d’emploi du planning</summary>
       <p class="hint" id="dPlan"></p>
       <div class="gleg" id="gLeg"></div>
@@ -228,6 +231,10 @@
           <label id="fDateL">Le jour où ça doit être fait<input id="fDate" type="date"></label>
           <label id="fDebutL">Pas avant le<input id="fDebut" type="date"></label>
           <p class="hint" id="fWhenH"></p></div></div>
+      <div class="ln" data-ln="sec" id="fSechL" hidden><div class="lnh"><span class="lnk"><i data-ti="seche"></i>Séchage</span><span class="lnv"><b id="fSumSech"></b><small id="fSumSechS"></small></span><button type="button" class="ib lnc" data-lnc="sec" aria-label="Changer le temps de séchage">changer</button></div>
+        <div class="lnb"><div class="pills" id="fSechP" role="group" aria-label="Temps de séchage"><button type="button" data-sec="0">Aucun</button><button type="button" data-sec="1">1 jour</button><button type="button" data-sec="3">3 jours</button><button type="button" data-sec="7">1 semaine</button><button type="button" data-sec="28">4 semaines</button></div>
+          <div class="durx"><label>ou, d’après le sac<span class="qn"><input id="fSechN" type="number" min="0" max="365" step="1" inputmode="numeric" placeholder="3"> jours</span></label></div>
+          <p class="hint">Compté à partir du jour où la tâche est finie. Il fait froid ou humide ? Compte plus long.</p></div></div>
       <div class="ln" data-ln="four" id="fFour"><div class="lnh"><span class="lnk"><i data-ti="achat"></i>À acheter</span><span class="lnv"><span class="fourl" id="fFourL"></span><small id="fFourS"></small></span><button type="button" class="ib lnc" data-lnc="four" aria-label="Ajouter une fourniture">ajouter</button></div>
         <div class="lnb"><input id="fFourIn" list="dlFour" autocomplete="off" placeholder="ex. Carrelage 60×60 (Entrée)" aria-label="Ajouter une fourniture"><datalist id="dlFour"></datalist>
           <p class="hint">Ce qu’il faut acheter pour faire cette tâche. Une nouvelle fourniture s’ajoute aux achats ; la tâche attend qu’elle soit commandée. <button type="button" class="info" data-help="four" aria-label="Explication">i</button></p></div></div>
@@ -247,6 +254,8 @@
     </fieldset>
     <details class="full more" id="fMoreD"><summary><i data-ti="gear"></i>Plus d’options <small id="fMoreS">(étape, note…)</small></summary><div class="moreg">
     <label class="full">Étape<select id="fEtpS"></select></label>
+    <button type="button" class="ib full" id="fSechAdd" hidden><i data-ti="seche"></i>Laisser sécher après</button>
+    <label class="chk swl full" id="fDehL" hidden><i data-ti="pluie"></i><span>C’est dehors<small>HomeSoon te prévient s’il va pleuvoir ce jour-là</small></span><input type="checkbox" id="fDeh"></label>
     <label class="full" id="fHrL">Temps réellement passé<span class="qn"><input id="fHr" type="number" min="0" step="0.5" inputmode="decimal"> h</span></label>
     <label class="full">Note<textarea id="fNote" placeholder="ex. référence, couleur, numéro de l’artisan…"></textarea></label>
     </div></details>
@@ -394,8 +403,8 @@
 </dialog>
 <dialog id="prmFoyerDlg" class="entdlg">
   <form id="prmFoyerFrm" class="frm">
-    <h2>Pour trouver tes aides</h2>
-    <p class="hint full">Ça reste dans HomeSoon et sert seulement à trier les aides. Tu peux passer chaque question.</p>
+    <h2 id="pfT">Pour trouver tes aides</h2>
+    <p class="hint full" id="pfH">Ça reste dans HomeSoon et sert seulement à trier les aides. Tu peux passer chaque question.</p>
     <label class="full">Code postal de la maison<input id="pfCp" type="text" inputmode="numeric" maxlength="4" placeholder="ex. 5000" autocomplete="postal-code"><small id="pfLieu" class="pflieu"></small></label>
     <div class="full"><div class="lbl">Tu es</div><div class="pills" id="pfOcc" role="group" aria-label="Tu es"></div></div>
     <div class="full"><div class="lbl">Maison construite</div><div class="pills" id="pfAn" role="group" aria-label="Maison construite"></div></div>
@@ -497,16 +506,18 @@
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastY" class="alt" hidden></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
 
 <script src="assets/vendor/supabase-js-2.120.0.js"></script>
-<script src="assets/js/base.js?v=e4397823ee"></script>
-<script src="assets/js/calculs.js?v=046a6e5448"></script>
+<script src="assets/js/base.js?v=9abc521eb2"></script>
+<script src="assets/js/calculs.js?v=dad07e8891"></script>
 <script src="assets/js/modeles.js?v=f9c71edf67"></script>
-<script src="assets/js/soonai.js?v=ab76869ea7"></script>
-<script src="assets/js/interface.js?v=d4e875b776"></script>
+<script src="assets/js/soonai.js?v=c7e1de4d1a"></script>
+<script src="assets/js/interface.js?v=e66c38aa9e"></script>
 <script src="assets/js/pieces.js?v=5147fd30c1"></script>
-<script src="assets/js/ecrans.js?v=f026ba1534"></script>
-<script src="assets/js/enregistrement.js?v=38c8fe1bbe"></script>
-<script src="assets/js/maison.js?v=bd3e3d7539"></script>
+<script src="assets/js/ecrans.js?v=4044912005"></script>
+<script src="assets/js/enregistrement.js?v=7516f91f17"></script>
+<script src="assets/js/maison.js?v=5ad67a2dc4"></script>
 <script src="assets/js/primes.js?v=82f3c82005"></script>
+<script src="assets/js/sechage.js?v=1534fe1859"></script>
+<script src="assets/js/meteo.js?v=adc3b549ff"></script>
 <script src="assets/js/entretiens.js?v=d5ab5a8937"></script>
 <script src="assets/js/reglages.js?v=76cce0c200"></script>
 <script src="assets/js/connexion.js?v=af0bd0f41a"></script>

@@ -27,6 +27,8 @@ THEMES={
  'maison':'Ma maison (le carnet)',
  'entretiens':'Ma maison › Entretiens : propositions, prochaine date, C’est fait, Planifier',
  'primes':'Aides et primes : profil du foyer, aides d’une tâche, suivi, tâche en attente de l’accord, SoonAi',
+ 'sechage':'temps de séchage : la suite attend, fiche, « Ça sèche », barres du planning (version d’essai)',
+ 'meteo':'alerte pluie : tâches dehors, jour sec proposé, code postal, hors ligne (version d’essai)',
  'correctifs':'bugs déjà corrigés (revues et tests exploratoires) : à ne pas voir revenir',
  'android':'Play Store : manifeste, icônes, fichiers servis',
  'fiabilite':'corbeille, modifications en même temps, journal d’erreurs',
@@ -49,6 +51,8 @@ MOTS={
  'maison':r'maison|mNote|carnet|garantie|gar\b',
  'entretiens':r'entretien|ENT_|data-ent|entDlg|entFait|entEdit|maisonReg',
  'primes':r'prm|PRM_|PRIMES_|primes|fPrm|kAides|pfCp',
+ 'sechage':r'sech|SECH_|fSec|wSech|DR\b',
+ 'meteo':r'met[A-Z]|METEO_|MET_|deh[A-Z]|dehors|fDeh|wPluie|gMeteo|pluie',
  'fiabilite':r'corb|conflit|updated_at|_vu|ERR|erreurs',
 }
 args=[a for a in sys.argv[1:]]
@@ -934,6 +938,79 @@ with sync_playwright() as p:
         pg.check('#sMa');pg.click('#sFrm .pri');pg.wait_for_timeout(300)
         d=pg.evaluate("(W.flat().filter(w=>w&&w.collection==='reglages'&&w.id==='maison').pop()||{}).data")
         check('Réglages : cocher enregistre le chantier comme « ma maison »',d=={'chantier':'p1'},d)
+    if T('sechage'):
+        # --- Temps de séchage (SECH_ON, version d'essai) : NOW = sam. 5 déc. 2026
+        SX="""window.FAKE_EXTRA=[
+          {collection:'tasks',id:'s1',data:{projet:'p1',piece:'Cave',pieceOrdre:5,titre:'Couler la chape',cat:'Sols',min:2,max:2,qui:'Alex',ordre:1,fait:true,faitLe:'2026-12-04'}},
+          {collection:'tasks',id:'s2',data:{projet:'p1',piece:'Cave',pieceOrdre:5,titre:'Poser le carrelage au sol',cat:'Carrelage',min:2,max:2,qui:'Alex',ordre:2,fait:false}},
+          {collection:'tasks',id:'s3',data:{projet:'p1',piece:'Grenier',pieceOrdre:0,titre:'Enduire les murs',cat:'Plâtrerie',min:2,max:2,qui:'Noa',ordre:1,fait:false,date:'2026-12-07'}},
+          {collection:'tasks',id:'s4',data:{projet:'p1',piece:'Grenier',pieceOrdre:0,titre:'Peindre les murs',cat:'Peinture',min:2,max:2,qui:'Noa',ordre:2,fait:false}},
+          {collection:'tasks',id:'s5',data:{projet:'p1',piece:'Grenier',pieceOrdre:0,titre:'Poncer le parquet du haut',cat:'Sols',min:1,max:1,qui:'Alex',ordre:3,fait:false,date:'2026-12-09'}}];"""
+        ST="id=>{const r=plan(cur).res.get(id);return r&&r.start}"
+        pg=new(b);pg.add_init_script(SX);go(pg,'#bord')
+        check('Séchage : caché en prod, rien ne change',not pg.evaluate('SECH_ON') and pg.evaluate(ST,'s4')=='2026-12-10' and pg.locator('#wSech').is_hidden() and pg.locator('.gb.sech').count()==0,pg.evaluate(ST,'s4'))
+        pg.evaluate("openDlg('s4')");check('Séchage : pas de ligne dans la fiche en prod',pg.locator('#fSechL').is_hidden() and pg.evaluate("document.getElementById('fSechAdd').hidden&&document.getElementById('fDehL').hidden"))
+        pg=new(b);pg.add_init_script(SX);go(pg,'?env=test#bord');n=nw(pg)
+        check('Séchage : deviné d’après le titre',pg.evaluate("['Couler la chape','Enlever la chape','Plafonner le salon','Enduire les murs','Poncer l’enduit','Peindre les murs','Préparer les murs : reboucher, poncer','Ragréage du sol','Poser le carrelage'].map(x=>sechJ({titre:x,cat:'Sols'}))")==[28,0,21,3,0,0,0,2,1],pg.evaluate("sechJ({titre:'Ragréage du sol',cat:'Sols'})"))
+        check('Séchage : une tâche déjà faite retient la suite (chape du 4 déc., 28 jours)',pg.evaluate(ST,'s2')>='2027-01-02' and pg.evaluate("plan(cur).res.get('s2').sech.t.id")=='s1',pg.evaluate(ST,'s2'))
+        check('Séchage : une tâche prévue le 7 retient la peinture jusqu’au 11',pg.evaluate(ST,'s4')=='2026-12-11',pg.evaluate(ST,'s4'))
+        check('Séchage : un jour fixé pendant le séchage n’est pas déplacé, mais signalé',pg.evaluate(ST,'s5')=='2026-12-09' and 'Pas sec' in pg.evaluate("document.getElementById('bAlerts').textContent"))
+        check('Séchage : une autre pièce n’attend pas',pg.evaluate("!plan(cur).res.get('a').sech&&!plan(cur).res.get('d').sech"))
+        check('Ça sèche : la chape, la date et la suite',pg.locator('#wSech').is_visible() and all(x in pg.inner_text('#wSech') for x in['Couler la chape','1 janv.','Poser le carrelage']),pg.inner_text('#wSech'))
+        check('Planning : barres hachurées de séchage',pg.locator('.gb.sech').count()>=2,pg.locator('.gb.sech').count())
+        check('Séchage : rien n’est écrit en regardant',nw(pg)==n)
+        pg.click('[data-sechplus]');pg.wait_for_timeout(200)
+        check('Encore 2 jours : 30 jours, enregistrés sur la tâche',pg.evaluate("W.flat().pop().data.sec")==30)
+        pg.click('[data-sechok]');pg.wait_for_timeout(200)
+        check('C’est sec : la suite peut commencer',pg.evaluate("W.flat().pop().data.sec")==0 and pg.evaluate(ST,'s2')<'2026-12-15' and pg.locator('#wSech').is_hidden(),pg.evaluate(ST,'s2'))
+        pg.click('#toastB');pg.wait_for_timeout(200);check('C’est sec : annulable',pg.locator('#wSech').is_visible())
+        pg.evaluate("openDlg('s4')");pg.wait_for_timeout(100);check('Fiche : dit ce qu’on attend',"quand « Enduire les murs » est sec" in pg.inner_text('#fCtx'),pg.inner_text('#fCtx'))
+        pg.evaluate("document.getElementById('dlg').close();openDlg('s3')");pg.wait_for_timeout(100)
+        check('Fiche : ligne Séchage, 3 jours devinés',pg.inner_text('#fSumSech')=='3 jours' and 'un enduit' in pg.inner_text('#fSumSechS'),pg.inner_text('#fSumSechS'))
+        pg.click('#bSave');pg.wait_for_timeout(200);check('Fiche : ce qui est deviné n’est pas écrit',pg.evaluate("!('sec' in W.flat().pop().data)&&!('deh' in W.flat().pop().data)"))
+        pg.evaluate("openDlg('s3')");pg.click('[data-lnc="sec"]');pg.click('#fSechP [data-sec="7"]');pg.click('#bSave');pg.wait_for_timeout(200)
+        check('Fiche : 1 semaine choisie, la peinture recule',pg.evaluate("W.flat().pop().data.sec")==7 and pg.evaluate(ST,'s4')=='2026-12-15',pg.evaluate(ST,'s4'))
+        pg.evaluate("openDlg('s4')");check('Fiche : sans séchage, la ligne est rangée sous Plus d’options',pg.locator('#fSechL').is_hidden() and not pg.evaluate("document.getElementById('fSechAdd').hidden"))
+        pg.evaluate("document.getElementById('fMoreD').open=true");pg.click('#fSechAdd');check('Fiche : « Laisser sécher après » ouvre la ligne',pg.locator('#fSechP').is_visible())
+        pg.evaluate("document.getElementById('dlg').close();document.body.insertAdjacentHTML('beforeend','<button id=tck data-ck=s3></button>');document.getElementById('tck').click()");pg.wait_for_timeout(200)
+        check('C’est fait : le message dit combien de temps laisser sécher','laisse sécher 1 semaine' in pg.inner_text('#toastT'),pg.inner_text('#toastT'))
+        check('Séchage : aucune erreur',not pg.errs,pg.errs)
+    if T('meteo'):
+        # --- Alerte pluie (METEO_ON, version d'essai) ; prévisions simulées, jamais Open-Meteo
+        MX="""window.FAKE_EXTRA=[{collection:'reglages',id:'maison',data:CP},
+          {collection:'tasks',id:'m1',data:{projet:'p1',piece:'Extérieur',pieceOrdre:0,titre:'Peindre la façade',cat:'Peinture',min:2,max:2,qui:'Alex',ordre:1,fait:false}},
+          {collection:'tasks',id:'m2',data:{projet:'p1',piece:'Garage',pieceOrdre:0,titre:'Peindre les murs',cat:'Peinture',min:1,max:1,qui:'Noa',ordre:1,fait:false}}];"""
+        def met(cp="{foyer:{cp:'5000'}}",pluie=(0,1),ko=False,env='?env=test',h='#bord'):
+            pg=new(b);pg.add_init_script(MX.replace('CP}',cp+'}'));pg.vus=[]
+            def rep(r):
+                pg.vus.append(r.request.url)
+                if ko:return r.abort()
+                js=['2026-12-%02d'%(5+i) for i in range(10)]
+                r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=json.dumps({'daily':{'time':js,'precipitation_sum':[6 if i in pluie else .3 for i in range(10)],'precipitation_probability_max':[80 if i in pluie else 20 for i in range(10)]}}))
+            pg.route('https://api.open-meteo.com/**',rep);go(pg,env+h);pg.wait_for_timeout(300);return pg
+        pg=met(env='');check('Pluie : cachée en prod, aucun appel',not pg.evaluate('METEO_ON') and not pg.vus and pg.locator('#wPluie').is_hidden(),pg.vus)
+        pg=met();n=nw(pg);tx=pg.inner_text('#wPluie')
+        check('Pluie : alerte pour la tâche dehors, pas pour celle dedans','Peindre la façade' in tx and 'aujourd’hui' in tx and 'Peindre les murs' not in tx,tx)
+        check('Pluie : la source est citée avec un lien, et la région',pg.locator('#wPluie a[href="https://open-meteo.com/"]').count()==1 and 'Namur' in tx)
+        check('Pluie : seul un point arrondi part, pas le code postal',len(pg.vus)>=1 and 'latitude=50.5&longitude=4.9' in pg.vus[-1] and '5000' not in pg.vus[-1],pg.vus)
+        check('Pluie : marquée dans le planning',pg.locator('.gplu').count()==2 and pg.locator('#gMeteo').is_visible(),pg.locator('.gplu').count())
+        check('Pluie : rien n’est écrit ni déplacé tout seul',nw(pg)==n and pg.evaluate("plan(cur).res.get('m1').start")=='2026-12-05')
+        v=len(pg.vus);pg.evaluate('render()');pg.wait_for_timeout(200);check('Pluie : prévisions gardées 3 h, pas redemandées',len(pg.vus)==v)
+        check('Pluie : compte dans « À ton attention »',pg.locator('#zAtt').is_visible() and pg.locator('#zAttN').inner_text()!='')
+        pg.click('[data-metdec]');pg.wait_for_timeout(200);w=pg.evaluate('W.flat().pop()')
+        check('Pluie : « Passer au » premier jour sec',w['id']=='m1' and w['data']['debut']=='2026-12-07' and pg.locator('#wPluie').is_hidden(),w)
+        pg.click('#toastB');pg.wait_for_timeout(200);check('Pluie : annulable',pg.locator('#wPluie').is_visible())
+        pg.click('[data-metok]');pg.wait_for_timeout(200);check('Pluie : « Je garde » fait taire l’alerte',pg.locator('#wPluie').is_hidden())
+        pg.evaluate("openDlg('m1')");pg.evaluate("document.getElementById('fMoreD').open=true");check('Fiche : « C’est dehors » deviné',pg.is_checked('#fDeh'))
+        pg.click('#fDehL');pg.click('#bSave');pg.wait_for_timeout(200);check('Fiche : « C’est dehors » décoché, enregistré',pg.evaluate("W.flat().pop().data.deh")==False)
+        check('Dehors : deviné d’après le titre et la pièce',pg.evaluate("[['Nettoyer les gouttières',''],['Isoler la toiture','Grenier'],['Poser les klinkers','Allée'],['Peindre le plafond','Salon'],['Poncer','Terrasse']].map(x=>dehDevine(...x))")==[True,False,True,False,True])
+        pg=met(h='#soonai');check('SoonAi : carte pluie','Pluie prévue' in pg.inner_text('#soCards'),pg.inner_text('#soCards'))
+        pg=met(pluie=range(10));check('Pluie toute la semaine : pas de jour proposé','Pas de jour sec' in pg.inner_text('#wPluie') and pg.locator('[data-metdec]').count()==0,pg.inner_text('#wPluie'))
+        pg=met(pluie=());check('Temps sec : aucune alerte',pg.locator('#wPluie').is_hidden() and pg.locator('#gMeteo').is_hidden())
+        pg=met(ko=True);check('Météo injoignable : aucune alerte, aucune erreur',pg.locator('#wPluie').is_hidden() and not pg.errs,pg.errs)
+        pg=met(cp='{}');check('Sans code postal : HomeSoon le demande, sans rien appeler','où est ta maison' in pg.inner_text('#wPluie') and not pg.vus,pg.inner_text('#wPluie'))
+        pg.click('#wPluie [data-prmfoyer]');pg.wait_for_timeout(100);pg.fill('#pfCp','5500');pg.click('#prmFoyerFrm .pri');pg.wait_for_timeout(500);check('Code postal noté : l’alerte arrive','Dinant' in pg.inner_text('#wPluie'),pg.inner_text('#wPluie'))
+        check('Pluie : aucune erreur',not pg.errs,pg.errs)
     if T('primes'):
         # --- Aides et primes (PRIMES_ON, en prod le 20 déc.), trouvées sans IA, suivies sur la tâche
         EX="""window.FAKE_EXTRA=[{collection:'tasks',id:'pr1',data:{projet:'p1',piece:'Grenier',pieceOrdre:4,titre:'Isoler la toiture',cat:'Isolation',min:16,max:20,qui:'',art:true,ordre:1,fait:false}},

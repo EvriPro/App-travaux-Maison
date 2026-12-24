@@ -27,7 +27,7 @@ function aiCtx(){const P=plan(cur).res,p=curProj()||{},fin=[...tasks].filter(t=>
     personnes:people().map(x=>({nom:x.nom,heures_lun_dim:x.h})),exceptions_heures:dsp().exc||[],
     etapes:etapes(cur).map(e=>e.n),pieces:rooms().map(r=>r.n),
     taches:tk.map(t=>{const r=P.get(t.id)||{},e=etapeOf(t);return{id:t.id,piece:t.piece,titre:t.titre,etape:e>=0?etapeNom(e):'',heures:[num(t.min),num(t.max)],qui:t.art?'Un artisan':t.qui||'',
-      fait:!!t.fait,fait_le:t.fait?t.faitLe||'':'',jour_fixe:t.date||'',pas_avant:t.debut||'',fournitures:besoins(t),debut_prevu:t.fait?'':r.start||'',fin_prevue:t.fait?'':r.end||'',note:t.note||''}}),
+      fait:!!t.fait,fait_le:t.fait?t.faitLe||'':'',jour_fixe:t.date||'',pas_avant:t.debut||'',fournitures:besoins(t),debut_prevu:t.fait?'':r.start||'',fin_prevue:t.fait?'':r.end||'',sechage_jours:sechJ(t)||undefined,sec_apres_le:sechFin(t,r)||undefined,dehors:METEO_ON&&dehors(t)||undefined,pluie_prevue:METEO_ON&&!t.fait&&dehors(t)&&[...new Set((r.parts||[]).map(p=>p.d))].filter(metPluie).join(', ')||undefined,note:t.note||''}}),
     achats:ac.map(a=>({id:a.id,piece:a.piece,titre:a.titre,statut:aiAchStat(a),livraison:a.liv||'',prix_estime:num(a.pe),paye:num(a.pp),magasin:a.mag||'',delai_jours:delai(a),a_commander_avant:cmdAvant(a)||'',pour:tk.filter(t=>needs(t,a.id)).map(t=>t.id)}))}}
 /* Vérifie une proposition et prépare son application. Renvoie null si elle n'est pas valable. */
 function aiCheck(o){const T=id=>tasks.find(t=>t.id===id),isD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||''),H=x=>{const v=num(x);return v>0&&v<=200?v:0},
@@ -155,6 +155,7 @@ function soJour(pl){const td=pl.td,me=moi(),out=[],W=tasks.filter(t=>t.cat!=='Ac
   const dl=d=>jourDit(d,td),n0=prochaines(pl,me,1)[0];
   if(n0){const r=pl.res.get(n0.t.id);out.push({k:'t',ic:'cal',h:`À faire ${dl(n0.d)} · ${r&&r.est?'≈ 2 h':hh(r?r.h:mid(n0.t))}`,n:n0.t.titre,d:n0.t.piece||'',ed:n0.t.id,
     b:canWrite?`<button type="button" class="pri" data-ck="${esc(n0.t.id)}">${ic('ok')}C’est fait</button><button type="button" data-later="${esc(n0.t.id)}">${ic('tard')}Pas maintenant</button>`:''})}
+  out.push(...metSoon(pl));
   const av=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande'&&!(f=>f&&(f.manque||f.d>td))(fondsDe(a.id))&&(cmdUrg(a)||((x=>x&&x<=td)(cmdAvant(a)))))
     .map(a=>({a,deb:tasks.filter(t=>!t.fait&&needs(t,a.id)),c:cmdAvant(a)})).filter(x=>x.deb.length).sort((x,y)=>(x.c||'').localeCompare(y.c||''));
   for(const{a,deb,c}of av.slice(0,2))out.push({k:c&&c<td?'r':'a',ic:'achat',h:c&&c<td?'À commander, en retard':c===td?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander',

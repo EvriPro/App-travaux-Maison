@@ -116,7 +116,11 @@ function planCore(opt){
   const L=[...late,...pinned,...rest];
   for(const pc of new Set(L.map(rk))){const ix=[];L.forEach((t,i)=>{if(rk(t)===pc&&etapeOf(t)>=0)ix.push(i)});
     const st=ix.map(i=>L[i]).map((t,k)=>[t,k]).sort((a,b)=>etapeOf(a[0])-etapeOf(b[0])||a[1]-b[1]).map(x=>x[0]);ix.forEach((i,k)=>L[i]=st[k])}
-  const endBy=new Map(),mark=t=>{const e=etapeOf(t),r=res.get(t.id);if(e<0||!r.end)return;const a=endBy.get(rk(t))||[];if(!a[e]||r.end>a[e])a[e]=r.end;endBy.set(rk(t),a)};
+  /* Séchage (sechage.js) : ce qui vient après une chape, un enduit… dans la pièce attend que ce soit sec, aussi quand la tâche est déjà faite. */
+  const DR=new Map(),seche=(t,end)=>{const n=typeof sechJ==='function'?sechJ(t):0;if(!n||!end||etapeOf(t)<0)return;if(!DR.has(rk(t)))DR.set(rk(t),[]);DR.get(rk(t)).push({t,end,d:addD(end,n)})};
+  for(const t of all)if(t.fait&&t.faitLe&&inP(t))seche(t,t.faitLe);
+  const sechPour=t=>{const e=etapeOf(t);let o=null;if(e>=0)for(const x of DR.get(rk(t))||[]){const y=etapeOf(x.t);if(x.t!==t&&(y<e||(y===e&&num(x.t.ordre)<num(t.ordre)))&&(!o||x.d>o.d))o=x}return o};
+  const endBy=new Map(),mark=t=>{const e=etapeOf(t),r=res.get(t.id);if(e<0||!r.end)return;const a=endBy.get(rk(t))||[];if(!a[e]||r.end>a[e])a[e]=r.end;endBy.set(rk(t),a);seche(t,r.end)};
   const after=t=>{const e=etapeOf(t),a=endBy.get(rk(t))||[];let d='',n=-1;for(let i=0;i<e;i++)if(a[i]&&a[i]>d){d=a[i];n=i}return{d:d&&addD(d,1),n}}; /* l'étape suivante démarre le lendemain */
   /* Dans une même étape d'une pièce, ce qui suit une tâche qui attend un achat attend aussi la fin de celle-ci
      (les joints après la pose du carrelage). Les autres tâches d'une étape peuvent avancer en parallèle. */
@@ -130,6 +134,7 @@ function planCore(opt){
   /* Les tâches déplacées à la main (« à partir du ») passent avant les autres, à partir de leur jour. */
   for(const t of L){const r=res.get(t.id),p=personOf(t),af=after(t);let left=r.h,d0=[r.from||td,t.debut||td].sort().pop(),d=[d0,af.d||td,stepFrom(t)||td].sort().pop(),n=0;
     if(af.d&&af.d>d0)r.apres={e:af.n,d:af.d};
+    {const x=sechPour(t),s=x&&addD(x.d,1);if(s&&s>d){d=s;r.sech={t:x.t,d:s};delete r.apres}}
     /* Tâche confiée à un artisan : elle a sa place dans le planning mais ne prend pas vos heures (8 h par jour ouvré). */
     if(t.art){let k=0;const nd=Math.max(1,Math.ceil(r.h/8));while(k<nd&&n<730){if(wd(d)<5){put(t,d,'Artisan',r.h/nd,false);k++}d=addD(d,1);n++}mark(t);stepMark(t);continue}
     /* Chaque jour, une seule personne travaille sur la tâche (celle qui a le plus de temps libre, la même que la veille à égalité),
@@ -141,6 +146,8 @@ function planCore(opt){
       d=addD(d,1);n++}
     if(left>.01)r.st='horizon';mark(t);stepMark(t);
   }
+  /* un jour fixé qui tombe pendant le séchage : on ne le déplace pas, on prévient (alertsOf) */
+  for(const t of fixed){const x=sechPour(t);if(x&&t.date>x.end&&t.date<=x.d)res.get(t.id).pasSec=x}
   return{res,days,td,ry,cal,P,capTot,capP};
 }
 /* Date limite de commande d'un achat : le jour où la première tâche qu'il débloque pourrait commencer

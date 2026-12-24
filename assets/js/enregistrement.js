@@ -97,7 +97,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.g){st.g=b.dataset.g;render()}
   else if(b.dataset.ck){if(!canWrite)return;const t=all.find(x=>x.id===b.dataset.ck);if(!t)return;const f=!t.fait;const nx={fait:f,faitLe:f?today():''};
     if(t.cat==='Achat'){if(f)nx.sa='recu';else if(t.sa==='recu')nx.sa=''}
-    change(t,nx,f?'« '+t.titre+' » '+(t.cat==='Achat'?'reçu':'fait'):'Remis à faire',f&&(t.cat==='Achat'||t.art)?payX(t):f&&isWork(t)?{label:'Noter le temps passé',fn:()=>openHr(t.id)}:null,f&&t.cat!=='Achat'&&photosOk()?{label:'📷 Photo',fn:()=>pickPhoto(t.id)}:null)}
+    change(t,nx,f?'« '+t.titre+' » '+(t.cat==='Achat'?'reçu':'fait'+sechFait(t)):'Remis à faire',f&&(t.cat==='Achat'||t.art)?payX(t):f&&isWork(t)?{label:'Noter le temps passé',fn:()=>openHr(t.id)}:null,f&&t.cat!=='Achat'&&photosOk()?{label:'📷 Photo',fn:()=>pickPhoto(t.id)}:null)}
   else if(b.dataset.sa!==undefined){if(!canWrite)return;const t=all.find(x=>x.id===b.dataset.id);if(!t||(t.sa||'')===b.dataset.sa)return;const nx={sa:b.dataset.sa};
     if(t.cat==='Achat'){nx.fait=b.dataset.sa==='recu';nx.faitLe=nx.fait?today():''}
     change(t,nx,'« '+t.titre+' » : '+ST[b.dataset.sa].toLowerCase(),b.dataset.sa==='recu'?payX(t):null)}
