@@ -142,7 +142,7 @@ function fMode(){const a=$('fCat').value.trim()==='Achat',art=$('fQui').value===
   {const dt=fWhen==='jour'?$('fDate').value:fWhen==='avant'?$('fDebut').value:'';
     $('fSumWhen').textContent=fWhen&&dt?(fWhen==='jour'?'Le ':'Pas avant le ')+fmtJ(dt):'Dès que possible'}
   $('fFourS').textContent=fourD.some(f=>!f.off)?'':fourD.length?'Rien de coché':'Rien pour l’instant';
-  lnSet();if(typeof dvDraw==='function')dvDraw()}
+  sechMode();metMode();lnSet();if(typeof dvDraw==='function')dvDraw()}
 let durAuto=false,durSrc='',lnO=new Set();
 function lnSet(){for(const l of $('fSum').querySelectorAll('.ln')){const o=lnO.has(l.dataset.ln);l.classList.toggle('open',o);const c=l.querySelector('.lnc');c.innerHTML=o?ic('ok')+'ok':l.dataset.ln==='four'?ic('plus')+'ajouter':ic('edit')+'changer';c.setAttribute('aria-expanded',o)}}
 function lnOpen(k){lnO.add(k);lnSet()}

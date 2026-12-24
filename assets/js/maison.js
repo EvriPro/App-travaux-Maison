@@ -124,7 +124,7 @@ function openDlg(id,pre){
   set('fMag',t.mag);set('fRef',t.ref);set('fGar',t.gar);set('fArtN',t.artNom);set('fArtT',t.artTel);set('fSt',t.sa||'');set('fPe',num(t.pe)||'');set('fPp',num(t.pp)||'');set('fLiv',t.liv);set('fDel',num(t.del)||'');
   $('fMoreD').open=!!(t.note||(t.fait&&num(t.hr)));
   pieceSel(t.piece);
-  fWhen=t.date?'jour':t.debut?'avant':'';
+  fWhen=t.date?'jour':t.debut?'avant':'';sechOuvre(t);metOuvre(t);
   $('fCtx').hidden=!id;if(id)$('fCtx').innerHTML=ctxHTML(t);if(typeof prmDraw==='function')prmDraw(id&&PRIMES_ON?t:null);
   catAuto=!t.cat;$('fEtpS').innerHTML='<option value="">Aucune : garde sa place dans la pièce</option>'+etapes(t.projet||cur).map((e,i)=>`<option value="e${i}">${i+1}. ${esc(e.n)}</option>`).join('')+'<option value="achat">C’est un achat (pas de temps de travail)</option>';
   lnO=new Set();durAuto=!id&&!num(t.min)&&!num(t.max);durSrc='';$('fSumT').textContent=id?'Les détails, change ce que tu veux':'HomeSoon a prévu ceci, change ce que tu veux';
@@ -183,7 +183,7 @@ $('fTitre').addEventListener('input',()=>{if(!catAuto)return;const g=guessCat($(
 function ctxHTML(t){const pr=projects.find(p=>p.id===t.projet)||curProj()||{},L=[];
   L.push(`<div class="fpath">${esc(pr.nom||'')} › ${chipP(t.piece)}</div>`);
   const fs=t.cat==='Achat'?[]:besoins(t).map(x=>all.find(y=>y.id===x)).filter(Boolean);
-  {const r=!t.fait&&plan(t.projet||cur).res.get(t.id);if(r&&r.apres)L.push(`<div class="lnkl">${ic('clock')}Commence le ${fmtJ(r.apres.d)}, après l’étape « ${esc(etapeNom(r.apres.e,t.projet))} » de la pièce</div>`)}
+  {const r=!t.fait&&plan(t.projet||cur).res.get(t.id);if(r&&r.apres)L.push(`<div class="lnkl">${ic('clock')}Commence le ${fmtJ(r.apres.d)}, après l’étape « ${esc(etapeNom(r.apres.e,t.projet))} » de la pièce</div>`);const s=t.cat!=='Achat'&&sechCtx(t,plan(t.projet||cur).res.get(t.id));if(s)L.push(s)}
   if(fs.length){const ok=fs.every(a=>a.fait||a.sa==='recu');L.push(`<div class="lnkl${ok?'':' lock'}">${ic(ok?'unlock':'lock')}${ok?'Tout est là :':'Il te faut avant :'} ${fs.map(a=>chipA(a,1)).join('')}</div>`)}
   if(t.fait)L.push(`<div class="lnkl">${ic('cal')}${t.cat==='Achat'?'Reçu':'Faite'}${t.faitLe?' le '+fmtJ(t.faitLe):''}</div>`);
   else if(t.cat==='Achat'){L.push(`<div class="lnkl">${ic('cal')}${esc(achSt(t).replace(/^./,c=>c.toUpperCase()))}</div>`)}
@@ -210,6 +210,7 @@ $('frm').addEventListener('submit',async e=>{
   const d={projet:old&&old.projet||cur,piece,pieceOrdre:old&&old.piece===piece?num(old.pieceOrdre):po,titre,cat,min:mn,max:mx,qui:$('fQui').value==='__art'?'':$('fQui').value.trim(),art:$('fQui').value==='__art',date:$('fDate').value,debut:$('fDebut').value,note:$('fNote').value.trim(),
     hr:num($('fHr').value),mag:$('fMag').value.trim(),ref:$('fRef').value.trim().slice(0,120),gar:$('fGar').value,artNom:$('fArtN').value.trim().slice(0,80),artTel:$('fArtT').value.trim().slice(0,30),sa,pe:num($('fPe').value),pp:num($('fPp').value),liv:$('fLiv').value,del:num($('fDel').value),
     fait,faitLe:fait?(old&&old.fait?old.faitLe||today():today()):'',ordre:old&&old.piece===piece?num(old.ordre):Math.max(0,...same.map(x=>num(x.ordre)))+1};
+  if(cat!=='Achat'){if(SECH_ON&&fSec!==null)d.sec=fSec;if(METEO_ON&&fDehV!==null)d.deh=fDehV}
   if(old&&old.txt&&mn===num(old.min)&&mx===num(old.max))d.txt=old.txt;
   const id=editId||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   /* fournitures : les nouvelles deviennent des achats de la même pièce, rangés juste avant la tâche */

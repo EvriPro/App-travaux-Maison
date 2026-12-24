@@ -14,6 +14,8 @@ const VOIX_ON=true; /* Parler à SoonAi (micro + réponse lue à voix haute) : e
 const PRIMES_ON=true; /* Aides et primes : en prod depuis le 20 déc. (false = les cacher partout) */
 const BIL_ON=true; /* Bilan du lundi : SoonAi félicite pour la semaine passée (false = le cacher partout) */
 const ENT_ON=true; /* Ma maison › Entretiens : en prod depuis le 20 déc. (false = le cacher partout) */
+const SECH_ON=ENV==='test'; /* Temps de séchage dans le planning : version d'essai seulement (true = partout) */
+const METEO_ON=ENV==='test'; /* Alerte pluie pour les tâches dehors : version d'essai seulement (true = partout) */
 const DEVIS_ON=ENV==='test'; /* Comparer les devis d'un artisan (devis.js) : version d'essai seulement (true = aussi en prod) */
 const INSCRIPTION=true; /* inscription libre : chaque nouveau compte reçoit son propre foyer */
 let FOYER=null,ROLE=null; /* foyer du compte connecté (null = ancienne base sans foyers) */
@@ -139,6 +141,7 @@ Object.assign(IC,{ok:'<path d="M3 8.5 6.5 12 13 4.5"/>',plus:'<path d="M8 3v10M3
   vite:'<path d="M9 1.8 3.5 9H8l-1 5.2L12.5 7H8z"/>',prix:'<path d="M2.5 8.3V3h5.3l5.7 5.7-5.2 5.2z"/><path d="M5.3 5.8v.1"/>',garantie:'<path d="M8 1.8 13 3.7v4c0 3-2 5.2-5 6.5-3-1.3-5-3.5-5-6.5v-4z"/><path d="M5.8 8l1.6 1.6 3-3.2"/>',
   entretien:'<path d="M13 8a5 5 0 0 1-9 3M3 8a5 5 0 0 1 9-3"/><path d="M12.3 2.3V5H9.6M3.7 13.7V11h2.7"/>',pdf:'<path d="M8 2v7.5M4.8 6.5 8 9.7l3.2-3.2M2.5 11v2.5h11V11"/>',cloche:'<path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.2H3z"/><path d="M6.7 14h2.6"/>',cle:'<circle cx="5" cy="11" r="2.5"/><path d="M6.8 9.2 13 3M11 5l1.8 1.8"/>',sortir:'<path d="M6.5 2.5h-4v11h4M6.5 8h7M10.5 5l3 3-3 3"/>',
   camion:'<path d="M1.5 4h8v7.5h-8zM9.5 6.5h2.7l2.3 2.5v2.5h-5"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="11.7" cy="12" r="1.3"/>',tard:'<path d="M2.5 8h8M7.5 4.5 11 8l-3.5 3.5M13.5 3.5v9"/>',alerte:'<path d="M8 2.5 14.2 13H1.8z"/><path d="M8 6.5v3M8 11.2v.1"/>',
+  seche:'<path d="M4 1.5h8M4 14.5h8M5 1.5v2.7L8 8l3-3.8V1.5M5 14.5v-2.7L8 8l3 3.8v2.7"/>',pluie:'<path d="M4.5 9.5a3 3 0 0 1 .2-6 3.8 3.8 0 0 1 7.2 1.2 2.4 2.4 0 0 1-.4 4.8z"/><path d="M5.5 11.5l-.8 2.2M8.4 11.5l-.8 2.2M11.3 11.5l-.8 2.2"/>',
   /* pièces */
   cuisine:'<path d="M3 6.5h10V12a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 12z"/><path d="M1.5 8H3M13 8h1.5M6 4.3V2.5M10 4.3V2.5"/>',bain:'<path d="M1.8 8.5h12.4V10a3 3 0 0 1-3 3H4.8a3 3 0 0 1-3-3z"/><path d="M3.5 8.5V4a1.7 1.7 0 0 1 3.3-.5M4.5 13v1.3M11.5 13v1.3"/>',wc:'<path d="M3.5 2.5h3v5.5h-3z"/><path d="M3.5 8H13c0 2.3-1.5 3.7-3.5 4v2h-4v-2.5C4.3 11 3.5 9.7 3.5 8z"/>',
   salon:'<path d="M3.5 7.5V5A1.5 1.5 0 0 1 5 3.5h6A1.5 1.5 0 0 1 12.5 5v2.5"/><path d="M1.8 8.8a1.3 1.3 0 0 1 2.6 0V10h7.2V8.8a1.3 1.3 0 0 1 2.6 0v3.7H1.8zM3.5 12.5V14M12.5 12.5V14"/>',chambre:'<path d="M1.8 3.5v10M1.8 11.5h12.4M14.2 13.5V9.3a1.5 1.5 0 0 0-1.5-1.5H6.5v3.7"/><circle cx="4.2" cy="8.2" r="1.2"/>',
