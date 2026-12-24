@@ -14,6 +14,7 @@ const VOIX_ON=true; /* Parler à SoonAi (micro + réponse lue à voix haute) : e
 const PRIMES_ON=true; /* Aides et primes : en prod depuis le 20 déc. (false = les cacher partout) */
 const BIL_ON=true; /* Bilan du lundi : SoonAi félicite pour la semaine passée (false = le cacher partout) */
 const ENT_ON=true; /* Ma maison › Entretiens : en prod depuis le 20 déc. (false = le cacher partout) */
+const DEVIS_ON=ENV==='test'; /* Comparer les devis d'un artisan (devis.js) : version d'essai seulement (true = aussi en prod) */
 const INSCRIPTION=true; /* inscription libre : chaque nouveau compte reçoit son propre foyer */
 let FOYER=null,ROLE=null; /* foyer du compte connecté (null = ancienne base sans foyers) */
 const R=o=>FOYER?{foyer_id:FOYER,...o}:o;

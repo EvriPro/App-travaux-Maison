@@ -32,12 +32,14 @@ const PRM_CAT=[
    montant:'Prêt à 0 % jusqu’à 75 000 €, dont jusqu’à 45 % à ne pas rembourser (50 % avec des écomatériaux)',
    cond:['Revenus imposables du foyer jusqu’à 67 100 €','Tu y habites (ou au plus tard 24 mois après le prêt)','Audit logement de moins d’un an, avant les travaux','Le logement doit gagner en label PEB (ex. F ou G vers D au moins)'],
    etapes:['Faire réaliser l’audit logement','Introduire la demande à la SWCS (à partir du 11 janvier 2027) ou au Fonds du Logement de Wallonie (3 enfants à charge ou plus)','Attendre l’accord avant de commencer'],
+   dv:'Le devis définitif est demandé avec la demande de prêt, et les travaux commencent après la signature du prêt.',
    url:'https://wallonie.be/fr/actualites/renovation-energetique-le-nouveau-regime-de-soutien-entre-en-vigueur-le-1er-octobre',maj:'2026-12-24',
    vise:t=>PRM_ENER.test(norm(t.titre)),ok:f=>f.occ&&f.occ!=='proprio'?false:!f.rev?null:+f.rev<=3},
   {k:'renopret',r:'w',type:'pret',avant:true,nom:'Rénoprêt',
    montant:'Prêt à 0 % ou à taux réduit pour les travaux de rénovation',
    cond:['Revenus imposables du foyer de 67 100 à 122 800 €, ou propriétaire qui loue le logement','Audit logement avant les travaux'],
    etapes:['Faire réaliser l’audit logement','Introduire la demande de prêt','Attendre l’accord avant de commencer'],
+   dv:'Le devis définitif est demandé avec la demande de prêt, et les travaux commencent après la signature du prêt.',
    url:'https://wallonie.be/fr/actualites/renovation-energetique-le-nouveau-regime-de-soutien-entre-en-vigueur-le-1er-octobre',maj:'2026-12-24',
    vise:t=>PRM_ENER.test(norm(t.titre)),ok:f=>f.occ==='bailleur'?true:f.occ==='loc'?false:!f.rev?null:+f.rev===4},
   {k:'renolution',r:'b',type:'info',nom:'Primes Renolution',
@@ -60,7 +62,7 @@ const PRM_CAT=[
   {k:'vbl',r:'f',type:'pret',nom:'Mijn VerbouwLening',
    montant:'Prêt de 0 à 1,5 % selon tes revenus, à partir de 4 000 €',
    cond:['Pour les revenus modestes et moyens','Pas d’autre logement en pleine propriété','Bâtiment raccordé à l’électricité avant 2006','Pas pour l’intérieur ni le sanitaire'],
-   etapes:['Demander le prêt avant de signer les devis'],
+   etapes:['Demander le prêt avant de signer les devis'],dv:'Demande le prêt avant de signer le devis.',
    url:'https://www.vlaanderen.be/nl/lenen-voor-een-woning/mijn-verbouwlening',
    vise:t=>PRM_ENER.test(norm(t.titre)),ok:f=>f.an==='n'?false:null}];
 /* Garde-fous : des rappels « à vérifier », jamais un avis juridique */
@@ -100,6 +102,7 @@ function prmCarte(t,x){const c=x.c,s=prmSuivi(t)[c.k],tg=c.type==='info'?'info':
     <div class="prmm">${esc(c.montant)}</div>
     <ul class="prmcond">${c.cond.map(z=>`<li>${esc(z)}</li>`).join('')}</ul>
     ${c.avant?`<div class="prmavant">⚠ À demander <u>avant</u> de commencer les travaux</div>`:''}
+    ${typeof dvAide==='function'?dvAide(t,c,s&&s.st):''}
     ${x.ok===null&&c.type!=='info'?`<div class="prmq">Ça dépend de ton profil : vérifie les conditions.</div>`:''}
     ${prmSrc(c)}
     ${c.suiv===false||!canWrite?'':s?`<div class="prmst"><span class="prmstl ${s.st}">${PRM_ST[s.st]||s.st}${s.d?' · '+fmtJ(s.d):''}</span>${PRM_NEXT[s.st]?`<button type="button" class="pri" data-prmnext="${c.k}">${PRM_NEXT[s.st][1]}</button>`:''}<button type="button" class="lk" data-prmstop="${c.k}">ne plus suivre</button></div>`
@@ -128,6 +131,7 @@ function prmBudget(){const el=$('kAides');if(!el)return;if(!PRIMES_ON){el.hidden
       <div class="prmm">pour « <button type="button" class="lk" data-ed="${esc(t.id)}">${esc(t.titre)}</button> » · ${esc(t.piece||'')}</div>
       <ol class="prmtl">${['À demander','Demandée','Accordée','Reçue'].map((n,j)=>`<li class="${j<i?'d':j===i?'n':''}">${n}</li>`).join('')}</ol>
       ${bl?`<div class="prmbl">${ic('lock')}« ${esc(t.titre)} » attend l’accord pour entrer dans le planning</div>`:''}
+      ${typeof dvAide==='function'?dvAide(t,c,s.st):''}
       ${canWrite&&PRM_NEXT[s.st]?`<div class="prmst"><button type="button" class="pri" data-prmnext="${c.k}" data-tid="${esc(t.id)}">${PRM_NEXT[s.st][1]}</button></div>`:''}</div>`}).join('')+off}
 /* enregistrer le suivi sur la tâche (annulable) */
 function prmSet(tid,k,st){const t=all.find(x=>x.id===tid);if(!t||!canWrite)return;const c=PRM_CAT.find(x=>x.k===k);if(!c)return;
@@ -156,7 +160,7 @@ function prmCtx(){if(!PRIMES_ON)return undefined;const f=prmFoyer(),r=prmRegion(
   return{consigne:`Catalogue d'aides de HomeSoon, infos du ${PRM_INFOS}. Appuie-toi uniquement sur ces fiches : n'invente ni montant ni condition, et cite la page officielle. Pour savoir où se renseigner ou demander, donne les sites de sites_officiels, jamais un site commercial. Les primes communales ne sont pas dans le catalogue : dis de vérifier sur le site de la commune. Si une aide se demande avant les travaux, propose les démarches comme nouvelles tâches dans la même pièce, avant la tâche, et rappelle que la tâche attend l'accord (bouton « Je la demande » dans sa fiche). Reste prudent : ce n'est pas un avis juridique ni financier.`,
     sites_officiels:(PRM_OFF[r]||[]).map(([nom,pour,adresse])=>({nom,pour,adresse})),
     region:r?PRM_REG[r]:'inconnue (le foyer n’a pas encore donné son code postal)',profil:{proprietaire_occupant:f.occ==='proprio',annees:(PRM_AN.find(a=>a[0]===f.an)||[])[1]||'',revenus:(PRM_REV.find(a=>a[0]===String(f.rev))||[])[1]||''},
-    pour_la_tache:t?{tache_id:t.id,titre:t.titre,piece:t.piece,artisan:!!t.art,aides:prmPour(t).map(x=>fiche(x.c)),a_verifier:prmGarde(t).map(g=>g.t.replace(/<[^>]+>/g,''))}:null,
+    pour_la_tache:t?{tache_id:t.id,titre:t.titre,piece:t.piece,artisan:!!t.art,...(typeof dvL==='function'&&DEVIS_ON&&t.art&&dvL(t).length?{devis:dvL(t).map(q=>({date:q.d||'',prix:num(q.p),choisi:q===dvOk(t)}))}:{}),aides:prmPour(t).map(x=>fiche(x.c)),a_verifier:prmGarde(t).map(g=>g.t.replace(/<[^>]+>/g,''))}:null,
     aides_suivies:suivies}}
 document.addEventListener('click',e=>{if(!PRIMES_ON)return;const b=e.target.closest('[data-prmsuiv],[data-prmnext],[data-prmstop],[data-prmfoyer],[data-prmask]');if(!b)return;
   const tid=b.dataset.tid||($('fPrm').contains(b)?$('fPrm').dataset.tid:'');
