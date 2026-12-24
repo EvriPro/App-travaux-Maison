@@ -952,6 +952,11 @@ with sync_playwright() as p:
         check('Profil : enregistré dans reglages/maison',wl['collection']=='reglages' and wl['id']=='maison' and wl['data']['foyer']=={'cp':'5000','occ':'proprio','an':'a1960','rev':2},wl)
         pg.evaluate("openDlg('pr1')");pg.wait_for_timeout(200);tx=pg.inner_text('#fPrm')
         check('Aides : en Wallonie avec ces revenus, Rénopack (à demander avant) et la TVA, pas le Rénoprêt',all(x in tx for x in['Rénopack','TVA à 6 %','avant','Page officielle']) and 'Rénoprêt' not in tx,tx[:500])
+        off=pg.eval_on_selector_all('#fPrm .prmoff a','L=>L.map(a=>a.href)')
+        check('Sites officiels : SWCS, Fonds du Logement et Guichets Énergie, repliés',len(off)==3 and 'swcs.be' in off[0] and 'flw.be' in off[1] and 'wallonie.be' in off[2] and not pg.evaluate("document.querySelector('#fPrm .prmoff').open"),off)
+        pg.evaluate("document.getElementById('dlg').close();location.hash='#achats'");pg.wait_for_timeout(400)
+        check('Budget : les sites officiels sont là même sans aide suivie',pg.locator('#kAides .prmoff').is_visible())
+        pg.evaluate("openDlg('pr1')");pg.wait_for_timeout(200)
         check('Garde-fou : maison d’avant 1960 et toiture, l’amiante est rappelé',pg.locator('#fPrm .prmgf').count()==1 and 'amiante' in pg.inner_text('#fPrm .prmgf'))
         pg.click('#fPrm [data-prmsuiv="renopack"]');pg.wait_for_timeout(300);wl=pg.evaluate('W[W.length-1]')
         check('Je la demande : enregistré sur la tâche',wl['collection']=='tasks' and wl['id']=='pr1' and wl['data']['prm']['renopack']['st']=='suivie',wl)
@@ -969,7 +974,7 @@ with sync_playwright() as p:
         check('Annuler revient à « demandée »',pg.evaluate("all.find(x=>x.id==='pr1').prm.renopack.st")=='demandee')
         pg.evaluate("openDlg('pr1')");pg.wait_for_timeout(200);pg.click('#fPrm [data-prmask]');pg.wait_for_timeout(400)
         a=pg.evaluate('AI[AI.length-1]');ai=a['contexte']['aides']
-        check('Une aide pour ça ? : SoonAi reçoit la question et les fiches du catalogue',pg.evaluate("document.getElementById('aiDlg').hidden")==False and 'Isoler la toiture' in a['message'] and ai['region']=='Wallonie' and any(x['nom']=='Rénopack' for x in ai['pour_la_tache']['aides']) and 'invente' in ai['consigne'],[pg.evaluate("document.getElementById('aiDlg').hidden"),a['message'],ai['region'],ai['pour_la_tache'] and [x['nom'] for x in ai['pour_la_tache']['aides']]])
+        check('Une aide pour ça ? : SoonAi reçoit la question et les fiches du catalogue',pg.evaluate("document.getElementById('aiDlg').hidden")==False and 'Isoler la toiture' in a['message'] and ai['region']=='Wallonie' and any(x['nom']=='Rénopack' for x in ai['pour_la_tache']['aides']) and 'invente' in ai['consigne'] and any('swcs.be' in x['adresse'] for x in ai['sites_officiels']),[pg.evaluate("document.getElementById('aiDlg').hidden"),a['message'],ai['region'],ai['pour_la_tache'] and [x['nom'] for x in ai['pour_la_tache']['aides']]])
         check('SoonAi : la question suivante ne porte plus la fiche de la tâche',pg.evaluate("aiCtx().aides.pour_la_tache")is None)
         px=a['contexte'].get('prix_indicatifs') or {}
         check('SoonAi reçoit le catalogue des prix indicatifs (fournitures et artisans), lisible',any(x['quoi'].startswith('Carrelage') and x['euros']>0 for x in px.get('fournitures',[])) and any(x['quoi'].startswith('Pose de carrelage') for x in px.get('main_d_oeuvre_artisan',[])) and 'indicati' in px.get('consigne','') and all(not x['quoi'].islower() or ' ' in x['quoi'] for x in px['fournitures']+px['main_d_oeuvre_artisan']),px and px.get('fournitures',[])[:3])

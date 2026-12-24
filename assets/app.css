@@ -1002,6 +1002,8 @@ details.surv[open]>summary::after{transform:rotate(90deg)}
 .prmavant{font-size:13px;font-weight:700;color:var(--amb);background:var(--ambbg);border-radius:9px;padding:6px 9px;margin:4px 0}
 .prmq{font-size:12.5px;color:var(--mute);font-style:italic;margin:2px 0}
 .prmsrc{display:inline-block;font-size:12.5px;font-weight:700;color:var(--acc2);margin-top:4px;text-decoration:none}
+.prmoff{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:6px 0 8px;background:var(--card);font-size:13.5px}.prmoff summary{padding:11px 0;font-weight:700;cursor:pointer}
+.prmoff ul{list-style:none;margin:0;padding:0}.prmoff li{padding:0 0 9px}.prmoff .prmsrc{display:block;font-size:14px;padding:3px 0}.prmoff li span{color:var(--mute)}.prmoff .hint{margin:0 0 10px}
 .prmst{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px}
 .prmst button{height:38px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px/1 var(--fb);cursor:pointer}
 .prmst button.pri{background:var(--yel);border-color:var(--yel);color:var(--onacc)}
