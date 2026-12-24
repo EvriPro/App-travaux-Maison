@@ -144,7 +144,7 @@ function fMode(){const a=$('fCat').value.trim()==='Achat',art=$('fQui').value===
   $('fFourS').textContent=fourD.some(f=>!f.off)?'':fourD.length?'Rien de coché':'Rien pour l’instant';
   lnSet()}
 let durAuto=false,durSrc='',lnO=new Set();
-function lnSet(){for(const l of $('fSum').querySelectorAll('.ln')){const o=lnO.has(l.dataset.ln);l.classList.toggle('open',o);const c=l.querySelector('.lnc');c.textContent=o?'ok':l.dataset.ln==='four'?'ajouter':'changer';c.setAttribute('aria-expanded',o)}}
+function lnSet(){for(const l of $('fSum').querySelectorAll('.ln')){const o=lnO.has(l.dataset.ln);l.classList.toggle('open',o);const c=l.querySelector('.lnc');c.innerHTML=o?ic('ok')+'ok':l.dataset.ln==='four'?ic('plus')+'ajouter':ic('edit')+'changer';c.setAttribute('aria-expanded',o)}}
 function lnOpen(k){lnO.add(k);lnSet()}
 function lnClose(k){lnO.delete(k);lnSet()}
 $('fSum').addEventListener('click',e=>{const b=e.target.closest('[data-lnc]');if(!b)return;const k=b.dataset.lnc;if(lnO.has(k)){lnClose(k);return}lnOpen(k);

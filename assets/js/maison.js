@@ -22,29 +22,29 @@ function maison(){const m=new Map(),mc=(maisonReg||{}).chantier,mp=mc&&projects.
     .sort((x,y)=>(y.ma-x.ma)||(x.ma&&y.ma?x.po-y.po:0)||y.last.localeCompare(x.last)||x.n.localeCompare(y.n))}
 function maisonCarte(){const R=maison(),G=garanties(),bt=G.filter(t=>garEtat(t)==='bientot').length,enc=G.filter(t=>garEtat(t)!=='fini').length,el=$('hMaison');
   el.hidden=!R.length;if(!R.length){el.innerHTML='';return}
-  el.innerHTML=`<a class="mhome" href="#maison"><div><h3>${ic('piece')}Ma maison</h3><p>Tout ce que tes chantiers ont laissé, pièce par pièce.</p></div>
+  el.innerHTML=`<a class="mhome" href="#maison"><div><h3>${ic('piece')}Ma maison</h3><p>Garanties, entretiens et souvenirs de tes travaux.</p></div>
     <div class="mk"><span><b>${R.length}</b> pièce${R.length>1?'s':''}</span><span><b>${enc}</b> garantie${enc>1?'s':''} en cours</span>${bt?`<span class="amb"><b>${bt}</b> finit bientôt</span>`:''}${ENT_ON&&entCompte().retard?`<span class="red"><b>${entCompte().retard}</b> entretien${entCompte().retard>1?'s':''} en retard</span>`:''}</div></a>`}
 const mRow=(t,main,sub)=>`<button type="button" class="mrow" data-mopen="${esc(t.id)}"><b>${main}</b>${sub?`<small>${sub}</small>`:''}</button>`;
 const quiDe=t=>t.art?(t.artNom?esc(t.artNom):'Un artisan'):t.qui?esc(t.qui):'';
 const chantierDe=t=>{const n=projects.length>1?(projects.find(p=>p.id===t.projet)||{}).nom:'';return n?esc(n):''};
 function renderMaison(){const el=$('vMaison'),h=location.hash,pk=h.startsWith('#maison/')?(()=>{try{return decodeURIComponent(h.slice(8))}catch(e){return h.slice(8)}})():'',R=maison();
-  if(pk){const r=R.find(x=>x.k===norm(pk).trim());el.innerHTML=r?fichePiece(r):`<a class="mback" href="#maison">← Ma maison</a><p class="empty">Cette pièce n’a encore rien dans le carnet.</p>`;phHydrate(el);return}
+  if(pk){const r=R.find(x=>x.k===norm(pk).trim());el.innerHTML=r?fichePiece(r):`<a class="ib mback" href="#maison">${ic('retour')}Ma maison</a><p class="empty">Cette pièce n’a encore rien dans le carnet.</p>`;phHydrate(el);return}
   const G=garanties(),bt=G.filter(t=>garEtat(t)==='bientot').length;
-  let b=`<div class="ph"><div class="h3">Ma maison</div>${R.length?`<button type="button" class="mpdf" id="mPdf" title="Un tableau de tes équipements, garanties et prix, à enregistrer en PDF (pour l’assurance)">⤓ Exporter en PDF</button>`:''}</div><p class="pint">Tout ce que tes chantiers ont laissé, pièce par pièce : ce qui a été fait, les matériaux, les artisans, les garanties. Ça se remplit tout seul dès qu’une tâche est cochée ou qu’un achat est reçu.</p>`;
+  let b=`<div class="ph"><div class="h3">Ma maison</div>${R.length?`<button type="button" class="mpdf" id="mPdf" title="Un tableau de tes équipements, garanties et prix, à enregistrer en PDF (pour l’assurance)">${ic('pdf')}Exporter en PDF</button>`:''}</div><p class="pint">Tout ce que tes chantiers ont laissé, pièce par pièce : ce qui a été fait, les matériaux, les artisans, les garanties. Ça se remplit tout seul dès qu’une tâche est cochée ou qu’un achat est reçu.</p>`;
   if(!R.length){el.innerHTML=b+`<div class="guide"><p><b>Ton carnet est encore vide.</b> Coche une tâche faite, ou passe un achat à « Reçu » : il arrive ici, rangé dans sa pièce.</p></div>`;return}
-  b+=`<div class="seg mtabs" role="group" aria-label="Ma maison"><button type="button" data-mtab="pieces" aria-pressed="${mTab==='pieces'}">Pièces</button><button type="button" data-mtab="gar" aria-pressed="${mTab==='gar'}">Garanties${G.length?` (${G.length})`:''}</button>${ENT_ON?entTabBtn():''}</div>`;
+  b+=`<div class="seg mtabs" role="group" aria-label="Ma maison"><button type="button" data-mtab="pieces" aria-pressed="${mTab==='pieces'}">${ic('piece')}Pièces</button><button type="button" data-mtab="gar" aria-pressed="${mTab==='gar'}">${ic('garantie')}Garanties${G.length?` (${G.length})`:''}</button>${ENT_ON?entTabBtn():''}</div>`;
   if(mTab==='ent'&&ENT_ON)b+=entHtml();
   else if(mTab==='gar')b+=G.length?`<div class="mlist">${G.map(t=>mRow(t,esc(t.titre)+garChip(t),[esc(t.piece),t.mag?esc(t.mag):'',t.art?quiDe(t):'',t.ref?'réf. '+esc(t.ref):''].filter(Boolean).join(' · '))).join('')}</div>`
       :`<p class="empty">Aucune garantie notée. Dans la fiche d’un achat reçu, remplis « Garanti jusqu’au » : HomeSoon te prévient deux mois avant la fin.</p>`;
   else b+=`<div class="pgrid2">${R.map(r=>{const ph=r.photos[r.photos.length-1],gb=r.mats.concat(r.arts).filter(t=>garEtat(t)==='bientot').length,an=r.last?r.last.slice(0,4):'';
-      return`<button type="button" class="mcard" data-mpiece="${esc(r.n)}"><span class="mth">${ph?`<img data-ph="${esc(ph.p.p)}" alt="">`:ic('piece')}</span><span><b>${esc(r.n)}</b>
+      return`<button type="button" class="mcard" data-mpiece="${esc(r.n)}"><span class="mth">${ph?`<img data-ph="${esc(ph.p.p)}" alt="">`:icP(r.n)}</span><span><b>${esc(r.n)}</b>
         <small>${[an?'Travaux en '+an:'',r.faits.length?r.faits.length+(r.faits.length>1?' travaux faits':' travail fait'):'',r.mats.length?r.mats.length+' matériau'+(r.mats.length>1?'x':''):'',r.arts.length?r.arts.length+' artisan'+(r.arts.length>1?'s':''):''].filter(Boolean).join(' · ')||'Rien de fini pour l’instant'}</small>
         ${gb?`<small class="amb">${gb} garantie${gb>1?'s':''} finit bientôt</small>`:''}</span></button>`}).join('')}</div>`+(bt?'':'');
   el.innerHTML=b;phHydrate(el)}
 /* Le plan d'une pièce dans le carnet : celui du chantier « C'est ma maison » d'abord, sinon du premier chantier qui en a un */
 const planMaison=n=>{const ch=(maisonReg||{}).chantier;for(const p of[...projects].sort((a,b)=>(b.id===ch)-(a.id===ch))){const m=mesPiece(n,p.id);if(m&&m.plan&&planCoins(m.plan))return m}return null};
 function fichePiece(r){const note=((maisonReg||{}).notes||{})[r.k]||'',P=r.photos;
-  let b=`<a class="mback" href="#maison">← Ma maison</a><h2 class="mfh">${esc(r.n)}</h2>`;
+  let b=`<a class="ib mback" href="#maison">${ic('retour')}Ma maison</a><h2 class="mfh">${esc(r.n)}</h2>`;
   if(P.length){const ph=(x,l)=>`<button type="button" class="phx" data-phopen="${esc(x.t.id)}|${esc(x.p.p)}" title="${esc(x.t.titre)} · ${esc(fmtJ(x.p.d))}"><img data-ph="${esc(x.p.p)}" alt="Photo : ${esc(x.t.titre)}">${l?`<span>${l}</span>`:''}</button>`;
     b+=P.length>1?`<div class="mph">${ph(P[0],'Avant')}${ph(P[P.length-1],'Après')}</div>`:`<div class="mph">${ph(P[0],'')}</div>`;
     if(P.length>2)b+=`<div class="phs">${P.slice(1,-1).map(x=>ph(x,'')).join('')}</div>`}
@@ -167,7 +167,7 @@ $('fFourIn').addEventListener('change',addFour);
 $('fFourL').addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(b){fourD.splice(+b.dataset.fx,1);drawFour()}});
 /* Catégorie devinée pendant qu'on tape le titre, tant qu'on ne l'a pas choisie soi-même. */
 let catAuto=false;
-function etpHint(g){const c=$('fCat').value.trim(),e=c==='Achat'?-2:etapeOf({cat:c}),ch=' <button type="button" class="lk" data-chetp>autre étape</button>';
+function etpHint(g){const c=$('fCat').value.trim(),e=c==='Achat'?-2:etapeOf({cat:c}),ch=' <button type="button" class="ib" data-chetp>'+ic('edit')+'autre étape</button>';
   $('fEtpS').value=e===-2?'achat':e>=0?'e'+e:'';
   $('fEtp').innerHTML=e===-2?`${ic('achat')} C’est un achat : il ne prend pas de temps dans le planning.`+ch
     :e<0?'Sans étape : garde sa place dans la pièce.'+ch
@@ -241,7 +241,7 @@ async function phUrls(paths){const need=paths.filter(p=>{const x=PH.get(p);retur
   if(need.length&&sb&&sb.storage){try{const {data}=await sb.storage.from('photos').createSignedUrls(need,3600);for(const d of data||[])if(d&&d.signedUrl)PH.set(d.path,{u:d.signedUrl,exp:Date.now()+3300e3})}catch(e){console.error(e)}}}
 async function phHydrate(root=document){const im=[...root.querySelectorAll('img[data-ph]:not([src])')];if(!im.length)return;await phUrls([...new Set(im.map(i=>i.dataset.ph))]);for(const i of im){const x=PH.get(i.dataset.ph);if(x)i.src=x.u}}
 function drawPhotos(t){const el=$('fPhotos');const l=t?(t.photos||[]):[];el.hidden=!t||(!photosOk()&&!l.length);if(el.hidden){el.innerHTML='';return}
-  el.innerHTML=`<div class="fphh"><b>Photos</b>${l.length?`<small>${l.length}</small>`:''}${photosOk()?`<button type="button" class="lk" data-phadd="${esc(t.id)}">📷 Ajouter une photo</button>`:''}</div>${l.length?`<div class="phs">${[...l].reverse().map(p=>`<button type="button" class="phx" data-phopen="${esc(t.id)}|${esc(p.p)}" title="Photo du ${esc(fmtJ(p.d))}"><img data-ph="${esc(p.p)}" alt="Photo : ${esc(t.titre)}"></button>`).join('')}</div>`:'<p class="hint">Avant, pendant, après : garde une trace de ce qui est caché derrière les murs.</p>'}`;
+  el.innerHTML=`<div class="fphh"><b>Photos</b>${l.length?`<small>${l.length}</small>`:''}${photosOk()?`<button type="button" class="ib" data-phadd="${esc(t.id)}">${ic('photo')}Ajouter une photo</button>`:''}</div>${l.length?`<div class="phs">${[...l].reverse().map(p=>`<button type="button" class="phx" data-phopen="${esc(t.id)}|${esc(p.p)}" title="Photo du ${esc(fmtJ(p.d))}"><img data-ph="${esc(p.p)}" alt="Photo : ${esc(t.titre)}"></button>`).join('')}</div>`:'<p class="hint">Avant, pendant, après : garde une trace de ce qui est caché derrière les murs.</p>'}`;
   phHydrate(el)}
 function pickPhoto(id){if(!photosOk()){toast('Les photos ne sont pas disponibles ici.');return}phFor=id;$('photoIn').value='';$('photoIn').click()}
 async function shrink(file,m=1600){try{const bmp=await createImageBitmap(file),k=Math.min(1,m/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');

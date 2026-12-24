@@ -324,10 +324,27 @@ with sync_playwright() as p:
         pg.evaluate("openDlg('c')");pg.wait_for_timeout(100)
         check('tâche existante : sa pièce est choisie dans le menu',pg.input_value('#fPieceS')==pg.evaluate("tasks.find(t=>t.id==='c').piece"));pg.click('#bCancel')
         check('fiche sans erreur',not pg.errs,pg.errs)
+    if T('telephone'):
+        # --- boutons à icône : une action se voit (une icône et un mot), se touche sans viser, et rien ne dépasse de l'écran
+        pg=new(b,390,844);pg.add_init_script("window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'}");mal=[];large=[];lien=[]
+        for h in ['#accueil','#soonai','#bord','#taches','#achats','#reglages','#maison','piece']:
+            go(pg,'#taches' if h=='piece' else h)
+            if h=='piece':pg.locator('.pcard').first.click();pg.wait_for_timeout(200)
+            mal+=pg.evaluate("[...document.querySelectorAll('.ib,.sosug button,.hmb button,.nxb button,.sob button,.swl')].filter(e=>e.checkVisibility()&&e.getClientRects().length&&(!e.querySelector('svg')||!e.innerText.trim()||e.getBoundingClientRect().height<36)).map(e=>e.outerHTML.slice(0,90))")
+            lien+=pg.evaluate("[...document.querySelectorAll('button.lk,button.lnk')].filter(e=>e.checkVisibility()&&!e.matches('.tt,.glh,.sab .lk')).map(e=>e.innerText)")
+            if pg.evaluate('document.documentElement.scrollWidth>innerWidth'):large.append(h)
+        check('boutons à icône : une icône, un mot, au moins 36 px',not mal,mal[:3])
+        check('aucune action cachée dans une simple phrase',not lien,lien)
+        check('téléphone : aucune page plus large que l’écran',not large,large)
+        o=new(b);go(o,'#accueil');op=lambda q:o.evaluate("q=>getComputedStyle(document.querySelector(q).closest('.ph')).opacity",q);v1=op('#prioBtn');go(o,'#maison');v2=op('#mPdf');o.close()
+        check('ordinateur : « Changer l’ordre » et « Exporter en PDF » se voient (ils étaient transparents)',v1=='1' and v2=='1',(v1,v2))
+        go(pg,'#accueil');pg.click('#hHm [data-foyer]');pg.wait_for_timeout(200);check('accueil : « Inviter » ouvre Mon foyer',pg.evaluate("document.getElementById('invDlg').open"));pg.keyboard.press('Escape')
+        go(pg,'#taches');pg.locator('.pcard').first.click();pg.wait_for_timeout(200);pg.locator('#list .tt').first.click();pg.wait_for_timeout(200)
+        pg.click('#fSum [data-ln="dur"] .lnk',force=True);check('fiche : toucher la ligne « Durée » l’ouvre, sans viser « changer »',pg.is_visible('#fDurP'));pg.close()
     if T('pieces'):
         # --- mesures des pièces : notées une fois, elles servent aux durées et aux quantités
         pg=new(b,390,844);go(pg,'#taches');pg.click('[data-piece="Salon"]');pg.wait_for_timeout(200)
-        check('pièce sans mesures : « Noter ses mesures »','noter juste ses mesures' in pg.inner_text('.pmes'))
+        check('pièce sans mesures : « Noter ses mesures »','Noter juste ses mesures' in pg.inner_text('.pmes'))
         pg.click('[data-mes]');pg.wait_for_timeout(100);pg.fill('#mS','18');pg.fill('#mH','2.7');pg.fill('#mPo','1');pg.fill('#mFe','2');pg.wait_for_timeout(50)
         check('mesures : surface des murs calculée (portes et fenêtres déduites)','40,8 m² de murs' in pg.inner_text('#mCalc'),pg.inner_text('#mCalc'))
         n=nw(pg);pg.click('#mesFrm .pri');pg.wait_for_timeout(300)
@@ -340,7 +357,7 @@ with sync_playwright() as p:
         pg.click('#bCancel');pg.click('[data-mes]');pg.wait_for_timeout(100)
         check('mesures : la fenêtre reprend les valeurs notées',pg.input_value('#mS')=='18' and pg.input_value('#mH')=='2.7' and pg.input_value('#mFe')=='2')
         pg.fill('#mS','');n=nw(pg);pg.click('#mesFrm .pri');pg.wait_for_timeout(300)
-        check('surface vidée : mesures effacées','Salon' not in (pg.evaluate("curProj().mes")) and 'noter juste ses mesures' in pg.inner_text('.pmes'))
+        check('surface vidée : mesures effacées','Salon' not in (pg.evaluate("curProj().mes")) and 'Noter juste ses mesures' in pg.inner_text('.pmes'))
         pg.click('[data-piece=""]');pg.wait_for_timeout(150);pg.click('#addBtn');pg.wait_for_timeout(100);pg.click('[data-rt="ch"]');pg.wait_for_timeout(100)
         check('nouvelle pièce : hauteur, portes et fenêtres préremplies',pg.input_value('#rmH')=='2.5' and pg.input_value('#rmPo')=='1' and pg.input_value('#rmFe')=='1')
         t0=pg.inner_text('#rmPrev');pg.fill('#rmS','14');pg.fill('#rmH','3');pg.wait_for_timeout(100)

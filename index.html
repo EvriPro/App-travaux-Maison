@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HomeSoon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23b0502c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=0ba91dfca5">
+<link rel="stylesheet" href="assets/app.css?v=78acc55254">
 </head>
 <body class="out">
 
@@ -20,7 +20,7 @@
     <div class="hd"><div class="brand"><h1><a href="#accueil" id="home" class="logo" title="Revenir à mes chantiers"><svg class="lgm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56.4 23.1A26 26 0 1 1 51.3 14.6"/><path d="M53.7 9.8 53.3 16.8 46.3 16.4"/><path d="M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z"/></svg><span>Home<b>Soon</b></span></a></h1></div>
       <nav class="tabs" id="tabs" aria-label="Pages du chantier"><a href="#soonai" id="tabS"><i data-ti="ai"></i><span>SoonAi</span></a><a href="#bord" id="tabB"><i data-ti="cal"></i><span>Ma semaine</span></a><a href="#taches" id="tabT"><i data-ti="piece"></i><span>Pièces</span></a><a href="#achats" id="tabA"><i data-ti="eur"></i><span>Budget</span></a><a href="#reglages" id="tabR"><i data-ti="gear"></i><span>Réglages</span></a></nav>
       <details class="acct" id="acct"><summary title="Mon compte : exporter, mot de passe, déconnexion" aria-label="Mon compte"><span id="acctI">?</span><span class="acctT">Mon compte</span></summary>
-        <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport">Exporter (CSV)</button><button id="bPw">Changer de mot de passe</button><button id="bInv" hidden>Mon foyer</button><a class="mlk" id="mSite" href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">À propos de HomeSoon</a><a class="mlk" id="mLegal" href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a><button id="bOut">Se déconnecter</button><button id="bDelMe" class="mdel" hidden>Supprimer mon compte</button></div></details></div>
+        <div class="menu"><small id="acctMail"></small><small id="sync">Chargement…</small><button id="bExport"><i data-ti="pdf"></i>Exporter (CSV)</button><button id="bPw"><i data-ti="cle"></i>Changer de mot de passe</button><button id="bInv" hidden><i data-ti="gens"></i>Mon foyer</button><a class="mlk" id="mSite" href="https://evripro.github.io/homesoon/" target="_blank" rel="noopener">À propos de HomeSoon</a><a class="mlk" id="mLegal" href="https://evripro.github.io/homesoon/legal.html" target="_blank" rel="noopener">Infos légales et confidentialité</a><button id="bOut">Se déconnecter</button><button id="bDelMe" class="mdel" hidden>Supprimer mon compte</button></div></details></div>
   </div>
 </header>
 <!-- Panneau de contrôle (comme Odoo) : bouton Nouveau + fil d'Ariane à gauche, recherche avec filtres à droite -->
@@ -83,7 +83,7 @@
   <div class="sortir" id="kSortir" hidden></div>
   <div class="prmbud" id="kAides" hidden></div>
   <div id="kMois"></div>
-  <div class="h3">Par pièce <small class="h3s">clique sur une pièce pour mettre ses prix à jour ; l’enveloppe sert tant que les prix ne sont pas connus</small></div>
+  <div class="h3">Par pièce <small class="h3s">l’enveloppe sert tant que les prix ne sont pas connus</small></div>
   <div class="scroll"><table class="rooms"><thead><tr><th>Pièce</th><th title="Ce que tu comptes dépenser pour la pièce, si tu ne connais pas encore les prix">Enveloppe</th><th>Estimé</th><th>Payé</th><th>Reste à payer</th></tr></thead><tbody id="tRooms"></tbody><tfoot id="tFoot"></tfoot></table></div>
   <div class="h3">Liste d'achats</div>
   <div class="atools">
@@ -95,7 +95,7 @@
 </section>
 
 <section class="wrap" id="vProj" hidden>
-  <div class="ph"><div class="h3">Mes chantiers <span id="prioH" hidden><button type="button" class="info" data-help="prio" aria-label="Explication">i</button></span></div><button type="button" class="lk" id="prioBtn" data-prioedit hidden>Changer l’ordre</button></div>
+  <div class="ph"><div class="h3">Mes chantiers <span id="prioH" hidden><button type="button" class="info" data-help="prio" aria-label="Explication">i</button></span></div><button type="button" class="ib" id="prioBtn" data-prioedit hidden><i data-ti="ordre"></i>Changer l’ordre</button></div>
   <div class="pgrid" id="pList"></div>
   <div id="hMaison" hidden></div>
   <div class="hmcard" id="hHm"></div>
@@ -113,7 +113,7 @@
   <div class="sostage" id="soStage"></div>
   <div class="sobot" id="soBot">
     <div class="soimg" id="soImg" hidden></div>
-    <form class="soask" id="soFrm"><label class="soph" title="Envoyer une photo à SoonAi"><input type="file" id="soPh" accept="image/*" hidden><span aria-hidden="true">📷</span><span class="sr">Envoyer une photo à SoonAi</span></label><textarea id="soIn" rows="1" placeholder="Que veux-tu faire ?" aria-label="Dis à SoonAi ce que tu veux faire"></textarea><button type="submit" class="pri" aria-label="Envoyer" title="Envoyer">➤</button></form>
+    <form class="soask" id="soFrm"><label class="soph" title="Envoyer une photo à SoonAi"><input type="file" id="soPh" accept="image/*" hidden><i data-ti="photo"></i><span class="sr">Envoyer une photo à SoonAi</span></label><textarea id="soIn" rows="1" placeholder="Que veux-tu faire ?" aria-label="Dis à SoonAi ce que tu veux faire"></textarea><button type="submit" class="pri" aria-label="Envoyer" title="Envoyer">➤</button></form>
     <div class="sosug" id="soSug"></div>
   </div>
   <div class="socards" id="soCards"></div>
@@ -167,7 +167,7 @@
   <div class="regf hmreg"><h2><span class="num">1</span>Tes Homies et leurs heures <button type="button" class="info" data-help="homies" aria-label="Explication">i</button></h2>
     <p class="hint">Communs à <b>tous tes chantiers</b> : ils se règlent aussi depuis Mes chantiers.</p>
     <div class="hmsum" id="rHm"></div>
-    <div class="acts"><button type="button" data-absence>Une absence ?</button><button type="button" class="pri" data-homies>Régler tes Homies</button></div></div>
+    <div class="acts"><button type="button" data-absence><i data-ti="absent"></i>Une absence ?</button><button type="button" class="pri" data-homies><i data-ti="clock"></i>Régler tes Homies</button></div></div>
   <form id="sFrm" class="frm regf">
     <h2><span class="num">2</span>Le chantier</h2>
     <label class="full">Nom du chantier<input id="sNom" required maxlength="60"></label>
@@ -178,8 +178,8 @@
     <label>Rentrées par mois <small>(facultatif)</small><span class="qn"><input id="sRent" type="number" min="0" step="50" inputmode="decimal" placeholder="ex. 1500"> €</span></label>
     
     </fieldset>
-    <label class="chk full"><input type="checkbox" id="sMa"> C’est ma maison : toutes ses pièces forment le carnet « Ma maison »</label>
-    <label class="chk full"><input type="checkbox" id="sArch"> Chantier terminé (le ranger dans les archives)</label>
+    <label class="chk swl full"><i data-ti="piece"></i><span>C’est ma maison<small>Toutes ses pièces forment le carnet « Ma maison »</small></span><input type="checkbox" id="sMa"></label>
+    <label class="chk swl full"><i data-ti="ok"></i><span>Chantier terminé<small>Le ranger dans les archives</small></span><input type="checkbox" id="sArch"></label>
     <p class="hint" id="sHint"></p>
     <div class="acts"><button type="button" class="del" id="sDel">Supprimer le chantier</button><button type="button" id="sCancel">Annuler mes changements</button><button class="pri" type="submit">Enregistrer le chantier</button></div>
   </form>
@@ -188,7 +188,7 @@
   <div class="regf aireg"><h2><span class="aim0" id="aiRegM"></span>Ce que SoonAi peut te proposer <button type="button" class="info" data-help="soonai" aria-label="Explication">i</button></h2>
     <p class="hint">Réglage <b>personnel</b> : il vaut pour ton compte, sur tous tes chantiers. SoonAi propose, tu valides d’un clic : rien ne change sans toi.</p>
     <div class="aisw" id="aiSw"></div></div>
-  <details class="regav" id="regAv"><summary>Réglages avancés <small>Ordre et noms des pièces, étapes du chantier. Les valeurs proposées conviennent dans la plupart des cas.</small></summary>
+  <details class="regav" id="regAv"><summary><i data-ti="gear"></i>Réglages avancés <small>Ordre et noms des pièces, étapes du chantier. Les valeurs proposées conviennent dans la plupart des cas.</small></summary>
   <form id="rFrm" class="frm regf">
     <h2><span class="num">3</span>Les pièces <button type="button" class="info" data-help="pieces" aria-label="Explication">i</button></h2>
     
@@ -215,20 +215,20 @@
     <label class="full"><span id="fTitreL">Ce qu’il faut faire</span><input id="fTitre" required placeholder="ex. Peindre le plafond"></label>
     <div class="full"><label>Dans quelle pièce ?<select id="fPieceS" data-menu required></select></label><input id="fPieceN" class="fpnew" placeholder="Nom de la nouvelle pièce, ex. Grenier" aria-label="Nom de la nouvelle pièce" hidden><input type="hidden" id="fPiece"></div>
     <input type="hidden" id="fCat">
-    <details class="full aided" id="fAide" hidden><summary>Comment s’y prendre ? <small>conseils pour débutant</small></summary><div class="aide" id="fAideT"></div></details>
+    <details class="full aided" id="fAide" hidden><summary><i data-ti="aide"></i>Comment s’y prendre ? <small>conseils pour débutant</small></summary><div class="aide" id="fAideT"></div></details>
     <div class="full fsum" id="fSum" data-for="t">
       <div class="fsumt" id="fSumT">HomeSoon a prévu ceci, change ce que tu veux</div>
-      <div class="ln" data-ln="dur"><div class="lnh"><span class="lnk">Durée</span><span class="lnv"><b id="fSumDur"></b><small id="fSumDurS"></small></span><button type="button" class="lk lnc" data-lnc="dur" aria-label="Changer la durée">changer</button></div>
+      <div class="ln" data-ln="dur"><div class="lnh"><span class="lnk"><i data-ti="clock"></i>Durée</span><span class="lnv"><b id="fSumDur"></b><small id="fSumDurS"></small></span><button type="button" class="ib lnc" data-lnc="dur" aria-label="Changer la durée">changer</button></div>
         <div class="lnb"><div class="pills durp" id="fDurP" role="radiogroup" aria-label="Durée"><button type="button" data-dur="">Je ne sais pas</button><button type="button" data-dur="1">1 h</button><button type="button" data-dur="2">2 h</button><button type="button" data-dur="4">Une demi-journée</button><button type="button" data-dur="8">Une journée</button><button type="button" data-dur="16">2 jours</button></div>
           <div class="durx"><span>ou plus précis :</span><label>au moins<span class="qn"><input id="fMin" type="number" min="0" step="0.5" inputmode="decimal" placeholder="3"> h</span></label><label>au plus<span class="qn"><input id="fMax" type="number" min="0" step="0.5" inputmode="decimal" placeholder="5"> h</span></label><button type="button" class="info" data-help="duree" aria-label="Explication">i</button></div></div></div>
-      <div class="ln" data-ln="qui"><div class="lnh"><span class="lnk">Qui</span><span class="lnv"><b id="fSumQui"></b><small id="fSumQuiS"></small></span><button type="button" class="lk lnc" data-lnc="qui" aria-label="Changer qui le fait">changer</button></div>
+      <div class="ln" data-ln="qui"><div class="lnh"><span class="lnk"><i data-ti="homie"></i>Qui</span><span class="lnv"><b id="fSumQui"></b><small id="fSumQuiS"></small></span><button type="button" class="ib lnc" data-lnc="qui" aria-label="Changer qui le fait">changer</button></div>
         <div class="lnb"><label class="lnsel"><span class="sr">Qui le fait ?</span><select id="fQui"></select></label></div></div>
-      <div class="ln" data-ln="when"><div class="lnh"><span class="lnk">Quand</span><span class="lnv"><b id="fSumWhen"></b><small class="etph" id="fEtp"></small></span><button type="button" class="lk lnc" data-lnc="when" aria-label="Changer quand">changer</button></div>
+      <div class="ln" data-ln="when"><div class="lnh"><span class="lnk"><i data-ti="cal"></i>Quand</span><span class="lnv"><b id="fSumWhen"></b><small class="etph" id="fEtp"></small></span><button type="button" class="ib lnc" data-lnc="when" aria-label="Changer quand">changer</button></div>
         <div class="lnb"><div class="pills" id="fWhen" role="radiogroup" aria-label="Quand"><button type="button" data-when="">Dès que possible</button><button type="button" data-when="jour">Un jour précis</button><button type="button" data-when="avant">Pas avant une date</button></div>
           <label id="fDateL">Le jour où ça doit être fait<input id="fDate" type="date"></label>
           <label id="fDebutL">Pas avant le<input id="fDebut" type="date"></label>
           <p class="hint" id="fWhenH"></p></div></div>
-      <div class="ln" data-ln="four" id="fFour"><div class="lnh"><span class="lnk">À acheter</span><span class="lnv"><span class="fourl" id="fFourL"></span><small id="fFourS"></small></span><button type="button" class="lk lnc" data-lnc="four" aria-label="Ajouter une fourniture">ajouter</button></div>
+      <div class="ln" data-ln="four" id="fFour"><div class="lnh"><span class="lnk"><i data-ti="achat"></i>À acheter</span><span class="lnv"><span class="fourl" id="fFourL"></span><small id="fFourS"></small></span><button type="button" class="ib lnc" data-lnc="four" aria-label="Ajouter une fourniture">ajouter</button></div>
         <div class="lnb"><input id="fFourIn" list="dlFour" autocomplete="off" placeholder="ex. Carrelage 60×60 (Entrée)" aria-label="Ajouter une fourniture"><datalist id="dlFour"></datalist>
           <p class="hint">Ce qu’il faut acheter pour faire cette tâche. Une nouvelle fourniture s’ajoute aux achats ; la tâche attend qu’elle soit commandée. <button type="button" class="info" data-help="four" aria-label="Explication">i</button></p></div></div>
     </div>
@@ -242,10 +242,10 @@
       <label id="fArtNL">Nom de l’artisan <small>(facultatif)</small><input id="fArtN" autocomplete="off" placeholder="ex. Plomberie Dupont"></label>
       <label id="fArtTL">Téléphone <small>(facultatif)</small><input id="fArtT" type="tel" inputmode="tel" autocomplete="off" placeholder="ex. 0470 12 34 56"></label>
       <label id="fRefL" class="full">Référence <small>(modèle, couleur, n° de lot ; facultatif)</small><input id="fRef" autocomplete="off" placeholder="ex. Levis Ambiance, teinte « Lin 7020 »"></label>
-      <label id="fGarL" class="full">Garanti jusqu’au <small>(facultatif, pour Ma maison)</small><span class="garr"><input id="fGar" type="date"><button type="button" class="lk" id="fGar2">+ 2 ans</button></span></label>
+      <label id="fGarL" class="full">Garanti jusqu’au <small>(facultatif, pour Ma maison)</small><span class="garr"><input id="fGar" type="date"><button type="button" class="ib" id="fGar2"><i data-ti="garantie"></i>+ 2 ans</button></span></label>
       <p class="hint full" id="fAchH"></p>
     </fieldset>
-    <details class="full more" id="fMoreD"><summary>Plus d’options <small id="fMoreS">(étape, note…)</small></summary><div class="moreg">
+    <details class="full more" id="fMoreD"><summary><i data-ti="gear"></i>Plus d’options <small id="fMoreS">(étape, note…)</small></summary><div class="moreg">
     <label class="full">Étape<select id="fEtpS"></select></label>
     <label class="full" id="fHrL">Temps réellement passé<span class="qn"><input id="fHr" type="number" min="0" step="0.5" inputmode="decimal"> h</span></label>
     <label class="full">Note<textarea id="fNote" placeholder="ex. référence, couleur, numéro de l’artisan…"></textarea></label>
@@ -371,10 +371,10 @@
 <section id="aiDlg" class="aidlg" role="dialog" aria-label="SoonAi" hidden>
   <div class="aihd"><h2><span class="aimh" id="aiFace"></span>SoonAi</h2><button type="button" class="x" id="aiClose" aria-label="Réduire">–</button></div>
   <p class="hint aiintro">Raconte ce qui se passe sur ton chantier, pose une question ou envoie-moi une photo (📷). Rien n’est modifié tant que tu ne cliques pas sur « Appliquer ».</p>
-  <div class="aiex" id="aiEx"><button type="button" data-aibilan>Fais-moi le bilan de la semaine</button><button type="button" data-aiphoto>📷 Montrer un problème en photo</button><button type="button" data-aiex>On a pris du retard, qu’est-ce que je peux faire ?</button><button type="button" data-aiex>Qu’est-ce que j’oublie dans cette pièce ?</button><button type="button" data-aiex>Je ne serai pas là le week-end prochain</button><button type="button" data-aiex>Qu’est-ce que je dois commander cette semaine ?</button></div>
+  <div class="aiex" id="aiEx"><button type="button" data-aibilan>Fais-moi le bilan de la semaine</button><button type="button" data-aiphoto><i data-ti="photo"></i> Montrer un problème en photo</button><button type="button" data-aiex>On a pris du retard, qu’est-ce que je peux faire ?</button><button type="button" data-aiex>Qu’est-ce que j’oublie dans cette pièce ?</button><button type="button" data-aiex>Je ne serai pas là le week-end prochain</button><button type="button" data-aiex>Qu’est-ce que je dois commander cette semaine ?</button></div>
   <div class="ailog" id="aiLog" aria-live="polite"></div>
   <div class="aiimg" id="aiImg" hidden></div>
-  <form id="aiFrm" class="aifrm"><label class="aiph" title="Envoyer une photo à SoonAi"><input type="file" id="aiPh" accept="image/*" hidden><span aria-hidden="true">📷</span><span class="sr">Envoyer une photo à SoonAi</span></label><textarea id="aiIn" rows="2" placeholder="Ex. On a trouvé une fuite sous la baignoire" aria-label="Ton message"></textarea><button type="submit" class="pri">Envoyer</button></form>
+  <form id="aiFrm" class="aifrm"><label class="aiph" title="Envoyer une photo à SoonAi"><input type="file" id="aiPh" accept="image/*" hidden><i data-ti="photo"></i><span class="sr">Envoyer une photo à SoonAi</span></label><textarea id="aiIn" rows="2" placeholder="Ex. On a trouvé une fuite sous la baignoire" aria-label="Ton message"></textarea><button type="submit" class="pri">Envoyer</button></form>
 </section>
 <dialog id="roomDlg" class="rmdlg">
   <form id="roomFrm" class="frm">
@@ -497,19 +497,19 @@
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastY" class="alt" hidden></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
 
 <script src="assets/vendor/supabase-js-2.120.0.js"></script>
-<script src="assets/js/base.js?v=10ffe6eb82"></script>
+<script src="assets/js/base.js?v=e4397823ee"></script>
 <script src="assets/js/calculs.js?v=046a6e5448"></script>
-<script src="assets/js/modeles.js?v=2ffbae8ca0"></script>
-<script src="assets/js/soonai.js?v=115d95f693"></script>
-<script src="assets/js/interface.js?v=bf8a415561"></script>
-<script src="assets/js/pieces.js?v=135e4aa5d6"></script>
-<script src="assets/js/ecrans.js?v=5a0c2fb343"></script>
+<script src="assets/js/modeles.js?v=f9c71edf67"></script>
+<script src="assets/js/soonai.js?v=ab76869ea7"></script>
+<script src="assets/js/interface.js?v=d4e875b776"></script>
+<script src="assets/js/pieces.js?v=5147fd30c1"></script>
+<script src="assets/js/ecrans.js?v=f026ba1534"></script>
 <script src="assets/js/enregistrement.js?v=38c8fe1bbe"></script>
-<script src="assets/js/maison.js?v=54461f215f"></script>
+<script src="assets/js/maison.js?v=bd3e3d7539"></script>
 <script src="assets/js/primes.js?v=20f8aaa2c9"></script>
-<script src="assets/js/entretiens.js?v=aaddfb27cb"></script>
-<script src="assets/js/reglages.js?v=7140b3fb12"></script>
-<script src="assets/js/connexion.js?v=28fd06d742"></script>
+<script src="assets/js/entretiens.js?v=d5ab5a8937"></script>
+<script src="assets/js/reglages.js?v=76cce0c200"></script>
+<script src="assets/js/connexion.js?v=af0bd0f41a"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

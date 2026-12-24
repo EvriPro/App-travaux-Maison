@@ -37,6 +37,7 @@ async function drawFoyer(){const L=$('fyList'),pro=ROLE==='proprio';
 /* changement de foyer : on oublie qui « je » suis parmi les Homies de l'ancien foyer */
 const oublieMoi=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('hs_moi_')||k==='hs_notif_pers')localStorage.removeItem(k)}catch(_){}};
 const invMsg=(txt,err)=>{$('invMsg').className='hint full'+(err?' err':'');$('invMsg').textContent=txt};
+document.addEventListener('click',e=>{if(e.target.closest('[data-foyer]'))$('bInv').click()});
 $('bInv').addEventListener('click',()=>{$('invMail').value='';invMsg('');$('fyList').innerHTML='';$('invZone').hidden=$('invOk').hidden=ROLE!=='proprio';$('fyQuit').hidden=true;$('invDlg').showModal();drawFoyer().catch(e=>console.error(e))});
 $('invCancel').addEventListener('click',()=>$('invDlg').close());
 $('fyList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
