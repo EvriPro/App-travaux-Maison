@@ -1108,3 +1108,14 @@ button.chp{height:32px;border-radius:16px;padding:0 11px}button.chp.tk{border-ra
 .notreg,.corb{padding:20px}.bilv{margin-top:12px;display:inline-flex;text-decoration:none}.notreg .hint{margin:8px 0 0}
 .sai .sab .lk{text-decoration:none}
 .gl .glh{display:inline-flex;align-items:center;gap:3px;text-align:left;font-weight:700}.gl .glh .svi{color:var(--yel2)}
+/* Comparer les devis d'un artisan (fiche d'une tâche, devis.js) */
+.dvl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.dvc{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--card)}.dvc.on{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.dvh{display:flex;justify-content:space-between;gap:10px;font-size:16px}.dvh b{overflow-wrap:anywhere;min-width:0}.dvp{font-weight:800;white-space:nowrap}
+.dvm{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:4px;font-size:13.5px;color:var(--mute)}.dvm a{color:var(--acc2);font-weight:700}
+.dvt{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;border-radius:12px;padding:2px 9px;background:var(--hov);color:var(--ink)}.dvt .svi{width:13px;height:13px}
+.dvt.ok,.dvt.bas{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.dvn{margin:6px 0 0;font-size:14px;overflow-wrap:anywhere}.dva{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.prmdv{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--ink);background:var(--ambbg);border-radius:9px;padding:7px 9px;margin:6px 0}.prmdv .svi{flex:none;width:16px;height:16px;margin-top:1px;color:var(--amb)}
+.prmdv.ok{background:color-mix(in srgb,var(--ok) 10%,transparent)}.prmdv.ok .svi{color:var(--ok)}
+#fDevis{scroll-margin-top:54px}.dva .ib{padding:4px 11px}
