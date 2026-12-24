@@ -1,4 +1,4 @@
-/* ---------- Alerte pluie pour les tâches dehors (version d'essai seulement tant que METEO_ON est faux en prod) ----------
+/* ---------- Alerte pluie pour les tâches dehors (en prod depuis le 24 déc. ; METEO_ON=false la cache partout) ----------
    HomeSoon regarde la pluie prévue là où est la maison, et prévient quand une tâche dehors tombe un jour de pluie.
    Il propose le prochain jour sec : rien ne bouge sans un clic. t.deh = « c'est dehors » choisi dans la fiche ; sinon deviné d'après le titre et la pièce.
    Prévisions : Open-Meteo (sans compte ni clé, gratuit tant que HomeSoon est sans abonnement ni publicité ; citer la source avec un lien).
