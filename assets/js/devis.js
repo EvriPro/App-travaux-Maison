@@ -1,4 +1,4 @@
-/* ---------- Comparer les devis d'un artisan (version d'essai seulement tant que DEVIS_ON est faux en prod) ----------
+/* ---------- Comparer les devis d'un artisan (en prod depuis le 24 déc. ; DEVIS_ON=false les cache partout) ----------
    Dans la fiche d'une tâche confiée à un artisan (#fDevis) : jusqu'à 5 devis côte à côte, et un seul choisi.
    Stocké sur la tâche : t.dv = {l:[{id, n artisan, tel, p prix TVA comprise, d date AAAA-MM-JJ, note ce qui est compris}],
    ok: id du devis choisi ('' = aucun), av:{pe, artNom, artTel} ce qu'il y avait avant le choix}.
