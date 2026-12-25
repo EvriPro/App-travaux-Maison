@@ -43,7 +43,7 @@ MOTS={
  'pieces':r'pcard|#list|kitw|fFour|qadd|roomFrm|rmTypes|TPL|AIDE|openDlg|fCtx|#taches|planDlg|planSVG|planCalc|geo\(',
  'budget':r'achats|shop|prDlg|prix|kEst|tFoot|data-env|fonds\(|plafond|rentree|argent',
  'reglages':r'reglages|sFrm|rFrm|eFrm|regAv|etapes|hmDlg|dFrm',
- 'soonai':r'soonai|SoonAi|VOIX_|vx[A-Z]|aimic|aiBtn|aiDlg|aiLog|aiGo|aiPeek|soStage|soSug|mascotte|assist',
+ 'soonai':r'soonai|SoonAi|VOIX_|vx[A-Z]|aimic|aiBtn|aiDlg|aiLog|aiGo|aiPeek|rep[A-Z]|REP|soStage|soSug|mascotte|assist',
  'nouveau':r'welcome|gDlg|gStep|newproj|signup|inscri',
  'telephone':r'@media|max-width|dark|sombre',
  'foyer':r'foyer|membre|invit',
@@ -345,7 +345,7 @@ with sync_playwright() as p:
         check('téléphone : aucune page plus large que l’écran',not large,large)
         o=new(b);go(o,'#accueil');op=lambda q:o.evaluate("q=>getComputedStyle(document.querySelector(q).closest('.ph')).opacity",q);v1=op('#prioBtn');go(o,'#maison');v2=op('#mPdf');o.close()
         check('ordinateur : « Changer l’ordre » et « Exporter en PDF » se voient (ils étaient transparents)',v1=='1' and v2=='1',(v1,v2))
-        go(pg,'#accueil');pg.click('#hHm [data-foyer]');pg.wait_for_timeout(200);check('accueil : « Inviter » ouvre Mon foyer',pg.evaluate("document.getElementById('invDlg').open"));pg.keyboard.press('Escape')
+        go(pg,'#accueil');pg.click('#hHm [data-foyer]');pg.wait_for_timeout(200);check('accueil : « Inviter » ouvre Mon foyer',pg.evaluate("document.getElementById('invDlg').open"));pg.keyboard.press('Escape');pg.wait_for_timeout(200)  # fermer revient d'un cran dans l'historique : attendre avant de changer de page
         go(pg,'#taches');pg.locator('.pcard').first.click();pg.wait_for_timeout(200);pg.locator('#list .tt').first.click();pg.wait_for_timeout(200)
         pg.click('#fSum [data-ln="dur"] .lnk',force=True);check('fiche : toucher la ligne « Durée » l’ouvre, sans viser « changer »',pg.is_visible('#fDurP'));pg.close()
     if T('pieces'):
@@ -1375,6 +1375,38 @@ with sync_playwright() as p:
         pg.fill('#aiIn','Ajoute un joint dans la cuisine');pg.press('#aiIn','Enter');pg.wait_for_timeout(1000)
         check('SoonAi montre : avec des propositions, il reste sur ses propositions',pg.is_visible('#aiDlg') and pg.evaluate('location.hash')=='#achats' and pg.locator('#aiDlg .aip').count()==1)
         check('SoonAi montre : aucune erreur',not pg.errs,pg.errs[:1])
+        # --- Où est quoi dans HomeSoon (reperes.js) : SoonAi reçoit la liste, HomeSoon ouvre l'endroit
+        RX="localStorage.setItem('hs_intro_off','1');window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};window.FAKE_EXTRA=[{collection:'tasks',id:'rp1',data:{projet:'p1',piece:'Salon',pieceOrdre:2,titre:'Refaire le tableau électrique',cat:'Électricité',min:0,max:0,qui:'',art:true,ordre:9,fait:false}}];"
+        def ou(pg,q,h='#bord',rep='Voilà.'):
+            go(pg,h);pg.evaluate("t=>{window.FAKE_ASSIST=b=>({texte:t,propositions:[]})}",rep);pg.evaluate("openAI()");pg.fill('#aiIn',q);pg.press('#aiIn','Enter');pg.wait_for_timeout(1000)
+        for env in ('','?env=test'):
+            pg=new(b,390,844);pg.add_init_script(RX)
+            ou(pg,'Ou se trouve le comparateur de devis ?',env+'#achats');v='essai' if env else 'prod'
+            f=pg.evaluate("AI[AI.length-1].contexte.fonctions_homesoon");noms=[x['nom'] for x in f['liste']]
+            check(f'où est quoi ({v}) : SoonAi reçoit les fonctions, seulement celles en service',('Comparer les devis' in noms)==pg.evaluate('DEVIS_ON') and ('Alerte pluie' in noms)==pg.evaluate('METEO_ON') and 'Corbeille' in noms and all(x['ou'] for x in f['liste']),noms)
+            if pg.evaluate('DEVIS_ON'):
+                check(f'où est quoi ({v}) : « le comparateur de devis » ouvre la pièce, la tâche d’artisan entourée',pg.evaluate('location.hash')=='#taches' and pg.locator('#list .aihl').count()==1 and 'tableau électrique' in pg.inner_text('#list .aihl') and 'Comparer les devis' in pg.inner_text('#aiPkT'))
+                check(f'où est quoi ({v}) : la tâche entourée est visible à l’écran, la page défile encore',pg.evaluate("(()=>{const r=document.querySelector('.aihl').getBoundingClientRect();return getComputedStyle(document.body).position==='static'&&r.top>=0&&r.bottom<=document.querySelector('#aiPeek').getBoundingClientRect().top})()"))
+                pg.click('#aiPkBack');pg.wait_for_timeout(500)
+                check(f'où est quoi ({v}) : « ← Revenir » ramène au budget',pg.evaluate('location.hash')=='#achats')
+            else:check(f'où est quoi ({v}) : une fonction pas en service n’ouvre rien à sa place',pg.evaluate("repGo('ou se trouve le comparateur de devis ?')")is None)
+            check(f'où est quoi ({v}) : rien n’est écrit, aucune erreur',nw(pg)==0 and not pg.errs,pg.errs[:1])
+        # chaque ligne de la liste mène à un endroit qui existe : ce test rate si un bouton est déplacé sans corriger reperes.js
+        pg.add_init_script("window.FAKE_CORB=[]")
+        pg.evaluate("openAI()");go(pg,'?env=test#bord');rate=[]
+        for k in pg.evaluate("repL().map(r=>r.k)"):
+            s0=pg.evaluate("k=>{const r=REP.find(x=>x.k===k),v=r.va?r.va(''):r;repOpen({k:'ecran',id:k,lbl:r.n,q:''},{t:'x'});return v.s||''}",k);pg.wait_for_timeout(420)
+            if s0 and not pg.evaluate("s=>!!document.querySelector(s)",s0):rate.append(k)
+            elif s0 and k not in('aides','pluie','sechage') and not pg.locator('.aihl').count():rate.append(k+' (pas entouré)')
+        check('où est quoi : chaque repère existe à l’écran',not rate,rate)
+        lieu=lambda q:pg.evaluate("q=>(repGo(norm(q))||{}).id||''",q)
+        for q,k in [('Où est la corbeille ?','corbeille'),('Comment j’invite ma copine ?','foyer'),('Comment inviter quelqu’un ?','foyer'),('Je ne trouve pas les notifications','notifs'),('C’est où les garanties ?','garanties'),('Comparateur de devis','devis'),('Où je peux dessiner le plan de la cuisine ?','plan'),
+                    ('Où en est la cuisine ?',''),('Comment poser du carrelage ?',''),('Combien de temps de séchage pour une chape ?',''),('J’ai reçu un devis de 2000 €',''),('Où en est mon planning ?','')]:
+            check(f'où est quoi : « {q} » → {k or "rien"}',lieu(q)==k,lieu(q))
+        # la petite fenêtre : le texte d'exemple tient dans le champ (il était coupé sur téléphone)
+        for w in (390,360):
+            pg=new(b,w,800);pg.add_init_script("window.SpeechRecognition=function(){}");go(pg,'#bord');pg.evaluate("openAI()");pg.wait_for_timeout(150)
+            check(f'fenêtre SoonAi ({w} px) : le texte d’exemple n’est pas coupé',pg.evaluate("(()=>{const t=document.getElementById('aiIn');t.value=t.placeholder;const ok=t.scrollHeight<=t.clientHeight+1;t.value='';return ok&&!!document.querySelector('#aiFrm .aimic')})()"))
     if T('foyer'):
         # --- Mon foyer : voir, retirer, annuler une invitation, quitter
         FY="window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};window.FAKE_RPC={membres_du_foyer:()=>[{user_id:'u-moi',email:'alex@exemple.be',role:'proprio',moi:true},{user_id:'u-noa',email:'noa@exemple.be',role:'membre',moi:false}]};window.FAKE_INV=[{email:'sam@exemple.be',created_at:'2026-12-04T10:00:00+00:00'}];"

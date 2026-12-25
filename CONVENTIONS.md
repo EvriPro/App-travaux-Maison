@@ -200,6 +200,11 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - « Signaler cette réponse » reste sous chaque réponse affichée (exigence Google).
 - SoonAi t'emmène au bon endroit : HomeSoon repère dans la question et la réponse la pièce, la tâche, l'achat ou le budget cités (`aiGo`), ouvre l'écran tout seul quand c'est précis (pas pour une réponse générale, ni quand il y a des propositions), entoure l'élément (`.aihl`) et garde SoonAi en petit (`#aiPeek`) avec « ← Revenir » (le retour du téléphone aussi). L'historique note où l'on était (`ou`). Rien n'est écrit, rien côté serveur.
 
+## Où est quoi (les repères de SoonAi)
+- `assets/js/reperes.js` : la liste `REP` des fonctions et de leur endroit. SoonAi la reçoit avec chaque question (`aiCtx().fonctions_homesoon`), et « où est… ? », « comment je fais pour… ? » ouvre l'endroit tout seul (`repGo`, `repOpen`), avec « ← Revenir ». Aucun changement de la fonction serveur.
+- **Nouvelle fonction, bouton déplacé ou renommé : ajouter ou corriger sa ligne dans `REP`**, avec les mots exacts de l'écran. Une fonction derrière un interrupteur le reprend dans `on` : SoonAi n'en parle que là où elle est en service.
+- Tests : thème `soonai` (« où est quoi : chaque repère existe à l'écran » rate si un endroit a disparu).
+
 ## Parler à SoonAi (en prod le 20 déc.)
 - Interrupteur `VOIX_ON` (base.js), vrai partout (`false` = le cacher). La politique de confidentialité du site (legal.html FR/EN/NL) mentionne la dictée du navigateur.
 - Code en fin de `soonai.js` (`vx…`). Bouton micro (`[data-mic]`, classe `.aimic`) ajouté par le code dans `#soFrm` et `#aiFrm`, seulement si le navigateur a la dictée (`SpeechRecognition`, Chrome/Android, Safari ; pas Firefox).

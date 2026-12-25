@@ -622,8 +622,8 @@ label.socd.off{opacity:.55}label.socd.off .son{text-decoration:line-through}
 @media(max-width:600px){.somasc{width:118px;height:181px}}
 .aihl{outline:3px solid var(--yel)!important;outline-offset:2px;border-radius:10px;box-shadow:0 0 0 8px color-mix(in srgb,var(--yel) 30%,transparent)!important;animation:aiHl 1.2s ease-out 2}
 @keyframes aiHl{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--yel) 12%,transparent)}}
-.aipeek{position:fixed;right:20px;bottom:20px;z-index:26;width:min(380px,calc(100vw - 20px));background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 12px 32px #0004;padding:10px 14px 12px}
-.aipeek[hidden]{display:none}body.aipeek .aifab{visibility:hidden}
+div.aipeek{position:fixed;right:20px;bottom:20px;z-index:26;width:min(380px,calc(100vw - 20px));background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 12px 32px #0004;padding:10px 14px 12px}
+div.aipeek[hidden]{display:none}body.aipeek .aifab{visibility:hidden}
 .aipk{display:flex;align-items:center;gap:6px;font-size:14px}.aipk b{color:var(--yel2)}.aipk small{color:var(--mute)}.aipk .x{margin-left:auto;border:0;background:none;font-size:22px;line-height:1;color:var(--mute);padding:2px 6px}
 .aipk .aimh{width:26px;height:26px;margin:0}
 #aiPkT{margin:6px 0 10px;font-size:14.5px;max-height:32vh;overflow:auto}.aipo{font-weight:600}
@@ -631,7 +631,7 @@ label.socd.off{opacity:.55}label.socd.off .son{text-decoration:line-through}
 .aisep{display:block;text-align:center;font-size:12px;color:var(--mute);margin:6px 0}
 .aigo{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.aigo button{border:0;background:none;padding:0;color:var(--yel);font-weight:600;font-size:13.5px;text-align:left}
 .sogo{border:2px solid var(--yel)}.sogr{display:flex;align-items:center;gap:10px}.sogr .son{flex:1}.sogr .pri{height:40px;border:0;border-radius:10px;background:var(--yel);color:var(--onacc);font-weight:600;padding:0 16px}
-@media(max-width:600px){.aipeek{left:10px;right:10px;width:auto;bottom:calc(72px + env(safe-area-inset-bottom))}}
+@media(max-width:600px){div.aipeek{left:10px;right:10px;width:auto;bottom:calc(72px + env(safe-area-inset-bottom))}}
 .aimh{display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:8px}.aimh svg{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.hlp.in .hlpm,.hlp.in .hlpb,.masc .mface{animation:none}}
 @media(max-width:600px){.hlp{right:8px;bottom:calc(70px + env(safe-area-inset-bottom))}.hlpm{width:64px;height:64px}.hlpb{margin-bottom:34px}}
