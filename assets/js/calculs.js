@@ -155,9 +155,11 @@ function planCore(opt){
 function cmdAvant(a){if(a.fait||a.sa==='recu'||(a.sa==='commande'&&a.liv))return'';const pl=plan(null,{dispo:true});let s='';
   for(const t of all)if(!t.fait&&needs(t,a.id)){const r=pl.res.get(t.id);if(r&&r.start&&(!s||r.start<s))s=r.start}
   return s?addD(s,-delai(a)):''}
+/* Chantier pas encore commencé (rien de fait, rien de commandé) : un achat n'y est pas « en retard ». */
+const neuf=pid=>!all.some(t=>t.projet===pid&&(t.fait||t.sa==='commande'||t.sa==='recu'));
 const cmdTxt=a=>{const c=cmdAvant(a),td=today();if(!c)return'';const f=fondsDe(a.id);
   if(f&&f.manque)return'pas encore financé';if(f&&f.d>td&&f.d>=c)return`à commander à partir du ${fmtJ(f.d)}, quand l’argent sera là`;
-  return c<td?'en retard : à commander dès que possible':c===td?'à commander aujourd’hui':'à commander avant le '+fmtJ(c)};
+  return c<td?(neuf(a.projet)?'à commander dès que possible':'en retard : à commander dès que possible'):c===td?'à commander aujourd’hui':'à commander avant le '+fmtJ(c)};
 const cmdUrg=a=>{const c=cmdAvant(a),f=fondsDe(a.id);if(f&&(f.manque||f.d>today()))return false;return c&&c<=addD(today(),3)};
 /* Budget d'un chantier : les achats et artisans chiffrés, ou l'enveloppe de la pièce si elle est plus grande,
    plus une marge pour les imprévus (10 % par défaut, réglable dans Réglages › Le chantier). */
@@ -193,6 +195,7 @@ function render(){if(started)introFor(view());queueMicrotask(()=>{phHydrate();pr
 
   $('plafond').disabled=!canWrite;$('tabR').hidden=!canWrite;if(!canWrite)for(const id of['addBtn','addProj','addAch'])$(id).hidden=true;
   const ps=actives(),cp=curProj();if(cp&&cp.archive)ps.push(cp);
+  document.body.classList.toggle('nochant',started&&!projects.length);
   $('projSel').innerHTML=ps.map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc(p.nom)}${p.archive?' (terminé)':''}</option>`).join('');
   $('projSel').hidden=!inP||!ps.length;$('crumb').hidden=!inP&&v!=='maison';$('crMa').hidden=v!=='maison';$('tabs').hidden=!inP;
   if(inP||v==='maison'){$('crHome').removeAttribute('aria-current');$('crHome').title='Revenir à la liste de mes chantiers'}else{$('crHome').setAttribute('aria-current','page');$('crHome').removeAttribute('title')}

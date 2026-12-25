@@ -150,6 +150,11 @@ const SO_OP={ajouter_tache:['t','cal','Nouvelle tâche'],modifier_tache:['t','ca
 const SO_VIDE=['Refaire la salle de bain','Repeindre le salon','Rénover la cuisine'];
 /* [question, ce qui part à SoonAi si différent, mot court affiché sous l'icône, icône] */
 const SO_SUG=[['Le bilan de ma semaine',AI_BILAN,'Mon bilan','graph'],['On a pris du retard : que faire ?','','Un retard ?','alerte'],['Qu’est-ce que je dois commander ?','','Quoi commander ?','achat']];
+const soAFaire=a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande';
+/* La première tâche à débloquer (la plus tôt dans le planning si tout était commandé) et ses achats, ou null si ce n'est pas un achat à faire maintenant qui bloque. */
+function soPremier(td){const pl=plan(null,{dispo:true}),L=tasks.filter(t=>t.cat!=='Achat'&&!t.fait).map(t=>({t,r:pl.res.get(t.id),ach:tasks.filter(a=>soAFaire(a)&&needs(t,a.id))}))
+    .filter(x=>x.r&&x.r.start&&x.ach.length).sort((a,b)=>a.r.start.localeCompare(b.r.start)||num(a.t.pieceOrdre)-num(b.t.pieceOrdre)||num(a.t.ordre)-num(b.t.ordre));
+  const x=L[0];return x&&!x.ach.some(a=>(f=>f&&(f.manque||f.d>td))(fondsDe(a.id)))?x:null}
 /* Les cartes du jour : la prochaine tâche, les commandes urgentes, un retard, l'artisan qui vient, le budget. */
 function soJour(pl){const td=pl.td,me=moi(),out=[],W=tasks.filter(t=>t.cat!=='Achat'),todo=W.filter(t=>!t.fait);
   const dl=d=>jourDit(d,td),n0=prochaines(pl,me,1)[0];
@@ -158,7 +163,13 @@ function soJour(pl){const td=pl.td,me=moi(),out=[],W=tasks.filter(t=>t.cat!=='Ac
   out.push(...metSoon(pl));
   const av=tasks.filter(a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande'&&!(f=>f&&(f.manque||f.d>td))(fondsDe(a.id))&&(cmdUrg(a)||((x=>x&&x<=td)(cmdAvant(a)))))
     .map(a=>({a,deb:tasks.filter(t=>!t.fait&&needs(t,a.id)),c:cmdAvant(a)})).filter(x=>x.deb.length).sort((x,y)=>(x.c||'').localeCompare(y.c||''));
-  for(const{a,deb,c}of av.slice(0,2))out.push({k:c&&c<td?'r':'a',ic:'achat',h:c&&c<td?'À commander, en retard':c===td?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander',
+  /* Rien à faire parce que tout attend un achat : on ne montre que ce qu'il faut pour la première tâche. */
+  const n1=n0||prochaines(pl,'',1)[0]?null:soPremier(td);
+  if(n1){for(const a of n1.ach)out.push({k:'t',ic:'achat',h:neuf(cur)?'Pour démarrer':'Pour continuer',n:a.titre,d:`pour pouvoir « ${n1.t.titre} »${num(a.pe)?' · ≈ '+eur(num(a.pe)):''}`,ed:a.id,
+      b:canWrite?`<button type="button" class="pri" data-acmd="${esc(a.id)}">${ic('camion')}C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">${ic('boite')}Je l’ai déjà</button>`:''});
+    const r=tasks.filter(a=>soAFaire(a)&&!n1.ach.includes(a)&&todo.some(t=>needs(t,a.id))).length;
+    if(r)out.push({suite:r})}
+  else for(const{a,deb,c}of av.slice(0,2))out.push({k:c&&c<td&&!neuf(cur)?'r':'a',ic:'achat',h:c&&c<td?(neuf(cur)?'À commander dès que possible':'À commander, en retard'):c===td?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander',
     n:a.titre,d:`pour pouvoir « ${deb[0].titre} »${num(a.pe)?' · ≈ '+eur(num(a.pe)):''}`,ed:a.id,
     b:canWrite?`<button type="button" class="pri" data-acmd="${esc(a.id)}">${ic('camion')}C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">${ic('boite')}Je l’ai déjà</button>`:''});
   for(const a of alertsOf(pl,todo,tasks.filter(isAchat),7,false).filter(a=>a.k==='r'&&a.l!=='Bloquée'&&!out.some(o=>o.ed===a.t.id)).slice(0,1))
@@ -169,13 +180,15 @@ function soJour(pl){const td=pl.td,me=moi(),out=[],W=tasks.filter(t=>t.cat!=='Ac
     if(!dispo&&!Object.keys(dispoBy).length)out.push({k:'g',ic:'clock',h:'Tes Homies',n:'Qui travaille, et combien d’heures ?',d:`Pour l’instant, je compte ${people().map(x=>x.nom).join(' et ')} : 2 h en semaine, 6 h le week-end.`,b:'<button type="button" data-dispo>Régler les heures</button>'})}
   const p=curProj()||{},B=budgetOf(cur),pf=num(p.plafond);
   if(pf&&B.prob>pf)out.push({k:'a',ic:'eur',h:'Budget dépassé',n:`${eur(B.prob)} prévus pour ${eur(pf)}`,d:'Regarde ce qui peut attendre.',b:`<button type="button" data-sogo="#achats">Voir le budget</button>`});
-  return{out,n0,todo}}
-function soBonjour(j){const P=people(),me=moi(),nm=me||(P.length===1?P[0].nom:''),hi=`Salut${nm?' '+esc(nm):''} !`;
+  return{out,n0,n1,todo}}
+function soBonjour(j){const P=people(),me=moi(),nm=me||(P.length===1?P[0].nom:''),hi=`Salut${nm&&norm(nm)!=='moi'?' '+esc(nm):''} !`;
   if(!tasks.length)return`${hi} Ce chantier est encore vide. Dis-moi ce que tu veux faire, par exemple « refaire la salle de bain » : je te propose les tâches dans l’ordre, avec ce qu’il faut acheter.`;
   if(!j.todo.length)return`${hi} Tout est fait sur ce chantier, bravo ! Une nouvelle idée ? Dis-la-moi.`;
+  if(j.n1){const T=j.todo.length,quoi=j.n1.ach.length===1?`un achat : <b>${esc(j.n1.ach[0].titre)}</b>`:`${j.n1.ach.length} achats`;
+    return`${neuf(cur)?`${hi} C’est prêt : <b>${T} tâche${T>1?'s':''}</b>. On commence par`:`${hi} La suite attend un achat. La prochaine tâche, c’est`} <b>${esc(j.n1.t.titre)}</b>. Il te faut d’abord ${quoi}.`}
   const c=j.out.length-(j.n0?1:0);
   return`${hi} ${j.n0?`Prochaine étape : <b>${esc(j.n0.t.titre)}</b>.`:'Rien de prévu prochainement : vérifie les heures de tes Homies.'}${c>0?` Et ${c===1?'une chose':c+' choses'} à ne pas oublier.`:''}`}
-const soCard=(c,i)=>`<div class="socd" style="--i:${i}"><div class="sok ${c.k}">${ic(c.ic)}<span>${esc(c.h)}</span></div>${c.ed?`<button type="button" class="son" data-ed="${esc(c.ed)}" title="Ouvrir">${esc(c.n)}</button>`:`<span class="son">${esc(c.n)}</span>`}${c.d?`<div class="sod">${esc(c.d)}</div>`:''}${c.b?`<div class="sob">${c.b}</div>`:''}</div>`;
+const soCard=(c,i)=>c.suite?`<button type="button" class="ib sosuite" data-sogo="#achats">${ic('liste')}<span>Ensuite : ${c.suite} autre${c.suite>1?'s':''} achat${c.suite>1?'s':''}</span><b aria-hidden="true">›</b></button>`:`<div class="socd" style="--i:${i}"><div class="sok ${c.k}">${ic(c.ic)}<span>${esc(c.h)}</span></div>${c.ed?`<button type="button" class="son" data-ed="${esc(c.ed)}" title="Ouvrir">${esc(c.n)}</button>`:`<span class="son">${esc(c.n)}</span>`}${c.d?`<div class="sod">${esc(c.d)}</div>`:''}${c.b?`<div class="sob">${c.b}</div>`:''}</div>`;
 function soProp(p,i){const k=SO_OP[p.op]||['t','cal','Proposition'],o=p.raw||{};let n=p.lbl,d=p.why||'';
   if(p.op==='ajouter_tache'){n=String(o.titre||'').trim();const mn=num(o.min)>0?num(o.min):1;d=[o.piece,fmtH(mn,Math.max(mn,num(o.max))),o.qui].filter(Boolean).map(esc).join(' · ')+(p.fs&&p.fs.length?` · <span class="c">${p.fs.map(f=>'🛒 '+esc(f.titre)+(f.pe?' ≈ '+eur(f.pe):'')).join(', ')}</span>`:'')+(p.why?`<br>${esc(p.why)}`:'')}
   else d=esc(d);
@@ -198,7 +211,7 @@ function renderSoon(pl){
       +`<div class="sokeep"><button type="button" class="pri" id="soKeep" ${n?'':'disabled'}>${soKeepTxt()}</button><small>Rien n’est changé tant que tu ne cliques pas. Tout reste annulable.</small><button type="button" class="lk" id="soDrop">Tout écarter</button></div>`;
     key='p'+aiLog.length}
   else{const ga=q?rep.find(m=>m.go&&m.go.length):null,gi=ga?aiLog.indexOf(ga):-1;
-    html=(ga?ga.go.map((g,k)=>`<div class="socd sogo" style="--i:${k}"><div class="sok">${ic(g.k==='ecran'?'aide':g.k==='budget'?'eur':g.k==='achat'?'achat':g.k==='piece'?'piece':'cal')}<span>${g.k==='ecran'?'Dans HomeSoon':g.k==='budget'?'Budget':g.k==='achat'?'Achat':g.k==='piece'?'Pièce':'Tâche'}</span></div><div class="sogr"><span class="son">${esc(g.lbl)}</span><button type="button" class="pri" data-aigo="${gi}:${k}">Ouvrir</button></div></div>`).join(''):'')+j.out.map(soCard).join('');key='j'+gi+j.out.map(c=>c.ed||c.h).join()}
+    html=(ga?ga.go.map((g,k)=>`<div class="socd sogo" style="--i:${k}"><div class="sok">${ic(g.k==='ecran'?'aide':g.k==='budget'?'eur':g.k==='achat'?'achat':g.k==='piece'?'piece':'cal')}<span>${g.k==='ecran'?'Dans HomeSoon':g.k==='budget'?'Budget':g.k==='achat'?'Achat':g.k==='piece'?'Pièce':'Tâche'}</span></div><div class="sogr"><span class="son">${esc(g.lbl)}</span><button type="button" class="pri" data-aigo="${gi}:${k}">Ouvrir</button></div></div>`).join(''):'')+j.out.map(soCard).join('');key='j'+gi+j.out.map(c=>c.ed||c.h||'suite').join()}
   cd.innerHTML=html;cd.classList.toggle('anim',key!==soKey);soKey=key;
   $('soBot').hidden=!canWrite||aiProps.length>0;$('soFrm').querySelector('.pri').disabled=aiBusy;
   $('soSug').innerHTML=aiBusy||aiProps.length?'':(tasks.length?SO_SUG:SO_VIDE.map(x=>[x,'',x,RIC.some(([r])=>r.test(norm(x)))?'':'piece'])).map(([t,m,c,i])=>`<button type="button" data-sosug="${esc(m||t)}" title="${esc(t)}">${i?ic(i):icP(t)}<span>${esc(c)}</span></button>`).join('')}
