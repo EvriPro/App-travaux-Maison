@@ -299,11 +299,13 @@ function devine(titre,piece,sauf){const n=norm(titre);if(n.length<4)return null;
       four=L.filter(x=>(l.a||[]).includes(x.k)).map(x=>({titre:x.t,pe:num(x.pe)}))}}
   return h||four.length?{h,src,four}:null}
 /* État de la fenêtre */
-let rmT='',rmB=new Set(),rmArt=new Set(),rmAns={},rmNomAuto=true;
-function openRoomDlg(){if(!canWrite)return;rmT='';rmB=new Set();rmArt=new Set();rmAns={};rmNomAuto=true;$('rmNom').value='';$('rmS').value='';$('rmH').value='';$('rmPo').value='';$('rmFe').value='';drawRoom();$('roomDlg').showModal()}
+let rmChoix=false,rmT='',rmB=new Set(),rmArt=new Set(),rmAns={},rmNomAuto=true;
+function openRoomDlg(){if(!canWrite)return;rmT='';rmB=new Set();rmArt=new Set();rmAns={};rmNomAuto=true;rmChoix=false;$('rmPlus').open=false;$('rmNom').value='';$('rmS').value='';$('rmH').value='';$('rmPo').value='';$('rmFe').value='';drawRoom();$('roomDlg').showModal()}
 const nomLibre=n=>{const R=rooms().map(r=>norm(r.n));if(!R.includes(norm(n)))return n;let i=2;while(R.includes(norm(n+' '+i)))i++;return n+' '+i};
 function drawRoom(){
   $('rmTypes').innerHTML=RT.map(x=>`<button type="button" data-rt="${x.k}" class="${x.k===rmT?'on':''}" aria-pressed="${x.k===rmT}">${esc(x.n)}</button>`).join('');
+  /* Une pièce choisie se replie en une ligne : on voit tout de suite les travaux à cocher. */
+  const plie=!!rmT&&!rmChoix;$('rmTypes').hidden=plie;$('rmSel').hidden=!plie;$('rmSelN').textContent=rmT?(rmT==='autre'?'Autre pièce':$('rmNom').value.trim()||RT.find(x=>x.k===rmT).n):'';
   $('rmMore').hidden=!rmT;if(!rmT){$('rmSum').textContent='';$('rmPrev').innerHTML='';return}
   $('rmBr').innerHTML=BR.map(b=>{const on=rmB.has(b.k),a=rmAns[b.k]||{};
     return`<div class="rb${on?' on':''}"><label class="rbh"><input type="checkbox" data-rb="${b.k}" ${on?'checked':''}><span><b>${esc(b.n)}</b><small>${esc(b.d)}</small></span></label>
@@ -318,9 +320,10 @@ function drawTpl(){if(!rmT)return;const r=rmB.size?rmRows():[];
   const w=r.filter(l=>l.c!=='Achat'),mn=w.filter(l=>!l.art).reduce((s,l)=>s+l.h[0],0),mx=w.filter(l=>!l.art).reduce((s,l)=>s+l.h[1],0),e0=r.reduce((s,l)=>s+num(l.pe),0),art=w.filter(l=>l.art).length;
   $('rmPrev').innerHTML='<ul>'+r.map(l=>`<li>${l.c==='Achat'?'<span class="ach">Achat</span> ':''}${esc(l.t)}${l.art?' <span class="ach">Artisan</span>':''}${l.c!=='Achat'&&!l.art?` <small>${fmtH(l.h[0],l.h[1])}</small>`:''}${l.pe?` <small>≈ ${eur(l.pe)}</small>`:''}</li>`).join('')+'</ul>';
   $('rmSum').innerHTML=`<b>${w.length} tâches</b>${mx?`, ${fmtH(mn,mx)} de travail pour toi`:''}${art?` (+ ${art} chez un artisan)`:''} · <b>budget indicatif ≈ ${eur(e0)}</b>`}
-$('rmTypes').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;const x=RT.find(y=>y.k===b.dataset.rt);rmT=x.k;rmB=new Set(x.b);rmArt=new Set();rmAns={};
-  $('rmS').value=x.s;$('rmH').value=MES0.h;$('rmPo').value=MES0.po;$('rmFe').value=x.k in FE0?FE0[x.k]:1;if(rmNomAuto)$('rmNom').value=nomLibre(x.n);drawRoom()});
-$('rmNom').addEventListener('input',()=>{rmNomAuto=!$('rmNom').value.trim()});
+$('rmTypes').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;const x=RT.find(y=>y.k===b.dataset.rt);rmT=x.k;rmB=new Set(x.b);rmArt=new Set();rmAns={};rmChoix=false;if(rmT==='autre')$('rmPlus').open=true;
+  $('rmS').value=x.s;$('rmH').value=MES0.h;$('rmPo').value=MES0.po;$('rmFe').value=x.k in FE0?FE0[x.k]:1;if(rmNomAuto)$('rmNom').value=nomLibre(x.n);drawRoom();$('roomDlg').scrollTop=0;$('rmCh').focus({preventScroll:true})});
+$('rmCh').addEventListener('click',()=>{rmChoix=true;drawRoom();($('rmTypes').querySelector('.on')||$('rmTypes').firstElementChild).focus()});
+$('rmNom').addEventListener('input',()=>{rmNomAuto=!$('rmNom').value.trim();if(rmT!=='autre')$('rmSelN').textContent=$('rmNom').value.trim()||RT.find(x=>x.k===rmT).n});
 for(const id of['rmS','rmH','rmPo','rmFe'])$(id).addEventListener('input',drawTpl);
 $('rmBr').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.rb){t.checked?rmB.add(t.dataset.rb):rmB.delete(t.dataset.rb);drawRoom()}
@@ -329,7 +332,7 @@ $('rmBr').addEventListener('input',e=>{const t=e.target;if(t.dataset.rq&&t.type=
 $('rmBr').addEventListener('click',e=>{const b=e.target.closest('[data-rba]');if(!b)return;b.dataset.v==='1'?rmArt.add(b.dataset.rba):rmArt.delete(b.dataset.rba);drawRoom()});
 $('rmCancel').addEventListener('click',()=>$('roomDlg').close());
 $('roomFrm').addEventListener('submit',async e=>{e.preventDefault();if(!rmT){$('rmTypes').querySelector('button').focus();return}
-  const nom=$('rmNom').value.trim();if(!nom)return;
+  const nom=$('rmNom').value.trim();if(!nom){$('rmPlus').open=true;$('rmNom').focus();alertMsg('Donne un nom à la pièce.');return}
   if(rooms().some(x=>norm(x.n)===norm(nom))){alertMsg('Cette pièce existe déjà.');return}
   const r=rmB.size?rmRows():[],po=Math.max(0,...tasks.map(t=>num(t.pieceOrdre)))+1;
   $('roomDlg').close();if(num($('rmS').value)&&rmT!=='ext')saveMes(nom,rmMes());

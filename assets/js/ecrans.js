@@ -56,11 +56,9 @@ function renderHome(pl){
       ${(()=>{const B=budgetOf(p.id);return pl2&&B.prob>pl2?`<div class="pcs"><span class="neg">Budget dépassé de ${eur(B.prob-pl2)}</span></div>`:''})()}
       ${c?`<button class="open" data-popen="${esc(p.id)}">Ouvrir</button>`:''}</article>`};
   $('prioH').hidden=act.length<2;$('prioBtn').hidden=!canWrite||act.length<2;
-  $('pList').innerHTML=act.map(card).join('')||(projects.length?`<p class="empty">Aucun chantier en cours. Crée-en un avec « + Nouveau chantier ».</p>`:`<div class="welcome"><h2>Bienvenue dans HomeSoon</h2>
-      <p>Tu ne sais pas par où commencer tes travaux ? HomeSoon s’occupe de l’ordre et du calendrier. Trois étapes :</p>
-      <ol><li><b>Crée ton chantier</b> (par exemple « Ma maison »).</li><li><b>Ajoute tes pièces</b> : pour une salle de bain, une cuisine…, HomeSoon propose la liste des tâches et des achats, dans le bon ordre.</li><li><b>Dis combien d’heures tu peux y passer</b> chaque semaine.</li></ol>
-      <p>Ensuite, chaque jour, HomeSoon te dit quoi faire et quand tu auras fini. Si tu prends du retard, elle recalcule toute seule.</p>
-      ${canWrite?'<button type="button" class="add" data-newproj>+ Créer mon chantier</button>':''}</div>`);
+  $('pList').innerHTML=act.map(card).join('')||(projects.length?`<p class="empty">Aucun chantier en cours. Crée-en un avec « + Nouveau chantier ».</p>`:`<div class="welcome">${mascotAssis('content','salut',1)}<h2>Salut, moi c’est SoonAi !</h2>
+      <p>Dis-moi quelle pièce tu veux refaire. Je prépare la liste des tâches et des achats, dans le bon ordre.</p>
+      ${canWrite?'<button type="button" class="add" data-newproj>+ Créer mon chantier</button><small>3 questions, et c’est parti</small>':''}</div>`);
   maisonCarte();
   $('pArchWrap').hidden=!arch.length;$('pArchN').textContent=arch.length;$('pArch').innerHTML=arch.map(p=>card(p,0)).join('');
   const pn=id=>(projects.find(p=>p.id===id)||{}).nom||'';
