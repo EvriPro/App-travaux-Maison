@@ -91,19 +91,29 @@ function coachHTML(pl,todo,W){const td=pl.td,surPlan=location.hash==='#planning'
    Les listes ci-dessus disent ce qui est possible ; SoonAi y cherche une idée que les règles ne voient pas (regrouper, profiter d'un séchage…).
    Un appel au plus par jour et par chantier sur cet appareil, et seulement si le chantier a changé depuis le dernier conseil. Le contexte est
    court (coCsCtx), pas tout le chantier. Le conseil est gardé sur l'appareil et disparaît dès qu'une tâche dont il parle est faite ou repoussée. */
-const CO_CS_Q=`Donne-moi ton conseil du jour. Cherche UNE idée utile que ma liste ne montre pas déjà : regrouper le même travail de plusieurs pièces, profiter d'un temps de séchage, préparer ce qui bloque le plus de tâches, choisir une petite tâche quand il y a peu d'heures aujourd'hui.
-Règles : appuie-toi seulement sur le JSON, n'invente ni tâche, ni date, ni durée. Ne conseille jamais de commencer une tâche de "bientot" avant que sa raison soit levée. Ne dis jamais que quelque chose est en retard. Deux phrases courtes, 220 caractères au plus, sans identifiant dans le texte. La première tâche de "taches" est celle par laquelle commencer.
-Pour cette demande, ta réponse en texte est uniquement ce JSON, sans rien autour : {"conseil":"…","taches":["t1"]}. Si tu n'as rien d'utile à ajouter : {"conseil":"","taches":[]}.`;
+const CO_CS_Q=`Donne-moi ton conseil du jour : UNE idée que ma liste ne montre pas déjà, et ce que j'y gagne. Cherche dans cet ordre :
+1. "meme_travail" : le même travail prêt dans plusieurs pièces. Le faire à la suite évite de ressortir et de nettoyer deux fois les outils.
+2. "debloque" : la tâche prête qui en débloque le plus. Dis lesquelles.
+3. "ca_seche" ou "achats_qui_debloquent" : quoi faire pendant l'attente, ou quoi commander d'abord.
+4. Peu d'heures aujourd'hui : la petite tâche qui tient dedans.
+Une simple suite de deux tâches dans la même pièce n'est PAS une idée : la liste la montre déjà. Si tu n'as que ça, ne conseille rien.
+Règles : appuie-toi seulement sur le JSON, n'invente ni tâche, ni date, ni durée, ni technique. Ne conseille jamais de commencer une tâche de "bientot" avant que sa raison soit levée. Ne dis jamais que quelque chose est en retard. Deux phrases, 180 caractères au plus : l'idée, puis le gain. Pas d'identifiant ni de total d'heures dans le texte. La première tâche de "taches" est celle par laquelle commencer.
+Ta réponse en texte est uniquement ce JSON, sans rien autour : {"conseil":"…","taches":["t1"]}. Si tu n'as rien d'utile : {"conseil":"","taches":[]}.`;
+const CO_CS_V='v2-'; /* à changer quand les consignes changent : chacun reçoit un nouveau conseil le lendemain */
 let coCsBusy='';const coCsRate=new Set(); /* chantier en cours d'appel ; chantiers où l'appel a échoué (pas de nouvel essai avant de rouvrir) */
 const coCsLit=()=>{try{const c=JSON.parse(LS.get('hs_conseil_'+cur)||'null');return c&&typeof c==='object'?c:null}catch(e){return null}};
 const coCsGarde=(pid,c)=>LS.set('hs_conseil_'+pid,JSON.stringify(c));
 /* Ce qui, en changeant, mérite un nouveau conseil */
-function coCsSig(pret,bientot,A){const s=JSON.stringify([pret.map(t=>t.id).sort(),bientot.map(x=>x.t.id).sort(),A.map(x=>x.a.id+x.k).sort()]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return s.length+'-'+h.toString(36)}
+function coCsSig(pret,bientot,A){const s=JSON.stringify([pret.map(t=>t.id).sort(),bientot.map(x=>x.t.id).sort(),A.map(x=>x.a.id+x.k).sort()]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return CO_CS_V+s.length+'-'+h.toString(36)}
 /* Le résumé envoyé : les tâches prêtes, les suivantes, les achats qui débloquent, ce qui sèche, les heures. Des numéros courts à la place des identifiants. */
 function coCsCtx(pl,pret,bientot,A){const td=pl.td,ids=new Map(),nu=t=>{const k='t'+(ids.size+1);ids.set(k,t.id);return k},brut=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
   const T=t=>{const e=etapeOf(t),q=personOf(t);return{id:nu(t),titre:t.titre,piece:t.piece||'',etape:e>=0?etapeNom(e):'',heures:Math.round(((pl.res.get(t.id)||{}).h||mid(t)||2)*10)/10,qui:q?q.nom:''}};
-  return{ids,ctx:{aujourdhui:td,jour:JOURS[wd(td)],heures_aujourdhui:people().map(p=>({nom:p.nom,h:capOf(p,td)})),
-    pret:pret.slice(0,15).map(T),bientot:bientot.slice(0,15).map(x=>({...T(x.t),raison:brut(x.q)})),
+  /* Des indices calculés ici, pour que SoonAi n'ait pas à les deviner : ce que chaque tâche prête débloque, et le même travail dans plusieurs pièces */
+  const dbl=t=>bientot.filter(x=>x.t!==t&&x.q.startsWith(`après ${coQ(t)}`)&&x.t.piece===t.piece).map(x=>x.t.titre).slice(0,4),G=new Map();
+  for(const t of pret.slice(0,15)){const e=etapeOf(t);if(e>=0&&t.piece)G.set(e,[...(G.get(e)||[]),t])}
+  const meme=[...G].filter(([,L])=>new Set(L.map(t=>t.piece)).size>1).slice(0,3).map(([e,L])=>({etape:etapeNom(e),taches:L.slice(0,5).map(t=>`${t.titre} (${t.piece})`)}));
+  return{ids,ctx:{meme_travail:meme,aujourdhui:td,jour:JOURS[wd(td)],heures_aujourdhui:people().map(p=>({nom:p.nom,h:capOf(p,td)})),
+    pret:pret.slice(0,15).map(t=>{const d=dbl(t);return d.length?{...T(t),debloque:d}:T(t)}),bientot:bientot.slice(0,15).map(x=>({...T(x.t),raison:brut(x.q)})),
     achats_qui_debloquent:A.filter(x=>x.k!=='loin').slice(0,6).map(x=>({titre:x.a.titre,pour:x.deb.slice(0,4).map(t=>t.titre),livraison_jours:delai(x.a),etat:x.k==='liv'?'livraison attendue':x.k==='argent'?'argent pas encore là':'à commander'})),
     ca_seche:sechCours().filter(t=>etapeOf(t)>=0).slice(0,5).map(t=>({titre:t.titre,piece:t.piece||'',sec_apres_le:sechFin(t)})),
     fait_cette_semaine:tasks.filter(t=>t.fait&&t.cat!=='Achat'&&t.faitLe>addD(td,-7)).slice(0,6).map(t=>t.titre)}}}
