@@ -35,9 +35,10 @@ function rythme(td){
 /* Un seul planning pour tous les projets en cours : les heures de chacun ne sont distribuées qu'une fois.
    Priorité : l'ordre des projets dans « Mes chantiers » (le premier se sert d'abord ; quand il ne peut pas avancer,
    le temps libre va au suivant). plan(pid) renvoie ce planning commun (mémorisé jusqu'au prochain affichage).
-   opt.prevu : calcul « si chacun tient 100 % de ses heures », pour comparer. */
+   opt.prevu : calcul « si chacun tient 100 % de ses heures », pour comparer.
+   opt.complet : tout le chantier, comme si chaque achat pas commandé l'était dès que possible (date de fin de la version coach). */
 const planMemo=new Map();
-function plan(pid,opt){const k=opt&&opt.prevu?'p':opt&&opt.dispo?'d':'n';if(!planMemo.has(k)){const f=fonds();planMemo.set(k,planCore({...(opt||{}),fonds:f&&f.map}))}return planMemo.get(k)}
+function plan(pid,opt){const k=opt&&opt.prevu?'p':opt&&opt.dispo?'d':opt&&opt.complet?'c':'n';if(!planMemo.has(k)){const f=fonds();planMemo.set(k,planCore({...(opt||{}),fonds:f&&f.map}))}return planMemo.get(k)}
 /* ---------- Argent disponible (par chantier, facultatif) ----------
    Réglages › Le chantier : argent disponible maintenant + rentrées par mois. Les fournitures pas encore commandées et les artisans
    chiffrés sont financés dans l'ordre où le planning en a besoin ; ce qui dépasse l'argent du moment attend le 1er du mois où il
@@ -62,6 +63,7 @@ function fonds(){if(planMemo.has('f'))return planMemo.get('f');let out=null;
   planMemo.set('f',out);return out}
 const fondsDe=id=>{const f=fonds();return f&&f.map.get(id)};
 const planAll=()=>plan();
+const planFin=pid=>plan(pid,COACH_ON?{complet:true}:undefined); /* pour les dates de fin affichées */
 function planCore(opt){
   const pids=actives().map(p=>p.id);if(cur&&!pids.includes(cur))pids.push(cur); /* un projet terminé qu'on regarde : en dernier */
   const prio=new Map(pids.map((id,i)=>[id,i])),inP=t=>prio.has(t.projet),pr=t=>prio.get(t.projet);
@@ -78,7 +80,7 @@ function planCore(opt){
     else{const tot=Object.values(c0).reduce((a,b)=>a+b,0);if(tot)for(const k in c0)c0[k]=Math.max(0,c0[k]-h*c0[k]/tot)}}
   const res=new Map(),days=new Map();
   const put=(t,d,who,h,fix)=>{const r=res.get(t.id);r.parts.push({d,who,h});if(!r.start||d<r.start)r.start=d;if(!r.end||d>r.end)r.end=d;
-    if(!days.has(d))days.set(d,[]);days.get(d).push({t,who,h,fix,late:!!t.date&&t.date<td})};
+    if(!days.has(d))days.set(d,[]);days.get(d).push({t,who,h,fix,late:enRetard(t)})};
   const todo=all.filter(t=>!t.fait&&inP(t)&&t.cat!=='Achat');
   for(const t of todo){
     const r={parts:[],start:'',end:'',h:mid(t)*cal.f(t),st:'ok',why:'',from:'',liv:''};res.set(t.id,r);
@@ -90,8 +92,9 @@ function planCore(opt){
     /* Planning « seulement ce qui est prêt » : tant qu'un achat n'est pas commandé, la tâche attend hors du planning
        (opt.dispo, qui sert à calculer quand commander, fait comme si tout était là). */
     /* Aide à demander avant les travaux, suivie mais pas encore accordée : la tâche attend l'accord (primes.js) */
-    if(!(opt&&opt.dispo)&&typeof prmAttend==='function'){const pa=prmAttend(t);if(pa){r.st='attente';r.prime=pa;r.why='attend l’accord';continue}}
-    if(!(opt&&opt.dispo)){const nc=r.achats.find(a=>a.sa!=='commande');if(nc){r.st='attente';r.achat=nc;r.why='pas encore commandé';continue}}
+    const tout=!!opt&&(opt.dispo||opt.complet);
+    if(!tout&&typeof prmAttend==='function'){const pa=prmAttend(t);if(pa){r.st='attente';r.prime=pa;r.why='attend l’accord';continue}}
+    if(!tout){const nc=r.achats.find(a=>a.sa!=='commande');if(nc){r.st='attente';r.achat=nc;r.why='pas encore commandé';continue}}
     const F=opt&&opt.fonds;
     for(const a of r.achats){const known=a.sa==='commande'&&a.liv;if(opt&&opt.dispo&&!known)continue;
       const f=!known&&F&&F.get(a.id),od=f&&f.d>td?f.d:td,liv=known?a.liv:addD(od,delai(a));if(!r.liv||liv>r.liv){r.liv=liv;r.achat=a;r.suppose=!known;r.fonds=od>td?od:''}}
@@ -159,7 +162,7 @@ function cmdAvant(a){if(a.fait||a.sa==='recu'||(a.sa==='commande'&&a.liv))return
 const neuf=pid=>!all.some(t=>t.projet===pid&&(t.fait||t.sa==='commande'||t.sa==='recu'));
 const cmdTxt=a=>{const c=cmdAvant(a),td=today();if(!c)return'';const f=fondsDe(a.id);
   if(f&&f.manque)return'pas encore financé';if(f&&f.d>td&&f.d>=c)return`à commander à partir du ${fmtJ(f.d)}, quand l’argent sera là`;
-  return c<td?(neuf(a.projet)?'à commander dès que possible':'en retard : à commander dès que possible'):c===td?'à commander aujourd’hui':'à commander avant le '+fmtJ(c)};
+  return c<td?(neuf(a.projet)||COACH_ON?'à commander dès que possible':'en retard : à commander dès que possible'):c===td?'à commander aujourd’hui':'à commander avant le '+fmtJ(c)};
 const cmdUrg=a=>{const c=cmdAvant(a),f=fondsDe(a.id);if(f&&(f.manque||f.d>today()))return false;return c&&c<=addD(today(),3)};
 /* Budget d'un chantier : les achats et artisans chiffrés, ou l'enveloppe de la pièce si elle est plus grande,
    plus une marge pour les imprévus (10 % par défaut, réglable dans Réglages › Le chantier). */

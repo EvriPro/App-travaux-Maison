@@ -20,7 +20,7 @@ let aiCfg={...AI_DEF};
 const AI_OP={ajouter_tache:'taches',modifier_tache:'taches',marquer_fait:'taches',ajouter_fourniture:'fournitures',statut_achat:'achats',modifier_achat:'achats',exception_heures:'heures',regler_argent:'argent'};
 const aiOk=op=>!!aiCfg[AI_OP[op]];
 const aiAchStat=a=>a.sa==='recu'||a.fait?'reçu':a.sa==='commande'?'commandé':'à acheter';
-function aiCtx(){const P=plan(cur).res,p=curProj()||{},fin=[...tasks].filter(t=>!t.fait).map(t=>(P.get(t.id)||{}).end||'').sort().pop()||'';
+function aiCtx(){const P=plan(cur).res,p=curProj()||{},fin=[...tasks].filter(t=>!t.fait).map(t=>(planFin(cur).res.get(t.id)||{}).end||'').sort().pop()||'';
   const tk=tasks.filter(t=>t.cat!=='Achat'),ac=tasks.filter(t=>t.cat==='Achat');
   return{fonctions_homesoon:repCtx(),aides:typeof prmCtx==='function'?prmCtx():undefined,prix_indicatifs:typeof prixCtx==='function'?prixCtx():undefined,aujourdhui:today(),chantier:p.nom||'',piece_ouverte:pieceOpen||'',fin_estimee:fin,peut_proposer:AI_FAM.filter(f=>aiCfg[f[0]]).map(f=>f[1]),
     argent:{disponible:num(p.argent),rentrees_par_mois:num(p.rentree),plafond:num(p.plafond),marge_imprevus_pct:margeOf(p),budget_probable:budgetOf(cur).prob,deja_paye:budgetOf(cur).paid},
@@ -149,7 +149,7 @@ const SO_OP={ajouter_tache:['t','cal','Nouvelle tâche'],modifier_tache:['t','ca
   statut_achat:['a','achat','Achat'],modifier_achat:['a','achat','Achat'],exception_heures:['g','clock','Heures des Homies'],regler_argent:['a','eur','Argent']};
 const SO_VIDE=['Refaire la salle de bain','Repeindre le salon','Rénover la cuisine'];
 /* [question, ce qui part à SoonAi si différent, mot court affiché sous l'icône, icône] */
-const SO_SUG=[['Le bilan de ma semaine',AI_BILAN,'Mon bilan','graph'],['On a pris du retard : que faire ?','','Un retard ?','alerte'],['Qu’est-ce que je dois commander ?','','Quoi commander ?','achat']];
+const SO_SUG=[['Le bilan de ma semaine',AI_BILAN,'Mon bilan','graph'],COACH_ON?['Qu’est-ce que je peux faire aujourd’hui ?','','Quoi faire ?','cal']:['On a pris du retard : que faire ?','','Un retard ?','alerte'],['Qu’est-ce que je dois commander ?','','Quoi commander ?','achat']];
 const soAFaire=a=>isAchat(a)&&!a.fait&&a.sa!=='recu'&&a.sa!=='commande';
 /* La première tâche à débloquer (la plus tôt dans le planning si tout était commandé) et ses achats, ou null si ce n'est pas un achat à faire maintenant qui bloque. */
 function soPremier(td){const pl=plan(null,{dispo:true}),L=tasks.filter(t=>t.cat!=='Achat'&&!t.fait).map(t=>({t,r:pl.res.get(t.id),ach:tasks.filter(a=>soAFaire(a)&&needs(t,a.id))}))
@@ -169,7 +169,7 @@ function soJour(pl){const td=pl.td,me=moi(),out=[],W=tasks.filter(t=>t.cat!=='Ac
       b:canWrite?`<button type="button" class="pri" data-acmd="${esc(a.id)}">${ic('camion')}C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">${ic('boite')}Je l’ai déjà</button>`:''});
     const r=tasks.filter(a=>soAFaire(a)&&!n1.ach.includes(a)&&todo.some(t=>needs(t,a.id))).length;
     if(r)out.push({suite:r})}
-  else for(const{a,deb,c}of av.slice(0,2))out.push({k:c&&c<td&&!neuf(cur)?'r':'a',ic:'achat',h:c&&c<td?(neuf(cur)?'À commander dès que possible':'À commander, en retard'):c===td?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander',
+  else for(const{a,deb,c}of av.slice(0,2))out.push({k:c&&c<td&&!neuf(cur)&&!COACH_ON?'r':'a',ic:'achat',h:c&&c<td?(COACH_ON?'N’oublie pas':neuf(cur)?'À commander dès que possible':'À commander, en retard'):c===td?'À commander aujourd’hui':c?'À commander avant le '+fmtJ(c).replace(/^\S+ /,''):'À commander',
     n:a.titre,d:`pour pouvoir « ${deb[0].titre} »${num(a.pe)?' · ≈ '+eur(num(a.pe)):''}`,ed:a.id,
     b:canWrite?`<button type="button" class="pri" data-acmd="${esc(a.id)}">${ic('camion')}C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">${ic('boite')}Je l’ai déjà</button>`:''});
   for(const a of alertsOf(pl,todo,tasks.filter(isAchat),7,false).filter(a=>a.k==='r'&&a.l!=='Bloquée'&&!out.some(o=>o.ed===a.t.id)).slice(0,1))

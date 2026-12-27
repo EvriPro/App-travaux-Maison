@@ -14,6 +14,7 @@ THEMES={
  'socle':'chaque écran s’ouvre sans erreur et sans rien écrire (toujours lancé)',
  'accueil':'Mes chantiers, heures partagées, Tes Homies, liens du site',
  'semaine':'Ma semaine : prochaine étape, date de fin, « je rattrape »',
+ 'coach':'Ma semaine, version coach : ce qui est prêt, N’oublie pas, Bientôt, bravo, page Planning (version d’essai)',
  'planning':'planning : glisser, attribuer, achats non commandés, artisan',
  'pieces':'Pièces : tâches, fiche, fournitures, nouvelle pièce, modèles',
  'budget':'Budget : prix, enveloppes, imprévus, argent disponible',
@@ -39,6 +40,7 @@ THEMES={
 MOTS={
  'accueil':r'accueil|addProj|data-card|hWeek|pdn|mLegal|mSite',
  'semaine':r'#bord|wNext|wFin|wRooms|rattrape|surv',
+ 'coach':r'coach|COACH_|\bco[A-Z]|enRetard|planFin|complet',
  'planning':r'gantt|gPer|planif|plan\(|attrib|lMenu|__art',
  'pieces':r'pcard|#list|kitw|fFour|qadd|roomFrm|rmTypes|TPL|AIDE|openDlg|fCtx|#taches|planDlg|planSVG|planCalc|geo\(',
  'budget':r'achats|shop|prDlg|prix|kEst|tFoot|data-env|fonds\(|plafond|rentree|argent',
@@ -204,6 +206,49 @@ with sync_playwright() as p:
         check('fiche : encadré de situation',pg.is_visible('#fCtx'));pg.keyboard.press('Escape')
         pg.click('#wRooms .pg[data-goroom="Salon"]');pg.wait_for_timeout(300)
         check('carte pièce → pièce ouverte',pg.evaluate('location.hash')=='#taches' and pg.inner_text('.rh h2')=='Salon')
+    if T('coach'):
+        # --- Ma semaine, version coach (COACH_ON, version d'essai) : NOW = sam. 5 déc. 2026
+        CX="""window.FAKE_EXTRA=[
+          {collection:'tasks',id:'q1',data:{projet:'p1',piece:'Chambre',pieceOrdre:0,titre:'Plafonner les murs',cat:'Plâtrerie',min:6,max:6,qui:'Alex',ordre:1,fait:true,faitLe:'2026-11-12'}},
+          {collection:'tasks',id:'q2',data:{projet:'p1',piece:'Chambre',pieceOrdre:0,titre:'Peindre les murs',cat:'Peinture',min:4,max:4,qui:'Alex',ordre:2,fait:false}},
+          {collection:'tasks',id:'q3',data:{projet:'p1',piece:'Chambre',pieceOrdre:0,titre:'Ranger la chambre',cat:'Finitions',min:1,max:1,qui:'',ordre:3,fait:false}},
+          {collection:'tasks',id:'q4',data:{projet:'p1',piece:'Cave',pieceOrdre:5,titre:'Couler la chape',cat:'Sols',min:2,max:2,qui:'Alex',ordre:1,fait:true,faitLe:'2026-12-04'}},
+          {collection:'tasks',id:'q5',data:{projet:'p1',piece:'Cave',pieceOrdre:5,titre:'Poser le carrelage au sol',cat:'Carrelage',min:5,max:5,qui:'Alex',ordre:2,fait:false}},
+          {collection:'tasks',id:'q6',data:{projet:'p1',piece:'Cave',pieceOrdre:5,titre:'Refaire le tableau électrique',cat:'Électricité',min:8,max:8,qui:'',art:true,ordre:0,fait:false,date:'2026-12-17'}},
+          {collection:'tasks',id:'q7',data:{projet:'p1',piece:'Entrée',pieceOrdre:3,titre:'Trier les outils',cat:'',min:1,max:1,qui:'Noa',ordre:9,fait:false,date:'2026-12-01'}}];"""
+        BL="id=>coBloque(tasks.find(t=>t.id===id),plan(cur))"
+        pg=new(b);pg.add_init_script(CX);go(pg,'#bord')
+        check('Coach : caché en prod, Ma semaine ne change pas',not pg.evaluate('COACH_ON') and pg.locator('#coMain').count()==0 and pg.is_visible('#pCard') and pg.is_visible('#wFin') and 'En retard' in pg.text_content('#bAlerts'))
+        go(pg,'#planning');check('Coach : en prod, #planning n’ouvre pas de page à part',pg.locator('#coPlan').count()==0 and not pg.errs,pg.errs[:1])
+        pg=new(b,390,844);pg.add_init_script(CX);go(pg,'?env=test#bord')
+        check('Coach : les quatre blocs et la date de fin, plus les anciennes zones',all(pg.is_visible(x) for x in('#coNow','#coOub','#coBie','#coFait','#coEnd')) and not pg.is_visible('#zOk') and not pg.is_visible('#zAtt') and not pg.is_visible('#pCard'))
+        check('Coach : une tâche que rien ne bloque est prête, même avec une date dépassée',pg.evaluate(BL,'q2')=='' and pg.evaluate(BL,'q7')=='' and pg.evaluate(BL,'a')=='')
+        check('Coach : dit pourquoi c’est débloqué (plafonnage sec)','« Plafonner les murs » est sec' in pg.inner_text('#coNow'),pg.inner_text('#coNow'))
+        check('Coach : ce qui bloque, en mots',pg.evaluate(BL,'q3')=='après « Peindre les murs »' and '« Couler la chape » sera sec' in pg.evaluate("(()=>{const x=tasks.find(t=>t.id==='q6');x.fait=true;planMemo.clear();const r=coBloque(tasks.find(t=>t.id==='q5'),plan(cur));x.fait=false;planMemo.clear();return r})()") and pg.evaluate(BL,'c')=='il faut d’abord « Acheter la porte »' and 'livraison de « Pots de peinture »' in pg.evaluate(BL,'i') and 'jour choisi' in pg.evaluate(BL,'q6'),[pg.evaluate(BL,x) for x in('q3','q5','c','i','q6')])
+        check('Coach : une tâche n’est jamais à la fois prête et bloquée, aucune ne manque',pg.evaluate("(()=>{const T=tasks.filter(t=>t.cat!=='Achat'&&!t.fait),L=coListes(plan(cur),T);return L.pret.length+L.bientot.length===T.length&&L.pret.every(t=>!L.bientot.some(x=>x.t===t))})()"))
+        o=pg.inner_text('#coOub');check('N’oublie pas : l’achat et ce qu’on ne pourra pas faire sans lui','Acheter la porte' in o and 'Sinon, tu ne pourras pas faire « Installer la porte »' in o,o)
+        check('Coach : jamais « en retard »',all('retard' not in (go(pg,'?env=test'+h),pg.evaluate("document.querySelector('main')?document.querySelector('main').innerText:document.body.innerText"))[1].lower() for h in('#bord','#planning','#accueil','#soonai','#taches','#achats')))
+        check('Date de fin : tout le chantier, achats compris',pg.evaluate("(()=>{const T=tasks.filter(t=>t.cat!=='Achat'&&!t.fait),c=plan(cur,{complet:true}).res;return T.every(t=>c.get(t.id).st==='ok')&&finOf(plan(cur,{complet:true}),T).e>=finOf(plan(cur),T).e})()"))
+        go(pg,'?env=test#bord');check('Coach : rien n’est écrit en regardant',nw(pg)==0)
+        pg.evaluate("$('coNow').querySelector('.nxs').open=true");pg.click('#coNow [data-ck="q2"]');pg.wait_for_timeout(300);t=pg.inner_text('#coDit')
+        check('C’est fait : bravo, et ce que ça débloque','« Peindre les murs », c’est fait' in t and 'Tu viens de débloquer' in t and 'Ranger la chambre' in t and pg.evaluate("W.flat().pop().data.fait")==True,t)
+        pg.click('#toastB');pg.wait_for_timeout(300);check('Bravo : annuler le retire','c’est fait' not in pg.inner_text('#coDit') and pg.evaluate(BL,'q3')!='')
+        t0=pg.inner_text('#coNow h3');pg.click('#coNow [data-later]');pg.wait_for_timeout(300)
+        check('Pas maintenant : la tâche passe dans Bientôt',pg.inner_text('#coNow h3')!=t0 and t0 in pg.text_content('#coBie'),t0);pg.click('#toastB');pg.wait_for_timeout(200)
+        pg.click('#coNow [data-moi="Noa"]');pg.wait_for_timeout(200);check('Coach : filtre par Homie','Peindre les murs' not in pg.text_content('#coNow') and 'Trier les outils' in pg.text_content('#coNow'));pg.click('#coNow [data-moi=""]')
+        pg.click('#coOub [data-acmd]');pg.wait_for_timeout(200);check('N’oublie pas : « C’est commandé » ouvre la livraison',pg.evaluate("document.getElementById('cmdDlg').open"));pg.keyboard.press('Escape');pg.wait_for_timeout(300)
+        pg.click('#coEnd a');pg.wait_for_timeout(300)
+        check('Planning à part : date, jour par jour sur téléphone, dates à retenir',pg.evaluate('location.hash')=='#planning' and 'vers le' in pg.inner_text('#coPlanT') and pg.is_visible('#coJours') and not pg.is_visible('#pCard') and 'Refaire le tableau électrique' in pg.inner_text('#coDates') and not pg.is_visible('#coMain'))
+        pg.click('[data-covue="tableau"]');pg.wait_for_timeout(200);check('Planning à part : le tableau reste disponible',pg.is_visible('#gantt .gb[data-drag]') and not pg.is_visible('#coJours'))
+        check('Planning à part : pas de débordement sur téléphone',pg.evaluate('document.documentElement.scrollWidth')<=390)
+        pg.click('#coPlanT [data-help="finc"]');pg.wait_for_timeout(300);check('Date de fin : le ⓘ explique','de travail' in pg.inner_text('#hlpT'));pg.keyboard.press('Escape');pg.wait_for_timeout(200)
+        pg.click('#coPlanT a');pg.wait_for_timeout(300);check('« Ma semaine » ramène au coach',pg.is_visible('#coNow'))
+        check('où est quoi (version coach) : chaque repère existe à l’écran',pg.evaluate("repL().filter(r=>r.h==='#planning').every(r=>document.querySelector(r.s))") and pg.evaluate("repL().some(r=>r.h==='#planning')"))
+        check('Coach : aucune erreur (téléphone)',not pg.errs,pg.errs[:1])
+        pg=new(b,1200,1000);pg.add_init_script(CX);go(pg,'?env=test#planning');n=nw(pg)
+        check('Planning à part : le tableau d’abord sur ordinateur',pg.is_visible('#gantt') and not pg.is_visible('#coJours'))
+        pg.click('#gantt [data-day="2026-12-07"]');pg.wait_for_timeout(200);check('Planning à part : le détail d’un jour s’ouvre',pg.is_visible('#dSec'))
+        pg=new(b,390,844);pg.goto(UV+'?env=test#bord');pg.reload();pg.wait_for_timeout(500);check('Coach : compte vide, aucune erreur',not pg.errs,pg.errs[:1])
     if T('planning'):
         # --- planning : glisser une barre
         go(pg,'#bord');n=nw(pg);pg.locator('.gwrap').scroll_into_view_if_needed();pg.wait_for_timeout(200)

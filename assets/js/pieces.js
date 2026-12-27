@@ -12,7 +12,7 @@ function piecesHTML(){
   const rs=rooms();
   return`<p class="pint">Chaque pièce rassemble ses tâches et ses achats, dans l’ordre où les faire.</p><div class="pgrid2">`+rs.map(x=>{
     const w=x.list.filter(t=>t.cat!=='Achat'),rem=w.filter(t=>!t.fait),tot=w.reduce((a,t)=>a+(mid(t)||2),0),pc=tot?Math.round(w.filter(t=>t.fait).reduce((a,t)=>a+(mid(t)||2),0)/tot*100):0;
-    const ac=x.list.filter(t=>isAchat(t)&&!t.fait&&t.sa!=='recu'&&!t.sa).length,lt=rem.filter(t=>t.date&&t.date<td).length,f=finOf(pl,rem);
+    const ac=x.list.filter(t=>isAchat(t)&&!t.fait&&t.sa!=='recu'&&!t.sa).length,lt=rem.filter(enRetard).length,f=finOf(COACH_ON?planFin(cur):pl,rem);
     return`<button type="button" class="pcard" data-piece="${esc(x.n)}"><span class="pcn"><span class="pcic">${icP(x.n)}</span><b>${esc(x.n)}</b></span>
       <span class="mini" role="img" aria-label="${pc} % fait"><i style="width:${pc}%"></i></span>
       <span class="pl1">${rem.length?`${pc?pc+' % fait · ':''}${rem.length} tâche${rem.length>1?'s':''} à faire · ${fmtH(rem.reduce((s,t)=>s+num(t.min),0),rem.reduce((s,t)=>s+num(t.max),0))}`:w.length?'Terminée':'Pas encore de tâche'}</span>
@@ -38,7 +38,7 @@ function listHTML(room){
   /* Une ligne par achat, sous sa tâche : quoi et où il en est. Le détail et l'ajout sont dans les fiches. */
   const four=a=>{const ok=a.fait||a.sa==='recu',cmd=!ok&&a.sa==='commande',urg=!ok&&!cmd&&cmdUrg(a)&&!neuf(cur),st=ok?'':cmd&&a.liv?'livré le '+fmtJ(a.liv):cmd?'':cmdTxt(a).replace(/^(en retard : )?à commander /,'');
     return`<button type="button" class="pa ${ok?'ok':cmd?'cmd':urg?'urg':'todo'}" data-ed="${esc(a.id)}" title="Ouvrir la fourniture">${ic(ok?'ok':cmd?'camion':'achat')}<span class="pat"><b>${ok?'Reçu':cmd?'Commandé':'À acheter'} :</b> ${esc(a.titre.replace(/^(acheter|achat)\s+/i,'').replace(/^./,m=>m.toUpperCase()))}${st?`<small>${esc(st)}</small>`:''}</span></button>`};
-  const line=t=>{const late=!t.fait&&t.date&&t.date<td,p=personOf(t),dur=durTxt(t);
+  const line=t=>{const late=!t.fait&&enRetard(t),p=personOf(t),dur=durTxt(t);
     const fs=t.cat==='Achat'?[]:besoins(t).map(id=>all.find(x=>x.id===id)).filter(Boolean);
     const fok=fs.length&&fs.every(a=>a.fait||a.sa==='recu');
     const wait=fs.length?`<div class="kit">${fs.map(four).join('')}</div>`:'';

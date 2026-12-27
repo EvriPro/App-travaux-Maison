@@ -1123,3 +1123,24 @@ body.nochant :is(#projSel,#projSel+.pills,#projSel+.pickb,#addProj){display:none
 .rmsol{margin:8px 0}.rmsol .qn{display:flex;align-items:center;gap:6px}.rmsol .qn input{flex:1;max-width:160px}
 .rmplus{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:0 0 8px}.rmplus summary{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;cursor:pointer;list-style:none}.rmplus summary::-webkit-details-marker{display:none}.rmplus summary::after{content:"›";margin-left:auto;transition:transform .15s}.rmplus[open] summary::after{transform:rotate(90deg)}.rmplus summary .svi{width:18px;height:18px;color:var(--yel2)}.rmplus .rmmes{margin-top:10px}
 .sosuite{width:100%;justify-content:flex-start;min-height:48px}.sosuite b{margin-left:auto}
+/* Ma semaine, version coach (coach.js, COACH_ON) */
+.cowrap>.zone{display:none!important}
+#coMain,.cogrid{display:flex;flex-direction:column}.cogrid{gap:14px;margin-top:14px}.cocol{display:contents}.cogrid .bcard,#coPlan .bcard{margin-top:0}
+#coPlan:not([hidden]){display:flex;flex-direction:column;gap:14px;margin-top:14px}#coPlanT{display:grid;gap:14px;justify-items:start}#coPlanT>.bcard{width:100%}#coPlan>.dgrid:not(:has(>:not([hidden]))){display:none}
+.comu{color:var(--mute);font-size:14.5px;margin:6px 0}.cook{display:flex;align-items:flex-start;gap:7px;color:var(--ok);font-weight:700;font-size:15px;margin:0 0 6px}.cook .svi{flex:none;width:18px;height:18px;margin-top:2px}
+#coNow .nx h3{margin-bottom:6px}#coNow .nxb{margin-top:12px}
+.coli{list-style:none;margin:6px 0 0;padding:0}.coli li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0}.coli li:first-child{border-top:0}.coli em{font-style:normal;color:var(--mute);font-size:14.5px;white-space:nowrap;margin-left:auto}
+#coNow .coli{margin-top:12px;border-top:1px solid var(--line)}.cot .ck{flex:none;margin-left:-10px}
+:is(.coli,.coach) .coo,.nxs .coli li .coo{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;min-height:44px;padding:6px 0;display:flex;flex-direction:column;justify-content:center;line-height:1.35;overflow-wrap:anywhere;color:var(--ink);font-size:16px;width:auto;margin:0;align-items:flex-start;gap:0}
+.nxs .coli li .coo::before{content:none}.nxs .coli li .coo:hover{background:none}
+:is(.coli,.coach) .coo:hover b{text-decoration:underline;text-underline-offset:3px}:is(.coli,.coach) .coo:focus-visible{outline:3px solid var(--yel);outline-offset:2px;border-radius:6px}.coli small{color:var(--mute);font-size:14px}
+.coach{list-style:none;margin:4px 0 0;padding:0}.coach>li{border-top:1px solid var(--line);padding:8px 0 12px}.coach>li:first-child{border-top:0}.coach p{margin:0 0 4px}.coah{display:flex;align-items:center;justify-content:space-between;gap:10px}.coah em{font-style:normal;color:var(--mute);white-space:nowrap}
+.coach .sab,.cobr .sab{display:flex;gap:8px;margin-top:8px}:is(.coach,.cobr) .sab button{flex:1 1 0;border:1px solid var(--line);background:var(--card);height:44px;padding:0 8px;font-weight:600;font-size:15px;color:var(--ink)}
+.cofait,.cobr{background:color-mix(in srgb,var(--ok) 8%,var(--card))}.cofait p{margin:8px 0 0}
+.cobr{text-align:center;padding:18px 16px}.cobr .masc{width:96px;height:96px}.cobr h2{font-size:22px;overflow-wrap:anywhere}.cobr p{margin:6px 0}.cobr .cps,.cobr .cook{justify-content:center}.cobr .chp{white-space:normal;height:auto;min-height:36px;line-height:1.3}.cobr .sab button{flex:0 1 220px;margin:6px auto 0}
+.cofin{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}.cofin small{display:block;color:var(--mute);font-size:14px}.cofin b{text-align:right}#coEnd .ib,#coPlanT>.ib{text-decoration:none}
+.cobig{font-size:28px;font-weight:800;margin:8px 0 12px}#coPlanT .mini{max-width:none}
+.cotog{display:flex;gap:8px}.cotog button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600}.cotog button[aria-pressed=true]{background:var(--selbg);border-color:var(--acc2);color:var(--acc2)}.cotog .svi{width:18px;height:18px}
+#coJours h3{font-size:15px;margin:14px 0 0;color:var(--mute)}#coJours .coli{margin-top:0}
+@media(min-width:900px){.cogrid{display:grid;grid-template-columns:1.25fr 1fr;align-items:start;gap:16px}.cocol{display:flex;flex-direction:column;gap:16px}.cotog{max-width:420px}}
+@media(max-width:600px){.coachon #toast{flex-wrap:wrap}.coachon #toastT{flex:1 0 70%}.coachon:has(#toast.on) :is(.aifab,.cp .add){visibility:hidden}}
