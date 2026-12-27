@@ -17,6 +17,7 @@ const ENT_ON=true; /* Ma maison › Entretiens : en prod depuis le 20 déc. (fal
 const SECH_ON=true; /* Temps de séchage dans le planning : en prod depuis le 24 déc. (false = le cacher partout) */
 const METEO_ON=true; /* Alerte pluie pour les tâches dehors : en prod depuis le 24 déc. (false = la cacher partout) */
 const DEVIS_ON=true; /* Comparer les devis d'un artisan (devis.js) : en prod depuis le 24 déc. (false = les cacher partout) */
+const COACH_ON=ENV==='test'; /* Ma semaine, version coach (coach.js) : version d'essai seulement (true = partout) */
 const INSCRIPTION=true; /* inscription libre : chaque nouveau compte reçoit son propre foyer */
 let FOYER=null,ROLE=null; /* foyer du compte connecté (null = ancienne base sans foyers) */
 const R=o=>FOYER?{foyer_id:FOYER,...o}:o;
@@ -76,7 +77,7 @@ const mid=t=>(num(t.min)+num(t.max))/2;
 const isAchat=t=>t.cat==='Achat'||num(t.pe)>0||num(t.pp)>0;
 const prevu=t=>num(t.pp)>0?num(t.pp):num(t.pe);
 const ST={'':'À acheter',commande:'Commandé',recu:'Reçu'};
-const view=()=>{const h=location.hash;if(started&&!projects.length)return'accueil';return h.startsWith('#maison')?'maison':h==='#reglages'?'reglages':h==='#achats'?'achats':h==='#taches'?'taches':h==='#bord'?'bord':h==='#soonai'?'soonai':h==='#accueil'||h==='#projets'?'accueil':LS.get('hs_dans')==='1'?'soonai':'accueil'};
+const view=()=>{const h=location.hash;if(started&&!projects.length)return'accueil';return h.startsWith('#maison')?'maison':h==='#reglages'?'reglages':h==='#achats'?'achats':h==='#taches'?'taches':h==='#bord'||(COACH_ON&&h==='#planning')?'bord':h==='#soonai'?'soonai':h==='#accueil'||h==='#projets'?'accueil':LS.get('hs_dans')==='1'?'soonai':'accueil'};
 const byOrd=(a,b)=>num(a.ordre)-num(b.ordre)||String(a.nom).localeCompare(String(b.nom));
 const actives=()=>projects.filter(p=>!p.archive).sort(byOrd);
 const curProj=()=>projects.find(p=>p.id===cur);
@@ -89,11 +90,13 @@ function pickCur(){
   tasks=all.filter(t=>t.projet===cur);
 }
 function setCur(id){if(id===cur)return;cur=id;pieceOpen='';LS.set('hs_projet',id)}
+/* une date dépassée : jamais dit dans la version coach, la tâche est simplement à faire */
+const enRetard=t=>!COACH_ON&&!!t.date&&t.date<today();
 function stats(list){
   const done=list.filter(t=>t.fait),r=list.filter(t=>!t.fait),ach=list.filter(isAchat),td=today();
   const tot=list.reduce((s,t)=>s+mid(t),0),dn=done.reduce((s,t)=>s+mid(t),0);
   return{n:list.length,done:done.length,p:tot?Math.round(dn/tot*100):list.length?Math.round(done.length/list.length*100):0,
-    min:r.reduce((s,t)=>s+num(t.min),0),max:r.reduce((s,t)=>s+num(t.max),0),late:r.filter(t=>t.date&&t.date<td).length,
+    min:r.reduce((s,t)=>s+num(t.min),0),max:r.reduce((s,t)=>s+num(t.max),0),late:r.filter(enRetard).length,
     proj:ach.reduce((s,t)=>s+prevu(t),0),paid:ach.reduce((s,t)=>s+num(t.pp),0)};
 }
 
