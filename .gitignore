@@ -1,5 +1,6 @@
 tests/_page.html
 tests/_vide.html
+tests/_reel.html
 __pycache__/
 # App Android : seuls la configuration et le guide sont suivis. La clé (android.keystore) ne doit JAMAIS être publiée.
 android/*

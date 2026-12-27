@@ -116,11 +116,17 @@ src=re.sub(r'<script src="assets/vendor/supabase-js-[\d.]+\.js"></script>','<scr
 assert '<script src="fake.js"></script>' in src,'balise de la bibliothèque Supabase introuvable dans index.html'
 src=re.sub(r'<link[^>]*fonts\.googleapis[^>]*>','',src)
 src=re.sub(r'(src|href)="assets/',r'\1="../assets/',src)   # la page d'essai est écrite dans tests/ : les fichiers de HomeSoon sont un dossier plus haut
+# Deux pages d'essai : la vraie (UR), comme en prod, et celle des thèmes d'avant (U), où COACH_ON n'est vrai qu'avec ?env=test.
+# Elle garde testé l'ancien écran « Ma semaine », pour pouvoir y revenir avec COACH_ON=false.
+reel=src
+base_js=open(os.path.join(ROOT,'assets/js/base.js'),encoding='utf-8').read();ancien,n_=re.subn(r'const COACH_ON=[^;]+;',"const COACH_ON=ENV==='test';",base_js);assert n_==1,'COACH_ON introuvable dans base.js'
+src,n_=re.subn(r'<script src="\.\./assets/js/base\.js[^"]*"></script>',lambda m:'<script>'+ancien+'</script>',src);assert n_==1,'balise de base.js introuvable'
 SUF=f'_{os.getpid()}' if SEUL else ''   # un fichier par morceau quand plusieurs tournent en même temps
 page_path=os.path.join(HERE,f'_page{SUF}.html');open(page_path,'w',encoding='utf-8').write(src)
 vide_path=os.path.join(HERE,f'_vide{SUF}.html');open(vide_path,'w',encoding='utf-8').write(src.replace('<script src="fake.js"></script>','<script src="fake_vide.js"></script>'))
-U='file://'+page_path;UV='file://'+vide_path
-import atexit;atexit.register(lambda:[os.path.exists(f) and os.remove(f) for f in(page_path,vide_path)])  # même si un test plante
+reel_path=os.path.join(HERE,f'_reel{SUF}.html');open(reel_path,'w',encoding='utf-8').write(reel)
+U='file://'+page_path;UR='file://'+reel_path;UV='file://'+vide_path
+import atexit;atexit.register(lambda:[os.path.exists(f) and os.remove(f) for f in(page_path,vide_path,reel_path)])  # même si un test plante
 NOW="2026-12-05T10:00:00"
 res=[]
 def check(name,cond,info=''):
@@ -130,7 +136,7 @@ def new(b,w=1200,h=1000,scheme='light'):
     pg=b.new_page(viewport={'width':w,'height':h},color_scheme=scheme);pg.clock.install(time=NOW)
     pg.route('https://api.open-meteo.com/**',lambda r:r.abort())  # jamais la vraie météo pendant les tests
     errs=[];pg.on('pageerror',lambda x:errs.append(str(x)));pg.errs=errs;return pg
-def go(pg,h):pg.goto(U+h);pg.reload();pg.wait_for_timeout(450)
+def go(pg,h,u=None):pg.goto((u or U)+h);pg.reload();pg.wait_for_timeout(450)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('PW_CHROME') or None)
     pg=new(b)
@@ -218,18 +224,18 @@ with sync_playwright() as p:
           {collection:'tasks',id:'q7',data:{projet:'p1',piece:'Entrée',pieceOrdre:3,titre:'Trier les outils',cat:'',min:1,max:1,qui:'Noa',ordre:9,fait:false,date:'2026-12-01'}}];"""
         BL="id=>coBloque(tasks.find(t=>t.id===id),plan(cur))"
         pg=new(b);pg.add_init_script(CX);go(pg,'#bord')
-        check('Coach : caché en prod, Ma semaine ne change pas',not pg.evaluate('COACH_ON') and pg.locator('#coMain').count()==0 and pg.is_visible('#pCard') and pg.is_visible('#wFin') and 'En retard' in pg.text_content('#bAlerts'))
-        go(pg,'#planning');check('Coach : en prod, #planning n’ouvre pas de page à part',pg.locator('#coPlan').count()==0 and not pg.errs,pg.errs[:1])
-        pg=new(b,390,844);pg.add_init_script(CX);go(pg,'?env=test#bord')
+        check('Ancien écran (COACH_ON=false) : intact, pour pouvoir y revenir',not pg.evaluate('COACH_ON') and pg.locator('#coMain').count()==0 and pg.is_visible('#pCard') and pg.is_visible('#wFin') and 'En retard' in pg.text_content('#bAlerts'))
+        go(pg,'#planning');check('Ancien écran : #planning n’ouvre pas de page à part',pg.locator('#coPlan').count()==0 and not pg.errs,pg.errs[:1])
+        pg=new(b,390,844);pg.add_init_script(CX);go(pg,'#bord',UR)
         check('Coach : les quatre blocs et la date de fin, plus les anciennes zones',all(pg.is_visible(x) for x in('#coNow','#coOub','#coBie','#coFait','#coEnd')) and not pg.is_visible('#zOk') and not pg.is_visible('#zAtt') and not pg.is_visible('#pCard'))
         check('Coach : une tâche que rien ne bloque est prête, même avec une date dépassée',pg.evaluate(BL,'q2')=='' and pg.evaluate(BL,'q7')=='' and pg.evaluate(BL,'a')=='')
         check('Coach : dit pourquoi c’est débloqué (plafonnage sec)','« Plafonner les murs » est sec' in pg.inner_text('#coNow'),pg.inner_text('#coNow'))
         check('Coach : ce qui bloque, en mots',pg.evaluate(BL,'q3')=='après « Peindre les murs »' and '« Couler la chape » sera sec' in pg.evaluate("(()=>{const x=tasks.find(t=>t.id==='q6');x.fait=true;planMemo.clear();const r=coBloque(tasks.find(t=>t.id==='q5'),plan(cur));x.fait=false;planMemo.clear();return r})()") and pg.evaluate(BL,'c')=='il faut d’abord « Acheter la porte »' and 'livraison de « Pots de peinture »' in pg.evaluate(BL,'i') and 'jour choisi' in pg.evaluate(BL,'q6'),[pg.evaluate(BL,x) for x in('q3','q5','c','i','q6')])
         check('Coach : une tâche n’est jamais à la fois prête et bloquée, aucune ne manque',pg.evaluate("(()=>{const T=tasks.filter(t=>t.cat!=='Achat'&&!t.fait),L=coListes(plan(cur),T);return L.pret.length+L.bientot.length===T.length&&L.pret.every(t=>!L.bientot.some(x=>x.t===t))})()"))
         o=pg.inner_text('#coOub');check('N’oublie pas : l’achat et ce qu’on ne pourra pas faire sans lui','Acheter la porte' in o and 'Sinon, tu ne pourras pas faire « Installer la porte »' in o,o)
-        check('Coach : jamais « en retard »',all('retard' not in (go(pg,'?env=test'+h),pg.evaluate("document.querySelector('main')?document.querySelector('main').innerText:document.body.innerText"))[1].lower() for h in('#bord','#planning','#accueil','#soonai','#taches','#achats')))
+        check('Coach : jamais « en retard »',all('retard' not in (go(pg,h,UR),pg.evaluate("document.querySelector('main')?document.querySelector('main').innerText:document.body.innerText"))[1].lower() for h in('#bord','#planning','#accueil','#soonai','#taches','#achats')))
         check('Date de fin : tout le chantier, achats compris',pg.evaluate("(()=>{const T=tasks.filter(t=>t.cat!=='Achat'&&!t.fait),c=plan(cur,{complet:true}).res;return T.every(t=>c.get(t.id).st==='ok')&&finOf(plan(cur,{complet:true}),T).e>=finOf(plan(cur),T).e})()"))
-        go(pg,'?env=test#bord');check('Coach : rien n’est écrit en regardant',nw(pg)==0)
+        go(pg,'#bord',UR);check('Coach : rien n’est écrit en regardant',nw(pg)==0)
         pg.evaluate("$('coNow').querySelector('.nxs').open=true");pg.click('#coNow [data-ck="q2"]');pg.wait_for_timeout(300);t=pg.inner_text('#coDit')
         check('C’est fait : bravo, et ce que ça débloque','« Peindre les murs », c’est fait' in t and 'Tu viens de débloquer' in t and 'Ranger la chambre' in t and pg.evaluate("W.flat().pop().data.fait")==True,t)
         pg.click('#toastB');pg.wait_for_timeout(300);check('Bravo : annuler le retire','c’est fait' not in pg.inner_text('#coDit') and pg.evaluate(BL,'q3')!='')
@@ -245,31 +251,36 @@ with sync_playwright() as p:
         pg.click('#coPlanT a');pg.wait_for_timeout(300);check('« Ma semaine » ramène au coach',pg.is_visible('#coNow'))
         check('où est quoi (version coach) : chaque repère existe à l’écran',pg.evaluate("repL().filter(r=>r.h==='#planning').every(r=>document.querySelector(r.s))") and pg.evaluate("repL().some(r=>r.h==='#planning')"))
         check('Coach : aucune erreur (téléphone)',not pg.errs,pg.errs[:1])
-        pg=new(b,1200,1000);pg.add_init_script(CX);go(pg,'?env=test#planning');n=nw(pg)
+        pg=new(b,1200,1000);pg.add_init_script(CX);go(pg,'#planning',UR);n=nw(pg)
         check('Planning à part : le tableau d’abord sur ordinateur',pg.is_visible('#gantt') and not pg.is_visible('#coJours'))
         pg.click('#gantt [data-day="2026-12-07"]');pg.wait_for_timeout(200);check('Planning à part : le détail d’un jour s’ouvre',pg.is_visible('#dSec'))
         # conseil du jour de SoonAi : t1 = première tâche prête envoyée, etc.
         FA="window.FAKE_ASSIST=b=>{const c=b.contexte;if(!c.pret)return{texte:'Voilà pourquoi.',propositions:[]};const p=c.pret.find(t=>t.titre==='Poncer le parquet'),q=c.bientot[0];return{texte:'```json\\n'+JSON.stringify({conseil:window.CS||'Ponce le parquet <b>aujourd’hui</b>, la suite sera prête.',taches:window.CI||[p.id,q.id]})+'\\n```',propositions:[]}};"
-        pg=new(b,390,844);pg.add_init_script(CX+FA);go(pg,'?env=test#bord');pg.wait_for_timeout(300);t=pg.inner_text('#coDit')
+        pg=new(b,390,844);pg.add_init_script(CX+FA);go(pg,'#bord',UR);pg.wait_for_timeout(300);t=pg.inner_text('#coDit')
         check('Conseil : montré comme du texte, avec ses tâches, et sa tâche passe en tête','Mon conseil du jour'.lower() in t.lower() and 'Ponce le parquet <b>aujourd’hui</b>' in t and pg.locator('#coDit [data-ed]').count()==2 and pg.inner_text('#coNow h3')=='Poncer le parquet',t)
         pg.evaluate("localStorage.removeItem('hs_conseil_p1');render()");pg.wait_for_timeout(200);a=pg.evaluate('AI[0]');check('Conseil : résumé court, sans outil, message entier',a['outils']==[] and len(a['message'])<2000 and 'taches' not in a['contexte'] and len(json.dumps(a['contexte']))<6000 and any('après « Peindre les murs »'==x['raison'] for x in a['contexte']['bientot']),len(json.dumps(a['contexte'])))
-        for h in('#achats','#bord','#planning','#bord'):go(pg,'?env=test'+h)
+        for h in('#achats','#bord','#planning','#bord'):go(pg,h,UR)
         check('Conseil : gardé, un seul appel par jour, rien d’écrit dans le chantier',pg.evaluate('AI.length')==0 and pg.is_visible('.cocs') and nw(pg)==0)
-        pg.evaluate("(()=>{const c=JSON.parse(localStorage.getItem('hs_conseil_p1'));c.d='2026-12-04';localStorage.setItem('hs_conseil_p1',JSON.stringify(c))})()");go(pg,'?env=test#bord')
+        pg.evaluate("(()=>{const c=JSON.parse(localStorage.getItem('hs_conseil_p1'));c.d='2026-12-04';localStorage.setItem('hs_conseil_p1',JSON.stringify(c))})()");go(pg,'#bord',UR)
         check('Conseil : le lendemain sans changement, pas de nouvel appel',pg.evaluate('AI.length')==0 and pg.is_visible('.cocs'))
-        pg.evaluate("(()=>{const c=JSON.parse(localStorage.getItem('hs_conseil_p1'));c.sig='x';localStorage.setItem('hs_conseil_p1',JSON.stringify(c))})()");go(pg,'?env=test#bord');pg.wait_for_timeout(200)
+        pg.evaluate("(()=>{const c=JSON.parse(localStorage.getItem('hs_conseil_p1'));c.sig='x';localStorage.setItem('hs_conseil_p1',JSON.stringify(c))})()");go(pg,'#bord',UR);pg.wait_for_timeout(200)
         check('Conseil : le lendemain et le chantier a changé, un nouvel appel',pg.evaluate('AI.length')==1)
         pg.click('[data-cocs="plus"]');pg.wait_for_timeout(300);check('Conseil : « Explique-moi » ouvre SoonAi avec la question',pg.is_visible('#aiDlg') and 'conseil du jour' in pg.evaluate('AI[AI.length-1].message') and 'taches' in pg.evaluate('AI[AI.length-1].contexte'))
         pg.evaluate('closeAI()');pg.click('#coNow [data-ck="k"]');pg.wait_for_timeout(200);pg.click('[data-cobrv]');pg.wait_for_timeout(200);check('Conseil : disparaît quand sa tâche est faite, sans nouvel appel',pg.locator('.cocs').count()==0 and pg.evaluate('AI.length')==2)
         check('Conseil : aucune erreur, pas de débordement',not pg.errs and pg.evaluate('document.documentElement.scrollWidth')<=390,pg.errs[:1])
-        pg=new(b,390,844);pg.add_init_script(CX+FA);go(pg,'?env=test#bord');pg.wait_for_timeout(200);pg.click('[data-cocs="lu"]');pg.wait_for_timeout(200);go(pg,'?env=test#bord')
+        pg=new(b,390,844);pg.add_init_script(CX+FA);go(pg,'#bord',UR);pg.wait_for_timeout(200);pg.click('[data-cocs="lu"]');pg.wait_for_timeout(200);go(pg,'#bord',UR)
         check('Conseil : « Compris » le range jusqu’au prochain',pg.locator('.cocs').count()==0 and pg.evaluate('AI.length')==0)
         for nom,x in(('une tâche inventée',"window.CI=['t99'];"),('un ton de reproche',"window.CS='Tu es en retard.';")):
-            pg=new(b,390,844);pg.add_init_script(CX+x+FA);go(pg,'?env=test#bord');pg.wait_for_timeout(200)
+            pg=new(b,390,844);pg.add_init_script(CX+x+FA);go(pg,'#bord',UR);pg.wait_for_timeout(200)
             check('Conseil : écarté avec '+nom,pg.locator('.cocs').count()==0 and pg.is_visible('#coNow') and pg.evaluate("JSON.parse(localStorage.getItem('hs_conseil_p1')).t")=='')
-        pg=new(b,390,844);pg.add_init_script(CX);go(pg,'?env=test#bord');pg.wait_for_timeout(200);pg.evaluate('render()');pg.evaluate('render()');pg.wait_for_timeout(100)
+        pg=new(b,390,844);pg.add_init_script(CX);go(pg,'#bord',UR);pg.wait_for_timeout(200);pg.evaluate('render()');pg.evaluate('render()');pg.wait_for_timeout(100)
         check('Conseil : SoonAi absent, l’écran marche et un seul essai',pg.evaluate('AI.length')==1 and pg.locator('.cocs,.cocsa').count()==0 and pg.is_visible('#coNow') and not pg.errs)
-        pg=new(b);pg.add_init_script(CX+FA);go(pg,'#bord');check('Conseil : jamais appelé en prod',pg.evaluate('AI.length')==0)
+        pg=new(b);pg.add_init_script(CX+FA);go(pg,'#bord');check('Ancien écran : le conseil n’est jamais appelé',pg.evaluate('AI.length')==0)
+        pg=new(b,390,844);pg.add_init_script(CX+INIT_PUSH);go(pg,'#bord',UR);pg.wait_for_timeout(300);check('Coach : la proposition de notifications est toujours là',pg.is_visible('#coNot .nnote [data-non]'))
+        for lw in(390,1200):
+            pg=new(b,lw,900);pg.add_init_script(CX);w=0
+            for h in('#soonai','#accueil','#bord','#planning','#taches','#achats','#reglages','#maison'):go(pg,h,UR);w+=nw(pg)
+            check(f'Coach, comme en prod ({lw} px) : tous les écrans s’ouvrent sans erreur et sans rien écrire',pg.evaluate("ENV==='prod'&&COACH_ON") and not pg.errs and w==0 and pg.evaluate('document.documentElement.scrollWidth')<=lw,pg.errs[:1])
         pg=new(b,390,844);pg.goto(UV+'?env=test#bord');pg.reload();pg.wait_for_timeout(500);check('Coach : compte vide, aucune erreur',not pg.errs,pg.errs[:1])
     if T('planning'):
         # --- planning : glisser une barre

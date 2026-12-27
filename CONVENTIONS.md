@@ -120,16 +120,16 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - **Le planning ne compte que ce qui est prêt** : une tâche dont un achat n'est pas encore commandé (ni reçu) n'est pas planifiée (`r.st==='attente'`), pas plus que ce qui vient après elle dans sa pièce (étape suivante, ou plus loin dans la même étape). Pas de livraison « supposée » pour un achat pas commandé. La date de fin devient « Fin de ce qui est prêt ». Un achat commandé sans date de livraison compte toujours son délai.
 - Ma semaine en **trois zones** (couleur + titre) : **À ton attention** (ambre : achats à commander avec leur date limite, livraisons en retard, « À surveiller » ; « plus tard, quand l'argent sera là » replié), **C'est prévu** (vert : prochaine étape, objectif « Fin de ce qui est prévu », pièces, planning), **En attente** (hachuré gris : tâches pas encore planifiées, groupées par achat, sans bouton ; achats commandés en route). Une action n'apparaît que dans « À ton attention ». « C'est commandé » ouvre `#cmdDlg` : date de livraison et aperçu des tâches qui entrent dans le planning, avant de valider. `plan(…,{dispo:true})` fait comme si tout était là : il sert à « à commander avant le » et à `fonds()`.
 
-## Ma semaine, version coach (27 déc. 2026, version d'essai)
-- Interrupteur `COACH_ON` (base.js), vrai seulement dans `test/`. Code : `assets/js/coach.js`. HomeSoon est un **coach** : il dit quoi faire ensuite, pas ce qu'on aurait dû finir. En service, cette partie remplace les « trois zones » ci-dessus.
+## Ma semaine, version coach (27 déc. 2026)
+- Interrupteur `COACH_ON` (base.js), vrai partout ; `false` ramène l'ancien écran, qui reste testé. Code : `assets/js/coach.js`. HomeSoon est un **coach** : il dit quoi faire ensuite, pas ce qu'on aurait dû finir. En service, cette partie remplace les « trois zones » ci-dessus.
 - **Jamais « en retard » pour une tâche** (`enRetard`) : une date dépassée la laisse simplement « À faire maintenant ». Un achat se dit « N'oublie pas », avec ce qu'on ne pourra pas faire sans lui, sans rouge.
 - **Prête** (`coBloque` = '') : rien ne l'empêche aujourd'hui (achats reçus, étapes d'avant faites, sec, aide accordée, pas de jour choisi plus tard, pas pour un artisan). Les heures des Homies ne comptent pas. Sinon elle est dans « Bientôt », avec la raison en mots.
 - **C'est fait** : un bravo en haut de la page (jamais une fenêtre), l'avancement de la pièce et ce que ça débloque.
 - **Date de fin** : tout le chantier, comme si les achats étaient commandés à temps (`plan(…,{complet:true})`, `planFin`). Floue en bas de Ma semaine (« vers la mi-mars »), précise dans `#planning` : jour par jour (téléphone) ou tableau (ordinateur), dates à retenir.
 - **Conseil du jour de SoonAi** (`coConseil`) : le seul appel à l'IA de l'écran. Au plus **un par jour, par chantier et par appareil**, seulement si les listes ont changé depuis le dernier conseil et s'il y a au moins 3 tâches. Résumé court (`coCsCtx`, 30 tâches au plus), aucun outil, même fonction serveur que SoonAi (compte dans les 60 demandes). Gardé sur l'appareil (`hs_conseil_<chantier>`), jamais en base.
 - La réponse est vérifiée (`coCsOk`) : tâches connues, pas trop long, pas de « retard ». Sinon, pas de carte. La première tâche prête du conseil passe en tête de « À faire maintenant ». Le conseil disparaît dès qu'une de ses tâches est faite ou repoussée ; sans réseau ou sans SoonAi, l'écran marche pareil.
-- Avant la mise en prod : dire dans legal.html (FR/EN/NL) que ce résumé part tout seul vers SoonAi une fois par jour.
-- Tests : thème `coach`.
+- legal.html du site (FR/EN/NL) décrit ce résumé et sa fréquence : à tenir à jour si `coCsCtx` change.
+- Tests : thème `coach`, sur la vraie page (`UR`). Les thèmes d'avant tournent sur une page où `COACH_ON` n'est vrai qu'avec `?env=test` (`U`), pour garder l'ancien écran en état.
 
 ## Débutant d'abord
 - **Premier jour** (25 déc.) : compte vide = une carte de SoonAi et un seul bouton, sans bulle ni menu vide. Le guide pose **trois questions** (nom, Homies, pièces) ; l'argent se règle plus tard dans Budget ou Réglages. À la fin, rien ne recouvre l'écran.
