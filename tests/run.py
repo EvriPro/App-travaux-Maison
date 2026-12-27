@@ -40,7 +40,7 @@ THEMES={
 MOTS={
  'accueil':r'accueil|addProj|data-card|hWeek|pdn|mLegal|mSite',
  'semaine':r'#bord|wNext|wFin|wRooms|rattrape|surv',
- 'coach':r'coach|COACH_|\bco[A-Z]|enRetard|planFin|complet',
+ 'coach':r'coach|COACH_|conseil|\bco[A-Z]|enRetard|planFin|complet',
  'planning':r'gantt|gPer|planif|plan\(|attrib|lMenu|__art',
  'pieces':r'pcard|#list|kitw|fFour|qadd|roomFrm|rmTypes|TPL|AIDE|openDlg|fCtx|#taches|planDlg|planSVG|planCalc|geo\(',
  'budget':r'achats|shop|prDlg|prix|kEst|tFoot|data-env|fonds\(|plafond|rentree|argent',
@@ -248,6 +248,28 @@ with sync_playwright() as p:
         pg=new(b,1200,1000);pg.add_init_script(CX);go(pg,'?env=test#planning');n=nw(pg)
         check('Planning à part : le tableau d’abord sur ordinateur',pg.is_visible('#gantt') and not pg.is_visible('#coJours'))
         pg.click('#gantt [data-day="2026-12-07"]');pg.wait_for_timeout(200);check('Planning à part : le détail d’un jour s’ouvre',pg.is_visible('#dSec'))
+        # conseil du jour de SoonAi : t1 = première tâche prête envoyée, etc.
+        FA="window.FAKE_ASSIST=b=>{const c=b.contexte;if(!c.pret)return{texte:'Voilà pourquoi.',propositions:[]};const p=c.pret.find(t=>t.titre==='Poncer le parquet'),q=c.bientot[0];return{texte:'```json\\n'+JSON.stringify({conseil:window.CS||'Ponce le parquet <b>aujourd’hui</b>, la suite sera prête.',taches:window.CI||[p.id,q.id]})+'\\n```',propositions:[]}};"
+        pg=new(b,390,844);pg.add_init_script(CX+FA);go(pg,'?env=test#bord');pg.wait_for_timeout(300);t=pg.inner_text('#coDit')
+        check('Conseil : montré comme du texte, avec ses tâches, et sa tâche passe en tête','Mon conseil du jour'.lower() in t.lower() and 'Ponce le parquet <b>aujourd’hui</b>' in t and pg.locator('#coDit [data-ed]').count()==2 and pg.inner_text('#coNow h3')=='Poncer le parquet',t)
+        pg.evaluate("localStorage.removeItem('hs_conseil_p1');render()");pg.wait_for_timeout(200);a=pg.evaluate('AI[0]');check('Conseil : résumé court, sans outil, message entier',a['outils']==[] and len(a['message'])<2000 and 'taches' not in a['contexte'] and len(json.dumps(a['contexte']))<6000 and any('après « Peindre les murs »'==x['raison'] for x in a['contexte']['bientot']),len(json.dumps(a['contexte'])))
+        for h in('#achats','#bord','#planning','#bord'):go(pg,'?env=test'+h)
+        check('Conseil : gardé, un seul appel par jour, rien d’écrit dans le chantier',pg.evaluate('AI.length')==0 and pg.is_visible('.cocs') and nw(pg)==0)
+        pg.evaluate("(()=>{const c=JSON.parse(localStorage.getItem('hs_conseil_p1'));c.d='2026-12-04';localStorage.setItem('hs_conseil_p1',JSON.stringify(c))})()");go(pg,'?env=test#bord')
+        check('Conseil : le lendemain sans changement, pas de nouvel appel',pg.evaluate('AI.length')==0 and pg.is_visible('.cocs'))
+        pg.evaluate("(()=>{const c=JSON.parse(localStorage.getItem('hs_conseil_p1'));c.sig='x';localStorage.setItem('hs_conseil_p1',JSON.stringify(c))})()");go(pg,'?env=test#bord');pg.wait_for_timeout(200)
+        check('Conseil : le lendemain et le chantier a changé, un nouvel appel',pg.evaluate('AI.length')==1)
+        pg.click('[data-cocs="plus"]');pg.wait_for_timeout(300);check('Conseil : « Explique-moi » ouvre SoonAi avec la question',pg.is_visible('#aiDlg') and 'conseil du jour' in pg.evaluate('AI[AI.length-1].message') and 'taches' in pg.evaluate('AI[AI.length-1].contexte'))
+        pg.evaluate('closeAI()');pg.click('#coNow [data-ck="k"]');pg.wait_for_timeout(200);pg.click('[data-cobrv]');pg.wait_for_timeout(200);check('Conseil : disparaît quand sa tâche est faite, sans nouvel appel',pg.locator('.cocs').count()==0 and pg.evaluate('AI.length')==2)
+        check('Conseil : aucune erreur, pas de débordement',not pg.errs and pg.evaluate('document.documentElement.scrollWidth')<=390,pg.errs[:1])
+        pg=new(b,390,844);pg.add_init_script(CX+FA);go(pg,'?env=test#bord');pg.wait_for_timeout(200);pg.click('[data-cocs="lu"]');pg.wait_for_timeout(200);go(pg,'?env=test#bord')
+        check('Conseil : « Compris » le range jusqu’au prochain',pg.locator('.cocs').count()==0 and pg.evaluate('AI.length')==0)
+        for nom,x in(('une tâche inventée',"window.CI=['t99'];"),('un ton de reproche',"window.CS='Tu es en retard.';")):
+            pg=new(b,390,844);pg.add_init_script(CX+x+FA);go(pg,'?env=test#bord');pg.wait_for_timeout(200)
+            check('Conseil : écarté avec '+nom,pg.locator('.cocs').count()==0 and pg.is_visible('#coNow') and pg.evaluate("JSON.parse(localStorage.getItem('hs_conseil_p1')).t")=='')
+        pg=new(b,390,844);pg.add_init_script(CX);go(pg,'?env=test#bord');pg.wait_for_timeout(200);pg.evaluate('render()');pg.evaluate('render()');pg.wait_for_timeout(100)
+        check('Conseil : SoonAi absent, l’écran marche et un seul essai',pg.evaluate('AI.length')==1 and pg.locator('.cocs,.cocsa').count()==0 and pg.is_visible('#coNow') and not pg.errs)
+        pg=new(b);pg.add_init_script(CX+FA);go(pg,'#bord');check('Conseil : jamais appelé en prod',pg.evaluate('AI.length')==0)
         pg=new(b,390,844);pg.goto(UV+'?env=test#bord');pg.reload();pg.wait_for_timeout(500);check('Coach : compte vide, aucune erreur',not pg.errs,pg.errs[:1])
     if T('planning'):
         # --- planning : glisser une barre
