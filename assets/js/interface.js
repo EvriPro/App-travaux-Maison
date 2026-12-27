@@ -2,9 +2,10 @@
    Fichier 5 sur 11 : ils se chargent dans l’ordre de index.html (voir CONVENTIONS.md, « Fichiers »). */
 /* ---------- Nouveau chantier : guide pas à pas ----------
    1 nom (le chantier est créé en passant à l'étape 2) · 2 personnes et heures (communes à tous les chantiers ; enregistrées
-   seulement si on les change) · 3 pièces (fenêtre « Nouvelle pièce » habituelle) · 4 budget (enregistré sur le chantier) · 5 mode d'emploi. */
+   seulement si on les change) · 3 pièces (fenêtre « Nouvelle pièce » habituelle), avec le budget indicatif et les notifications.
+   Trois questions, pas plus : l'argent se règle dans Budget ou Réglages, quand on en a besoin. */
 let gS=1,gP=null,gPp=null,gPpDirty=false,gPpOpen=false;
-const G_N=5;
+const G_N=3;
 function openGuide(){if(!canWrite)return;gS=1;gP=null;gPpDirty=false;gPpOpen=false;gPp=null;$('gNom').value='';gDraw();$('gDlg').showModal();$('gNom').focus()}
 function gPeople(){const d=dsp();gPp=d.personnes.filter(p=>p.nom).map(p=>{const h=p.h.map(num),sem=h.slice(0,5),we=h.slice(5);
   const same=a=>a.every(x=>x===a[0]);return{nom:p.nom,orig:p.nom,h,sem:same(sem)?sem[0]:'',we:same(we)?we[0]:'',det:!same(sem)||!same(we)}})}
@@ -13,7 +14,7 @@ const notifProposable=()=>!!(sb&&FOYER&&pushOk()&&!notif.sub&&Notification.permi
 function gDraw(){$('gStep').textContent=`Étape ${gS} sur ${G_N}`;
   if(gS===G_N){$('gNotifL').hidden=!notifProposable();$('gNotifIos').hidden=!(isIOS&&!standalone()&&!notif.sub&&!!FOYER)}$('gDots').innerHTML=Array.from({length:G_N},(_,i)=>`<i class="${i+1<gS?'ok':i+1===gS?'on':''}"></i>`).join('');
   for(const s of document.querySelectorAll('#gFrm .gs'))s.hidden=+s.dataset.g!==gS;
-  $('gMsg').textContent='';$('gBack').hidden=gS===1;$('gSkip').hidden=gS===1||gS===G_N;$('gNext').textContent=gS===G_N?'C’est parti':gS===3&&!rooms().length?'Plus tard':'Suivant';
+  $('gMsg').textContent='';$('gBack').hidden=gS===1;$('gSkip').hidden=gS===1||gS===G_N;$('gNext').textContent=gS<G_N?'Suivant':rooms().length?'C’est parti':'Plus tard';
   if(gS===2){if(!gPp)gPeople();
     /* Heures déjà réglées : une phrase, sans champs ; « Modifier les heures » ouvre les champs. Premier chantier : les champs. */
     const deja=!dsp().defaut;$('gPpTxt').hidden=!deja;$('gPpForm').querySelector('.hint').hidden=deja;
@@ -26,9 +27,8 @@ function gDraw(){$('gStep').textContent=`Étape ${gS} sur ${G_N}`;
       ${gPp.length>1?`<button type="button" class="x" data-gpx="${i}" aria-label="Retirer ${esc(p.nom)}">×</button>`:''}</div>`).join('')}
   if(gS===3){const R=rooms();$('gRooms').innerHTML=R.length?R.map(r=>{const w=r.list.filter(t=>t.cat!=='Achat'),a=r.list.length-w.length;
       return`<li><b>${esc(r.n)}</b> <span>${w.length} tâche${w.length>1?'s':''}${a?` · ${a} achat${a>1?'s':''}`:''}</span></li>`}).join(''):'<li class="empty">Aucune pièce pour l’instant.</li>';
-    $('gAddR').textContent=R.length?'+ Ajouter une autre pièce':'+ Ajouter une pièce'}
-  if(gS===4){const p=curProj()||{},B=budgetOf(cur);$('gPlaf').value=num(p.plafond)||'';$('gArg').value=num(p.argent)||'';$('gRent').value=num(p.rentree)||'';
-    $('gBud').innerHTML=B.prob?`D’après tes pièces, compte <b>environ ${eur(B.prob)}</b>, dont ${eur(B.imp)} de marge pour les imprévus. Ce sont des prix indicatifs : tu les corrigeras avec les vrais.`:'Les prix arriveront avec tes pièces et tes fournitures. Tu peux déjà fixer un plafond.'}}
+    $('gAddR').textContent=R.length?'+ Ajouter une autre pièce':'+ Ajouter une pièce';
+    const B=budgetOf(cur);$('gBud').hidden=!B.prob;$('gBud').innerHTML=B.prob?`Compte <b>environ ${eur(B.prob)}</b> pour tout, imprévus compris. C’est indicatif : tu corrigeras avec les vrais prix.`:''}}
 $('gPp').addEventListener('input',e=>{const t=e.target,d=t.dataset;gPpDirty=true;
   if(d.gpn!==undefined)gPp[d.gpn].nom=t.value.trim();else if(d.gps!==undefined){gPp[d.gps].sem=t.value===''?'':Math.min(24,num(t.value));gPp[d.gps].det=false}
   else if(d.gpw!==undefined){gPp[d.gpw].we=t.value===''?'':Math.min(24,num(t.value));gPp[d.gpw].det=false}});
@@ -50,14 +50,11 @@ async function gSave(){
     if(moved.length){const prevT=moved.map(t=>[t,clean(t)]);for(const t of moved){const r=rn.find(r=>norm(t.qui)===norm(r.orig));t.qui=r.nom}render();
       if(await writeMany(moved))toast(`${moved.length} tâche${moved.length>1?'s':''} mise${moved.length>1?'s':''} à jour avec le nouveau nom`);else{for(const[t,o]of prevT)Object.assign(t,o);render()}}
     renomHomies(rn);gPpDirty=false;gPp=null;return true}
-  if(gS===4){const p=curProj();if(!p)return true;const nx={plafond:num($('gPlaf').value),argent:num($('gArg').value),rentree:num($('gRent').value)};
-    if(nx.plafond===num(p.plafond)&&nx.argent===num(p.argent)&&nx.rentree===num(p.rentree))return true;
-    Object.assign(p,nx);render();return await save('projets',p.id,clean(p))}
   return true}
 $('gFrm').addEventListener('submit',async e=>{e.preventDefault();
   if(gS===G_N&&!$('gNotifL').hidden&&$('gNotif').checked)notifOn(); /* tout de suite, pendant le toucher : sinon le navigateur refuse */
   if(!await gSave())return;
-  if(gS===G_N){$('gDlg').close();location.hash='#soonai';render();toast(`« ${(curProj()||{}).nom||'Ton chantier'} » est prêt. Dis à SoonAi ce que tu veux faire.`);return}
+  if(gS===G_N){LS.set('hs_intro_soonai','1');$('gDlg').close();$('toast').classList.remove('on');location.hash='#soonai';render();return} /* SoonAi dit lui-même par quoi commencer : ni message ni bulle par-dessus */
   gS++;gDraw()});
 $('gBack').addEventListener('click',()=>{if(gS>1){gS--;gDraw()}});
 $('gSkip').addEventListener('click',()=>{if(gS===2){gPp=null;gPpDirty=false}gS++;gDraw()});
@@ -225,7 +222,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if
   if(!$('hlp').hidden&&!e.target.closest('#hlp'))hideHelp()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hlp').hidden){e.stopPropagation();e.preventDefault();hideHelp()}},true);
 function introFor(v){let off=false;try{off=!!localStorage.getItem('hs_intro_off')||!!localStorage.getItem('hs_intro_'+v)}catch(e){off=true}
-  if(off||!INTRO[v]||document.querySelector('dialog[open]'))return;clearTimeout(hlpTimer);
-  hlpTimer=setTimeout(()=>{if(view()!==v||document.querySelector('dialog[open]'))return;try{localStorage.setItem('hs_intro_'+v,'1')}catch(e){}showHelp(INTRO[v],{noai:v==='accueil'&&!projects.length})},700)}
+  if(off||!INTRO[v]||(v==='accueil'&&!projects.length)|| /* compte vide : la carte d'accueil présente déjà SoonAi */
+    document.querySelector('dialog[open]'))return;clearTimeout(hlpTimer);
+  hlpTimer=setTimeout(()=>{if(view()!==v||document.querySelector('dialog[open]'))return;try{localStorage.setItem('hs_intro_'+v,'1')}catch(e){}showHelp(INTRO[v])},700)}
 const alertMsg=m=>toast(m);
 

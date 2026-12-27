@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="[TEST] HomeSoon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23b0502c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/app.css?v=628a229c45">
+<link rel="stylesheet" href="../assets/app.css?v=6f98203597">
 </head>
 <body class="out">
 
@@ -266,7 +266,7 @@
 </dialog>
 <dialog id="gDlg" class="gdlg" aria-label="Nouveau chantier">
   <form id="gFrm" class="frm" novalidate>
-    <div class="ghd"><span id="gStep">Étape 1 sur 5</span><div class="gdots" id="gDots"></div><button type="button" class="x" id="gClose" aria-label="Fermer">×</button></div>
+    <div class="ghd"><span id="gStep">Étape 1 sur 3</span><div class="gdots" id="gDots"></div><button type="button" class="x" id="gClose" aria-label="Fermer">×</button></div>
     <section data-g="1" class="full gs">
       <h2>Ton chantier</h2>
       <p class="hint">Un chantier, c’est un lieu de travaux : ta maison, un appartement, un garage… Tu pourras en créer d’autres plus tard.</p>
@@ -285,25 +285,7 @@
       <p class="hint">Pour chaque pièce, dis de quelle pièce il s’agit et coche ce que tu veux y faire : HomeSoon prépare les tâches, les fournitures et leur ordre.</p>
       <ul class="grooms" id="gRooms"></ul>
       <button type="button" class="add" id="gAddR">+ Ajouter une pièce</button>
-    </section>
-    <section data-g="4" class="full gs" hidden>
-      <h2>Ton budget</h2>
-      <p class="gbud" id="gBud"></p>
-      <div class="ggrid">
-        <label>Plafond à ne pas dépasser (€, facultatif)<input id="gPlaf" type="number" min="0" step="100" inputmode="decimal"></label>
-        <label>Argent disponible maintenant (€, facultatif)<input id="gArg" type="number" min="0" step="100" inputmode="decimal"></label>
-        <label>Rentrées par mois pour le chantier (€, facultatif)<input id="gRent" type="number" min="0" step="50" inputmode="decimal"></label>
-      </div>
-      <p class="hint">Avec l’argent disponible et les rentrées, le planning ne fait commander les fournitures que quand l’argent est là. Laisse vide si ça ne te concerne pas : tout se change dans Réglages.</p>
-    </section>
-    <section data-g="5" class="full gs" hidden>
-      <h2>Comment ça marche, au quotidien</h2>
-      <ol class="gtour">
-        <li><b>Ma semaine</b> te dit quoi faire maintenant. Quand c’est fini : « C’est fait ». Pas le temps ? « Pas maintenant ». Il te manque quelque chose ? « C’est bloqué ».</li>
-        <li><b>Les fournitures se notent dans la tâche</b> qui en a besoin. L’onglet <b>Budget</b> te dit quoi commander et avant quand ; passe-les en « Commandé » puis « Reçu », et note ce que tu as payé.</li>
-        <li><b>Le planning se recalcule tout seul</b> : retard, absence, livraison en attente… la date de fin bouge, sans rien à refaire. Une semaine de congé ? « Une absence ? », dans Mes chantiers.</li>
-        <li><b>Une question, un imprévu ?</b> <b>SoonAi</b>, le petit casque en bas à droite : il propose des changements, tu choisis ce que tu appliques.</li>
-      </ol>
+      <p class="gbud" id="gBud" hidden></p>
       <label class="chk gnotif" id="gNotifL" hidden><input type="checkbox" id="gNotif" checked> 🔔 Recevoir mon programme chaque matin à 7 h 30 sur cet appareil</label>
       <p class="hint gnotif" id="gNotifIos" hidden>🔔 Pour recevoir ton programme chaque matin, ajoute HomeSoon à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvre-le depuis l’icône : les notifications te seront proposées.</p>
     </section>
@@ -389,12 +371,15 @@
 <dialog id="roomDlg" class="rmdlg">
   <form id="roomFrm" class="frm">
     <h2>Nouvelle pièce</h2>
-    <div class="full"><p class="rmh">1. Quelle pièce ?</p><div class="rtg" id="rmTypes"></div></div>
+    <div class="full"><p class="rmh">1. Quelle pièce ?</p><div class="rtg" id="rmTypes"></div>
+      <div class="rtsel" id="rmSel" hidden><b id="rmSelN"></b><button type="button" class="ib" id="rmCh"><i data-ti="edit"></i>Changer</button></div></div>
     <div class="full rmmore" id="rmMore" hidden>
-      <div class="rmrow"><label>Son nom<input id="rmNom" maxlength="40"></label><label>Surface au sol<span class="qn"><input id="rmS" type="number" min="1" step="1" inputmode="decimal"> m²</span></label></div>
-      <div class="rmmes"><label>Hauteur sous plafond<span class="qn"><input id="rmH" type="number" min="1.5" max="10" step="0.05" inputmode="decimal"> m</span></label><label>Portes<span class="qn"><input id="rmPo" type="number" min="0" max="20" step="1" inputmode="numeric"></span></label><label>Fenêtres<span class="qn"><input id="rmFe" type="number" min="0" max="30" step="1" inputmode="numeric"></span></label></div>
+      <label class="rmsol">Surface au sol<span class="qn"><input id="rmS" type="number" min="1" step="1" inputmode="decimal"> m²</span></label>
+      <details class="rmplus" id="rmPlus"><summary><i data-ti="edit"></i>Son nom et ses autres mesures</summary>
+      <label>Son nom<input id="rmNom" maxlength="40"></label>
+      <div class="rmmes"><label>Hauteur sous plafond<span class="qn"><input id="rmH" type="number" min="1.5" max="10" step="0.05" inputmode="decimal"> m</span></label><label>Portes<span class="qn"><input id="rmPo" type="number" min="0" max="20" step="1" inputmode="numeric"></span></label><label>Fenêtres<span class="qn"><input id="rmFe" type="number" min="0" max="30" step="1" inputmode="numeric"></span></label></div></details>
       <p class="rmh">2. Qu’est-ce que tu veux y faire ? <button type="button" class="info" data-help="travaux" aria-label="Explication">i</button></p>
-      <p class="hint">Les cases habituelles pour cette pièce sont déjà cochées. Décoche ce qui ne te concerne pas, et dis ce que tu confies à un artisan.</p>
+      <p class="hint">Décoche ce qui ne te concerne pas.</p>
       <div class="rbs" id="rmBr"></div>
       <p class="rmsum" id="rmSum"></p>
       <div class="tplv" id="rmPrev"></div>
@@ -520,13 +505,13 @@
 
 <script src="../assets/vendor/supabase-js-2.120.0.js"></script>
 <script src="../assets/js/base.js?v=d05d033474"></script>
-<script src="../assets/js/calculs.js?v=dad07e8891"></script>
-<script src="../assets/js/modeles.js?v=f9c71edf67"></script>
-<script src="../assets/js/soonai.js?v=047dd6db5f"></script>
+<script src="../assets/js/calculs.js?v=82ccbd9a19"></script>
+<script src="../assets/js/modeles.js?v=0445d9b013"></script>
+<script src="../assets/js/soonai.js?v=fe9cc319a1"></script>
 <script src="../assets/js/reperes.js?v=11b781823f"></script>
-<script src="../assets/js/interface.js?v=259fd10957"></script>
-<script src="../assets/js/pieces.js?v=5147fd30c1"></script>
-<script src="../assets/js/ecrans.js?v=dbadc8f00e"></script>
+<script src="../assets/js/interface.js?v=67524dd059"></script>
+<script src="../assets/js/pieces.js?v=cebf099f3e"></script>
+<script src="../assets/js/ecrans.js?v=3c5cd5198f"></script>
 <script src="../assets/js/enregistrement.js?v=7516f91f17"></script>
 <script src="../assets/js/maison.js?v=5ad67a2dc4"></script>
 <script src="../assets/js/primes.js?v=4ae4c40936"></script>

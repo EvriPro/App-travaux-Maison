@@ -35,13 +35,13 @@ function listHTML(room){
   const lie=new Set(vis.filter(t=>t.cat!=='Achat').flatMap(besoins));
   const gk=t=>t.cat==='Achat'?-2:etapeOf(t);
   const cmp=(a,b)=>(!!a.fait-!!b.fait)||num(a.ordre)-num(b.ordre);
-  const four=a=>{const ok=a.fait||a.sa==='recu',cmd=!ok&&a.sa==='commande',urg=!ok&&!cmd&&cmdUrg(a),st=ok?'reçu':cmd?(a.liv?'livré le '+fmtJ(a.liv):'commandé'):cmdTxt(a)||'à commander',n=ok?3:cmd?2:1;
-    return`<button type="button" class="pa ${ok?'ok':cmd?'cmd':urg?'urg':'todo'}" data-ed="${esc(a.id)}" title="Ouvrir la fourniture"><span class="pai">${ok?'✓':ic('achat')}</span><span class="pat">${esc(a.titre.replace(/^(acheter|achat)\s+/i,'').replace(/^./,m=>m.toUpperCase()))}<small>${esc(st)}</small></span><span class="pst" aria-hidden="true"><i class="${n>=1?'on':''}"></i><i class="${n>=2?'on':''}"></i><i class="${n>=3?'on':''}"></i></span></button>`};
+  /* Une ligne par achat, sous sa tâche : quoi et où il en est. Le détail et l'ajout sont dans les fiches. */
+  const four=a=>{const ok=a.fait||a.sa==='recu',cmd=!ok&&a.sa==='commande',urg=!ok&&!cmd&&cmdUrg(a)&&!neuf(cur),st=ok?'':cmd&&a.liv?'livré le '+fmtJ(a.liv):cmd?'':cmdTxt(a).replace(/^(en retard : )?à commander /,'');
+    return`<button type="button" class="pa ${ok?'ok':cmd?'cmd':urg?'urg':'todo'}" data-ed="${esc(a.id)}" title="Ouvrir la fourniture">${ic(ok?'ok':cmd?'camion':'achat')}<span class="pat"><b>${ok?'Reçu':cmd?'Commandé':'À acheter'} :</b> ${esc(a.titre.replace(/^(acheter|achat)\s+/i,'').replace(/^./,m=>m.toUpperCase()))}${st?`<small>${esc(st)}</small>`:''}</span></button>`};
   const line=t=>{const late=!t.fait&&t.date&&t.date<td,p=personOf(t),dur=durTxt(t);
     const fs=t.cat==='Achat'?[]:besoins(t).map(id=>all.find(x=>x.id===id)).filter(Boolean);
     const fok=fs.length&&fs.every(a=>a.fait||a.sa==='recu');
-    const nOk=fs.filter(a=>a.fait||a.sa==='recu').length;
-    const wait=fs.length?`<div class="kit ${fok?'ok':'wait'}"><div class="kith">${ic(fok?'unlock':'lock')}<b>${fok?'Tout est là, tu peux commencer':'Il te faut avant'}</b><span class="kbr" aria-hidden="true"><i style="width:${Math.round(nOk/fs.length*100)}%"></i></span><span class="kn">${nOk}/${fs.length} reçu${nOk>1?'s':''}</span></div><div class="kitl">${fs.map(four).join('')}${canWrite&&!t.fait?`<button type="button" class="addf" data-addf="${esc(t.id)}" title="Ajouter une fourniture à acheter pour cette tâche">${ic('plus')}Autre achat</button>`:''}</div></div>`:'';
+    const wait=fs.length?`<div class="kit">${fs.map(four).join('')}</div>`:'';
     const qui=t.art?`${ic('tool')} Artisan`:p?`${badge(p.nom)} ${esc(p.nom)}`:t.qui?esc(t.qui):`<span class="ph">${ic('homie')}Qui ?</span>`;
     const dCell=lEdit===t.id?`<input class="ldin" data-ldin="${esc(t.id)}" value="${esc(num(t.max)?(num(t.min)===num(t.max)?num(t.min):num(t.min)+'-'+num(t.max)):'')}" placeholder="ex. 3 ou 2-4" aria-label="Durée en heures">`
       :`<button type="button" class="ld" data-ld="${esc(t.id)}" ${canWrite?'':'disabled'} title="Modifier la durée">${dur?esc(dur):`<span class="ph">${ic('clock')}Durée ?</span>`}</button>`;

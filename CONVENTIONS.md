@@ -81,7 +81,7 @@ Chaque concept a une seule pastille, la même sur tous les écrans, et un clic m
 
 Liens entre concepts :
 - un cadenas (fermé, ouvert) marque le lien « achat → tâche » : « Commander … pour pouvoir … » ;
-- dans une pièce, sous chaque tâche qui attend des achats : l'encadré « Il te faut avant » (cartes d'achat à 3 points : à commander, commandé, reçu) ;
+- dans une pièce, sous chaque tâche : une ligne par achat (« À acheter : … », « Commandé : … », « Reçu : … »), qui ouvre la fiche de l'achat ; pour en ajouter un : fiche de la tâche › À acheter ;
 - la fiche d'une tâche commence par son chemin (Chantier › Pièce), ce qu'elle attend, quand et par qui elle est prévue, ce qu'elle débloque ;
 - dans le planning, chaque barre porte sa pièce, chaque personne ses heures par semaine, et un chariot marque les jours de livraison.
 
@@ -116,11 +116,15 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 
 ## Fournitures
 - Les fournitures d'une tâche se notent dans la tâche (bloc « Fournitures » de la fiche). Données : `t.attends[]` (l'ancien `t.attend` reste lu, jamais migré automatiquement). Lire via `besoins(t)` / `needs(t,aid)`.
-- Dans une pièce, elles s'affichent sous la ligne de la tâche (encadré `.kitw` › `.kit`, cartes `.pa`) ; un achat relié à aucune tâche propose « Pour quel travail ? ».
+- Dans une pièce, elles s'affichent sous la ligne de la tâche (`.kitw` › `.kit`, une ligne `.pa` par achat) ; un achat relié à aucune tâche propose « Pour quel travail ? ».
 - **Le planning ne compte que ce qui est prêt** : une tâche dont un achat n'est pas encore commandé (ni reçu) n'est pas planifiée (`r.st==='attente'`), pas plus que ce qui vient après elle dans sa pièce (étape suivante, ou plus loin dans la même étape). Pas de livraison « supposée » pour un achat pas commandé. La date de fin devient « Fin de ce qui est prêt ». Un achat commandé sans date de livraison compte toujours son délai.
 - Ma semaine en **trois zones** (couleur + titre) : **À ton attention** (ambre : achats à commander avec leur date limite, livraisons en retard, « À surveiller » ; « plus tard, quand l'argent sera là » replié), **C'est prévu** (vert : prochaine étape, objectif « Fin de ce qui est prévu », pièces, planning), **En attente** (hachuré gris : tâches pas encore planifiées, groupées par achat, sans bouton ; achats commandés en route). Une action n'apparaît que dans « À ton attention ». « C'est commandé » ouvre `#cmdDlg` : date de livraison et aperçu des tâches qui entrent dans le planning, avant de valider. `plan(…,{dispo:true})` fait comme si tout était là : il sert à « à commander avant le » et à `fonds()`.
 
 ## Débutant d'abord
+- **Premier jour** (25 déc.) : compte vide = une carte de SoonAi et un seul bouton, sans bulle ni menu vide. Le guide pose **trois questions** (nom, Homies, pièces) ; l'argent se règle plus tard dans Budget ou Réglages. À la fin, rien ne recouvre l'écran.
+- **Il y a toujours une première chose à faire** : si tout attend un achat, SoonAi nomme la première tâche à débloquer (`soPremier`) et ne montre que ses achats ; les autres sont derrière « Ensuite : n autres achats ».
+- Un chantier pas commencé (`neuf` : rien de fait, rien de commandé) n'a jamais d'achat « en retard ».
+- **Nouvelle pièce** : une fois choisie, elle se replie en une ligne ; seule la surface reste visible avant les travaux, le nom et les autres mesures sont repliés.
 - Ce qu'un débutant n'a pas besoin de régler va sous « Plus d'options » (fiche) ou « Réglages avancés ». Un écran vide affiche une phrase et un bouton, jamais des tableaux vides.
 - À l'écran on parle d'**étape**, jamais de catégorie. La catégorie (`t.cat`) reste interne : choisir une étape enregistre une catégorie de cette étape (`catPour`).
 - **Fiche d'une tâche** : on remplit « quoi » et « où » ; durée, qui, quand et « à acheter » sont un résumé en lignes (`#fSum .ln`), chacune s'ouvre sur place avec « changer » (`lnOpen`). Pour une nouvelle tâche, `devine(titre, pièce)` (modeles.js) propose la durée (même titre déjà estimé d'abord, sinon la ligne de modèle `DEV` et la surface habituelle du type de pièce `RTG`) et les fournitures, cochées d'avance (un achat de la pièce qui y ressemble est repris). Ce qu'on a choisi à la main n'est plus deviné.
