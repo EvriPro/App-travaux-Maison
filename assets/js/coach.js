@@ -2,7 +2,7 @@
    HomeSoon dit quoi faire maintenant, pas quand on aurait dû finir. Deux pages dans l'onglet Ma semaine :
    - #bord : À faire maintenant (ce que rien ne bloque), N'oublie pas (achats, « sinon tu ne pourras pas… »), Bientôt, Déjà fait, date de fin en bas ;
    - #planning : date de fin, jour par jour ou tableau, dates à retenir.
-   Aucun appel à l'IA et rien d'enregistré : tout vient de planCore (calculs.js) et de sechage.js. Règles : CONVENTIONS.md, « Ma semaine, version coach ». */
+   Rien d'enregistré dans le chantier : tout vient de planCore (calculs.js) et de sechage.js. Seul le conseil du jour appelle SoonAi (une fois par jour au plus). Règles : CONVENTIONS.md, « Ma semaine, version coach ». */
 let coBrv=null; /* tâche qu'on vient de cocher : {id, av: ids qui étaient déjà prêtes} */
 const coQ=t=>`« ${esc(t.titre)} »`;
 const coTri=(a,b)=>etapeOf(a)-etapeOf(b)||num(a.ordre)-num(b.ordre);
@@ -67,11 +67,11 @@ function coachHTML(pl,todo,W){const td=pl.td,surPlan=location.hash==='#planning'
   $('coMain').hidden=surPlan;$('coPlan').hidden=!surPlan;$('wNext').hidden=!vide;for(const el of document.querySelectorAll('.coz'))el.hidden=vide;
   if(vide){$('coPlanT').innerHTML=coRetour;for(const id of['coTog','coJours','coDates','pCard'])$(id).hidden=true;return}
   const F=coFin(todo);if(surPlan){coachPlan(pl,todo,W,F);return}
-  const me=moi(),P=people(),{pret,bientot}=coListes(pl,todo),mien=t=>{const p=personOf(t);return!me||!p||p.nom===me},L=pret.filter(mien),A=coAchats(td),cmd=A.filter(x=>x.k==='cmd'||x.k==='liv'),tard=A.filter(x=>x.k==='argent'||x.k==='loin');
+  const me=moi(),P=people(),{pret,bientot}=coListes(pl,todo),mien=t=>{const p=personOf(t);return!me||!p||p.nom===me},A=coAchats(td),cs=coBrv?null:coConseil(pl,pret,bientot,A),prem=cs&&cs.ids&&(cs.p||[])[0],L=pret.filter(mien).sort((a,b)=>(b.id===prem)-(a.id===prem)),cmd=A.filter(x=>x.k==='cmd'||x.k==='liv'),tard=A.filter(x=>x.k==='argent'||x.k==='loin');
   const br=coBravo(pret),chips=P.length>1?`<div class="wch" role="group" aria-label="Pour qui">${['',...P.map(p=>p.nom)].map(n=>`<button type="button" data-moi="${esc(n)}" aria-pressed="${me===n}">${n?badge(n)+' '+esc(n):'Tout le monde'}</button>`).join('')}</div>`:'';
   const dit=!todo.length?'<b>Tout est fait sur ce chantier. Bravo !</b>':L.length?`<b>${L.length>1?`${L.length} tâches sont prêtes.`:'Une tâche est prête.'}</b> ${L.length>1?'Commence par celle du dessus, ou choisis celle qui te tente.':'Le reste attend son tour.'}`
     :pret.length?`<b>Rien pour ${esc(me)} pour l’instant.</b> Regarde ce qui est prêt pour tout le monde.`:cmd.length?'<b>La suite attend un achat.</b> Regarde « N’oublie pas » : c’est ce qui débloque ton chantier.':'<b>Rien à faire pour l’instant.</b> Profites-en pour souffler : la suite est dans « Bientôt ».';
-  $('coDit').innerHTML=br||`<div class="sai">${mascot(todo.length?'content':'bravo',false)}<p>${dit}</p></div>`;
+  $('coDit').innerHTML=br||(cs&&cs.ids?coCsH(cs):`<div class="sai">${mascot(todo.length?'content':'bravo',false)}<p>${dit}${cs==='cours'?'<small class="cocsa" role="status">Je cherche mon conseil du jour<span class="sodots" aria-hidden="true"><i></i><i></i><i></i></span></small>':''}</p></div>`);
   $('coNow').hidden=!todo.length||(!L.length&&P.length<2);
   $('coNow').innerHTML=`<div class="dh"><h2>À faire maintenant</h2></div>${chips}`+(L.length?coGrande(L[0],pl)+(L.length>1?`<ul class="coli">${L.slice(1,3).map(t=>coPetite(t,pl)).join('')}</ul>`:'')+(L.length>3?coPlus(L.length-3,`autre${L.length>4?'s':''} tâche${L.length>4?'s':''} prête${L.length>4?'s':''}`,L.slice(3).map(t=>coPetite(t,pl)).join('')):''):'<p class="empty" style="padding:12px 0">Rien de prêt pour l’instant.</p>');
   const aid=tasks.filter(t=>!t.fait&&(r=>r&&r.st==='attente'&&r.prime&&!r.apresT&&(prmSuivi(t)[r.prime.k]||{}).st==='suivie')(pl.res.get(t.id)));
@@ -87,6 +87,47 @@ function coachHTML(pl,todo,W){const td=pl.td,surPlan=location.hash==='#planning'
   $('coFait').innerHTML=`<div class="dh"><h2>Déjà fait</h2></div><p><b>${sem.length?`${sem.length} tâche${sem.length>1?'s':''} ces 7 derniers jours, bravo !`:`${fait.length} tâche${fait.length>1?'s':''} depuis le début.`}</b></p><p class="comu">${V.slice(0,4).map(t=>esc(t.titre)).join(', ')}${V.length>4?` et ${V.length-4} autre${V.length>5?'s':''}`:''}</p>`;
   $('coEnd').innerHTML=`<div class="cofin"><span>Fin des travaux<small>à votre rythme actuel</small></span><b>${esc(F.flou)}</b></div><a class="ib" href="#planning">${ic('cal')}Voir le planning</a>`;
   $('coNot').innerHTML=notifNote()}
+/* ---------- Le conseil du jour de SoonAi ----------
+   Les listes ci-dessus disent ce qui est possible ; SoonAi y cherche une idée que les règles ne voient pas (regrouper, profiter d'un séchage…).
+   Un appel au plus par jour et par chantier sur cet appareil, et seulement si le chantier a changé depuis le dernier conseil. Le contexte est
+   court (coCsCtx), pas tout le chantier. Le conseil est gardé sur l'appareil et disparaît dès qu'une tâche dont il parle est faite ou repoussée. */
+const CO_CS_Q=`Donne-moi ton conseil du jour. Cherche UNE idée utile que ma liste ne montre pas déjà : regrouper le même travail de plusieurs pièces, profiter d'un temps de séchage, préparer ce qui bloque le plus de tâches, choisir une petite tâche quand il y a peu d'heures aujourd'hui.
+Règles : appuie-toi seulement sur le JSON, n'invente ni tâche, ni date, ni durée. Ne conseille jamais de commencer une tâche de "bientot" avant que sa raison soit levée. Ne dis jamais que quelque chose est en retard. Deux phrases courtes, 220 caractères au plus, sans identifiant dans le texte. La première tâche de "taches" est celle par laquelle commencer.
+Pour cette demande, ta réponse en texte est uniquement ce JSON, sans rien autour : {"conseil":"…","taches":["t1"]}. Si tu n'as rien d'utile à ajouter : {"conseil":"","taches":[]}.`;
+let coCsBusy='';const coCsRate=new Set(); /* chantier en cours d'appel ; chantiers où l'appel a échoué (pas de nouvel essai avant de rouvrir) */
+const coCsLit=()=>{try{const c=JSON.parse(LS.get('hs_conseil_'+cur)||'null');return c&&typeof c==='object'?c:null}catch(e){return null}};
+const coCsGarde=(pid,c)=>LS.set('hs_conseil_'+pid,JSON.stringify(c));
+/* Ce qui, en changeant, mérite un nouveau conseil */
+function coCsSig(pret,bientot,A){const s=JSON.stringify([pret.map(t=>t.id).sort(),bientot.map(x=>x.t.id).sort(),A.map(x=>x.a.id+x.k).sort()]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return s.length+'-'+h.toString(36)}
+/* Le résumé envoyé : les tâches prêtes, les suivantes, les achats qui débloquent, ce qui sèche, les heures. Des numéros courts à la place des identifiants. */
+function coCsCtx(pl,pret,bientot,A){const td=pl.td,ids=new Map(),nu=t=>{const k='t'+(ids.size+1);ids.set(k,t.id);return k},brut=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+  const T=t=>{const e=etapeOf(t),q=personOf(t);return{id:nu(t),titre:t.titre,piece:t.piece||'',etape:e>=0?etapeNom(e):'',heures:Math.round(((pl.res.get(t.id)||{}).h||mid(t)||2)*10)/10,qui:q?q.nom:''}};
+  return{ids,ctx:{aujourdhui:td,jour:JOURS[wd(td)],heures_aujourdhui:people().map(p=>({nom:p.nom,h:capOf(p,td)})),
+    pret:pret.slice(0,15).map(T),bientot:bientot.slice(0,15).map(x=>({...T(x.t),raison:brut(x.q)})),
+    achats_qui_debloquent:A.filter(x=>x.k!=='loin').slice(0,6).map(x=>({titre:x.a.titre,pour:x.deb.slice(0,4).map(t=>t.titre),livraison_jours:delai(x.a),etat:x.k==='liv'?'livraison attendue':x.k==='argent'?'argent pas encore là':'à commander'})),
+    ca_seche:sechCours().filter(t=>etapeOf(t)>=0).slice(0,5).map(t=>({titre:t.titre,piece:t.piece||'',sec_apres_le:sechFin(t)})),
+    fait_cette_semaine:tasks.filter(t=>t.fait&&t.cat!=='Achat'&&t.faitLe>addD(td,-7)).slice(0,6).map(t=>t.titre)}}}
+/* La réponse de SoonAi, vérifiée : {t, ids} ou null si elle n'est pas utilisable */
+function coCsOk(txt,ids){try{const m=String(txt||'').match(/\{[\s\S]*\}/),o=m&&JSON.parse(m[0]);if(!o||typeof o.conseil!=='string')return null;const t=o.conseil.replace(/\s+/g,' ').trim();
+    if(!t)return null;if(t.length>400||/retard|\bt\d+\b/i.test(t))return null;
+    const L=(Array.isArray(o.taches)?o.taches:[]).map(String);if(!L.length||L.some(k=>!ids.has(k)))return null;return{t,ids:[...new Set(L.map(k=>ids.get(k)))].slice(0,3)}}catch(e){return null}}
+/* Encore valable ? Toutes ses tâches sont là et pas faites, et celles qui étaient prêtes le sont toujours. */
+const coCsVu=(c,pret)=>!!c&&!!c.t&&!c.lu&&Array.isArray(c.ids)&&c.ids.length>0&&c.ids.every(id=>tasks.some(t=>t.id===id&&!t.fait))&&(c.p||[]).every(id=>pret.some(t=>t.id===id));
+async function coCsAppel(pid,sig,pl,pret,bientot,A){coCsBusy=pid;const{ids,ctx}=coCsCtx(pl,pret,bientot,A),P=new Set(pret.map(t=>t.id));let r=null;
+  try{r=await sb.functions.invoke(ASSIST_FN,{body:{outils:[],message:CO_CS_Q,historique:[],contexte:ctx}})}catch(e){r=null}
+  coCsBusy='';
+  if(!r||r.error||!r.data)coCsRate.add(pid); /* pas de réseau, limite du jour : la page reste utile sans conseil */
+  else{const o=coCsOk(r.data.texte,ids);coCsGarde(pid,{d:pl.td,sig,...(o?{t:o.t,ids:o.ids,p:o.ids.filter(i=>P.has(i))}:{t:''})})}
+  if(cur===pid&&view()==='bord')render()}
+/* Le conseil à montrer, ou 'cours' pendant que SoonAi réfléchit, ou null. Lance l'appel s'il est temps. */
+function coConseil(pl,pret,bientot,A){const c=coCsLit(),ok=coCsVu(c,pret);if(coCsBusy===cur)return ok?c:'cours';
+  if(!canWrite||!sb||!sb.functions||!navigator.onLine||coCsBusy||coCsRate.has(cur)||pret.length+bientot.length<3||(c&&c.d===pl.td))return ok?c:null;
+  const sig=coCsSig(pret,bientot,A);if(c&&c.sig===sig)return ok?c:null;
+  coCsAppel(cur,sig,pl,pret,bientot,A);return ok?c:'cours'}
+const coCsTx=c=>`Ton conseil du jour : « ${c.t} » Explique-moi pourquoi et comment m’y prendre.`;
+const coCsH=c=>`<section class="bcard cocs" aria-label="Le conseil de SoonAi"><div class="cocst">${mascot('content',false)}<div><h2>Mon conseil du jour</h2><p>${esc(c.t)}</p></div></div>
+    <div class="cps">${c.ids.map(id=>tasks.find(t=>t.id===id)).filter(Boolean).map(chipT).join('')}</div>
+    <div class="sab"><button type="button" data-cocs="plus">${ic('aide')}Explique-moi</button><button type="button" data-cocs="lu">${ic('ok')}Compris</button></div></section>`;
 const coRetour=`<a class="ib" href="#bord">${ic('retour')}Ma semaine</a>`;
 /* ---------- La page Planning ---------- */
 const coVue=()=>LS.get('hs_plvue')||(innerWidth<800?'jours':'tableau');
@@ -120,4 +161,6 @@ if(COACH_ON){const w=$('vBord').firstElementChild;w.classList.add('cowrap');docu
   document.addEventListener('click',e=>{const b=e.target.closest('#coMain [data-ck]');if(!b||!canWrite)return;const pl=plan(cur);
     coBrv={id:b.dataset.ck,av:new Set(coListes(pl,tasks.filter(t=>t.cat!=='Achat'&&!t.fait)).pret.map(t=>t.id))};scrollTo({top:0,behavior:'smooth'})},true);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-cobrv],[data-covue]');if(!b)return;if(b.dataset.covue)LS.set('hs_plvue',b.dataset.covue);else coBrv=null;render()});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-cocs]');if(!b)return;const c=coCsLit();if(!c)return;
+    if(b.dataset.cocs==='plus'){openAI();aiSend(coCsTx(c))}else{coCsGarde(cur,{...c,lu:1});render()}});
   addEventListener('hashchange',()=>{coBrv=null})}

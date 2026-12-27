@@ -126,7 +126,9 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - **Prête** (`coBloque` = '') : rien ne l'empêche aujourd'hui (achats reçus, étapes d'avant faites, sec, aide accordée, pas de jour choisi plus tard, pas pour un artisan). Les heures des Homies ne comptent pas. Sinon elle est dans « Bientôt », avec la raison en mots.
 - **C'est fait** : un bravo en haut de la page (jamais une fenêtre), l'avancement de la pièce et ce que ça débloque.
 - **Date de fin** : tout le chantier, comme si les achats étaient commandés à temps (`plan(…,{complet:true})`, `planFin`). Floue en bas de Ma semaine (« vers la mi-mars »), précise dans `#planning` : jour par jour (téléphone) ou tableau (ordinateur), dates à retenir.
-- Aucun appel à l'IA. Le conseil du jour de SoonAi viendra par-dessus ces listes.
+- **Conseil du jour de SoonAi** (`coConseil`) : le seul appel à l'IA de l'écran. Au plus **un par jour, par chantier et par appareil**, seulement si les listes ont changé depuis le dernier conseil et s'il y a au moins 3 tâches. Résumé court (`coCsCtx`, 30 tâches au plus), aucun outil, même fonction serveur que SoonAi (compte dans les 60 demandes). Gardé sur l'appareil (`hs_conseil_<chantier>`), jamais en base.
+- La réponse est vérifiée (`coCsOk`) : tâches connues, pas trop long, pas de « retard ». Sinon, pas de carte. La première tâche prête du conseil passe en tête de « À faire maintenant ». Le conseil disparaît dès qu'une de ses tâches est faite ou repoussée ; sans réseau ou sans SoonAi, l'écran marche pareil.
+- Avant la mise en prod : dire dans legal.html (FR/EN/NL) que ce résumé part tout seul vers SoonAi une fois par jour.
 - Tests : thème `coach`.
 
 ## Débutant d'abord
