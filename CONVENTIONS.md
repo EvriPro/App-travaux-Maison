@@ -79,6 +79,8 @@ Chaque concept a une seule pastille, la même sur tous les écrans, et un clic m
 | Personne | rond de sa couleur avec ses initiales | ouvre ses heures dans Réglages |
 | Tâche | pastille carrée | ouvre la fiche de la tâche |
 
+**Un achat est un ticket** (28 déc. 2026, `TICKET_ON` dans base.js : version d'essai seulement) : talon avec son icône, pointillés et encoches (`.tkt`, `tkCl(a)`, `tkTal(a)`). La forme dit « achat » et ne change jamais ; la couleur dit où il en est : ambre à acheter, bleu commandé, vert reçu. Partout où un achat est une ligne ou une carte (Ma semaine, Pièces, Budget). Une tâche ou un artisan n'a jamais cette forme.
+
 Liens entre concepts :
 - un cadenas (fermé, ouvert) marque le lien « achat → tâche » : « Commander … pour pouvoir … » ;
 - dans une pièce, sous chaque tâche : une ligne par achat (« À acheter : … », « Commandé : … », « Reçu : … »), qui ouvre la fiche de l'achat ; pour en ajouter un : fiche de la tâche › À acheter ;

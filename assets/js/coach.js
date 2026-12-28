@@ -56,7 +56,7 @@ function coAchats(td){const L=[];
   return L.sort((x,y)=>(x.c||'9999').localeCompare(y.c||'9999')||num(x.a.pieceOrdre)-num(y.a.pieceOrdre)||num(x.a.ordre)-num(y.a.ordre))}
 function coAchat({a,deb,c,F,k},td){const s=k==='liv'?`Il devait arriver le ${fmtJ(a.liv)}. Demande des nouvelles : il faut l’avoir pour ${coQ(deb[0])}.`:`Sinon, tu ne pourras pas faire ${coNi(deb)}.`;
   const j=delai(a),q=k==='argent'?(F.manque?'Pas encore financé':`À commander à partir du ${fmtJ(F.d)}, quand l’argent sera là`):k==='liv'?'':c>td?`Idéalement avant le ${fmtJ(c)}`:`Compte environ ${j%7===0?j/7+' semaine'+(j>7?'s':''):j+' jour'+(j>1?'s':'')} de livraison`;
-  return`<li><div class="coah"><button type="button" class="coo" data-ed="${esc(a.id)}"><b>${esc(a.titre)}</b></button>${num(a.pe)?`<em>${eur(num(a.pe))}</em>`:''}</div><p>${s}</p>${q?`<p class="comu">${q}</p>`:''}
+  return`<li${TICKET_ON?` class="${tkCl(a).trim()}"`:''}>${tkTal(a)}<div class="coah"><button type="button" class="coo" data-ed="${esc(a.id)}"><b>${esc(a.titre)}</b></button>${num(a.pe)?`<em>${eur(num(a.pe))}</em>`:''}</div><p>${s}</p>${q?`<p class="comu">${q}</p>`:''}
     ${canWrite&&k!=='argent'?`<div class="sab">${k==='liv'?`<button type="button" data-arecu="${esc(a.id)}">${ic('boite')}C’est arrivé</button><button type="button" data-ed="${esc(a.id)}">${ic('cal')}Nouvelle date</button>`:`<button type="button" data-acmd="${esc(a.id)}">${ic('camion')}C’est commandé</button><button type="button" data-arecu="${esc(a.id)}">${ic('boite')}Je l’ai déjà</button>`}</div>`:''}</li>`}
 /* Le bravo après « C'est fait » : la pièce avance, et ce que ça vient de débloquer */
 function coBravo(pret){const t=coBrv&&tasks.find(x=>x.id===coBrv.id);if(!t||!t.fait){coBrv=null;return''}

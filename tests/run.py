@@ -15,6 +15,7 @@ THEMES={
  'accueil':'Mes chantiers, heures partagées, Tes Homies, liens du site',
  'semaine':'Ma semaine : prochaine étape, date de fin, « je rattrape »',
  'coach':'Ma semaine, version coach : ce qui est prêt, N’oublie pas, Bientôt, bravo, page Planning (version d’essai)',
+ 'tickets':'achats en forme de ticket (version d’essai) : Ma semaine, Pièces, Budget',
  'planning':'planning : glisser, attribuer, achats non commandés, artisan',
  'pieces':'Pièces : tâches, fiche, fournitures, nouvelle pièce, modèles',
  'budget':'Budget : prix, enveloppes, imprévus, argent disponible',
@@ -41,6 +42,7 @@ MOTS={
  'accueil':r'accueil|addProj|data-card|hWeek|pdn|mLegal|mSite',
  'semaine':r'#bord|wNext|wFin|wRooms|rattrape|surv',
  'coach':r'coach|COACH_|conseil|\bco[A-Z]|enRetard|planFin|complet',
+ 'tickets':r'TICKET_|\btk[A-Zcot]|\.pa\b',
  'planning':r'gantt|gPer|planif|plan\(|attrib|lMenu|__art',
  'pieces':r'pcard|#list|kitw|fFour|qadd|roomFrm|rmTypes|TPL|AIDE|openDlg|fCtx|#taches|planDlg|planSVG|planCalc|geo\(',
  'budget':r'achats|shop|prDlg|prix|kEst|tFoot|data-env|fonds\(|plafond|rentree|argent',
@@ -212,6 +214,20 @@ with sync_playwright() as p:
         check('fiche : encadré de situation',pg.is_visible('#fCtx'));pg.keyboard.press('Escape')
         pg.click('#wRooms .pg[data-goroom="Salon"]');pg.wait_for_timeout(300)
         check('carte pièce → pièce ouverte',pg.evaluate('location.hash')=='#taches' and pg.inner_text('.rh h2')=='Salon')
+    if T('tickets'):
+        # --- un achat a la forme d'un ticket (TICKET_ON, version d'essai) : page de prod, puis ?env=test
+        pg=new(b,390,844);go(pg,'#bord',UR);check('Tickets : rien ne change en prod',pg.evaluate("!TICKET_ON&&!document.querySelector('.tkt,.tktal')&&!document.documentElement.classList.contains('tkon')"))
+        for sch in('light','dark'):
+            pg=new(b,360,800,sch);UT=UR+'?env=test'
+            go(pg,'#bord',UT);check(f'Tickets ({sch}) : Ma semaine, l’achat à commander en ambre',pg.locator('#coOub li.tkt.tkach').count()==1 and pg.locator('#coNow .tkt,#coBie .tkt').count()==0)
+            check(f'Tickets ({sch}) : les deux boutons restent dans le ticket',pg.evaluate("[...document.querySelectorAll('#coOub li.tkt button')].every(x=>x.scrollWidth<=x.clientWidth+1&&x.getBoundingClientRect().right<=x.closest('li').getBoundingClientRect().right)"))
+            go(pg,'#taches',UT);pg.click('[data-piece="Salon"]');pg.wait_for_timeout(300)
+            check(f'Tickets ({sch}) : dans une pièce, l’achat commandé en bleu, jamais les tâches',pg.locator('.pa.tkt.tkcmd').count()==1 and pg.evaluate("[...document.querySelectorAll('.lr.tkt')].every(x=>tasks.find(t=>t.id===x.dataset.id).cat==='Achat')"))
+            go(pg,'#achats',UT);check(f'Tickets ({sch}) : dans la liste d’achats, un ticket par achat',pg.locator('#shop .it.tkt').count()==2 and pg.locator('#shop .tkach').count()==1 and pg.locator('#shop .tkcmd').count()==1)
+            check(f'Tickets ({sch}) : les trois états sur une ligne, sans texte coupé',pg.evaluate("[...document.querySelectorAll('#shop .tkt .st3 button')].every(x=>x.scrollWidth<=x.clientWidth+1&&x.offsetHeight<=48)&&[...document.querySelectorAll('#shop .tkt .st3')].every(x=>new Set([...x.children].map(y=>y.offsetTop)).size===1)"))
+            check(f'Tickets ({sch}) : rien ne dépasse de l’écran, sans erreur',pg.evaluate('document.documentElement.scrollWidth<=innerWidth') and not pg.errs,pg.errs[:1])
+            pg.click('#shop .tkcmd [data-sa="recu"]');pg.wait_for_timeout(300);pg.evaluate("st.a='all';render()")
+            check(f'Tickets ({sch}) : reçu, il passe au vert',pg.locator('#shop .it.tkok').count()==1)
     if T('coach'):
         # --- Ma semaine, version coach (COACH_ON, version d'essai) : NOW = sam. 5 déc. 2026
         CX="""window.FAKE_EXTRA=[
