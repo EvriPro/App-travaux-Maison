@@ -37,7 +37,7 @@ function listHTML(room){
   const cmp=(a,b)=>(!!a.fait-!!b.fait)||num(a.ordre)-num(b.ordre);
   /* Une ligne par achat, sous sa tâche : quoi et où il en est. Le détail et l'ajout sont dans les fiches. */
   const four=a=>{const ok=a.fait||a.sa==='recu',cmd=!ok&&a.sa==='commande',urg=!ok&&!cmd&&cmdUrg(a)&&!neuf(cur),st=ok?'':cmd&&a.liv?'livré le '+fmtJ(a.liv):cmd?'':cmdTxt(a).replace(/^(en retard : )?à commander /,'');
-    return`<button type="button" class="pa ${ok?'ok':cmd?'cmd':urg?'urg':'todo'}" data-ed="${esc(a.id)}" title="Ouvrir la fourniture">${ic(ok?'ok':cmd?'camion':'achat')}<span class="pat"><b>${ok?'Reçu':cmd?'Commandé':'À acheter'} :</b> ${esc(a.titre.replace(/^(acheter|achat)\s+/i,'').replace(/^./,m=>m.toUpperCase()))}${st?`<small>${esc(st)}</small>`:''}</span></button>`};
+    return`<button type="button" class="pa ${ok?'ok':cmd?'cmd':urg?'urg':'todo'}${tkCl(a)}" data-ed="${esc(a.id)}" title="Ouvrir la fourniture">${ic(ok?'ok':cmd?'camion':'achat')}<span class="pat"><b>${ok?'Reçu':cmd?'Commandé':'À acheter'} :</b> ${esc(a.titre.replace(/^(acheter|achat)\s+/i,'').replace(/^./,m=>m.toUpperCase()))}${st?`<small>${esc(st)}</small>`:''}</span></button>`};
   const line=t=>{const late=!t.fait&&enRetard(t),p=personOf(t),dur=durTxt(t);
     const fs=t.cat==='Achat'?[]:besoins(t).map(id=>all.find(x=>x.id===id)).filter(Boolean);
     const fok=fs.length&&fs.every(a=>a.fait||a.sa==='recu');
@@ -45,7 +45,7 @@ function listHTML(room){
     const qui=t.art?`${ic('tool')} Artisan`:p?`${badge(p.nom)} ${esc(p.nom)}`:t.qui?esc(t.qui):`<span class="ph">${ic('homie')}Qui ?</span>`;
     const dCell=lEdit===t.id?`<input class="ldin" data-ldin="${esc(t.id)}" value="${esc(num(t.max)?(num(t.min)===num(t.max)?num(t.min):num(t.min)+'-'+num(t.max)):'')}" placeholder="ex. 3 ou 2-4" aria-label="Durée en heures">`
       :`<button type="button" class="ld" data-ld="${esc(t.id)}" ${canWrite?'':'disabled'} title="Modifier la durée">${dur?esc(dur):`<span class="ph">${ic('clock')}Durée ?</span>`}</button>`;
-    return`<div class="lr row${t.fait?' done':''}${fs.length&&!fok&&!t.fait?' attend':''}" data-id="${esc(t.id)}">
+    return`<div class="lr row${t.fait?' done':''}${fs.length&&!fok&&!t.fait?' attend':''}${t.cat==='Achat'?tkCl(t):''}" data-id="${esc(t.id)}">
       <span></span>
       <button class="ck" data-ck="${esc(t.id)}" aria-pressed="${!!t.fait}" aria-label="${t.fait?'Marquer à faire':'Marquer fait'} : ${esc(t.titre)}" ${canWrite?'':'disabled'}><span></span></button>
       ${canWrite?`<span class="hdl" data-hdl="${esc(t.id)}" title="Glisser pour changer l’ordre (le planning suit cet ordre)" aria-hidden="true">⋮⋮</span>`:'<span></span>'}

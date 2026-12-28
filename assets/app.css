@@ -1147,3 +1147,25 @@ body.nochant :is(#projSel,#projSel+.pills,#projSel+.pickb,#addProj){display:none
 .cocs{margin:12px 0 0;padding-top:14px;border-color:var(--acc2)}.cocst{display:flex;gap:12px;align-items:flex-start}.cocst .masc{width:56px;height:56px;flex:none}.cocst h2{font-size:15px;color:var(--mute);margin:0}.cocst p{margin:4px 0 0;font-size:17px;line-height:1.45;overflow-wrap:anywhere}
 .cocs .cps{margin:10px 0 0}.cocs .chp{white-space:normal;height:auto;min-height:36px;text-align:left}.cocs .sab{display:flex;gap:8px;margin-top:10px}.cocs .sab button{flex:1;border:1px solid var(--line);background:var(--card);height:44px;font-weight:600;font-size:15px;color:var(--ink)}.cocsa{display:block;color:var(--mute);margin-top:2px}
 @media(max-width:600px){.cocst{display:block}.cocst .masc{float:left;width:40px;height:40px;margin:0 10px 0 0}.cocst h2{line-height:40px}.cocst p{clear:both;padding-top:6px}}
+/* Tickets : un achat ne ressemble pas à une tâche (TICKET_ON, classe .tkon sur la page). La forme (talon, pointillés, encoches) dit « achat »,
+   la couleur dit où il en est : ambre à acheter, bleu commandé, vert reçu. --s : largeur du talon, --n : rayon des encoches. */
+.tkt{--s:44px;--n:8px;position:relative;border:0;border-radius:12px;background:var(--tb);
+  -webkit-mask:radial-gradient(circle var(--n) at var(--s) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--n) at var(--s) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle var(--n) at var(--s) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--n) at var(--s) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.tkach{--tb:light-dark(#fdeccb,#3a2f1a);--tl:light-dark(#d9a85a,#8a6a35);--tc:var(--amb)}
+.tkcmd{--tb:light-dark(#e6ebf5,#24303d);--tl:light-dark(#9db0d3,#506a94);--tc:var(--acc2)}
+.tkok{--tb:light-dark(#e4f1e4,#1f3324);--tl:light-dark(#9cc79e,#4a7a50);--tc:var(--ok)}
+.tkt::before{content:"";position:absolute;left:var(--s);top:12px;bottom:12px;border-left:2px dashed var(--tl);pointer-events:none}
+.tktal{position:absolute;left:0;top:0;bottom:0;width:var(--s);display:grid;place-items:center;color:var(--tc)}.tktal .svi{width:24px;height:24px}
+.tkt :focus-visible,.tkt:focus-visible{outline-offset:-3px}
+/* le gris des petits textes, un peu plus foncé sur ces fonds pour rester lisible */
+.tkt{--mute:light-dark(#55546a,#c3c7d1)}
+.coach>li.tkt{padding:10px 12px 12px calc(var(--s) + 12px)}.coach>li.tkt+li{margin-top:12px;border-top:0}
+.coach>li.tkt .sab{flex-wrap:wrap}.coach>li.tkt .sab button{flex:1 1 auto;font-size:14px;padding:0 6px;gap:5px}
+.tkon .kit{gap:6px;margin:12px 0 6px}
+.pa.tkt{--s:38px;--n:6px;border-radius:10px;padding:8px 10px 8px 0;gap:0;min-height:44px}.pa.tkt:hover{background:var(--tb)}.pa.tkt::before{top:9px;bottom:9px}
+.pa.tkt>.svi{width:20px;height:20px;margin:0 20px 0 9px}.pa.tkt :is(.svi,b){color:var(--tc)}.pa.tkt.tkt small{color:var(--mute)}
+.it.tkt{padding:10px 12px 12px calc(var(--s) + 12px)}.it.tkt+.it{margin-top:10px}.it.tkt:hover{background:var(--tb)}.shop h4+.it.tkt{margin-top:10px}
+.lr.tkt{--s:74px;margin:8px 0;padding-right:8px}.lr.tkt:hover{background:var(--tb)}.lr.tkt .ach{color:var(--tc)}
+/* téléphone : « Qui ? » et « Durée ? » d'un achat sont dans sa fiche, le titre a la place ; les trois états tiennent sur une ligne */
+@media(max-width:700px){.lr.tkt{--s:66px}.lr.tkt :is(.lq,.ld){display:none}.lr.tkt .lt{grid-column:4/-1}.it.tkt{padding-left:calc(var(--s) + 8px);padding-right:8px}.it.tkt .st3 button{flex:1 1 auto;width:auto;min-width:0;padding:0 5px;gap:4px;font-size:13px;white-space:nowrap}}
