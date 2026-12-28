@@ -18,9 +18,20 @@ const notifPersOf=()=>{const v=notif.pers!==null?notif.pers:LS.get('hs_notif_per
 async function swReg(){if(!('serviceWorker' in navigator))return null;return(await navigator.serviceWorker.getRegistration())||await navigator.serviceWorker.register('sw.js')}
 async function notifCheck(){if(notif.checked||!FOYER)return;notif.checked=true;if(pushOk()){try{const r=await swReg();notif.sub=r&&await r.pushManager.getSubscription()}catch(e){}}drawNotif();
   /* Le fuseau horaire suit l'appareil (voyage, changement de pays) : remis à jour à chaque ouverture. */
-  if(notif.sub&&sb&&canWrite)sb.from('abonnements').update({fuseau:fuseau(),heure:notifHeure()}).eq('endpoint',notif.sub.endpoint).then(x=>{if(x&&x.error)console.error(x.error)},e=>console.error(e));if($('wNext'))render();
+  if(notif.sub&&sb&&canWrite){try{const x=await sb.from('abonnements').update({fuseau:fuseau(),heure:notifHeure()}).eq('endpoint',notif.sub.endpoint).select('endpoint');if(x.error)console.error(x.error);
+    /* L'appareil se croit inscrit mais la base ne le connaît plus (adresse périmée, autre compte) : on repart d'une inscription neuve. */
+    else if(x.data&&!x.data.length){await notif.sub.unsubscribe();notif.sub=null}}catch(e){console.error(e)}drawNotif()}
+  if($('wNext'))render();
   /* Autorisation déjà donnée sur cet appareil (souvent à l'installation sur Android) : on abonne d'office, sauf si on a désactivé ici. */
   if(pushOk()&&!notif.sub&&canWrite&&Notification.permission==='granted'&&!LS.get('hs_notif_off')&&!(isIOS&&!standalone()))notifOn(true)}
+/* Personne ne doit aller dans Réglages pour recevoir ses notifications. Le navigateur n'accepte la demande que pendant un toucher :
+   sur téléphone (ou HomeSoon installé), le premier toucher la fait, une fois par semaine au plus, jamais si on a coupé les notifications ici. */
+const NOTIF_REDEM=7*864e5;
+const notifPlusTard=()=>LS.set('hs_notif_dem',String(Date.now()));
+document.addEventListener('click',e=>{if(!started||!canWrite||!notif.checked||notif.busy||!notifProposable()||Notification.permission!=='default'||LS.get('hs_notif_off')||!(mobile.matches||/Android/i.test(navigator.userAgent)||standalone()))return;
+  if(document.querySelector('dialog[open]')||(e.target.closest&&e.target.closest('[data-non],[data-nlater],#login')))return; /* une fenêtre est ouverte, ou un bouton s'en occupe déjà */
+  if(Date.now()-num(LS.get('hs_notif_dem'))<NOTIF_REDEM)return;
+  notifPlusTard();notifOn('toucher')});
 const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 /* Chaque étape a un délai : si le navigateur ne répond jamais (ex. Samsung Internet), on le dit au lieu de laisser le bouton muet.
    Les messages s'affichent aussi en bas de l'écran, car on peut avoir touché « Activer » depuis Ma semaine. Chaque échec est noté dans le journal d'erreurs. */
@@ -30,9 +41,9 @@ function swActif(r){if(r.active)return Promise.resolve(r);const w=r.installing||
   if(!w)return avantDelai(navigator.serviceWorker.ready,10000,'sw');
   return avantDelai(new Promise(ok=>w.addEventListener('statechange',()=>{if(w.state==='activated')ok(r)})),10000,'sw')}
 async function notifOn(auto){if(!sb||!FOYER||notif.busy)return;LS.set('hs_notif_off','');if(isIOS&&!standalone()){location.hash='#reglages';setTimeout(()=>$('notReg').scrollIntoView({block:'center'}),150);return}
-  const dire=m=>{notif.msg=m;if(!auto)toast(m)};
+  const dire=m=>{notif.msg=m;if(!auto||(auto==='toucher'&&etape!=='permission'))toast(m)};let etape='permission'; /* refuser ou ignorer la demande faite d'office n'affiche rien ; un vrai échec, si */
   if(!pushOk()){dire('Ce navigateur ne gère pas les notifications. Sur Android, ouvre HomeSoon dans Chrome.');drawNotif();return}
-  notif.busy=true;notif.msg='';drawNotif();let etape='permission';
+  notif.busy=true;notif.msg='';drawNotif();
   try{const pp=Notification.requestPermission(),attente=setTimeout(()=>{if(etape==='permission'&&notif.busy){notif.msg='Ton navigateur attend ta réponse : regarde en haut ou en bas de l’écran, puis touche « Autoriser ».';drawNotif()}},6000);
     const perm=await avantDelai(pp,60000,'permission');clearTimeout(attente);
     if(perm!=='granted'){dire(perm==='denied'?'Les notifications sont bloquées pour HomeSoon sur cet appareil. Autorise-les dans les réglages du navigateur (le cadenas à côté de l’adresse, ou Réglages → Notifications sur iPhone), puis réessaie.':'Tu n’as pas encore autorisé les notifications.');return}
@@ -71,7 +82,7 @@ function notifNote(){if(!sb||!FOYER||!canWrite||!notif.checked||notif.sub||LS.ge
 document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-npers]');if(s)notifSetPers(s.value);const h=e.target.closest&&e.target.closest('[data-nheure]');if(h)notifSetHeure(h.value)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-non],[data-noff],[data-nessai],[data-nlater],[data-phadd],[data-phopen]');if(!b)return;
   if(b.dataset.non!==undefined)notifOn();else if(b.dataset.noff!==undefined)notifOff();else if(b.dataset.nessai!==undefined)notifEssai();
-  else if(b.dataset.nlater!==undefined){LS.set('hs_notif_vu','1');render()}
+  else if(b.dataset.nlater!==undefined){LS.set('hs_notif_vu','1');notifPlusTard();render()}
   else if(b.dataset.phadd)pickPhoto(b.dataset.phadd);
   else if(b.dataset.phopen){e.stopPropagation();const [tid,p]=b.dataset.phopen.split('|');openPhoto(tid,p)}},true);
 
