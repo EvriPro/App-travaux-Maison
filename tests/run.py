@@ -15,7 +15,7 @@ THEMES={
  'accueil':'Mes chantiers, heures partagées, Tes Homies, liens du site',
  'semaine':'Ma semaine : prochaine étape, date de fin, « je rattrape »',
  'coach':'Ma semaine, version coach : ce qui est prêt, N’oublie pas, Bientôt, bravo, page Planning (version d’essai)',
- 'tickets':'achats en forme de ticket (version d’essai) : Ma semaine, Pièces, Budget',
+ 'tickets':'achats en forme de ticket : Ma semaine, Pièces, Budget',
  'planning':'planning : glisser, attribuer, achats non commandés, artisan',
  'pieces':'Pièces : tâches, fiche, fournitures, nouvelle pièce, modèles',
  'budget':'Budget : prix, enveloppes, imprévus, argent disponible',
@@ -219,10 +219,9 @@ with sync_playwright() as p:
         pg.click('#wRooms .pg[data-goroom="Salon"]');pg.wait_for_timeout(300)
         check('carte pièce → pièce ouverte',pg.evaluate('location.hash')=='#taches' and pg.inner_text('.rh h2')=='Salon')
     if T('tickets'):
-        # --- un achat a la forme d'un ticket (TICKET_ON, version d'essai) : page de prod, puis ?env=test
-        pg=new(b,390,844);go(pg,'#bord',UR);check('Tickets : rien ne change en prod',pg.evaluate("!TICKET_ON&&!document.querySelector('.tkt,.tktal')&&!document.documentElement.classList.contains('tkon')"))
+        # --- un achat a la forme d'un ticket (TICKET_ON)
         for sch in('light','dark'):
-            pg=new(b,360,800,sch);UT=UR+'?env=test'
+            pg=new(b,360,800,sch);UT=UR
             go(pg,'#bord',UT);check(f'Tickets ({sch}) : Ma semaine, l’achat à commander en ambre',pg.locator('#coOub li.tkt.tkach').count()==1 and pg.locator('#coNow .tkt,#coBie .tkt').count()==0)
             check(f'Tickets ({sch}) : les deux boutons restent dans le ticket',pg.evaluate("[...document.querySelectorAll('#coOub li.tkt button')].every(x=>x.scrollWidth<=x.clientWidth+1&&x.getBoundingClientRect().right<=x.closest('li').getBoundingClientRect().right)"))
             go(pg,'#taches',UT);pg.click('[data-piece="Salon"]');pg.wait_for_timeout(300)

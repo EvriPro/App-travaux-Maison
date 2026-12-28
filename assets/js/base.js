@@ -18,7 +18,7 @@ const SECH_ON=true; /* Temps de séchage dans le planning : en prod depuis le 24
 const METEO_ON=true; /* Alerte pluie pour les tâches dehors : en prod depuis le 24 déc. (false = la cacher partout) */
 const DEVIS_ON=true; /* Comparer les devis d'un artisan (devis.js) : en prod depuis le 24 déc. (false = les cacher partout) */
 const COACH_ON=true; /* Ma semaine, version coach (coach.js), et conseil du jour de SoonAi (false = l'ancienne Ma semaine partout) */
-const TICKET_ON=ENV==='test'; /* Un achat a la forme d'un ticket, coloré selon son état : version d'essai seulement (true = partout, false = nulle part) */
+const TICKET_ON=true; /* Un achat a la forme d'un ticket, coloré selon son état : en prod depuis le 28 déc. (false = l'ancien aspect partout) */
 if(TICKET_ON)document.documentElement.classList.add('tkon');
 const INSCRIPTION=true; /* inscription libre : chaque nouveau compte reçoit son propre foyer */
 let FOYER=null,ROLE=null; /* foyer du compte connecté (null = ancienne base sans foyers) */
