@@ -251,3 +251,5 @@ Trois niveaux, du plus rapide au plus complet. Une modification avance avec le p
 
 **Ajouter des tests** : dans `tests/run.py`, sous le bloc `if T('<thème>'):` qui convient (ou un nouveau thème déclaré dans `THEMES`, avec ses mots repères dans `MOTS` pour `--auto`). Chaque bloc doit pouvoir tourner seul : il ouvre sa propre page (`pg=new(b)` puis `go(pg,…)`), et ce qui sert à plusieurs thèmes se déclare avant le premier bloc. Vérifier avec `python3 tests/run.py --seul <thème>`.
 Ce qui est long (plusieurs minutes), dépend d'Internet ou du site en ligne va dans `nuit.yml`, pas dans les tests de chaque PR.
+
+**Tests fragiles de décembre (28 déc.)** : fermer une fenêtre retire une étape de l'historique (`history.back`, quelques millisecondes) ; changer d'écran pendant ce temps ramenait à l'écran d'avant. Corrigé dans l'app (`retour`, interface.js) et attendu par `go()`. Un thème qui remplace `pg` par une page de téléphone la remet à la fin (`pg=new(b)`), sinon le thème suivant tourne dessus dans la série l'un après l'autre.

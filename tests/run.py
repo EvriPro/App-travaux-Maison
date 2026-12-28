@@ -136,7 +136,11 @@ def new(b,w=1200,h=1000,scheme='light'):
     pg=b.new_page(viewport={'width':w,'height':h},color_scheme=scheme);pg.clock.install(time=NOW)
     pg.route('https://api.open-meteo.com/**',lambda r:r.abort())  # jamais la vraie météo pendant les tests
     errs=[];pg.on('pageerror',lambda x:errs.append(str(x)));pg.errs=errs;return pg
-def go(pg,h,u=None):pg.goto((u or U)+h);pg.reload();pg.wait_for_timeout(450)
+def go(pg,h,u=None):
+    # une fenêtre vient d'être fermée : attendre que HomeSoon ait retiré son étape de l'historique (sinon ce retour annule le changement d'écran, cause des tests « fragiles » de décembre)
+    try:pg.wait_for_function("()=>typeof HTMLDialogElement==='undefined'||document.querySelector('dialog[open]')||!(history.state&&history.state.dlg)",timeout=3000)
+    except Exception:pass
+    pg.goto((u or U)+h);pg.reload();pg.wait_for_timeout(450)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('PW_CHROME') or None)
     pg=new(b)
@@ -285,6 +289,7 @@ with sync_playwright() as p:
             for h in('#soonai','#accueil','#bord','#planning','#taches','#achats','#reglages','#maison'):go(pg,h,UR);w+=nw(pg)
             check(f'Coach, comme en prod ({lw} px) : tous les écrans s’ouvrent sans erreur et sans rien écrire',pg.evaluate("ENV==='prod'&&COACH_ON") and not pg.errs and w==0 and pg.evaluate('document.documentElement.scrollWidth')<=lw,pg.errs[:1])
         pg=new(b,390,844);pg.goto(UV+'?env=test#bord');pg.reload();pg.wait_for_timeout(500);check('Coach : compte vide, aucune erreur',not pg.errs,pg.errs[:1])
+        pg=new(b)  # page neuve d'ordinateur pour les thèmes suivants (série l'un après l'autre)
     if T('planning'):
         # --- planning : glisser une barre
         go(pg,'#bord');n=nw(pg);pg.locator('.gwrap').scroll_into_view_if_needed();pg.wait_for_timeout(200)
@@ -521,6 +526,10 @@ with sync_playwright() as p:
         pg.fill('.prr [data-k=pe]','300');n=nw(pg);pg.click('#prFrm .pri');pg.wait_for_timeout(300)
         check('prix enregistrés en lot',nw(pg)==n+1 and pg.evaluate('W[W.length-1][0].data.pe')==300)
         pg.click('#toastB');pg.wait_for_timeout(300);check('annuler les prix','300' not in pg.inner_text('tr[data-prix="Cuisine"]'))
+        rates=pg.evaluate("""async()=>{const att=ms=>new Promise(r=>{const t=performance.now(),f=()=>performance.now()-t>=ms?r():requestAnimationFrame(f);f()});let ko=0;
+          for(const ms of[0,1,4,10,20,40]){location.hash='#achats';await att(60);$('prDlg').showModal();await att(60);$('prDlg').close();await att(ms);location.hash='#bord';await att(150);if(location.hash!=='#bord'||$('vBord').hidden)ko++}
+          location.hash='#achats';await att(150);return ko}""")
+        check('fermer une fenêtre puis changer d’onglet aussitôt : l’onglet choisi reste ouvert',rates==0,rates)
         pg.click('[data-prix="*sans"]');pg.wait_for_timeout(200);check('« sans prix » liste les achats sans prix',pg.locator('#prL .prr').count()>=1);pg.keyboard.press('Escape')
     if T('semaine'):
         # --- je rattrape (rythme réel bas sur les données d'exemple)
