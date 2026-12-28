@@ -18,6 +18,8 @@ const SECH_ON=true; /* Temps de séchage dans le planning : en prod depuis le 24
 const METEO_ON=true; /* Alerte pluie pour les tâches dehors : en prod depuis le 24 déc. (false = la cacher partout) */
 const DEVIS_ON=true; /* Comparer les devis d'un artisan (devis.js) : en prod depuis le 24 déc. (false = les cacher partout) */
 const COACH_ON=true; /* Ma semaine, version coach (coach.js), et conseil du jour de SoonAi (false = l'ancienne Ma semaine partout) */
+const TICKET_ON=true; /* Un achat a la forme d'un ticket, coloré selon son état : en prod depuis le 28 déc. (false = l'ancien aspect partout) */
+if(TICKET_ON)document.documentElement.classList.add('tkon');
 const INSCRIPTION=true; /* inscription libre : chaque nouveau compte reçoit son propre foyer */
 let FOYER=null,ROLE=null; /* foyer du compte connecté (null = ancienne base sans foyers) */
 const R=o=>FOYER?{foyer_id:FOYER,...o}:o;
@@ -155,6 +157,10 @@ const icP=n=>{const x=RIC.find(([r])=>r.test(norm(n)));return ic(x?x[1]:'piece')
 const ic=k=>`<svg class="svi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 /* Pastilles : Pièce (maison), Achat (chariot, pointillés), Personne (sa couleur), Tâche. Un clic mène à ce qu'elles désignent. */
 const chipP=n=>`<button type="button" class="chp pc" data-goroom="${esc(n)}" title="Ouvrir la pièce « ${esc(n)} »">${icP(n)}${esc(n)}</button>`;
+/* Les classes du ticket d'un achat (« Tickets » dans app.css) : ambre à acheter, bleu commandé, vert reçu */
+const tkCl=a=>TICKET_ON?` tkt ${a.fait||a.sa==='recu'?'tkok':a.sa==='commande'?'tkcmd':'tkach'}`:'';
+/* Le talon du ticket : l'icône de l'état */
+const tkTal=a=>TICKET_ON?`<span class="tktal">${ic(a.fait||a.sa==='recu'?'ok':a.sa==='commande'?'camion':'achat')}</span>`:'';
 const achSt=a=>a.fait||a.sa==='recu'?'reçu':a.sa==='commande'?'commandé'+(a.liv?', livré le '+fmtJ(a.liv):''):'à commander';
 const chipA=(a,st)=>`<button type="button" class="chp ac${a.fait||a.sa==='recu'?' recu':''}" data-ed="${esc(a.id)}" title="Ouvrir l’achat">${ic('achat')}${esc(a.titre)}${st?` <small>· ${esc(achSt(a))}</small>`:''}</button>`;
 const chipW=n=>n==='Artisan'?`<span class="chp mt">${ic('tool')}un artisan</span>`:n?`<button type="button" class="chp pe" data-gopers="${esc(n)}" title="Voir les heures de ${esc(n)}">${badge(n)}${esc(n)}</button>`:'';
