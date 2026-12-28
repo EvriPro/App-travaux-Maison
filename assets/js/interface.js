@@ -52,7 +52,7 @@ async function gSave(){
     renomHomies(rn);gPpDirty=false;gPp=null;return true}
   return true}
 $('gFrm').addEventListener('submit',async e=>{e.preventDefault();
-  if(gS===G_N&&!$('gNotifL').hidden&&$('gNotif').checked)notifOn(); /* tout de suite, pendant le toucher : sinon le navigateur refuse */
+  if(gS===G_N&&!$('gNotifL').hidden&&!$('gNotif').checked)notifPlusTard();if(gS===G_N&&!$('gNotifL').hidden&&$('gNotif').checked)notifOn(); /* tout de suite, pendant le toucher : sinon le navigateur refuse */
   if(!await gSave())return;
   if(gS===G_N){LS.set('hs_intro_soonai','1');$('gDlg').close();$('toast').classList.remove('on');location.hash='#soonai';render();return} /* SoonAi dit lui-même par quoi commencer : ni message ni bulle par-dessus */
   gS++;gDraw()});

@@ -844,6 +844,25 @@ with sync_playwright() as p:
         # base pas encore à jour : le programme du matin est enregistré quand même
         check('bilan : sans les nouvelles colonnes, le programme du matin part quand même',pg.evaluate("""(async()=>{const f=sb.from,vu=[];sb.from=n=>n==='rappels'?{upsert:async r=>{vu.push('bilan_titre' in r[0]);return{error:'bilan_titre' in r[0]?{message:"Could not find the 'bilan_corps' column"}:null}}}:f(n);rapSig='';notifsReg={actif:true};await doRappels();sb.from=f;return JSON.stringify(vu)+!!rapSig})()""")=='[true,false]true')
     if T('notifications'):
+        # --- activées sans aller dans Réglages : le premier toucher sur téléphone fait la demande
+        AB="(window.RAP||[]).filter(x=>x[0]==='abonnements'&&x[1].endpoint).length"
+        def tel(plus='',w=390):
+            t=new(b,w,844);t.add_init_script(INIT_PUSH+plus);t.goto(U+'#bord');t.wait_for_timeout(900);return t
+        t=tel();n0=t.evaluate(AB);t.click('#wNext h2');t.wait_for_timeout(700)
+        check('notifications : sur téléphone, le premier toucher inscrit l’appareil',n0==0 and t.evaluate(AB)==1 and 'activées' in t.inner_text('#toast'),t.inner_text('#toast'))
+        t=tel("window.__DEM=0;Notification.requestPermission=async()=>{window.__DEM++;return'default'};");t.click('#wNext h2');t.wait_for_timeout(300);t.click('#wNext h2');t.wait_for_timeout(300)
+        check('notifications : demande ignorée, pas reposée à chaque toucher ni message',t.evaluate('window.__DEM')==1 and t.evaluate(AB)==0 and not t.is_visible('#toast'))
+        t.evaluate("LS.set('hs_notif_dem',String(Date.now()-8*864e5))");t.click('#wNext h2');t.wait_for_timeout(300)
+        check('notifications : reposée une semaine plus tard',t.evaluate('window.__DEM')==2)
+        t=tel("localStorage.setItem('hs_notif_off','1');");t.click('#wNext h2');t.wait_for_timeout(500)
+        check('notifications : coupées ici, le toucher ne les rallume pas',t.evaluate(AB)==0)
+        t=tel(w=1200);t.click('#wNext h2');t.wait_for_timeout(500)
+        check('notifications : sur ordinateur (pas installé), aucune demande d’office',t.evaluate(AB)==0)
+        t=tel();t.click('#wNext .nnote [data-nlater]');t.wait_for_timeout(200);t.click('#wNext h2');t.wait_for_timeout(500)
+        check('notifications : « Plus tard » est respecté',t.evaluate(AB)==0)
+        t=tel(GR+"window.__DEJA=1;window.FAKE_PERDU=1;");t.wait_for_timeout(500)
+        check('notifications : appareil oublié par la base, réinscrit tout seul',t.evaluate(AB)==1 and not t.errs,(t.evaluate('JSON.stringify(window.RAP||[])')[:200],t.errs))
+    if T('notifications'):
         # --- le bouton ne reste jamais muet : refus, navigateur qui ne répond pas (Samsung Internet)
         pg=new(b);pg.add_init_script(INIT_PUSH+";Notification.requestPermission=async()=>'denied'");go(pg,'#bord');pg.wait_for_timeout(300)
         pg.click('#wNext .nnote [data-non]');pg.wait_for_timeout(300)
