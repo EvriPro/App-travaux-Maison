@@ -100,11 +100,14 @@ for(const dl of document.querySelectorAll('dialog')){if(dl.id==='phDlg'||dl.quer
   x.addEventListener('click',()=>dl.close());dl.prepend(x)}
 document.addEventListener('click',e=>{const dl=e.target;if(!(dl instanceof HTMLDialogElement)||!dl.open)return;
   const r=dl.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dl.close()});
-{const pile=[];let moi=0;const show=HTMLDialogElement.prototype.showModal;
+/* retour : quand une fenêtre se ferme, HomeSoon retire lui-même son étape de l'historique (history.back, qui prend quelques millisecondes).
+   Si la personne touche un onglet pendant ce temps, ce retour annulerait son geste : on la remet sur l'écran qu'elle a choisi. */
+{const pile=[];let retour=null;const show=HTMLDialogElement.prototype.showModal;
   HTMLDialogElement.prototype.showModal=function(){show.call(this);if(!pile.includes(this)){pile.push(this);history.pushState({dlg:pile.length},'')}};
-  addEventListener('popstate',()=>{if(moi){moi--;return}const dl=pile.pop();if(dl&&dl.open)dl.close()});
+  addEventListener('popstate',()=>{if(retour){const r=retour;if(location.hash!==r.de){r.vers=location.hash;return}
+    retour=null;if(r.vers!==null)location.hash=r.vers;return}const dl=pile.pop();if(dl&&dl.open)dl.close()});
   document.addEventListener('close',e=>{const i=pile.indexOf(e.target);if(i<0)return;pile.splice(i,1);
-    setTimeout(()=>{if(history.state&&history.state.dlg>pile.length){moi++;history.back()}},0)},true)}
+    setTimeout(()=>{if(history.state&&history.state.dlg>pile.length){const r=retour={de:location.hash,vers:null};history.back();setTimeout(()=>{if(retour===r)retour=null},2000)}},0)},true)}
 {let d=null,y0=0,dy=0;
   document.addEventListener('touchstart',e=>{const dl=e.target.closest('dialog[open]');if(!dl||!mobile.matches||e.target.closest('input,textarea,select,.dlx'))return;
     const r=dl.getBoundingClientRect(),t=e.touches[0];if(dl.scrollTop>2||t.clientY-r.top>90)return;d=dl;y0=t.clientY;dy=0;d.style.transition='none'},{passive:true});
