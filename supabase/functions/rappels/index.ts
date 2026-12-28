@@ -53,7 +53,9 @@ async function pousser(abo: Abo, msg: { title: string; body: string; url: string
     return "ok";
   } catch (e) {
     const code = (e as { statusCode?: number }).statusCode;
-    return code === 404 || code === 410 ? "perime" : "erreur";
+    if (code === 404 || code === 410) return "perime";
+    console.error("notification refusée", code ?? String(e).slice(0, 200)); // visible dans le journal de la fonction (sans l'adresse de l'appareil)
+    return "erreur";
   }
 }
 
@@ -119,7 +121,7 @@ Deno.serve(async (req) => {
     abos.push(...((data || []) as Abo[]));
     if (!data || data.length < 1000) break;
   }
-  let envoyes = 0, perimes = 0, rappels = 0;
+  let envoyes = 0, perimes = 0, rappels = 0, erreurs = 0;
   const forcer = !!body.force;
   for (const a of abos) {
     const { jour, heure } = enZone(a.fuseau || FUSEAU), h = heureOk(a.heure);
@@ -133,14 +135,17 @@ Deno.serve(async (req) => {
     rappels++;
     let st = "ok";
     if (r.bilan_titre) st = await pousser(a, { title: r.bilan_titre, body: r.bilan_corps, url: "./#bilan", tag: `homesoon-bilan-${jour}` });
-    if (r.titre && st !== "perime") st = await pousser(a, { title: r.titre, body: r.corps, url: "./#bord", tag: `homesoon-${jour}` });
+    if (r.titre && st === "ok") st = await pousser(a, { title: r.titre, body: r.corps, url: "./#bord", tag: `homesoon-${jour}` });
     if (st === "perime") { perimes++; await db.from("abonnements").delete().eq("endpoint", a.endpoint); continue; }
-    if (st === "ok") envoyes++;
+    // Refusé par le service de notifications : rien n'est noté, le passage suivant (15 minutes) réessaie, jusqu'à 3 h après l'heure choisie.
+    // Si le bilan était déjà passé, il porte la même étiquette (tag) : il remplace le premier au lieu de s'ajouter.
+    if (st === "erreur") { erreurs++; continue; }
+    envoyes++;
     await db.from("abonnements").update({ dernier_envoi: jour }).eq("endpoint", a.endpoint);
     await db.from("rappels").update({ envoye_le: new Date().toISOString() })
       .eq("foyer_id", a.foyer_id).eq("personne", a.personne).eq("jour", jour);
   }
   // ménage : les rappels de plus de 30 jours
   await db.from("rappels").delete().lt("jour", new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10));
-  return json({ rappels, envoyes, perimes });
+  return json({ rappels, envoyes, perimes, erreurs });
 });
