@@ -57,12 +57,12 @@ Exception assumée : le **planning** est regroupé par **Personne** par défaut,
 
 ## Couleurs
 
-- Charte du 12 déc. 2026, « terre cuite et bleu nuit » (maquettes : ergonomie/nouvelle-charte/ dans les fichiers du projet)
+- Charte du 29 déc. 2026, « bleu nuit et jaune chantier » (maquettes : ergonomie/charte-v3/ dans les fichiers du projet) ; elle remplace la terre cuite du 12 déc.
 - Police : Nunito partout (`--ft` titres, épais 800 ; `--fb` texte), fichier dans assets/fonts (aucune police chargée depuis Google)
-- Terre cuite (`--yel`, le nom vient de l'ancienne charte) : bouton principal et élément actif uniquement ; le chantier choisi et l'onglet actif sont en terre cuite, jamais en noir
-- Bandeau du haut bleu nuit (`--top`), texte blanc, logo terre cuite clair (`--logo`)
-- Barres d'avancement en bleu (`--acc2`) ; le vert reste pour « fait »
-- Fond blanc cassé rosé, traits beige rosé, texte bleu-noir
+- Bleu (`--yel`, le nom vient d'une ancienne charte) : bouton principal et élément actif uniquement ; le chantier choisi et l'onglet actif sont en bleu, jamais en noir
+- Bandeau du haut bleu nuit (`--top`), texte blanc, logo jaune (`--logo`)
+- Barres d'avancement en jaune chantier (`--jaune`), jamais du jaune pour un texte sur fond clair ; liens et repères secondaires en bleu (`--acc2`) ; le vert reste pour « fait »
+- Fond gris très clair un peu froid, traits gris bleuté, texte bleu-noir ; pas de crème ni de terre cuite
 - Arrondis : cartes 16 px avec un bord fin et une ombre très légère (`--sh`, `--sh2`), boutons et champs 12 px (10 px pour les petits), pastilles rondes
 - Étiquettes en minuscules dans une petite pastille teintée (`--tint`), jamais en MAJUSCULES
 - Rouge : en retard / bloqué · Ambre : en attente, à vérifier · Vert : fait
