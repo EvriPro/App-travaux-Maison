@@ -307,8 +307,14 @@ function vxEtat(){for(const b of document.querySelectorAll('[data-mic]')){const 
   const l=ec?'J’écoute… (toucher pour arrêter)':li?'Arrêter la lecture':'Parler à SoonAi';b.setAttribute('aria-label',l);b.title=l;b.setAttribute('aria-pressed',ec)}}
 function vxTxt(t){return String(t||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/[*_#>`~]/g,'').replace(/\s*\n+\s*/g,'. ').replace(/€/g,' euros').replace(/\s{2,}/g,' ').trim()}
 function vxStop(){vxLit=false;try{speechSynthesis.cancel()}catch(e){}vxEtat()}
-function vxLire(t){if(!('speechSynthesis' in window))return;t=vxTxt(t);if(!t)return;try{speechSynthesis.cancel()}catch(e){}
-  const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang==='fr-BE')||vs.find(x=>/^fr[-_]FR/i.test(x.lang))||vs.find(x=>/^fr/i.test(x.lang));
+/* Voix françaises du téléphone, la meilleure d'abord : celle choisie dans Réglages, sinon les voix en ligne
+   (localService faux, souvent plus naturelles), puis Google, puis fr-FR avant fr-BE (la voix fr-BE d'Android est souvent la plus robotique). */
+function vxVoix(){let vs=[];try{vs=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang))}catch(e){}
+  const n=x=>(x.localService===false?4:0)+(/google|natural|neural|premium|enhanced|amélior/i.test(x.name)?2:0)+(/^fr[-_]FR/i.test(x.lang)?1:0);
+  return vs.map((x,i)=>[x,i]).sort((a,b)=>n(b[0])-n(a[0])||a[1]-b[1]).map(a=>a[0])}
+function vxChoisie(){const L=vxVoix(),k=VOIX_CHOIX?LS.get('hs_voix'):'';return L.find(x=>x.voiceURI===k)||L[0]||null}
+function vxLire(t,force){if(!('speechSynthesis' in window))return;t=vxTxt(t);if(!t)return;try{speechSynthesis.cancel()}catch(e){}
+  let v;if(force)v=force;else if(VOIX_CHOIX)v=vxChoisie();else{const vs=speechSynthesis.getVoices();v=vs.find(x=>x.lang==='fr-BE')||vs.find(x=>/^fr[-_]FR/i.test(x.lang))||vs.find(x=>/^fr/i.test(x.lang))}
   /* phrase par phrase : Chrome coupe parfois les longues lectures */
   const P=t.match(/[^.!?…]+[.!?…]*/g)||[t];vxLit=true;vxEtat();
   P.forEach((x,i)=>{x=x.trim();if(!x)return;const u=new SpeechSynthesisUtterance(x);u.lang=v?v.lang:VX_LANG;if(v)u.voice=v;u.rate=1.05;
@@ -338,3 +344,16 @@ if(vxOk()){for(const[f,q]of[['soFrm','so'],['aiFrm','ai']]){const fm=$(f),s=fm&&
   vxEtat();if('speechSynthesis' in window)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
   for(const id of['soIn','aiIn'])$(id).addEventListener('input',()=>{if(vxLit&&!vxRec)vxStop()});
   $('aiClose').addEventListener('click',()=>{if(vxRec)vxRec.abort();vxStop()})}
+/* Réglages › Voix de SoonAi (VOIX_CHOIX) : les voix françaises du téléphone, « Écouter » pour chacune, la choisie est gardée sur l'appareil (hs_voix). */
+const VX_ESSAI='Salut ! J’ajoute trois sacs de colle à ta liste. Pense à les commander avant jeudi.';
+function vxNom(x){const loc=x.localService===false?'en ligne':'sur le téléphone';return `${x.name.replace(/\s*\(.*\)\s*$/,'')||x.lang} · ${x.lang.replace('_','-')} · ${loc}`}
+function drawVoix(){const el=$('vxReg');if(!el)return;const L=vxVoix(),c=vxChoisie();
+  el.querySelector('.vxl').innerHTML=L.length?L.map((x,i)=>`<div class="vxr"><label><input type="radio" name="vxv" value="${i}" ${x===c?'checked':''}><span>${esc(vxNom(x))}</span></label><button type="button" data-vxe="${i}">Écouter</button></div>`).join('')
+    :'<p class="hint">Aucune voix française sur cet appareil.</p>'}
+if(VOIX_CHOIX&&'speechSynthesis' in window){const ai=document.querySelector('.regf.aireg');
+  if(ai){const d=document.createElement('div');d.className='regf vxreg';d.id='vxReg';
+    d.innerHTML='<h2>Voix de SoonAi</h2><p class="hint">Quand tu parles à SoonAi au micro, il te répond avec une de ces voix. Elles viennent de ton téléphone : touche « Écouter » et garde celle que tu préfères. Le choix vaut pour cet appareil.</p><div class="vxl"></div><p class="hint">Sur Android, d’autres voix gratuites s’installent dans les réglages du téléphone : Accessibilité › Synthèse vocale › moteur Google › Installer les données vocales › Français.</p>';
+    ai.after(d);
+    d.addEventListener('click',e=>{const b=e.target.closest('[data-vxe]');if(!b)return;const x=vxVoix()[+b.dataset.vxe];if(x)vxLire(VX_ESSAI,x)});
+    d.addEventListener('change',e=>{const r=e.target.closest('input[name="vxv"]');if(!r)return;const x=vxVoix()[+r.value];if(!x)return;LS.set('hs_voix',x.voiceURI);toast('SoonAi parlera avec cette voix sur cet appareil.')});
+    drawVoix();try{speechSynthesis.addEventListener('voiceschanged',drawVoix)}catch(e){}}}

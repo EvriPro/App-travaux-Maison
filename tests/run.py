@@ -1600,6 +1600,22 @@ with sync_playwright() as p:
         say=' '.join(pg.evaluate('__SAY'))
         check('voix : marche aussi dans la fenêtre SoonAi ; avec des propositions, on dit de regarder l’écran',pg.evaluate("AI[AI.length-1].message")=='qu’est-ce que je dois commander' and 'Regarde l’écran' in say and nw(pg)==n,say)
         check('voix : aucune erreur',not pg.errs,pg.errs[:1])
+        # --- Réglages › Voix de SoonAi (VOIX_CHOIX : version d'essai) : voix du téléphone, la meilleure d'abord, Écouter, choix gardé
+        VV="""window.__VS=[{lang:'fr-BE',name:'Français Belgique',voiceURI:'be',localService:true},{lang:'fr-FR',name:'Français France',voiceURI:'fr',localService:true},{lang:'fr-FR',name:'Google français',voiceURI:'gfr',localService:false},{lang:'en-US',name:'English',voiceURI:'en',localService:true}];
+          window.__SAYV=[];window.SpeechSynthesisUtterance=function(t){this.text=t};
+          Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:u=>{__SAYV.push([u.text,u.voice&&u.voice.voiceURI])},cancel:()=>{},getVoices:()=>__VS,addEventListener(){}}});"""
+        pg=new(b,390,844);pg.add_init_script(VV);go(pg,'#reglages')
+        check('voix de SoonAi : pas dans Réglages en prod',pg.locator('#vxReg').count()==0)
+        go(pg,'?env=test#reglages');pg.wait_for_timeout(300)
+        t=pg.inner_text('#vxReg') if pg.locator('#vxReg').count() else ''
+        check('voix de SoonAi : les voix françaises du téléphone, la voix en ligne d’abord, choisie par défaut',pg.locator('#vxReg .vxr').count()==3 and t.index('Google français')<t.index('Français Belgique') and pg.is_checked('#vxReg input[value="0"]') and 'English' not in t,t[:200])
+        n=nw(pg);pg.click('#vxReg [data-vxe="2"]');pg.wait_for_timeout(100)
+        check('voix de SoonAi : « Écouter » lit une phrase avec cette voix',pg.evaluate('__SAYV.length')>0 and all(v=='be' for _,v in pg.evaluate('__SAYV')),pg.evaluate('__SAYV'))
+        pg.check('#vxReg input[value="1"]');pg.wait_for_timeout(100)
+        check('voix de SoonAi : le choix est gardé sur l’appareil, rien n’est écrit en base',pg.evaluate("localStorage.getItem('hs_voix')")=='fr' and nw(pg)==n)
+        pg.evaluate("__SAYV.length=0;vxLire('Bonjour.')")
+        check('voix de SoonAi : SoonAi lit ensuite avec la voix choisie',pg.evaluate('__SAYV')==[['Bonjour.','fr']],pg.evaluate('__SAYV'))
+        check('voix de SoonAi : aucune erreur',not pg.errs,pg.errs[:1])
     if T('fiabilite'):
         # --- Corbeille
         CB="window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};window.FAKE_CORB=[{collection:'tasks',id:'dz',supprime_le:'2026-12-04T10:00:00+00:00',data:{projet:'p1',piece:'Cuisine',pieceOrdre:1,titre:'Poser la hotte',cat:'Électricité',min:2,max:2,qui:'',ordre:9,fait:false}},{collection:'tasks',id:'a',supprime_le:'2026-12-03T10:00:00+00:00',data:{projet:'p1',piece:'Cuisine',titre:'Poser les plinthes'}}];"

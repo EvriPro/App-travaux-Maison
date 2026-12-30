@@ -10,6 +10,7 @@ const TEST_URL = 'https://psyihndutbxjlunexcwc.supabase.co';
 const TEST_KEY = 'sb_publishable_7EOtAQuJ_TBBW55LJCtnoA_FKg9Wm6A';
 /* La base de test n'est utilisée que si l'adresse contient ?env=test : sans ce paramètre, toujours la prod. */
 const ENV=(()=>{try{localStorage.removeItem('hs_env');return (new URLSearchParams(location.search).get('env')==='test'||/\/test\/(index\.html)?$/.test(location.pathname))&&!TEST_KEY.startsWith('COLLE_ICI')?'test':'prod'}catch(e){return 'prod'}})();
+const VOIX_CHOIX=ENV==='test'; /* Réglages › Voix de SoonAi (choisir parmi les voix du téléphone) : version d'essai seulement */
 const VOIX_ON=true; /* Parler à SoonAi (micro + réponse lue à voix haute) : en prod depuis le 20 déc. (false = le cacher partout) */
 const PRIMES_ON=true; /* Aides et primes : en prod depuis le 20 déc. (false = les cacher partout) */
 const BIL_ON=true; /* Bilan du lundi : SoonAi félicite pour la semaine passée (false = le cacher partout) */

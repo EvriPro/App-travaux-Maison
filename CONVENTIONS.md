@@ -229,6 +229,7 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - Code en fin de `soonai.js` (`vx…`). Bouton micro (`[data-mic]`, classe `.aimic`) ajouté par le code dans `#soFrm` et `#aiFrm`, seulement si le navigateur a la dictée (`SpeechRecognition`, Chrome/Android, Safari ; pas Firefox).
 - Dictée en `fr-BE` (Web Speech API, le son passe par le service du navigateur, rien côté HomeSoon) ; le texte s'écrit dans le champ puis part comme une question écrite. Une question **dite** reçoit sa réponse **lue** (`speechSynthesis`, phrase par phrase, sans émojis) ; toucher le micro pendant la lecture l'arrête. Une question écrite n'est jamais lue.
 - Rien n'est écrit en base. Tests : thème `soonai` (« voix : … », dictée et voix simulées).
+- **Voix de SoonAi** (Réglages, `VOIX_CHOIX` = version d'essai seulement, 30 déc.) : `#vxReg`, ajouté par le code sous « Ce que SoonAi peut te proposer ». Liste les voix françaises du téléphone (`vxVoix` : voix en ligne d'abord, puis Google, puis fr-FR), « Écouter » pour chacune ; le choix est gardé sur l'appareil (`hs_voix`, localStorage), jamais en base.
 
 ## Android (Play Store)
 - L'app Android est une TWA (Bubblewrap) qui ouvre le site : aucune logique propre, rien à réécrire. Guide : `android/LISEZMOI.md`.
