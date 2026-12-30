@@ -75,8 +75,9 @@ function coachHTML(pl,todo,W){const td=pl.td,surPlan=location.hash==='#planning'
   $('coNow').hidden=!todo.length||(!L.length&&P.length<2);
   $('coNow').innerHTML=`<div class="dh"><h2>À faire maintenant</h2></div>${chips}`+(L.length?coGrande(L[0],pl)+(L.length>1?`<ul class="coli">${L.slice(1,3).map(t=>coPetite(t,pl)).join('')}</ul>`:'')+(L.length>3?coPlus(L.length-3,`autre${L.length>4?'s':''} tâche${L.length>4?'s':''} prête${L.length>4?'s':''}`,L.slice(3).map(t=>coPetite(t,pl)).join('')):''):'<p class="empty" style="padding:12px 0">Rien de prêt pour l’instant.</p>');
   const aid=tasks.filter(t=>!t.fait&&(r=>r&&r.st==='attente'&&r.prime&&!r.apresT&&(prmSuivi(t)[r.prime.k]||{}).st==='suivie')(pl.res.get(t.id)));
-  $('coOub').hidden=!cmd.length&&!tard.length&&!aid.length;
-  $('coOub').innerHTML=`<div class="dh"><h2>N’oublie pas</h2></div><ul class="coach">${cmd.slice(0,3).map(x=>coAchat(x,td)).join('')}${aid.map(t=>`<li><div class="coah"><b>Demander l’aide « ${esc(pl.res.get(t.id).prime.nom)} »</b></div><p>Elle se demande avant les travaux : ${coQ(t)} attend l’accord.</p><div class="sab"><button type="button" data-ed="${esc(t.id)}">${ic('prix')}Voir l’aide</button></div></li>`).join('')}</ul>`
+  const dvf=dpCartes();
+  $('coOub').hidden=!dvf.length&&!cmd.length&&!tard.length&&!aid.length;
+  $('coOub').innerHTML=`<div class="dh"><h2>N’oublie pas</h2></div><ul class="coach">${dvf.join('')}${cmd.slice(0,3).map(x=>coAchat(x,td)).join('')}${aid.map(t=>`<li><div class="coah"><b>Demander l’aide « ${esc(pl.res.get(t.id).prime.nom)} »</b></div><p>Elle se demande avant les travaux : ${coQ(t)} attend l’accord.</p><div class="sab"><button type="button" data-ed="${esc(t.id)}">${ic('prix')}Voir l’aide</button></div></li>`).join('')}</ul>`
     +(cmd.length>3?`<details class="nxs"><summary class="nxh">${ic('achat')}${cmd.length-3} autre${cmd.length>4?'s':''} achat${cmd.length>4?'s':''}</summary><ul class="coach">${cmd.slice(3).map(x=>coAchat(x,td)).join('')}</ul></details>`:'')
     +(tard.length?`<details class="nxs"><summary class="nxh">${ic('tard')}Plus tard (${tard.length})</summary><ul class="coach">${tard.map(x=>coAchat(x,td)).join('')}</ul></details>`:'');
   $('coBie').hidden=!bientot.length;

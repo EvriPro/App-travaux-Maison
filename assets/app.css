@@ -1117,6 +1117,11 @@ button.chp{height:32px;border-radius:16px;padding:0 11px}button.chp.tk{border-ra
 .dvn{margin:6px 0 0;font-size:14px;overflow-wrap:anywhere}.dva{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
 .prmdv{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--ink);background:var(--ambbg);border-radius:9px;padding:7px 9px;margin:6px 0}.prmdv .svi{flex:none;width:16px;height:16px;margin-top:1px;color:var(--amb)}
 .prmdv.ok{background:color-mix(in srgb,var(--ok) 10%,transparent)}.prmdv.ok .svi{color:var(--ok)}
+/* Devis lu par SoonAi (devis-pdf.js) */
+.dplire{margin-top:9px}#dpSai small{display:block;color:var(--mute);font-size:14px;margin-top:2px}#dpFrm [hidden]{display:none}
+.dpat{font-size:14px;line-height:1.4;background:var(--ambbg);border-radius:12px;padding:9px 12px;color:var(--ink)}.dvc .dpat{margin-top:8px}.dpat>b{display:flex;align-items:center;gap:6px}.dpat .svi{width:16px;height:16px;color:var(--amb)}.dpat ul{margin:5px 0 0;padding-left:20px}.dpat li{overflow-wrap:anywhere}
+.dvt.dvb{background:var(--ambbg);color:var(--amb)}.dvt.dvx{background:var(--hov);color:var(--mute)}
+.dpv img{display:block;width:100%;min-height:120px;border:1px solid var(--line);border-radius:8px;margin-top:10px;background:#fff}
 #fDevis{scroll-margin-top:54px}.dva .ib{padding:4px 11px}
 /* Premier jour : compte vide sans menus vides, « Nouvelle pièce » repliée, la suite des achats chez SoonAi */
 body.nochant :is(#projSel,#projSel+.pills,#projSel+.pickb,#addProj){display:none!important}

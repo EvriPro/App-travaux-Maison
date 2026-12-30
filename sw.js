@@ -21,11 +21,28 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+async function partage(req) {
+  try {
+    const f = (await req.formData()).getAll('fichiers').find((x) => x && x.size);
+    if (f) {
+      const c = await caches.open(TEST ? 'partage-homesoon-test' : 'partage-homesoon');
+      await c.put('fichier', new Response(f, { headers: { 'content-type': f.type || 'application/pdf', 'x-nom': encodeURIComponent(f.name || 'devis.pdf'), 'x-le': String(Date.now()) } }));
+    }
+  } catch (err) { console.error(err); }
+  return Response.redirect(new URL('./?partage=1', self.registration.scope).href, 303);
+}
+
 const immuable = (u) => u.searchParams.has('v') || u.pathname.includes('/assets/vendor/');
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const u = new URL(req.url);
+  // Un fichier partagé depuis une autre application (le PDF d'un devis, depuis un mail) : gardé sur l'appareil, puis HomeSoon
+  // s'ouvre et le reprend (dpPartage, devis-pdf.js). Rien ne part sur le réseau.
+  if (req.method === 'POST' && u.origin === self.location.origin && u.pathname === new URL('partage', self.registration.scope).pathname) {
+    e.respondWith(partage(req));
+    return;
+  }
   if (req.method !== 'GET' || u.origin !== self.location.origin) return;
   if (immuable(u)) {
     e.respondWith(

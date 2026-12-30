@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HomeSoon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%232450a6' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56.4 23.1A26 26 0 1 1 51.3 14.6'/%3E%3Cpath d='M53.7 9.8 53.3 16.8 46.3 16.4'/%3E%3Cpath d='M19.6 46.2V31.2h-5.1L32 15.8l17.5 15.4h-5.1v15z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=82b6142b83">
+<link rel="stylesheet" href="assets/app.css?v=355c879267">
 </head>
 <body class="out">
 
@@ -408,11 +408,34 @@
     <label class="full">Artisan<input id="dvN" required maxlength="80" autocomplete="off" placeholder="ex. Plomberie Dupont"></label>
     <label>Prix, TVA comprise<span class="qn"><input id="dvP" type="number" min="1" step="any" inputmode="decimal" required> €</span></label>
     <label>Date du devis<input id="dvD" type="date"></label>
+    <label class="full" id="dvVl" hidden>Valable jusqu’au (facultatif)<input id="dvV" type="date"></label>
     <label class="full">Ce qui est compris (facultatif)<input id="dvNote" maxlength="300" placeholder="ex. fournitures et évacuation, délai 3 semaines"></label>
     <label class="full">Téléphone (facultatif)<input id="dvTel" type="tel" inputmode="tel" maxlength="30" autocomplete="off" placeholder="ex. 0470 12 34 56"></label>
     <div class="acts"><button type="button" class="del" id="dvDel">Supprimer</button><button type="button" id="dvCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
   </form>
 </dialog>
+<!-- Un devis PDF ou photo, lu par SoonAi (devis-pdf.js) -->
+<input type="file" id="dpIn" accept="application/pdf,.pdf,image/*" hidden>
+<dialog id="dpDlg" class="entdlg" aria-labelledby="dpH">
+  <form id="dpFrm" class="frm">
+    <h2 id="dpH">Un devis à ranger</h2>
+    <div class="sai full" id="dpSai" role="status"></div>
+    <button type="button" class="ib full" id="dpVue" hidden><span data-ti="pdf"></span>Voir le document</button>
+    <label class="full">Pour quelle tâche ?<select id="dpTa" data-menu></select></label>
+    <label class="full" data-dpneuf hidden>La nouvelle tâche<input id="dpNt" maxlength="120" placeholder="ex. Isoler la toiture"></label>
+    <label class="full" data-dpneuf hidden>Dans quelle pièce<input id="dpNp" maxlength="60" list="dpPc" autocomplete="off"></label><datalist id="dpPc"></datalist>
+    <label class="full">Artisan<input id="dpNom" required maxlength="80" autocomplete="off"></label>
+    <label class="full">Prix, TVA comprise<span class="qn"><input id="dpP" type="number" min="1" step="any" inputmode="decimal" required> €</span></label>
+    <label>Date du devis<input id="dpD" type="date"></label>
+    <label>Valable jusqu’au<input id="dpV" type="date"></label>
+    <div class="dpat full" id="dpAt" hidden></div>
+    <label class="full">Ce qui est compris (facultatif)<input id="dpNote" maxlength="300"></label>
+    <label class="full">Téléphone (facultatif)<input id="dpTel" type="tel" inputmode="tel" maxlength="30" autocomplete="off"></label>
+    <p class="hint full" id="dpMsg" role="status"></p>
+    <div class="acts"><button type="button" id="dpCancel" style="margin-left:auto">Annuler</button><button class="pri" type="submit">Ajouter ce devis</button></div>
+  </form>
+</dialog>
+<dialog id="dpvDlg" class="entdlg dpv" aria-labelledby="dpvT"><h2 id="dpvT"></h2><div id="dpvP"></div></dialog>
 <dialog id="entFaitDlg" class="entdlg">
   <form id="entFaitFrm" class="frm">
     <h2>C’est fait</h2>
@@ -506,11 +529,11 @@
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastX" class="alt"></button><button id="toastY" class="alt" hidden></button><button id="toastB">Annuler</button><button id="toastC" class="cl" aria-label="Fermer">✕</button></div>
 
 <script src="assets/vendor/supabase-js-2.120.0.js"></script>
-<script src="assets/js/base.js?v=00d28be353"></script>
+<script src="assets/js/base.js?v=8f3d67d93c"></script>
 <script src="assets/js/calculs.js?v=ee6bcd6817"></script>
 <script src="assets/js/modeles.js?v=0445d9b013"></script>
 <script src="assets/js/soonai.js?v=e5fb9bdda9"></script>
-<script src="assets/js/reperes.js?v=aece01653c"></script>
+<script src="assets/js/reperes.js?v=7864e922e0"></script>
 <script src="assets/js/interface.js?v=20bc2a00d9"></script>
 <script src="assets/js/pieces.js?v=df3746652b"></script>
 <script src="assets/js/ecrans.js?v=d4de115897"></script>
@@ -519,12 +542,13 @@
 <script src="assets/js/primes.js?v=4ae4c40936"></script>
 <script src="assets/js/sechage.js?v=1b5eac8a20"></script>
 <script src="assets/js/meteo.js?v=44b26773ec"></script>
-<script src="assets/js/devis.js?v=f6491568c9"></script>
+<script src="assets/js/devis.js?v=a9cd8ce4de"></script>
+<script src="assets/js/devis-pdf.js?v=cd1e664994"></script>
 <script src="assets/js/entretiens.js?v=d5ab5a8937"></script>
-<script src="assets/js/coach.js?v=e05389ccf0"></script>
-<script src="assets/js/reglages.js?v=fe96c4a14b"></script>
+<script src="assets/js/coach.js?v=a267c0b739"></script>
+<script src="assets/js/reglages.js?v=06a7fd17b1"></script>
 <script src="assets/js/mue.js?v=d0dd341f34"></script>
-<script src="assets/js/connexion.js?v=e2bfedb8aa"></script>
+<script src="assets/js/connexion.js?v=927eb2c7a1"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

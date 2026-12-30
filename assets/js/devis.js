@@ -23,15 +23,15 @@ function dvMaj(id){if(!$('dlg').open||editId!==id)return;const t=dvTask();if(!t)
   $('fCtx').innerHTML=ctxHTML(t);if(PRIMES_ON)prmDraw(t);fMode()}
 function dvCarte(t,q,min,n){const ok=dvOk(t),on=ok&&ok.id===q.id,plus=num(q.p)-min;
   return`<li class="dvc${on?' on':''}"><div class="dvh"><b>${esc(q.n)}</b><span class="dvp">${eur(num(q.p))}</span></div>
-    <div class="dvm">${on?`<span class="dvt ok">${ic('ok')}choisi</span>`:''}${n>1?plus>0?`<span class="dvt">+ ${eur(plus)}</span>`:'<span class="dvt bas">le moins cher</span>':''}<span>${q.d?'devis du '+fmtJ(q.d):'sans date'}</span>${q.tel?`<a href="tel:${esc(q.tel.replace(/[^\d+]/g,''))}">${esc(q.tel)}</a>`:''}</div>
-    ${q.note?`<p class="dvn">${esc(q.note)}</p>`:''}
-    <div class="dva">${on?`<button type="button" class="ib" data-dvno>${ic('retour')}Ne plus choisir</button>`:t.fait?'':`<button type="button" class="ib" data-dvok="${esc(q.id)}">${ic('ok')}Choisir</button>`}<button type="button" class="ib" data-dvedit="${esc(q.id)}">${ic('edit')}Changer</button></div></li>`}
+    <div class="dvm">${on?`<span class="dvt ok">${ic('ok')}choisi</span>`:''}${n>1?plus>0?`<span class="dvt">+ ${eur(plus)}</span>`:'<span class="dvt bas">le moins cher</span>':''}${dpEtat(q)}<span>${q.d?'devis du '+fmtJ(q.d):'sans date'}</span>${q.tel?`<a href="tel:${esc(q.tel.replace(/[^\d+]/g,''))}">${esc(q.tel)}</a>`:''}</div>
+    ${q.note?`<p class="dvn">${esc(q.note)}</p>`:''}${dpPlus(q)}
+    <div class="dva">${on?`<button type="button" class="ib" data-dvno>${ic('retour')}Ne plus choisir</button>`:t.fait?'':`<button type="button" class="ib" data-dvok="${esc(q.id)}">${ic('ok')}Choisir</button>`}<button type="button" class="ib" data-dvedit="${esc(q.id)}">${ic('edit')}Changer</button>${dpBtn(q)}</div></li>`}
 /* appelé par fMode : le bloc suit « Qui » (seulement un artisan) */
 function dvDraw(){const el=$('fDevis');if(!el)return;const t=dvTask(),art=$('fQui').value==='__art'&&$('fCat').value.trim()!=='Achat';
   el.hidden=!DEVIS_ON||!art||(t&&t.cat==='Achat');if(el.hidden){el.innerHTML='';return}
   if(!t){el.innerHTML='<div class="fphh"><b>Devis</b></div><p class="hint">Crée d’abord la tâche : tu pourras ensuite y noter tes devis et les comparer.</p>';return}
   const L=[...dvL(t)].sort((a,b)=>num(a.p)-num(b.p)),min=L.length?num(L[0].p):0;
-  el.innerHTML=`<div class="fphh"><b>Devis</b>${L.length?`<small>${L.length}</small>`:''}${L.length<DV_MAX?`<button type="button" class="ib" data-dvnew>${ic('plus')}Ajouter un devis</button>`:''}</div>`
+  el.innerHTML=`<div class="fphh"><b>Devis</b>${L.length?`<small>${L.length}</small>`:''}${L.length<DV_MAX?`<button type="button" class="ib" data-dvnew>${ic('plus')}Ajouter un devis</button>`:''}</div>${DVPDF_ON&&canWrite&&L.length<DV_MAX?`<button type="button" class="ib dplire" data-dvlire>${ic('pdf')}Lire un devis (PDF ou photo)</button>`:''}`
     +(L.length?`<ul class="dvl">${L.map(q=>dvCarte(t,q,min,L.length)).join('')}</ul>`:'')
     +`<p class="hint">${!L.length?'Demande-en deux ou trois, note-les ici et compare-les. Celui que tu choisis devient le prix prévu.':L.length===1?'Un deuxième devis te dira si ce prix est juste.':dvOk(t)?'Le devis choisi compte dans le budget.':'Le moins cher n’est pas toujours le meilleur : regarde ce qui est compris. Celui que tu choisis devient le prix prévu.'}</p>`}
 /* ouvrir la fiche directement sur les devis (depuis Budget) */
@@ -40,15 +40,17 @@ let dvCur=null;
 function dvOpen(qid){const t=dvTask();if(!t||!canWrite)return;const q=dvL(t).find(x=>x.id===qid)||null;dvCur={t:t.id,q:q?q.id:''};
   $('dvT').textContent=q?'Changer le devis':'Ajouter un devis';$('dvR').textContent=t.titre+(t.piece?' · '+t.piece:'');
   $('dvN').value=q?q.n:'';$('dvP').value=q?num(q.p):'';$('dvD').value=q?q.d||'':today();$('dvD').max=today();$('dvTel').value=q?q.tel||'':'';$('dvNote').value=q?q.note||'':'';
+  $('dvVl').hidden=!DVPDF_ON;$('dvV').value=q?q.v||'':'';
   $('dvDel').hidden=!q;$('devisDlg').showModal();if(!q)$('dvN').focus()}
 $('dvCancel').addEventListener('click',()=>$('devisDlg').close());
 $('dvFrm').addEventListener('submit',e=>{e.preventDefault();const t=dvCur&&all.find(x=>x.id===dvCur.t),n=$('dvN').value.trim().slice(0,80),p=num($('dvP').value);if(!t||!n||!p)return;
-  const q={id:dvCur.q||newId('d'),n,tel:$('dvTel').value.trim().slice(0,30),p,d:$('dvD').value,note:$('dvNote').value.trim().slice(0,300)},ok=dvOk(t),L=dvL(t),l=dvCur.q?L.map(x=>x.id===q.id?q:x):[...L,q].slice(0,DV_MAX);
+  const vx=dvCur.q&&dvL(t).find(x=>x.id===dvCur.q),q={...(vx||{}),id:dvCur.q||newId('d'),n,tel:$('dvTel').value.trim().slice(0,30),p,d:$('dvD').value,note:$('dvNote').value.trim().slice(0,300)},ok=dvOk(t),L=dvL(t);if(DVPDF_ON){if($('dvV').value)q.v=$('dvV').value;else delete q.v}
+  const l=dvCur.q?L.map(x=>x.id===q.id?q:x):[...L,q].slice(0,DV_MAX);
   $('devisDlg').close();
   /* « Un artisan » vient d'être choisi dans la fiche sans être encore enregistré : un devis le confirme */
   const nx={...(ok&&ok.id===q.id?dvPose(t,l,q):{dv:{...(t.dv||{}),l,ok:ok?ok.id:''}}),...(t.art?{}:{art:true,qui:''})};
   dvEcrit(t,nx,dvCur.q?`Devis de ${n} modifié`:`Devis de ${n} ajouté : ${eur(p)}`)});
-$('dvDel').addEventListener('click',()=>{const t=dvCur&&all.find(x=>x.id===dvCur.t),q=t&&dvL(t).find(x=>x.id===dvCur.q);if(!q)return;$('devisDlg').close();
+$('dvDel').addEventListener('click',()=>{const t=dvCur&&all.find(x=>x.id===dvCur.t),q=t&&dvL(t).find(x=>x.id===dvCur.q);if(!q)return;$('devisDlg').close();dpMenage(q.f);
   const ok=dvOk(t),l=dvL(t).filter(x=>x.id!==q.id);
   dvEcrit(t,ok&&ok.id===q.id?dvPose(t,l,null):{dv:l.length?{...t.dv,l}:null},`Devis de ${q.n} supprimé`)});
 document.addEventListener('click',e=>{if(!DEVIS_ON)return;const b=e.target.closest('[data-dvnew],[data-dvedit],[data-dvok],[data-dvno],[data-dvopen]');if(!b)return;

@@ -196,6 +196,16 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 - Aides : une fiche de `PRM_CAT` qui parle du devis porte `dv` (la règle, relue sur la source officielle). `dvAide` y ajoute la date et l'artisan du devis choisi, ou ce qui manque, et signale un devis daté d'après le début des travaux (jour fixé, ou jour où c'est fait). Pour une question sur une aide, SoonAi reçoit la date et le prix des devis, jamais le nom ni le téléphone des artisans.
 - Tests : thème `devis`.
 
+## Un devis reçu par mail, lu par SoonAi (version d'essai, 30 déc.)
+- Interrupteur `DVPDF_ON` (base.js) = `ENV==='test'`. Code : `assets/js/devis-pdf.js`, fenêtre `#dpDlg`. Pas de connexion à Gmail ou Outlook (audit payant) : la personne partage elle-même le PDF.
+- **Partager** : `share_target` du manifeste (test/ seulement, écrit par `tools/build_test.py`), action `./partage`. `sw.js` garde le fichier dans un cache de l'appareil et ouvre `?partage=1` ; `dpPartage` le reprend une seule fois, après la connexion. HomeSoon doit être installé. Sinon : fiche d'une tâche › « Lire un devis ».
+- **Lecture** : pdf.js (`assets/vendor/pdfjs-…`, chargé seulement là) sort le texte et l'image des pages sur l'appareil. SoonAi reçoit le texte (24 000 caractères au plus), ou une image si c'est un scan, et la liste des tâches. Aucun changement de la fonction serveur ; une demande sur les 60 du jour. Le devis est une donnée venue de l'extérieur : aucun outil n'est donné à SoonAi, sa réponse est vérifiée (`dpOk`), et un prix introuvable dans le texte est signalé.
+- **Rien n'est enregistré avant « Ajouter ce devis ».** Sans SoonAi, on remplit soi-même.
+- Le devis garde en plus `v` (valable jusqu'au), `at` (points à vérifier), `rp` (phrase du rappel) et `f` (images des 4 premières pages, dans le stockage `photos`, donc comptées dans les 300 du foyer). Le PDF lui-même n'est pas gardé.
+- **Rappels** : devis pas encore choisi, notification du matin 3 jours avant la fin et le dernier jour, carte dans « N'oublie pas » de 7 jours avant à 7 jours après. HomeSoon calcule les dates ; la phrase vient de SoonAi, écrite pendant la lecture (pas d'autre appel).
+- **Avant la prod** : `share_target` dans `manifest.webmanifest`, legal.html (FR/EN/NL : le contenu du devis est envoyé à Claude), et une nouvelle version de l'app Android (Bubblewrap `shareTarget`).
+- Tests : thème `devispdf`.
+
 ## Photos et notifications
 - Photos : stockage privé Supabase `photos/<foyer>/<tâche>/<horodatage>.jpg` ; la tâche garde `photos:[{p,d}]`. Réduites à 1600 px avant l'envoi.
 - Notifications du matin (7 h 30) : un abonnement par appareil (table `abonnements`, pour un Homie ou tout le monde). HomeSoon prépare les messages des 14 prochains jours (table `rappels`) quand le foyer a activé les notifications (`reglages/notifs`). La fonction `rappels` les envoie (tâche planifiée `homesoon-rappels`).
