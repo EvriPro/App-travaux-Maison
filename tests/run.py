@@ -729,7 +729,18 @@ with sync_playwright() as p:
         check('première visite : la mascotte se présente toute seule',r.is_visible('#hlp') and 'Ma semaine' in r.inner_text('#hlpT'))
         r.click('#hlpOk');r.evaluate("introFor('bord')");r.wait_for_timeout(1200);check('… une seule fois',not r.is_visible('#hlp'))
         r.evaluate("localStorage.setItem('hs_intro_off','1')")
+        check('mascotte : chaque dessin a son propre découpage',q.evaluate("(()=>{const i=[1,2].map(()=>mascotAssis().match(/clipPath id=.([^\"]+)/)[1]);return i[0]!==i[1]&&mascotAssis('bravo','bravo',3).includes('soCorps')})()"))
         check('mascotte : aucune erreur',not q.errs and not r.errs,(q.errs+r.errs)[:1])
+        # --- la mue : l'ancien SoonAi devient le nouveau, une fois, pour les anciens comptes seulement
+        m=new(b,390,844);go(m,'#bord');check('mue : pas de date de compte, rien ne s’affiche',not m.evaluate("document.getElementById('mueDlg').open"))
+        m.evaluate("mueVoir('2027-01-05T10:00:00Z')");m.wait_for_timeout(900);check('mue : un nouveau compte ne la voit pas',not m.evaluate("document.getElementById('mueDlg').open"))
+        m.evaluate("mueVoir('2026-12-20T10:00:00Z')");m.wait_for_timeout(900)
+        check('mue : un ancien compte voit d’abord l’ancien SoonAi',m.is_visible('#mueDlg .mueold') and 'surprise' in m.inner_text('#mueH'))
+        m.wait_for_function("document.getElementById('mueSc').classList.contains('m3')",timeout=9000)
+        check('… puis le nouveau',m.evaluate("getComputedStyle(document.querySelector('.muenew')).opacity")=='1' and m.evaluate("getComputedStyle(document.querySelector('.mueold')).opacity")=='0' and 'toujours moi' in m.inner_text('#mueH'))
+        m.click('#mueOk');m.wait_for_timeout(200);m.evaluate("mueVoir('2026-12-20T10:00:00Z')");m.wait_for_timeout(900)
+        check('… une seule fois, sans rien écrire en ligne',not m.evaluate("document.getElementById('mueDlg').open") and m.evaluate('W.length')==0 and not m.errs,m.errs[:1])
+        go(m,'#mue');m.wait_for_timeout(500);check('#mue : on peut la revoir',m.evaluate("document.getElementById('mueDlg').open") and m.evaluate('location.hash')=='#soonai');m.click('#mueOk')
     if T('telephone'):
         # --- choix visibles et téléphone
         c=new(b);c.goto(U+'#bord');c.wait_for_timeout(500);c.evaluate("openDlg('c')");c.wait_for_timeout(200)

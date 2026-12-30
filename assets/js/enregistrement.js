@@ -79,7 +79,7 @@ async function loadAll(){
   for(const t of all)if(!t.projet&&home)t.projet=home; /* en mémoire seulement : rien n'est écrit en base sans action de l'utilisateur */
   notifCheck();
   $('sync').textContent=(ENV==='test'?'BASE DE TEST · ':'')+(FOYER?'Enregistré en ligne · partagé avec ton foyer':'Enregistré en ligne · partagé avec les membres invités');
-  render();bilanLien();
+  render();bilanLien();mueLien();
 }
 const scheduleReload=()=>{clearTimeout(reloadT);reloadT=setTimeout(loadAll,300)};
 
