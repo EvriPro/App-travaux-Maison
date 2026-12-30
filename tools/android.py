@@ -4,17 +4,17 @@
   android/twa-manifest.json   la configuration lue par Bubblewrap (bubblewrap update / build)
   android/assetlinks.json      la preuve que l'app Android et le site appartiennent à la même personne
                                (seulement si au moins une empreinte est donnée). Google la lit à
-                               https://<domaine>/.well-known/assetlinks.json : pour evripro.github.io,
-                               ce fichier va dans le dépôt EvriPro.github.io (site à la racine du domaine).
+                               https://<domaine>/.well-known/assetlinks.json : pour homesoon-app.github.io,
+                               ce fichier va dans le dépôt du site (homesoon-app.github.io, à la racine du domaine).
 
 Exemples :
-  python3 tools/android.py                                  (evripro.github.io/App-travaux-Maison/, la config actuelle)
+  python3 tools/android.py                                  (homesoon-app.github.io/app/, la config actuelle)
   python3 tools/android.py --domaine app.homesoon.be --chemin /
   python3 tools/android.py --domaine app.homesoon.be --empreinte AA:BB:...  --empreinte CC:DD:...
   python3 tools/android.py --domaine app.homesoon.be --version 2
 
---domaine    le nom de domaine où HomeSoon est servi (défaut : evripro.github.io).
---chemin     le dossier de HomeSoon sur ce domaine (défaut : /App-travaux-Maison/, sensible à la casse).
+--domaine    le nom de domaine où HomeSoon est servi (défaut : homesoon-app.github.io).
+--chemin     le dossier de HomeSoon sur ce domaine (défaut : /app/, sensible à la casse).
 --paquet     l'identifiant de l'app sur le Play Store (défaut : io.github.evripro.homesoon pour github.io,
              sinon le domaine à l'envers : app.homesoon.be → be.homesoon.app). NE PLUS LE CHANGER une fois l'app publiée.
 --empreinte  empreinte SHA-256 d'une clé de signature (répéter l'option pour en mettre plusieurs) :
@@ -28,9 +28,12 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FP = re.compile(r'^([0-9A-F]{2}:){31}[0-9A-F]{2}$')
 
 
+PAQUET = 'io.github.evripro.homesoon'  # choisi avant le changement d'adresse du 30 déc. 2026 ; l'app 1.0 est signée avec
+
+
 def paquet_par_defaut(domaine):
     if domaine.endswith('.github.io'):
-        return 'io.github.' + re.sub(r'[^a-z0-9_]', '_', domaine.split('.')[0].lower()) + '.homesoon'
+        return PAQUET
     parts = [re.sub(r'[^a-z0-9_]', '_', p) for p in domaine.lower().split('.') if p]
     parts = [('_' + p if p[0].isdigit() else p) for p in reversed(parts)]
     return '.'.join(parts) if len(parts) > 1 else 'be.homesoon.app'
@@ -41,7 +44,7 @@ def verifier(domaine, chemin, paquet, empreintes, version):
     if not re.fullmatch(r'(?=.{4,253}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}', domaine):
         err.append(f'domaine invalide : {domaine!r} (ex. app.homesoon.be, sans https:// ni chemin)')
     if not re.fullmatch(r'/([A-Za-z0-9._-]+/)*', chemin):
-        err.append(f'chemin invalide : {chemin!r} (ex. /App-travaux-Maison/ ou /)')
+        err.append(f'chemin invalide : {chemin!r} (ex. /app/ ou /)')
     if not re.fullmatch(r'[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+', paquet):
         err.append(f'identifiant de paquet invalide : {paquet!r} (ex. be.homesoon.app)')
     for e in empreintes:
@@ -105,8 +108,8 @@ def assetlinks(paquet, empreintes):
 
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument('--domaine', default='evripro.github.io')
-    a.add_argument('--chemin', default='/App-travaux-Maison/')
+    a.add_argument('--domaine', default='homesoon-app.github.io')
+    a.add_argument('--chemin', default='/app/')
     a.add_argument('--paquet')
     a.add_argument('--empreinte', action='append', default=[])
     a.add_argument('--version', type=int, default=1)

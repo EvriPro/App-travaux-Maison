@@ -8,17 +8,16 @@ génère ici, et surtout la clé `android.keystore`, restent sur ton ordinateur 
 **Garde la clé et son mot de passe en lieu sûr** (gestionnaire de mots de passe + une copie hors de l'ordinateur) :
 sans eux, tu ne pourras plus publier de mise à jour.
 
-## 1. L'adresse : evripro.github.io (décidé le 8 déc. 2026)
+## 1. L'adresse : homesoon-app.github.io/app/ (décidé le 30 déc. 2026)
 
-HomeSoon reste à `https://evripro.github.io/App-travaux-Maison/`. Rien ne change pour les utilisateurs actuels
-(même adresse : pas de reconnexion, les notifications continuent).
+Le site est à la racine (`https://homesoon-app.github.io/`), HomeSoon dans `/app/`. L'ancienne adresse
+(`https://evripro.github.io/App-travaux-Maison/`) renvoie vers la nouvelle, depuis le dépôt EvriPro.github.io.
 
 Google vérifie que l'app et le site appartiennent à la même personne grâce au fichier
-`https://evripro.github.io/.well-known/assetlinks.json`, **à la racine du domaine**. Ce fichier ne peut donc pas être
-dans ce dépôt (servi sous `/App-travaux-Maison/`) : il est dans le dépôt **EvriPro.github.io** (public), le site
-GitHub Pages « utilisateur » servi à la racine. Ce dépôt ne contient que `.well-known/assetlinks.json`, `.nojekyll`
-et une page d'accueil qui renvoie vers le site vitrine. `/homesoon/` et `/App-travaux-Maison/` restent servis par
-leurs propres dépôts.
+`https://homesoon-app.github.io/.well-known/assetlinks.json`, **à la racine du domaine** : il est donc dans le dépôt
+du site (homesoon-app.github.io), pas dans celui-ci. `.nojekyll` y est indispensable.
+
+L'app Android 1.0 construite le 19 déc. ouvre encore l'ancienne adresse : la reconstruire avant de l'envoyer sur le Play Store.
 
 ## 2. Générer l'app (sur ton ordinateur)
 
@@ -43,7 +42,7 @@ Copie les deux empreintes SHA-256 (clé de signature de l'app = celle de Google,
 python3 tools/android.py --empreinte <empreinte Google> --empreinte <empreinte de ta clé>
 ```
 
-Ça écrit `android/assetlinks.json`. Copie-le dans le dépôt EvriPro.github.io sous `.well-known/assetlinks.json`.
+Ça écrit `android/assetlinks.json`. Copie-le dans le dépôt du site (homesoon-app.github.io) sous `.well-known/assetlinks.json`.
 Vérifie ensuite : <https://developers.google.com/digital-asset-links/tools/generator>. Tant que ce fichier n'est pas en ligne,
 l'app affiche une barre d'adresse en haut : c'est le signe que la vérification n'est pas encore faite.
 
@@ -59,9 +58,9 @@ Rarement nécessaire (seulement si l'icône, le nom ou les couleurs changent) :
 
 | Exigence | Où |
 | --- | --- |
-| Politique de confidentialité | https://evripro.github.io/homesoon/legal.html#confidentialite |
+| Politique de confidentialité | https://homesoon-app.github.io/legal.html#confidentialite |
 | Supprimer son compte **dans l'app** | Mon compte › Supprimer mon compte (efface aussi les photos si on est seul dans son foyer) |
-| Supprimer son compte **depuis le web** (lien demandé dans « Sécurité des données ») | https://evripro.github.io/homesoon/legal.html#suppression |
+| Supprimer son compte **depuis le web** (lien demandé dans « Sécurité des données ») | https://homesoon-app.github.io/legal.html#suppression |
 | Signaler une réponse de l'IA (règle sur les contenus générés par IA) | Sous chaque réponse de SoonAi : « Signaler cette réponse » |
 | Accès pour les testeurs de Google | Play Console › Contenu de l'app › Accès à l'app : donner un compte de démonstration (e-mail + mot de passe) |
 | 12 testeurs pendant 14 jours | Play Console › Tests › Test fermé, avant de pouvoir demander la publication |

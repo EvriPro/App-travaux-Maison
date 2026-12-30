@@ -771,8 +771,8 @@ with sync_playwright() as p:
     if T('accueil'):
         # --- liens vers le site et les infos légales
         pg=new(b);go(pg,'#accueil')
-        check('menu Mon compte : lien Infos légales',pg.get_attribute('#mLegal','href').endswith('/homesoon/legal.html'))
-        check('menu Mon compte : lien vers le site',pg.get_attribute('#mSite','href').endswith('/homesoon/'))
+        check('menu Mon compte : lien Infos légales',pg.get_attribute('#mLegal','href')=='https://homesoon-app.github.io/legal.html')
+        check('menu Mon compte : lien vers le site',pg.get_attribute('#mSite','href')=='https://homesoon-app.github.io/')
         check('écran de connexion : lien Infos légales',pg.locator('#login .lglegal a[href$="legal.html"]').count()==1)
     if T('foyer'):
         # --- foyers : ancienne base (prod actuelle) sans foyer_id, nouvelle base avec

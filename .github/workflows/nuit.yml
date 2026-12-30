@@ -98,7 +98,7 @@ jobs:
                 'Rien n’a été modifié ni mis en ligne. Pour corriger, demande à Claude : « Corrige les tests de la nuit » ' +
                 '(la méthode est dans CONVENTIONS.md, « Tests »).';
               if (ouverts.length) await github.rest.issues.createComment({owner, repo, issue_number: ouverts[0].number, body: corps});
-              else await github.rest.issues.create({owner, repo, title: titre, body: corps, assignees: [owner]});
+              else await github.rest.issues.create({owner, repo, title: titre, body: corps, assignees: ['EvriPro']});
               core.setFailed(rates.join(' ; '));
             } else {
               for (const i of ouverts) {

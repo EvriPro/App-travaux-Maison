@@ -1,5 +1,5 @@
-"""Construit test/ : la version en cours d'essai, publiée à part (…/App-travaux-Maison/test/),
-toujours branchée sur la base de test. La prod (…/App-travaux-Maison/) n'est pas touchée.
+"""Construit test/ : la version en cours d'essai, publiée à part (…/app/test/),
+toujours branchée sur la base de test. La prod (…/app/) n'est pas touchée.
 test/ a son propre service worker et son propre manifeste : l'icône « [TEST] HomeSoon » ouvre la version d'essai."""
 import os,sys,json
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

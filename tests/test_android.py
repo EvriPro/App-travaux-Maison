@@ -17,16 +17,16 @@ class Android(unittest.TestCase):
         self.assertEqual(android.paquet_par_defaut('app.homesoon.be'), 'be.homesoon.app')
         self.assertEqual(android.paquet_par_defaut('homesoon.be'), 'be.homesoon')
         self.assertEqual(android.paquet_par_defaut('mon-site.fr'), 'fr.mon_site')
-        self.assertEqual(android.paquet_par_defaut('evripro.github.io'), 'io.github.evripro.homesoon')
+        self.assertEqual(android.paquet_par_defaut('homesoon-app.github.io'), 'io.github.evripro.homesoon')
 
     def test_github_io_par_defaut(self):
         r, d = lance()
         self.assertEqual(r.returncode, 0, r.stderr)
         m = json.load(open(os.path.join(d, 'android', 'twa-manifest.json')))
-        self.assertEqual((m['packageId'], m['host'], m['startUrl']), ('io.github.evripro.homesoon', 'evripro.github.io', '/App-travaux-Maison/'))
-        self.assertEqual(m['fullScopeUrl'], 'https://evripro.github.io/App-travaux-Maison/')
-        self.assertEqual(m['iconUrl'], 'https://evripro.github.io/App-travaux-Maison/icons/icon-512.png')
-        self.assertEqual(m['webManifestUrl'], 'https://evripro.github.io/App-travaux-Maison/manifest.webmanifest')
+        self.assertEqual((m['packageId'], m['host'], m['startUrl']), ('io.github.evripro.homesoon', 'homesoon-app.github.io', '/app/'))
+        self.assertEqual(m['fullScopeUrl'], 'https://homesoon-app.github.io/app/')
+        self.assertEqual(m['iconUrl'], 'https://homesoon-app.github.io/app/icons/icon-512.png')
+        self.assertEqual(m['webManifestUrl'], 'https://homesoon-app.github.io/app/manifest.webmanifest')
 
     def test_fichier_suivi_a_jour(self):
         r, d = lance()

@@ -9,8 +9,8 @@ Lancer : python3 tests/en_ligne.py   (nécessite playwright + chromium et un acc
 import os, sys, json, urllib.request, urllib.parse
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.environ.get('HOMESOON_APP', 'https://evripro.github.io/App-travaux-Maison/')
-SITE = os.environ.get('HOMESOON_SITE', 'https://evripro.github.io/homesoon/')
+APP = os.environ.get('HOMESOON_APP', 'https://homesoon-app.github.io/app/')
+SITE = os.environ.get('HOMESOON_SITE', 'https://homesoon-app.github.io/')
 res = []
 
 

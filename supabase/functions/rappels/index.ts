@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     pub = data?.public ?? undefined; priv = data?.private ?? undefined;
   }
   if (!pub || !priv) return json({ erreur: "Clés VAPID manquantes." }, 500);
-  webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "https://evripro.github.io/homesoon/", pub, priv);
+  webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "https://homesoon-app.github.io/", pub, priv);
   let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch { /* corps vide */ }
 

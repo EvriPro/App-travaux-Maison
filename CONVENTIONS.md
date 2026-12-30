@@ -243,8 +243,8 @@ Ordre fixe, dans chaque pièce : Démolition → Plomberie et électricité → 
 
 ## Android (Play Store)
 - L'app Android est une TWA (Bubblewrap) qui ouvre le site : aucune logique propre, rien à réécrire. Guide : `android/LISEZMOI.md`.
-- Adresse : evripro.github.io/App-travaux-Maison/, identifiant `io.github.evripro.homesoon` (définitif). `tools/android.py [--empreinte …]` écrit `android/twa-manifest.json` et `android/assetlinks.json` ; ce dernier se publie dans le dépôt EvriPro.github.io, à la racine du domaine.
-- Chemins toujours relatifs (`./`, `icons/…`) : HomeSoon doit marcher à la racine d'un domaine comme sous `/App-travaux-Maison/`.
+- Adresse : homesoon-app.github.io/app/ (depuis le changement du 30 déc. 2026 ; avant : evripro.github.io/App-travaux-Maison/, qui renvoie ici depuis le dépôt EvriPro.github.io), identifiant `io.github.evripro.homesoon` (définitif). `tools/android.py [--empreinte …]` écrit `android/twa-manifest.json` et `android/assetlinks.json` ; ce dernier se publie dans le dépôt du site (homesoon-app.github.io), à la racine du domaine.
+- Chemins toujours relatifs (`./`, `icons/…`) : HomeSoon doit marcher à la racine d'un domaine comme sous `/app/`.
 - Exigences Google à ne pas casser : « Supprimer mon compte » dans Mon compte (efface aussi les photos du foyer s'il disparaît), « Signaler cette réponse » sous chaque réponse de SoonAi (`docs/signalements`), icône monochrome pour les notifications (`icons/icon-mono.png`).
 
 ## Tests : vite pendant le travail, tout la nuit
