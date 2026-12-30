@@ -306,19 +306,46 @@ function vxEtat(){for(const b of document.querySelectorAll('[data-mic]')){const 
   b.classList.toggle('on',ec);b.classList.toggle('lit',li&&!ec);b.innerHTML=li&&!ec?VX_STOP:VX_MIC;
   const l=ec?'J’écoute… (toucher pour arrêter)':li?'Arrêter la lecture':'Parler à SoonAi';b.setAttribute('aria-label',l);b.title=l;b.setAttribute('aria-pressed',ec)}}
 function vxTxt(t){return String(t||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/[*_#>`~]/g,'').replace(/\s*\n+\s*/g,'. ').replace(/€/g,' euros').replace(/\s{2,}/g,' ').trim()}
-function vxStop(){vxLit=false;try{speechSynthesis.cancel()}catch(e){}vxEtat()}
-function vxLire(t){if(!('speechSynthesis' in window))return;t=vxTxt(t);if(!t)return;try{speechSynthesis.cancel()}catch(e){}
+/* Lecture par la voix du téléphone (speechSynthesis) : la prod, et la version d'essai tant que Siwis ou Pierre n'est pas téléchargée. */
+function vxLireTel(t){if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel()}catch(e){}
   const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang==='fr-BE')||vs.find(x=>/^fr[-_]FR/i.test(x.lang))||vs.find(x=>/^fr/i.test(x.lang));
   /* phrase par phrase : Chrome coupe parfois les longues lectures */
   const P=t.match(/[^.!?…]+[.!?…]*/g)||[t];vxLit=true;vxEtat();
   P.forEach((x,i)=>{x=x.trim();if(!x)return;const u=new SpeechSynthesisUtterance(x);u.lang=v?v.lang:VX_LANG;if(v)u.voice=v;u.rate=1.05;
     if(i===P.length-1){u.onend=u.onerror=()=>{vxLit=false;vxEtat()}}speechSynthesis.speak(u)})}
+/* Voix de SoonAi (VOIX_CHOIX, version d'essai) : Siwis (par défaut) ou Pierre, calculées sur le téléphone par assets/voix-worker.js.
+   Le texte ne quitte pas le téléphone ; la voix se télécharge une fois. Choix gardé sur l'appareil (hs_voix). */
+const VX_VOIX=[['siwis','Siwis','voix de femme, claire et posée','60 Mo'],['pierre','Pierre','voix d’homme, plus grave','75 Mo']];
+const vxQui=()=>{const k=LS.get('hs_voix');return VX_VOIX.some(v=>v[0]===k)?k:'siwis'};
+let vxW=null,vxAc=null,vxSrc=null,vxN=0,vxId=0;const vxAtt={},vxPret={},vxDl={},vxApres={};
+const VX_WURL=(()=>{try{return new URL('../voix-worker.js',document.querySelector('script[src*="js/soonai.js"]').src).href}catch(e){return 'assets/voix-worker.js'}})();
+function vxWk(){if(vxW||!window.Worker)return vxW;try{vxW=new Worker(VX_WURL)}catch(e){return null}
+  vxW.onmessage=e=>{const m=e.data;
+    if(m.op==='a'){if(m.a)vxPret[m.voix]=true;drawVoix()}
+    if(m.op==='prog'){vxDl[m.voix]=m.p;drawVoix()}
+    if(m.op==='pret'){vxPret[m.voix]=true;delete vxDl[m.voix];drawVoix();const f=vxApres[m.voix];delete vxApres[m.voix];if(f)f()}
+    if(m.op==='err'){if(m.id&&vxAtt[m.id]){vxAtt[m.id][1](new Error(m.msg));delete vxAtt[m.id]}
+      else if(m.voix){delete vxDl[m.voix];delete vxApres[m.voix];drawVoix();toast('La voix n’a pas pu se télécharger. Vérifie ta connexion, puis réessaie.')}}
+    if(m.op==='son'&&vxAtt[m.id]){vxAtt[m.id][0](m);delete vxAtt[m.id]}};return vxW}
+function vxAudio(){try{vxAc=vxAc||new (window.AudioContext||window.webkitAudioContext)();if(vxAc.state==='suspended')vxAc.resume()}catch(e){}return vxAc} /* à appeler sur un toucher */
+function vxPrep(v,apres){const w=vxWk();if(!w)return;if(apres)vxApres[v]=apres;if(vxDl[v]!==undefined)return;vxDl[v]=0;drawVoix();w.postMessage({op:'prep',voix:v})}
+function vxSon(v,x){return new Promise((ok,ko)=>{const id=++vxId;vxAtt[id]=[ok,ko];vxW.postMessage({op:'dire',id,voix:v,texte:x})})}
+function vxJoue(r,n){return new Promise(ok=>{const ac=vxAudio();if(!ac||n!==vxN)return ok();
+  const b=ac.createBuffer(1,r.pcm.length,r.sr);b.copyToChannel(r.pcm,0);const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.onended=()=>{if(vxSrc===s)vxSrc=null;ok()};vxSrc=s;s.start()})}
+function vxCoupe(){vxN++;if(vxSrc){try{vxSrc.stop()}catch(e){}vxSrc=null}try{speechSynthesis.cancel()}catch(e){}}
+function vxStop(){vxCoupe();vxLit=false;vxEtat()}
+function vxLire(t,v){t=vxTxt(t);if(!t)return;vxCoupe();
+  if(!VOIX_CHOIX||!vxWk()){vxLireTel(t);return}
+  v=v||vxQui();if(!vxPret[v]){vxPrep(v);vxLireTel(t);return} /* la première fois : voix du téléphone pendant le téléchargement */
+  const n=vxN,P=(t.match(/[^.!?…]+[.!?…]*/g)||[t]).map(x=>x.trim()).filter(Boolean),S=P.map(x=>vxSon(v,x));S.forEach(p=>p.catch(()=>{}));
+  vxLit=true;vxEtat();
+  (async()=>{for(const p of S){let r;try{r=await p}catch(e){if(n===vxN)vxLireTel(P.slice(S.indexOf(p)).join(' '));return}if(n!==vxN)return;await vxJoue(r,n)}if(n===vxN){vxLit=false;vxEtat()}})()}
 async function vxEnvoyer(qui,t){const ok=qui==='so'?soAsk(t):aiSend(t);await ok;
   const iu=aiLog.map(m=>m.r).lastIndexOf('u');if(iu<0||aiLog[iu].t!==t)return;
   const rep=aiLog.slice(iu+1).filter(m=>m.r!=='u').map(m=>m.t).join(' ');let s=rep;
   if(aiProps.length){const n=aiProps.length;s+=` Je te propose ${n} changement${n>1?'s':''}. Regarde l’écran : rien n’est changé tant que tu ne valides pas.`}
   vxLire(s)}
-function vxEcoute(b){if(vxLit){vxStop();return}if(vxRec){vxRec.stop();return}
+function vxEcoute(b){if(VOIX_CHOIX)vxAudio();if(vxLit){vxStop();return}if(vxRec){vxRec.stop();return}
   const qui=b.dataset.mic,ta=$(qui==='so'?'soIn':'aiIn');if(aiBusy||!canWrite)return;
   const r=new VX_SR();r.lang=VX_LANG;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
   const avant=ta.value.trim(),ph=ta.placeholder;let fin='',err='';
@@ -338,3 +365,17 @@ if(vxOk()){for(const[f,q]of[['soFrm','so'],['aiFrm','ai']]){const fm=$(f),s=fm&&
   vxEtat();if('speechSynthesis' in window)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
   for(const id of['soIn','aiIn'])$(id).addEventListener('input',()=>{if(vxLit&&!vxRec)vxStop()});
   $('aiClose').addEventListener('click',()=>{if(vxRec)vxRec.abort();vxStop()})}
+/* Réglages › Voix de SoonAi (VOIX_CHOIX) : Siwis ou Pierre, « Écouter », téléchargement la première fois. */
+const VX_ESSAI='Salut ! J’ajoute trois sacs de colle à ta liste. Pense à les commander avant jeudi.';
+function drawVoix(){const el=$('vxReg');if(!el)return;const q=vxQui();
+  el.querySelector('.vxl').innerHTML=VX_VOIX.map(([k,n,d,mo])=>{const dl=vxDl[k],st=vxPret[k]?'prête':dl!==undefined?`téléchargement ${Math.round(dl*100)} %`:`${mo} à télécharger`;
+    return `<div class="vxr"><label><input type="radio" name="vxv" value="${k}" ${k===q?'checked':''}><span><b>${n}</b><small>${d} · ${st}</small></span></label><button type="button" data-vxe="${k}" ${dl!==undefined?'disabled':''}>Écouter</button></div>`}).join('')}
+if(VOIX_CHOIX){const ai=document.querySelector('.regf.aireg');
+  if(ai){const d=document.createElement('div');d.className='regf vxreg';d.id='vxReg';
+    d.innerHTML='<h2>Voix de SoonAi</h2><p class="hint">Quand tu parles à SoonAi au micro, il te répond avec cette voix. Elle est calculée sur ton téléphone : ce qu’il dit ne part nulle part. La première fois, elle se télécharge, de préférence en Wi-Fi. Le choix vaut pour cet appareil.</p><div class="vxl"></div>';
+    ai.after(d);
+    d.addEventListener('click',e=>{const b=e.target.closest('[data-vxe]');if(!b)return;const k=b.dataset.vxe;vxAudio();
+      if(vxPret[k])vxLire(VX_ESSAI,k);else vxPrep(k,()=>vxLire(VX_ESSAI,k))});
+    d.addEventListener('change',e=>{const r=e.target.closest('input[name="vxv"]');if(!r)return;LS.set('hs_voix',r.value);
+      toast(`SoonAi parlera avec la voix de ${r.value==='pierre'?'Pierre':'Siwis'} sur cet appareil.`);if(!vxPret[r.value])vxPrep(r.value)});
+    drawVoix();const w=vxWk();if(w)for(const[k]of VX_VOIX)w.postMessage({op:'a',voix:k})}}

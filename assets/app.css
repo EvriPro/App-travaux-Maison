@@ -1170,3 +1170,7 @@ body.nochant :is(#projSel,#projSel+.pills,#projSel+.pickb,#addProj){display:none
 .lr.tkt{--s:74px;margin:8px 0;padding-right:8px}.lr.tkt:hover{background:var(--tb)}.lr.tkt .ach{color:var(--tc)}
 /* téléphone : « Qui ? » et « Durée ? » d'un achat sont dans sa fiche, le titre a la place ; les trois états tiennent sur une ligne */
 @media(max-width:700px){.lr.tkt{--s:66px}.lr.tkt :is(.lq,.ld){display:none}.lr.tkt .lt{grid-column:4/-1}.it.tkt{padding-left:calc(var(--s) + 8px);padding-right:8px}.it.tkt .st3 button{flex:1 1 auto;width:auto;min-width:0;padding:0 5px;gap:4px;font-size:13px;white-space:nowrap}}
+/* Réglages › Voix de SoonAi (version d'essai, VOIX_CHOIX) */
+.vxl{display:grid;gap:6px;margin:8px 0}.vxr{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px}
+.vxr label{display:flex;gap:10px;align-items:center;flex:1;min-height:44px;cursor:pointer}.vxr small{display:block;color:var(--mut2,inherit);opacity:.75}.vxr button:disabled{opacity:.5}.vxr input{width:20px;height:20px;accent-color:var(--yel)}
+.vxr button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:600}
