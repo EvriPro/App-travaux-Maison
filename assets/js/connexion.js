@@ -153,7 +153,7 @@ function start(){
   monFoyer().then(()=>{Promise.resolve(loadAll()).then(invitationRecue).catch(e=>console.error(e));
     const rt={event:'*',schema:'public',table:'docs'};if(FOYER)rt.filter='foyer_id=eq.'+FOYER;
     sb.channel('docs-changes').on('postgres_changes',rt,scheduleReload).subscribe()});
-  sb.auth.getUser().then(({data})=>{const md=data&&data.user&&data.user.user_metadata;if(md&&md.soonai&&typeof md.soonai==='object'){aiCfg={...AI_DEF,...md.soonai};if(view()==='reglages')drawAiSw()}const m=(data&&data.user&&data.user.email)||'';$('acctMail').textContent=m?'Connecté : '+m:'';$('acctI').textContent=(m[0]||'?').toUpperCase()});
+  sb.auth.getUser().then(({data})=>{mueVoir(data&&data.user&&data.user.created_at);const md=data&&data.user&&data.user.user_metadata;if(md&&md.soonai&&typeof md.soonai==='object'){aiCfg={...AI_DEF,...md.soonai};if(view()==='reglages')drawAiSw()}const m=(data&&data.user&&data.user.email)||'';$('acctMail').textContent=m?'Connecté : '+m:'';$('acctI').textContent=(m[0]||'?').toUpperCase()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleReload()});
 }
 
