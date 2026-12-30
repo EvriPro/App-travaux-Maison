@@ -12,6 +12,7 @@ const repDans=s=>q=>({h:'#taches',piece:repPiece(q),s});
 const repTache=(ok,q)=>{const p=rooms().find(r=>r.n&&aiHas(q,r.n)),l=tasks.filter(t=>t.cat!=='Achat'&&!t.fait&&ok(t)),t=(p&&l.find(x=>x.piece===p.n))||l[0];
   return t?{h:'#taches',piece:t.piece,s:`[data-ed="${t.id}"]`}:{h:'#taches',piece:p?p.n:''}};
 const REP=[
+ {k:'devispdf',n:'Faire lire un devis reçu par mail',on:()=>DVPDF_ON,ou:'Dans le mail, ouvrir le PDF › Partager › HomeSoon (il faut avoir installé HomeSoon sur le téléphone). Ou dans la fiche d’une tâche confiée à un artisan › bloc « Devis » › « Lire un devis (PDF ou photo) ».',m:/\bdevis\b.*\b(pdf|mail|e-mail|partager?|photo|lire)\b|\b(pdf|mail|e-mail|partager?|photo|lire)\b.*\bdevis\b/,va:q=>repTache(t=>t.art,q)},
  {k:'devis',n:'Comparer les devis',on:()=>DEVIS_ON,ou:'Onglet Pièces › ouvrir la pièce, puis la tâche confiée à un artisan (« Qui » sur « Un artisan ») › bloc « Devis » › « Ajouter un devis ». Dès deux devis, ils sont comparés, et celui qu’on choisit devient le prix prévu. Les devis pas encore choisis sont aussi dans l’onglet Budget (« Choisir un devis »).',
   m:/\bdevis\b/,va:q=>repTache(t=>t.art&&dvAttend(t),q).s?repTache(t=>t.art&&dvAttend(t),q):repTache(t=>t.art,q)},
  {k:'aides',n:'Aides et primes',on:()=>PRIMES_ON,ou:'Dans la fiche d’une tâche (onglet Pièces › la pièce › la tâche) : les aides possibles et « Je la demande ». Les aides suivies sont dans l’onglet Budget.',m:/\b(primes?|aides? (financieres?|de l.etat|regionales?)|subsides?|subventions?|renopack|mes aides|les aides)\b/,h:'#achats',s:'#kAides'},

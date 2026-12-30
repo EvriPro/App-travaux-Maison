@@ -18,6 +18,7 @@ const ENT_ON=true; /* Ma maison › Entretiens : en prod depuis le 20 déc. (fal
 const SECH_ON=true; /* Temps de séchage dans le planning : en prod depuis le 24 déc. (false = le cacher partout) */
 const METEO_ON=true; /* Alerte pluie pour les tâches dehors : en prod depuis le 24 déc. (false = la cacher partout) */
 const DEVIS_ON=true; /* Comparer les devis d'un artisan (devis.js) : en prod depuis le 24 déc. (false = les cacher partout) */
+const DVPDF_ON=ENV==='test'; /* Un devis PDF partagé depuis un mail, lu par SoonAi (devis-pdf.js) : version d'essai seulement depuis le 30 déc. */
 const COACH_ON=true; /* Ma semaine, version coach (coach.js), et conseil du jour de SoonAi (false = l'ancienne Ma semaine partout) */
 const TICKET_ON=true; /* Un achat a la forme d'un ticket, coloré selon son état : en prod depuis le 28 déc. (false = l'ancien aspect partout) */
 if(TICKET_ON)document.documentElement.classList.add('tkon');

@@ -32,6 +32,7 @@ THEMES={
  'sechage':'temps de séchage : la suite attend, fiche, « Ça sèche », barres du planning',
  'meteo':'alerte pluie : tâches dehors, jour sec proposé, code postal, hors ligne',
  'devis':'Comparer les devis d’un artisan : ajouter, choisir, prix prévu, date reprise par les aides',
+ 'devispdf':'Devis PDF lu par SoonAi : partage depuis un mail, lecture, tâche proposée, rappels (version d’essai)',
  'correctifs':'bugs déjà corrigés (revues et tests exploratoires) : à ne pas voir revenir',
  'android':'Play Store : manifeste, icônes, fichiers servis',
  'fiabilite':'corbeille, modifications en même temps, journal d’erreurs',
@@ -59,6 +60,7 @@ MOTS={
  'sechage':r'sech|SECH_|fSec|wSech|DR\b',
  'meteo':r'met[A-Z]|METEO_|MET_|deh[A-Z]|dehors|fDeh|wPluie|gMeteo|pluie',
  'devis':r'devis|DEVIS_|dv[A-Z]|fDevis',
+ 'devispdf':r'devis|DVPDF_|\bdp[A-Z]|dvdoc|dvlire|partage',
  'fiabilite':r'corb|conflit|updated_at|_vu|ERR|erreurs',
 }
 args=[a for a in sys.argv[1:]]
@@ -1252,6 +1254,91 @@ with sync_playwright() as p:
         pg.evaluate("document.getElementById('dlg').close();openDlg(null,{piece:'Cuisine',cat:'Menuiserie',art:true})");pg.wait_for_timeout(150)
         check('Nouvelle tâche : les devis viennent après la création','Crée d’abord' in pg.inner_text('#fDevis') and pg.locator('#fDevis button').count()==0)
         check('Devis : aucune erreur',not pg.errs,pg.errs)
+    if T('devispdf'):
+        # --- Un devis PDF lu par SoonAi (DVPDF_ON, version d'essai) : servi en http, comme en ligne (pdf.js et le partage en ont besoin)
+        import http.server,threading,functools
+        class Muet(http.server.SimpleHTTPRequestHandler):
+            def log_message(self,*a):pass
+        srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Muet,directory=ROOT));threading.Thread(target=srv.serve_forever,daemon=True).start()
+        H=f'http://127.0.0.1:{srv.server_port}/'
+        def pdf(lignes):
+            tx='BT /F1 12 Tf 50 780 Td 16 TL '+' '.join('('+l.replace('(','').replace(')','')+') Tj T*' for l in lignes)+' ET'
+            ob=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>',f'<</Length {len(tx)}>>stream\n{tx}\nendstream','<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>']
+            o='%PDF-1.4\n';pos=[]
+            for i,x in enumerate(ob):pos.append(len(o));o+=f'{i+1} 0 obj{x}endobj\n'
+            q=len(o);return (o+f'xref\n0 6\n0000000000 65535 f \n'+''.join(f'{x:010d} 00000 n \n' for x in pos)+f'trailer<</Size 6/Root 1 0 R>>\nstartxref\n{q}\n%%EOF').encode('latin1')
+        DV=pdf(['DEVIS 2026-118','Toiture Dupont SRL, 0470 12 34 56','Isolation du toit, laine de bois 24 cm','Total HTVA 7.924,53 EUR  TVA 6 %','Total TVAC 8.400,00 EUR','Date 01/12/2026, valable 8 jours','Acompte 40 % a la commande','Evacuation des dechets non comprise'])
+        EX="""window.FAKE_FOYER={foyer_id:'f-1',role:'proprio'};window.FAKE_EXTRA=[{collection:'tasks',id:'dv1',data:{projet:'p1',piece:'Grenier',pieceOrdre:4,titre:'Isoler la toiture',cat:'Isolation',min:16,max:20,qui:'',art:true,pe:5000,ordre:1,fait:false}}];
+          window.FREP={devis:true,artisan:'Toiture Dupont',tel:'0470 12 34 56',prix_tvac:8400,date:'2026-12-01',validite_jours:8,compris:'laine de bois 24 cm',travail:'Isoler le toit',tache:'DV1',attention:['Évacuation des déchets <b>non</b> comprise','Acompte de 40 %'],rappel:'Demande si l’évacuation peut être ajoutée.'};
+          window.FAKE_ASSIST=b=>{const t=(b.contexte.taches||[]).find(x=>x.titre==='Isoler la toiture');return{texte:'Voici : '+JSON.stringify({...window.FREP,tache:window.FREP.tache==='DV1'&&t?t.id:window.FREP.tache}),propositions:[]}};"""
+        UH=H+'tests/'+os.path.basename(reel_path);T1="all.find(x=>x.id==='dv1')"
+        def fic(nom='devis.pdf',d=DV,m='application/pdf'):return{'name':nom,'mimeType':m,'buffer':d}
+        def lire(pg,f):pg.set_input_files('#dpIn',f)
+        LU="()=>!document.querySelector('#dpSai').innerText.includes('Je lis')"
+        pg=new(b,390,844);pg.add_init_script(EX);go(pg,'#taches',UH)
+        check('Devis PDF : caché en prod',pg.evaluate("ENV==='prod'&&!DVPDF_ON"));pg.evaluate("openDlg('dv1')");pg.wait_for_timeout(200)
+        check('Devis PDF : pas de bouton en prod',pg.locator('[data-dvlire]').count()==0)
+        go(pg,'#taches',UH+'?env=test');pg.evaluate("openDlg('dv1')");pg.wait_for_timeout(200);n=nw(pg)
+        with pg.expect_file_chooser() as fc:pg.click('#fDevis [data-dvlire]')
+        fc.value.set_files(fic());pg.wait_for_function(LU,timeout=20000)
+        a=pg.evaluate("AI[AI.length-1]")
+        check('SoonAi reçoit le texte du PDF, sans image ni outil','Total TVAC 8.400,00' in a['contexte']['document'] and 'image' not in a and a['outils']==[] and len(a['message'])<=2000,a)
+        check('SoonAi reçoit seulement la tâche ouverte',len(a['contexte']['taches'])==1)
+        v=lambda i:pg.input_value('#'+i)
+        check('Les cases sont remplies',(v('dpNom'),v('dpP'),v('dpD'),v('dpV'),v('dpTa'))==('Toiture Dupont','8400','2026-12-01','2026-12-09','dv1'),[v(i) for i in('dpNom','dpP','dpD','dpV','dpTa')])
+        check('Points à vérifier affichés, sans code dans la page','<b>non</b>' in pg.inner_text('#dpAt') and 'pas retrouvé' not in pg.inner_text('#dpAt'))
+        check('Rien n’est enregistré avant « Ajouter ce devis »',nw(pg)==n and not pg.evaluate('window.UP'))
+        pg.click('#dpVue');pg.wait_for_timeout(150);check('Voir le document avant d’enregistrer',pg.locator('#dpvP img').count()==1);pg.click('#dpvDlg .dlx');pg.wait_for_timeout(200)
+        check('La fenêtre du devis est restée ouverte',pg.evaluate("document.getElementById('dpDlg').open&&!!dp"))
+        pg.click('#dpFrm .pri');pg.wait_for_timeout(500);t=pg.evaluate(T1);q=(t.get('dv') or {'l':[{}]})['l'][0]
+        check('Devis enregistré avec sa fin, ses points, son rappel et son document',q.get('p')==8400 and q.get('v')=='2026-12-09' and len(q.get('at',[]))==2 and q.get('rp') and len(q.get('f',[]))==1 and t['pe']==5000,t)
+        check('Le document est rangé avec les photos du foyer',pg.evaluate("UP[0][0].startsWith('f-1/dv1/devis-')&&UP[0][1]==='image/jpeg'"),pg.evaluate('window.UP'))
+        tx=pg.inner_text('#fDevis');check('La carte du devis : fin de validité, points, document','expire dans 4 jours' in tx and 'Acompte de 40 %' in tx and 'Le document' in tx,tx)
+        pg.click('#fDevis [data-dvedit]');pg.wait_for_timeout(100);pg.fill('#dvP','8300');pg.click('#dvFrm .pri');pg.wait_for_timeout(250);q=pg.evaluate(T1+'.dv.l[0]')
+        check('« Changer » garde le document et les points',q['p']==8300 and len(q['f'])==1 and len(q['at'])==2 and q['v']=='2026-12-09',q)
+        r=pg.evaluate("notifsReg={actif:true},rappelsRows().filter(r=>!r.personne&&/expire/.test(r.corps)).map(r=>[r.jour,r.corps])")
+        check('Notification 3 jours avant et le dernier jour, avec la phrase de SoonAi',[x[0] for x in r]==['2026-12-06','2026-12-09'] and all('Demande si l’évacuation' in x[1] for x in r),r)
+        pg.evaluate("document.getElementById('dlg').close()");go_=pg.evaluate("location.hash='#bord'");pg.wait_for_timeout(400)
+        check('Ma semaine : N’oublie pas, le devis expire','Le devis de Toiture Dupont expire' in pg.inner_text('#coOub'),pg.inner_text('#coOub'))
+        pg.click('#coOub [data-dvopen]');pg.wait_for_timeout(250);pg.click('#fDevis [data-dvok]');pg.wait_for_timeout(250)
+        check('Une fois choisi, plus de rappel',pg.evaluate("dpFins().length===0&&!rappelsRows().some(r=>/expire/.test(r.corps))"))
+        # partagé depuis le mail : tâche proposée par SoonAi, puis nouvelle tâche
+        pg.evaluate("document.getElementById('dlg').close()");pg.wait_for_timeout(200)
+        pg.evaluate("(async()=>{const c=await caches.open('partage-homesoon-test');await c.put('fichier',new Response('x',{headers:{'x-le':'1'}}))})()")
+        pg.goto(UH+'?env=test&partage=1');pg.wait_for_timeout(600);check('Un fichier partagé il y a longtemps est jeté',not pg.evaluate("document.getElementById('dpDlg').open"))
+        def partage():
+            pg.evaluate("async d=>{const c=await caches.open('partage-homesoon-test');await c.put('fichier',new Response(new Uint8Array(d),{headers:{'content-type':'application/pdf','x-nom':'devis%20%C3%A9t%C3%A9.pdf','x-le':String(Date.now())}}))}",list(DV))
+            pg.goto(UH+'?env=test&partage=1');pg.wait_for_function("document.getElementById('dpDlg').open");pg.wait_for_function(LU,timeout=20000)
+        partage()
+        check('Partagé : SoonAi choisit la bonne tâche',v('dpTa')=='dv1' and 'partage' not in pg.url and len(pg.evaluate("AI[0].contexte.taches"))>5,pg.url)
+        pg.reload();pg.wait_for_timeout(600);check('Un partage ne s’ouvre qu’une fois',not pg.evaluate("document.getElementById('dpDlg').open"))
+        pg.evaluate("sessionStorage.x=1");pg.add_init_script("FREP.tache='';FREP.prix_tvac='9.999,50'")
+        partage();check('Prix introuvable dans le PDF : SoonAi le dit','pas retrouvé ce prix' in pg.inner_text('#dpAt') and v('dpP')=='9999.5',v('dpP'))
+        pg.click('#dpFrm .pri');pg.wait_for_timeout(200);check('Sans tâche choisie : pas enregistré, et c’est dit','Choisis la tâche' in pg.inner_text('#dpMsg') and nw(pg)==0)
+        pg.evaluate("document.getElementById('dpTa').value='__new';dpNeuf()");check('Nouvelle tâche : le travail lu est proposé',v('dpNt')=='Isoler le toit')
+        pg.fill('#dpNp','Grenier');pg.click('#dpFrm .pri');pg.wait_for_timeout(600)
+        t=pg.evaluate("all.find(x=>x.titre==='Isoler le toit')");check('Nouvelle tâche d’artisan créée avec son devis, et ouverte',t and t['art'] and t['piece']=='Grenier' and t['pieceOrdre']==4 and len(t['dv']['l'])==1 and pg.evaluate("document.getElementById('dlg').open&&editId")==t['id'],t)
+        # quand ça ne marche pas
+        pg.evaluate("document.getElementById('dlg').close();window.FAKE_ASSIST_ERR={status:429,error:'Limite du jour atteinte'}");pg.wait_for_timeout(200);lire(pg,fic());pg.wait_for_function(LU,timeout=20000)
+        check('Limite du jour : on remplit soi-même, le document est gardé','Remplis les cases' in pg.inner_text('#dpSai') and pg.is_visible('#dpVue'))
+        pg.evaluate("window.FAKE_ASSIST_ERR=null");lire(pg,fic('abime.pdf',b'%PDF-1.4 abime'));pg.wait_for_function(LU,timeout=20000)
+        check('PDF abîmé : dit simplement','abîmé' in pg.inner_text('#dpSai'),pg.inner_text('#dpSai'))
+        lire(pg,fic('scan.pdf',pdf([])));pg.wait_for_function(LU,timeout=20000);a=pg.evaluate("AI[AI.length-1]")
+        check('Scan sans texte : SoonAi reçoit l’image',a.get('image',{}).get('media_type')=='image/jpeg' and 'document' not in a['contexte'])
+        pg.evaluate("FREP={devis:false}");lire(pg,fic());pg.wait_for_function(LU,timeout=20000);check('Pas un devis : dit simplement','ne ressemble pas' in pg.inner_text('#dpSai'))
+        pg.evaluate("document.getElementById('dpDlg').close();window.FAKE_FAIL=true");pg.wait_for_timeout(200)
+        pg.evaluate("openDlg('dv1')");pg.evaluate("dpPour='dv1'");lire(pg,fic());pg.wait_for_function(LU,timeout=20000);pg.fill('#dpNom','X');pg.fill('#dpP','10');pg.click('#dpFrm .pri');pg.wait_for_timeout(400)
+        check('Enregistrement raté : la fenêtre reste, rien n’est perdu',pg.evaluate("document.getElementById('dpDlg').open") and v('dpNom')=='X' and not pg.evaluate("dvL("+T1+").length"))
+        check('Devis PDF : aucune erreur',not pg.errs,pg.errs)
+        # le vrai chemin du partage : un formulaire envoyé à test/partage, repris par le service worker
+        mt=json.load(open(os.path.join(ROOT,'test','manifest.webmanifest'),encoding='utf-8'));mp=json.load(open(os.path.join(ROOT,'manifest.webmanifest'),encoding='utf-8'))
+        check('Manifeste : HomeSoon reçoit les PDF dans la version d’essai seulement','application/pdf' in mt['share_target']['params']['files'][0]['accept'] and 'share_target' not in mp)
+        cx=b.new_context();s=cx.new_page();s.goto(H+'test/manifest.webmanifest')
+        s.goto(H+'tests/fake.js');s.goto(H+'test/index.html');s.evaluate("navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready)");s.wait_for_function("navigator.serviceWorker.controller")
+        s.evaluate("a=>{const f=document.createElement('form');f.method='post';f.enctype='multipart/form-data';f.action=a.u;const i=document.createElement('input');i.type='file';i.name=a.n;const d=new DataTransfer();d.items.add(new File([new Uint8Array(a.d)],'devis été.pdf',{type:'application/pdf'}));f.append(i);i.files=d.files;document.body.append(f);f.submit()}",{'u':H+'test/'+mt['share_target']['action'],'n':mt['share_target']['params']['files'][0]['name'],'d':list(DV)})
+        s.wait_for_url('**/test/?partage=1',timeout=8000)
+        g=s.evaluate("(async()=>{const r=await(await caches.open('partage-homesoon-test')).match('fichier');return r&&[decodeURIComponent(r.headers.get('x-nom')),(await r.blob()).size]})()")
+        check('Partage : le fichier attend sur l’appareil, HomeSoon s’ouvre (même avant la connexion)',g==['devis été.pdf',len(DV)],g);cx.close();srv.shutdown()
     if T('correctifs'):
         # --- Tests de la nuit du 14 au 18 déc. : sur téléphone, le bandeau « Annuler » était étiré sous la fenêtre SoonAi, impossible à toucher
         pg=new(b,390,844);go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)
