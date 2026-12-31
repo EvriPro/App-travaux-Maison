@@ -1,4 +1,4 @@
-/* ---------- Un devis reçu par mail : SoonAi le lit (DVPDF_ON, version d'essai seulement depuis le 30 déc.) ----------
+/* ---------- Un devis reçu par mail : SoonAi le lit (DVPDF_ON, en prod depuis le 31 déc.) ----------
    Le PDF (ou la photo) arrive de deux façons : partagé depuis le mail avec HomeSoon installé (share_target du manifeste ; sw.js le garde
    sur l'appareil puis ouvre ?partage=1), ou choisi dans la fiche d'une tâche (« Lire un devis »).
    pdf.js en sort le texte et l'image des pages, sur l'appareil. SoonAi reçoit le texte (ou l'image si c'est un scan), sans changement de

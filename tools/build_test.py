@@ -16,9 +16,6 @@ open(os.path.join(R,'test','index.html'),'w',encoding='utf-8').write(src)
 m=json.load(open(os.path.join(R,'manifest.webmanifest'),encoding='utf-8'))
 m.update(name='[TEST] HomeSoon',short_name='TEST HomeSoon')
 for i in m['icons']:i['src']='../'+i['src']
-# Version d'essai seulement (DVPDF_ON) : « Partager » un PDF ou une photo vers HomeSoon depuis un mail (sw.js, devis-pdf.js).
-# Pour la prod : mettre ce bloc dans manifest.webmanifest, et une nouvelle version de l'app Android.
-m['share_target']={'action':'./partage','method':'POST','enctype':'multipart/form-data','params':{'files':[{'name':'fichiers','accept':['application/pdf','.pdf','image/*']}]}}
 json.dump(m,open(os.path.join(R,'test','manifest.webmanifest'),'w',encoding='utf-8'),ensure_ascii=False,indent=2)
 open(os.path.join(R,'test','sw.js'),'w',encoding='utf-8').write(open(os.path.join(R,'sw.js'),encoding='utf-8').read())
 print('test/ écrit (index.html, manifest.webmanifest, sw.js)')
