@@ -1717,6 +1717,13 @@ with sync_playwright() as p:
         check('voix de SoonAi : SoonAi lit ensuite avec Pierre, phrase par phrase, sans la voix du téléphone',pg.evaluate("__W.filter(m=>m.op==='dire').map(m=>m.voix+':'+m.texte)")==['pierre:Bonjour.','pierre:Ça avance bien !'] and pg.evaluate('__SAYT.length')==0)
         pg.evaluate("__SAYT.length=0;__W.length=0;localStorage.setItem('hs_voix','siwis');vxPret.siwis=false;vxLire('Bonjour.')");pg.wait_for_timeout(200)
         check('voix de SoonAi : pas encore téléchargée, la voix du téléphone lit en attendant et le téléchargement démarre',pg.evaluate('__SAYT')==['Bonjour.'] and pg.evaluate("__W.some(m=>m.op==='prep'&&m.voix==='siwis')"))
+        # Ce qui est écrit → ce qui doit être dit (vxTxt) : un mot mal dit se corrige dans VX_MOTS et s'ajoute ici
+        DIT=[('On commence à 8h.','On commence à 8 heures.'),('8H30','8 heures 30'),('1h','une heure'),('21 h','vingt et une heures'),('1,5 h','une heure et demie'),('8h-12h','8 heures à 12 heures'),('24h/24','24 heures sur 24'),
+          ('2-3 jours','2 à 3 jours'),('6 spots LED','6 spots lède'),('OSB 18 mm','O S B 18 millimètres'),('plaque BA13','plaque B A 13'),('les WC','les vécé'),('15 €/m²','15 euros par mètre carré'),('1.200 €','1200 euros'),('12,50 €','12 euros 50'),
+          ('2.5 m de haut','2,5 mètres de haut'),('60x60 cm','60 sur 60 centimètres'),('2 x 25 kg','2 fois 25 kilos'),('le 01/04','le 1er avril'),('14/03/2027','14 mars 2027'),('~2 h','environ 2 heures'),('min. 2 cm','minimum 2 centimètres'),
+          ('SoonAi et HomeSoon','Soune A I et Haume Soune'),('PAS avant demain, OK ?','PAS avant demain, OK ?'),('À faire :\n- Poncer (2h)\n- **Peindre**','À faire, Poncer (2 heures). Peindre'),('0478 12 34 56','0478 12 34 56'),('les 2 l’ont dit','les 2 l’ont dit')]
+        faux=[(x,d,y) for x,y in DIT for d in [pg.evaluate('t=>vxTxt(t)',x)] if d!=y]
+        check('voix de SoonAi : heures, unités, prix, dates et sigles sont réécrits comme ils se disent',not faux,faux)
         check('voix de SoonAi : aucune erreur',not pg.errs,pg.errs[:1])
     if T('fiabilite'):
         # --- Corbeille

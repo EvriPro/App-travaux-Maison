@@ -305,7 +305,63 @@ const vxOk=()=>VOIX_ON&&!!VX_SR;
 function vxEtat(){for(const b of document.querySelectorAll('[data-mic]')){const ec=b===vxBtn&&!!vxRec,li=vxLit;
   b.classList.toggle('on',ec);b.classList.toggle('lit',li&&!ec);b.innerHTML=li&&!ec?VX_STOP:VX_MIC;
   const l=ec?'J’écoute… (toucher pour arrêter)':li?'Arrêter la lecture':'Parler à SoonAi';b.setAttribute('aria-label',l);b.title=l;b.setAttribute('aria-pressed',ec)}}
-function vxTxt(t){return String(t||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/[*_#>`~]/g,'').replace(/\s*\n+\s*/g,'. ').replace(/€/g,' euros').replace(/\s{2,}/g,' ').trim()}
+/* Ce que SoonAi écrit n'est pas ce qu'il doit dire : « 8h » se dit « 8 heures », « LED » se dit « lède ». vxDit réécrit la réponse
+   pour l'oreille, juste avant la lecture (les trois voix) ; le texte à l'écran ne change pas.
+   Un mot mal dit : l'ajouter à VX_MOTS, écrit comme il s'entend. Un sigle en majuscules avec une voyelle, dit lettre par lettre : VX_SIG
+   (sans voyelle, il l'est déjà d'office). Jamais de (?<…) ici : les anciens iPhone refuseraient tout le fichier. */
+const VX_MOTS={LED:'lède',LEDs:'lèdes',WC:'vécé',SoonAi:'Soune A I',HomeSoon:'Haume Soune',IKEA:'Ikéa',Ikea:'Ikéa',
+  env:'environ',max:'maximum',min:'minimum',ex:'exemple',cf:'voir',qté:'quantité',réf:'référence',tél:'téléphone',rdv:'rendez-vous',RDV:'rendez-vous',Mme:'madame'};
+const VX_SIG=new Set('OSB PER RGIE PEB EPDM PIR PUR PU EPS PSE IPE IPN HEA HEB IP IK UE IA USB BA CO CE AEP PEHD PE'.split(' '));
+const VX_U={mm:'millimètre',cm:'centimètre',dm:'décimètre',m:'mètre',km:'kilomètre',ml:'millilitre',cl:'centilitre',l:'litre',L:'litre',g:'gramme',kg:'kilo',
+  W:'watt',kW:'kilowatt',kWh:'kilowattheure',kWc:'kilowatt-crête',V:'volt',A:'ampère',dB:'décibel',h:'heure',H:'heure',min:'minute',j:'jour','€':'euro',euros:'euro'};
+const VX_UR=Object.keys(VX_U).sort((a,b)=>b.length-a.length).join('|'),VX_FIN='(?![\\p{L}\\d’\'])',VX_AV='(^|[^\\p{L}\\d])';
+const VX_MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+/* « 1 » et « 21 » s'accordent avec un mot féminin : une heure, vingt et une minutes */
+const vxFem=n=>({1:'une',21:'vingt et une',31:'trente et une',41:'quarante et une',51:'cinquante et une'})[+n]||String(+n);
+const vxH=(h,m)=>`${vxFem(h)} heure${+h>1?'s':''}${+m?' '+vxFem(m):''}`;
+const vxJour=(j,m,a,tout)=>+j>=1&&+j<=31&&+m>=1&&+m<=12?`${+j===1?'1er':+j} ${VX_MOIS[m-1]}${a?' '+a:''}`:tout;
+function vxNb(n,u,e){const x=parseFloat(n.replace(',','.')),nom=VX_U[u],s=x>=2?'s':'',c=e?(e==='2'||e==='²'?' carré':' cube')+s:'';
+  if(nom==='heure'||nom==='jour'){if(x===.5)return nom==='heure'?'une demi-heure':'une demi-journée';
+    if(x>1&&x%1===.5)return `${nom==='heure'?vxFem(Math.floor(x)):Math.floor(x)} ${nom}${x>=2?'s':''} et demi${nom==='heure'?'e':''}`}
+  if((nom==='heure'||nom==='minute')&&x%1===0)n=vxFem(x);
+  const p=nom==='euro'&&n.match(/^(\d+),(\d\d)$/);if(p)return `${p[1]} euro${s}${+p[2]?' '+(+p[2]):''}`;
+  return `${n} ${nom==='kilowatt-crête'?`kilowatt${s}-crête`:nom+s}${c}`}
+function vxDit(t){const R=(m,o='gu')=>new RegExp(m,o);
+  t=t.replace(/[\u00a0\u202f\u2009]/g,' ')
+    .replace(/\[([^\]]+)\]\([^)\s]+\)/g,'$1')
+    .replace(/https?:\/\/(?:www\.)?([^\s/)]+)[^\s)]*/g,(_,d)=>d.replace(/[.,;:]+$/,'').replace(/\./g,' point '))
+    /* nombres : 1 200 et 1.200 d'un bloc, 2.5 comme 2,5 (le point couperait la phrase) */
+    .replace(/(^|[^\d.,/])(\d{1,3}(?:[ .]\d{3})+)(?![\d.]\d|\d)/g,(_,a,n)=>a+n.replace(/[ .]/g,''))
+    /* dates : 2027-03-14, 14/03/2027, 14/03 */
+    .replace(/(^|[^\d-])(\d{4})-(\d\d)-(\d\d)(?![\d-])/g,(x,a,y,m,j)=>a+vxJour(j,m,y,x.slice(a.length)))
+    .replace(/(^|[^\d/])(\d{1,2})\/(\d{1,2})\/(\d{4})(?![\d/])/g,(x,a,j,m,y)=>a+vxJour(j,m,y,x.slice(a.length)))
+    .replace(/(^|[^\d/])(\d{1,2})\/(\d\d)(?![\d/])/g,(x,a,j,m)=>a+vxJour(j,m,'',x.slice(a.length)))
+    .replace(/(^|[^\d/])1\/2 (heure|journée|h(?![\p{L}\d]))/gu,(_,a,u)=>a+'une demi-'+(u==='h'?'heure':u)).replace(/(^|[^\d/])3\/4 ?(?:d[’']heure|heure|h)(?![\p{L}\d])/gu,'$1trois quarts d’heure').replace(/(\d ?h) ?\/ ?24/g,'$1 sur 24').replace(/(\d ?j) ?\/ ?7/g,'$1 sur 7')
+    .replace(/(^|[^\d/])([13])\/([24])(?![\d/])/g,(x,a,n,d)=>a+({'1/2':'un demi','1/4':'un quart','3/4':'trois quarts'}[n+'/'+d]||x.slice(a.length)))
+    .replace(/(\d)\.(\d)/g,'$1,$2')
+    /* environ, intervalles, dimensions */
+    .replace(/[~≈]\s*(?=\d)/g,'environ ').replace(/±\s*/g,'plus ou moins ').replace(/≤\s*/g,'maximum ').replace(/≥\s*/g,'minimum ')
+    .replace(R('(^|[^\\d-])(\\d{1,4}(?:,\\d+)?(?: ?(?:'+VX_UR+'|%))?(?:\\d\\d)?) ?[-–—] ?(?=\\d{1,4}(?:,\\d+)?(?![\\d-]))'),'$1$2 à ')
+    .replace(R('(\\d) ?[x×] ?(?=\\d+(?:,\\d+)? ?(?:kg|g|L|l|€|h|min|mm²|mm2)'+VX_FIN+')'),'$1 fois ').replace(/(\d) ?[x×] ?(?=\d)/g,'$1 sur ').replace(/(\d) ?[x×](?![\p{L}\d])/gu,'$1 fois')
+    /* heures : 8h, 8 h 30, 08:30 */
+    .replace(R(VX_AV+'(\\d{1,2}) ?[hH] ?(\\d\\d)'+VX_FIN),(_,a,h,m)=>a+vxH(h,m))
+    .replace(R(VX_AV+'([01]?\\d|2[0-3]):([0-5]\\d)'+VX_FIN),(_,a,h,m)=>a+vxH(h,m))
+    /* « 12 €/m² » : par, puis le nombre et son unité */
+    .replace(R('(€|euros?|'+VX_UR+') ?/ ?(?=\\p{L})'),'$1 par ')
+    .replace(R('(^|[^\\p{L}\\d,])(\\d+(?:,\\d+)?) ?('+VX_UR+')([²³23])?'+VX_FIN),(_,a,n,u,e)=>a+vxNb(n,u,e))
+    .replace(R(VX_AV+'(mm|cm|m|km)([²³])'),(_,a,u,e)=>a+VX_U[u]+(e==='²'?' carré':' cube'))
+    .replace(R('( par )(kg|kWh|h|j|L|m)'+VX_FIN),(_,a,u)=>a+VX_U[u])
+    .replace(/€/g,' euros').replace(/°C?/g,' degrés').replace(/Ø\s*/g,'diamètre ').replace(/(^|[^\p{L}])n° ?/gu,'$1numéro ').replace(/(^|[^\p{L}])n degrés ?/gu,'$1numéro ')
+    .replace(/(\d)(?:e|ème)(?![\p{L}\d])/gu,'$1ième').replace(/ ?(?:→|⇒|->|=>) ?/g,', ').replace(/ & /g,' et ').replace(/ \+ (?=\d)/g,' plus ').replace(/ \+ /g,' et ').replace(/ = /g,' égale ')
+    .replace(/p\. ?ex\./gi,'par exemple').replace(/(^|[^\p{L}])ex\. ?:?/giu,'$1exemple : ')
+    .replace(/(^|[^\p{L}])(env|max|min|cf|qté|réf|tél)\.(?= ?[\p{Ll}\d:,)])/gu,'$1$2');
+  /* mots et sigles : le dictionnaire, puis les sigles lettre par lettre ; collés à un nombre aussi (BA13, IP44, CO2) */
+  return t.replace(R(VX_AV+'(\\p{L}+)(?=(\\d*)(?!\\p{L}))'),(x,a,m,d)=>{
+    if(!d&&Object.prototype.hasOwnProperty.call(VX_MOTS,m))return a+VX_MOTS[m];
+    if(/^[A-Z]{2,5}$/.test(m)&&(VX_SIG.has(m)||!/[AEIOUY]/.test(m)))return a+m.split('').join(' ')+(d?' ':'');
+    return x})}
+function vxTxt(t){return vxDit(String(t||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/^\s*(?:[-•–]|\d+[.)])\s+/gm,'').replace(/~~/g,'').replace(/[*_#>`]/g,(c,i,s)=>c==='>'&&/[-=]/.test(s[i-1]||'')?c:''))
+  .replace(/~/g,'').replace(/\s*\n+\s*/g,'\n').replace(/([.!?…:;,])\n/g,(_,c)=>c===':'||c===';'||c===','?', ':c+' ').replace(/\n/g,'. ').replace(/ +([,.])/g,'$1').replace(/\s{2,}/g,' ').replace(/^[\s,.]+/,'').trim()}
 /* Lecture par la voix du téléphone (speechSynthesis) : la prod, et la version d'essai tant que Siwis ou Pierre n'est pas téléchargée. */
 function vxLireTel(t){if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel()}catch(e){}
   const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang==='fr-BE')||vs.find(x=>/^fr[-_]FR/i.test(x.lang))||vs.find(x=>/^fr/i.test(x.lang));
