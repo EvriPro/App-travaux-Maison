@@ -32,7 +32,7 @@ THEMES={
  'sechage':'temps de séchage : la suite attend, fiche, « Ça sèche », barres du planning',
  'meteo':'alerte pluie : tâches dehors, jour sec proposé, code postal, hors ligne',
  'devis':'Comparer les devis d’un artisan : ajouter, choisir, prix prévu, date reprise par les aides',
- 'devispdf':'Devis PDF lu par SoonAi : partage depuis un mail, lecture, tâche proposée, rappels (version d’essai)',
+ 'devispdf':'Devis PDF lu par SoonAi : partage depuis un mail, lecture, tâche proposée, rappels',
  'correctifs':'bugs déjà corrigés (revues et tests exploratoires) : à ne pas voir revenir',
  'android':'Play Store : manifeste, icônes, fichiers servis',
  'fiabilite':'corbeille, modifications en même temps, journal d’erreurs',
@@ -1255,7 +1255,7 @@ with sync_playwright() as p:
         check('Nouvelle tâche : les devis viennent après la création','Crée d’abord' in pg.inner_text('#fDevis') and pg.locator('#fDevis button').count()==0)
         check('Devis : aucune erreur',not pg.errs,pg.errs)
     if T('devispdf'):
-        # --- Un devis PDF lu par SoonAi (DVPDF_ON, version d'essai) : servi en http, comme en ligne (pdf.js et le partage en ont besoin)
+        # --- Un devis PDF lu par SoonAi (DVPDF_ON, en prod le 31 déc.) : servi en http, comme en ligne (pdf.js et le partage en ont besoin)
         import http.server,threading,functools
         class Muet(http.server.SimpleHTTPRequestHandler):
             def log_message(self,*a):pass
@@ -1276,8 +1276,8 @@ with sync_playwright() as p:
         def lire(pg,f):pg.set_input_files('#dpIn',f)
         LU="()=>!document.querySelector('#dpSai').innerText.includes('Je lis')"
         pg=new(b,390,844);pg.add_init_script(EX);go(pg,'#taches',UH)
-        check('Devis PDF : caché en prod',pg.evaluate("ENV==='prod'&&!DVPDF_ON"));pg.evaluate("openDlg('dv1')");pg.wait_for_timeout(200)
-        check('Devis PDF : pas de bouton en prod',pg.locator('[data-dvlire]').count()==0)
+        check('Devis PDF : en prod',pg.evaluate("ENV==='prod'&&DVPDF_ON"));pg.evaluate("openDlg('dv1')");pg.wait_for_timeout(200)
+        check('Devis PDF : le bouton est là en prod',pg.is_visible('#fDevis [data-dvlire]'))
         go(pg,'#taches',UH+'?env=test');pg.evaluate("openDlg('dv1')");pg.wait_for_timeout(200);n=nw(pg)
         with pg.expect_file_chooser() as fc:pg.click('#fDevis [data-dvlire]')
         fc.value.set_files(fic());pg.wait_for_function(LU,timeout=20000)
@@ -1332,13 +1332,14 @@ with sync_playwright() as p:
         check('Devis PDF : aucune erreur',not pg.errs,pg.errs)
         # le vrai chemin du partage : un formulaire envoyé à test/partage, repris par le service worker
         mt=json.load(open(os.path.join(ROOT,'test','manifest.webmanifest'),encoding='utf-8'));mp=json.load(open(os.path.join(ROOT,'manifest.webmanifest'),encoding='utf-8'))
-        check('Manifeste : HomeSoon reçoit les PDF dans la version d’essai seulement','application/pdf' in mt['share_target']['params']['files'][0]['accept'] and 'share_target' not in mp)
-        cx=b.new_context();s=cx.new_page();s.goto(H+'test/manifest.webmanifest')
-        s.goto(H+'tests/fake.js');s.goto(H+'test/index.html');s.evaluate("navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready)");s.wait_for_function("navigator.serviceWorker.controller")
-        s.evaluate("a=>{const f=document.createElement('form');f.method='post';f.enctype='multipart/form-data';f.action=a.u;const i=document.createElement('input');i.type='file';i.name=a.n;const d=new DataTransfer();d.items.add(new File([new Uint8Array(a.d)],'devis été.pdf',{type:'application/pdf'}));f.append(i);i.files=d.files;document.body.append(f);f.submit()}",{'u':H+'test/'+mt['share_target']['action'],'n':mt['share_target']['params']['files'][0]['name'],'d':list(DV)})
-        s.wait_for_url('**/test/?partage=1',timeout=8000)
-        g=s.evaluate("(async()=>{const r=await(await caches.open('partage-homesoon-test')).match('fichier');return r&&[decodeURIComponent(r.headers.get('x-nom')),(await r.blob()).size]})()")
-        check('Partage : le fichier attend sur l’appareil, HomeSoon s’ouvre (même avant la connexion)',g==['devis été.pdf',len(DV)],g);cx.close();srv.shutdown()
+        check('Manifeste : HomeSoon reçoit les PDF partagés, en prod et en essai','application/pdf' in mp['share_target']['params']['files'][0]['accept'] and mt['share_target']==mp['share_target'])
+        for dos,cle,nom in [('test/','partage-homesoon-test','essai'),('','partage-homesoon','prod')]:
+            cx=b.new_context();s=cx.new_page();s.goto(H+dos+'index.html');s.evaluate("navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready)");s.wait_for_function("navigator.serviceWorker.controller")
+            s.evaluate("a=>{const f=document.createElement('form');f.method='post';f.enctype='multipart/form-data';f.action=a.u;const i=document.createElement('input');i.type='file';i.name=a.n;const d=new DataTransfer();d.items.add(new File([new Uint8Array(a.d)],'devis été.pdf',{type:'application/pdf'}));f.append(i);i.files=d.files;document.body.append(f);f.submit()}",{'u':H+dos+mp['share_target']['action'],'n':mp['share_target']['params']['files'][0]['name'],'d':list(DV)})
+            s.wait_for_url('**/'+dos+'?partage=1',timeout=8000)
+            g=s.evaluate("async k=>{const r=await(await caches.open(k)).match('fichier');return r&&[decodeURIComponent(r.headers.get('x-nom')),(await r.blob()).size]}",cle)
+            check(f'Partage ({nom}) : le fichier attend sur l’appareil, HomeSoon s’ouvre (même avant la connexion)',g==['devis été.pdf',len(DV)],g);cx.close()
+        srv.shutdown()
     if T('correctifs'):
         # --- Tests de la nuit du 14 au 18 déc. : sur téléphone, le bandeau « Annuler » était étiré sous la fenêtre SoonAi, impossible à toucher
         pg=new(b,390,844);go(pg,'#bord');pg.click('#aiBtn');pg.wait_for_timeout(150)

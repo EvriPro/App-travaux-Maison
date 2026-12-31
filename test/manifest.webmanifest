@@ -39,8 +39,6 @@
     "productivity",
     "lifestyle"
   ],
-  "orientation": "any",
-  "prefer_related_applications": false,
   "share_target": {
     "action": "./partage",
     "method": "POST",
@@ -57,5 +55,7 @@
         }
       ]
     }
-  }
+  },
+  "orientation": "any",
+  "prefer_related_applications": false
 }
