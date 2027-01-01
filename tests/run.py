@@ -1203,6 +1203,11 @@ with sync_playwright() as p:
         check('Garde-fou : façade, le permis d’urbanisme est rappelé',pg.locator('#fPrm .prmgf').count()==1 and 'permis d’urbanisme' in pg.inner_text('#fPrm .prmgf'))
         pg.evaluate("maisonReg={...maisonReg,foyer:{cp:'9000'}};openDlg('pr3')");pg.wait_for_timeout(200);tx=pg.inner_text('#fPrm')
         check('Flandre : la prime pompe à chaleur, pas le Rénopack',all(x in tx for x in['pompe à chaleur','Gand, Flandre']) and 'Rénopack' not in tx,tx[:300])
+        check('Flandre : le prêt Mijn VerbouwLening se demande avant les travaux',pg.evaluate("PRM_CAT.find(c=>c.k==='vbl').avant===true") and 'Mijn VerbouwLening' in tx,tx[:600])
+        pg.evaluate("maisonReg={...maisonReg,foyer:{cp:'1000',occ:'proprio'}};openDlg('pr1')");pg.wait_for_timeout(200);tx=pg.inner_text('#fPrm')
+        check('Bruxelles : le prêt RENO-BOOST est proposé, Renolution est suspendue et ne se suit pas',all(x in tx for x in['RENO-BOOST','Primes Renolution']) and pg.locator('#fPrm [data-prmsuiv="renoboost"]').count()==1 and pg.locator('#fPrm [data-prmsuiv="renolution"]').count()==0,tx[:600])
+        pg.evaluate("maisonReg={...maisonReg,foyer:{cp:'5000',occ:'proprio',an:'n',rev:5}};openDlg('pr3')");pg.wait_for_timeout(200);tx=pg.inner_text('#fPrm')
+        check('Maison d’après 2015 : la TVA à 6 % est « à vérifier », pas cachée','TVA à 6 %' in tx and 'Ça dépend de ton profil' in tx and 'Rénopack' not in tx,tx[:400])
         check('Aides : aucune erreur',not pg.errs,pg.errs)
     if T('devis'):
         # --- Comparer les devis d'un artisan (DEVIS_ON, en prod le 24 déc.)
